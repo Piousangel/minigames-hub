@@ -1,0 +1,3977 @@
+{
+  "sha": "7bea531c8bac3141c24a511409cdeb4d876a303e",
+  "short7": "7bea531",
+  "headSha": "be7b82beed9064dae864549d8c6288ec93912912",
+  "baselineSha": "b9ff98d31984c9303722daf68b534be6600d00ef",
+  "target": "/whack-a-mole?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/whack-a-mole",
+  "blindBundle": "wam-xy-blind-1222",
+  "captureCount": 12,
+  "automatedGates": {
+    "buildOut": "passed (325/325 static pages, 0 ESLint warnings in whack-a-mole)",
+    "vitest": "passed (192/192 across 7 files: whackamole/engine 23, whackamole/garden 7, GameWhackAMole 9, gardenRollout 5, gameStats.consistency 110, strategyClaims 32, trademarkNames 6)",
+    "consistencyCheck": "passed (118 games, 0 contradictions, 0 unlinked)",
+    "e2eGardenFrameWhackAMole": "passed (3.4s, 390 and 1440)",
+    "e2eSmokeWhackAMole": "passed (429ms)"
+  },
+  "uxAudit390": {
+    "/whack-a-mole": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-full-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 606,
+      "score": 44,
+      "misses": 0,
+      "accuracyText": "Score: 44 · Best: 44 · Misses: 0 (100%)",
+      "distinctHolesHit": 9,
+      "overlayTitle": "New best!",
+      "overlayVisible": true,
+      "overlaySubmitImmediate": true,
+      "overlaySubmitAfter750ms": true,
+      "hintOnOver": "Round complete — tap Play again.",
+      "stalePressStartOnOver": false,
+      "boardHeightBefore": 434.02,
+      "boardHeightImmediateAtOver": 434.02,
+      "boardHeightWithOverlaySettled": 434.02,
+      "boardStretchPx": 0,
+      "afterPlayAgain": {
+        "score": 0,
+        "time": 30,
+        "misses": 0,
+        "phase": "running",
+        "overlayVisible": false
+      },
+      "storage": {
+        "best": "44",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:whack-a-mole",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:whack-a-mole",
+          "vid"
+        ],
+        "newWhackKeys": []
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 1,
+        "loadMaxMs": 84,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-timesup",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 610,
+      "boardStretchPx": 0,
+      "round1": {
+        "score": 6,
+        "misses": 24,
+        "overlayTitle": "New best!",
+        "best": 6,
+        "storage": {
+          "best": "6",
+          "stats": "{\"plays\":1,\"wins\":0}",
+          "muted": null,
+          "allKeys": [
+            "best:whack-a-mole",
+            "played:all",
+            "quest:2026-12-22",
+            "recent:games",
+            "site:streak",
+            "stats:whack-a-mole",
+            "vid"
+          ],
+          "newWhackKeys": []
+        }
+      },
+      "round2": {
+        "score": 3,
+        "misses": 27,
+        "accuracyText": "Score: 3 · Best: 6 · Misses: 27 (10%)",
+        "overlayTitle": "Time's up!",
+        "best": 6,
+        "storage": {
+          "best": "6",
+          "stats": "{\"plays\":2,\"wins\":0}",
+          "muted": null,
+          "allKeys": [
+            "best:whack-a-mole",
+            "played:all",
+            "quest:2026-12-22",
+            "recent:games",
+            "site:streak",
+            "stats:whack-a-mole",
+            "vid"
+          ],
+          "newWhackKeys": []
+        }
+      },
+      "bestPreservedOnLowerScore": true,
+      "finishBeaconCount": 2,
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-edge-longpress-pause-mute",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 595,
+      "idleRestartDisabled": true,
+      "edgeProbes": [
+        {
+          "cell": 0,
+          "edge": "top14pct",
+          "registered": true,
+          "delta": 1
+        },
+        {
+          "cell": 1,
+          "edge": "top14pct",
+          "registered": true,
+          "delta": 1
+        },
+        {
+          "cell": 2,
+          "edge": "top14pct",
+          "registered": true,
+          "delta": 1
+        },
+        {
+          "cell": 6,
+          "edge": "bottom14pct",
+          "registered": true,
+          "delta": 1
+        },
+        {
+          "cell": 7,
+          "edge": "bottom14pct",
+          "registered": true,
+          "delta": 1
+        },
+        {
+          "cell": 8,
+          "edge": "bottom14pct",
+          "registered": true,
+          "delta": 1
+        }
+      ],
+      "allEdgesRegistered": true,
+      "longPress1200msDelta": 1,
+      "longPressDoubleHits": 0,
+      "ux8": {
+        "confirmVisible": true,
+        "preservedOnFirstTap": true,
+        "closedOnCancel": true,
+        "preservedOnCancel": true,
+        "confirmedReset": true
+      },
+      "pauseResume": {
+        "pausedPhase": "paused",
+        "resumeBtnVisible": true,
+        "resumedPhase": "running"
+      },
+      "muteToggle": {
+        "before": "Mute sound",
+        "mid": "Unmute sound",
+        "after": "Mute sound",
+        "toggled": true
+      },
+      "endScore": 2,
+      "endMisses": 27,
+      "overlayTitle": "New best!",
+      "storage": {
+        "best": "2",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": "0",
+        "allKeys": [
+          "best:whack-a-mole",
+          "minigames:muted",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:whack-a-mole",
+          "vid"
+        ],
+        "newWhackKeys": []
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-1440-g4-desktop-mouse-newbest-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 604,
+      "score": 44,
+      "misses": 0,
+      "accuracyText": "Score: 44 · Best: 44 · Misses: 0 (100%)",
+      "distinctHolesHit": 9,
+      "overlayTitle": "New best!",
+      "overlaySubmitImmediate": true,
+      "boardHeightBefore": 476.03,
+      "boardHeightImmediateAtOver": 476.03,
+      "boardHeightWithOverlaySettled": 476.03,
+      "boardStretchPx": 0,
+      "storageBeforeReload": {
+        "best": "44",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:whack-a-mole",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:whack-a-mole",
+          "vid"
+        ],
+        "newWhackKeys": []
+      },
+      "afterReload": {
+        "score": 0,
+        "time": 30,
+        "misses": 0,
+        "best": 44,
+        "phase": "idle",
+        "bestRestored": true
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard-focus-audio-timer",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 606,
+      "score": 3,
+      "misses": 27,
+      "overlayTitle": "New best!",
+      "keyboard": {
+        "externalButtonFocusGuardPass": true,
+        "startedBySpace": true,
+        "digitHits": 3,
+        "digitMisses": 1,
+        "numpadRegistered": true,
+        "escapeClosedConfirm": true,
+        "holeFocusedBeforePause": true,
+        "blurredOnPause": true,
+        "pausedPhase": "paused",
+        "resumedBySpace": true,
+        "blurredOnOver": true,
+        "spaceRestartOnOverPass": true
+      },
+      "unmountCleanup": {
+        "navigated": true,
+        "audio": {
+          "created": 1,
+          "closed": 1
+        },
+        "intervalsRemaining": 0,
+        "intervalsCreated": 5,
+        "intervalsCleared": 5
+      },
+      "storage": {
+        "best": "3",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": "0",
+        "allKeys": [
+          "best:whack-a-mole",
+          "minigames:muted",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:whack-a-mole",
+          "vid"
+        ],
+        "newWhackKeys": []
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/visitors",
+          "event": null
+        },
+        {
+          "path": "/api/popular",
+          "event": null
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    }
+  ],
+  "reducedMotionProbe": {
+    "prefersReducedMatches": true,
+    "stuckShellAnimFloatCount": 0,
+    "stuckShellAnimFloats": [],
+    "leakedHiddenHoleFloatsCount": 0,
+    "leakedHiddenHoleFloats": [],
+    "remainingBadgesAfter550ms": 0,
+    "timerFillTransition": "all",
+    "hitsLanded": 3,
+    "missesLanded": 2,
+    "activeBadgeObserved": {
+      "text": "+1",
+      "animName": "none",
+      "display": "block",
+      "opacity": "1"
+    },
+    "earOverlapOnMissObserved": false
+  },
+  "layouts": {
+    "360x740": {
+      "1first": {
+        "viewport": "360x740",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 530,
+          "bottom": 736.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 30",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 0",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 221.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 271.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 404,
+          "bottom": 685.5
+        },
+        "holeSize": "94.7x94.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Tap Start to bonk moles (−1s on miss).",
+          "x": 16,
+          "y": 697.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 717.5
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "2play": {
+        "viewport": "360x740",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 530,
+          "bottom": 736.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 18",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 0",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 221.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": false,
+            "x": 271.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 404,
+          "bottom": 685.5
+        },
+        "holeSize": "94.7x94.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "x": 16,
+          "y": 697.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 717.5
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      }
+    },
+    "390x844": {
+      "1first": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 560,
+          "bottom": 766.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 30",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 0",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 251.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 301.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 434,
+          "bottom": 715.5
+        },
+        "holeSize": "104.7x104.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Tap Start to bonk moles (−1s on miss).",
+          "x": 16,
+          "y": 727.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 747.5
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "2play": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 560,
+          "bottom": 766.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 18",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 0",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 251.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": false,
+            "x": 301.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 434,
+          "bottom": 715.5
+        },
+        "holeSize": "104.7x104.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "x": 16,
+          "y": 727.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 747.5
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "3hitmiss": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 560,
+          "bottom": 766.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 5+1",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 24",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 0",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 251.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": false,
+            "x": 301.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 434,
+          "bottom": 715.5
+        },
+        "holeSize": "104.7x104.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "x": 16,
+          "y": 727.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 747.5
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "4newbest": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 560,
+          "bottom": 766.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 12",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 0",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 12",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 251.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 301.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 434,
+          "bottom": 715.5
+        },
+        "holeSize": "104.7x104.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Round complete — tap Play again.",
+          "x": 16,
+          "y": 727.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 747.5
+        },
+        "overlayPanel": {
+          "x": 28,
+          "y": 325.3,
+          "w": 334,
+          "h": 346.4,
+          "bottom": 671.7
+        },
+        "sub44Targets": []
+      },
+      "5timesup": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 560,
+          "bottom": 766.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 7",
+            "x": 16,
+            "y": 228.3,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Time 0",
+            "x": 85.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          },
+          {
+            "text": "Best 18",
+            "x": 143.1,
+            "y": 228.3,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 266.7
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 251.5,
+            "y": 225.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 269.5
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 301.5,
+            "y": 225.5,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 269.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 434,
+          "bottom": 715.5
+        },
+        "holeSize": "104.7x104.7",
+        "holeCount": 9,
+        "visibleKeycaps": 0,
+        "hint": {
+          "text": "Round complete — tap Play again.",
+          "x": 16,
+          "y": 727.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 747.5
+        },
+        "overlayPanel": {
+          "x": 28,
+          "y": 325.3,
+          "w": 334,
+          "h": 346.4,
+          "bottom": 671.7
+        },
+        "sub44Targets": []
+      }
+    },
+    "1440x900": {
+      "1first": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 596,
+          "bottom": 797.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 520,
+            "y": 220.2,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Time 30",
+            "x": 591.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Best 0",
+            "x": 651.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 795.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 847.5,
+            "y": 217.4,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 261.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 476,
+          "bottom": 749.4
+        },
+        "holeSize": "113.3x113.3",
+        "holeCount": 9,
+        "visibleKeycaps": 9,
+        "hint": {
+          "text": "Tap Start to bonk moles (−1s on miss). Keys: Space, 1–9.",
+          "x": 520,
+          "y": 761.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 781.4
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "2play": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 596,
+          "bottom": 797.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 520,
+            "y": 220.2,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Time 18",
+            "x": 591.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Best 0",
+            "x": 651.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 795.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          {
+            "label": "Restart",
+            "disabled": false,
+            "x": 847.5,
+            "y": 217.4,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 261.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 476,
+          "bottom": 749.4
+        },
+        "holeSize": "113.3x113.3",
+        "holeCount": 9,
+        "visibleKeycaps": 9,
+        "hint": {
+          "text": "Tap moles fast! Empty holes cost 1s. Keys 1–9 work too.",
+          "x": 520,
+          "y": 761.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 781.4
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "3hitmiss": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 596,
+          "bottom": 797.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 5+1",
+            "x": 520,
+            "y": 220.2,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Time 24",
+            "x": 591.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Best 0",
+            "x": 651.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 795.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          {
+            "label": "Restart",
+            "disabled": false,
+            "x": 847.5,
+            "y": 217.4,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 261.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 476,
+          "bottom": 749.4
+        },
+        "holeSize": "113.3x113.3",
+        "holeCount": 9,
+        "visibleKeycaps": 9,
+        "hint": {
+          "text": "Tap moles fast! Empty holes cost 1s. Keys 1–9 work too.",
+          "x": 520,
+          "y": 761.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 781.4
+        },
+        "overlayPanel": null,
+        "sub44Targets": []
+      },
+      "4newbest": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 596,
+          "bottom": 797.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 12",
+            "x": 520,
+            "y": 220.2,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Time 0",
+            "x": 591.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Best 12",
+            "x": 651.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 795.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 847.5,
+            "y": 217.4,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 261.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 476,
+          "bottom": 749.4
+        },
+        "holeSize": "113.3x113.3",
+        "holeCount": 9,
+        "visibleKeycaps": 9,
+        "hint": {
+          "text": "Round complete — tap Play again. Or press Space.",
+          "x": 520,
+          "y": 761.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 781.4
+        },
+        "overlayPanel": {
+          "x": 551,
+          "y": 348.2,
+          "w": 338,
+          "h": 326.4,
+          "bottom": 674.6
+        },
+        "sub44Targets": []
+      },
+      "5timesup": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 596,
+          "bottom": 797.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Score 7",
+            "x": 520,
+            "y": 220.2,
+            "w": 63.1,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Time 0",
+            "x": 591.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          },
+          {
+            "text": "Best 18",
+            "x": 651.1,
+            "y": 220.2,
+            "w": 52,
+            "h": 38.4,
+            "bottom": 258.6
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "disabled": false,
+            "x": 795.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          {
+            "label": "Restart",
+            "disabled": true,
+            "x": 847.5,
+            "y": 217.4,
+            "w": 72.5,
+            "h": 44,
+            "bottom": 261.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 476,
+          "bottom": 749.4
+        },
+        "holeSize": "113.3x113.3",
+        "holeCount": 9,
+        "visibleKeycaps": 9,
+        "hint": {
+          "text": "Round complete — tap Play again. Or press Space.",
+          "x": 520,
+          "y": 761.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 781.4
+        },
+        "overlayPanel": {
+          "x": 551,
+          "y": 348.2,
+          "w": 338,
+          "h": 326.4,
+          "bottom": 674.6
+        },
+        "sub44Targets": []
+      }
+    }
+  },
+  "contrast": {
+    "1first": {
+      "textChecked": 12,
+      "textFailCount": 0,
+      "textMinRatio": 5.43,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "0",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": true,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "30s ROUND",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Start",
+          "testId": "whack-start",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap Start to bonk moles (−1s on miss).",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#5ec94a",
+          "bg": "#3a2410",
+          "ratio": 6.9,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "2play": {
+      "textChecked": 12,
+      "textFailCount": 0,
+      "textMinRatio": 5.43,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "6",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "FASTER",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#7c3b0c",
+          "ratio": 8.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#f2b938",
+          "bg": "#3a2410",
+          "ratio": 8.18,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "confirmReset": {
+      "textChecked": 15,
+      "textFailCount": 0,
+      "textMinRatio": 5.11,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "6",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart current round?",
+          "testId": "whack-reset-confirm",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#fff3dc",
+          "ratio": 13.27,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Cancel",
+          "testId": "whack-reset-confirm",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Confirm",
+          "testId": "whack-reset-confirm",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "FASTER",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#7c3b0c",
+          "ratio": 8.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#f2b938",
+          "bg": "#3a2410",
+          "ratio": 8.18,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "paused": {
+      "textChecked": 12,
+      "textFailCount": 0,
+      "textMinRatio": 5.43,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "6",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "PAUSED",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Resume",
+          "testId": "whack-resume",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Paused — tap Resume to continue.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#f2b938",
+          "bg": "#3a2410",
+          "ratio": 8.18,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "runningRush": {
+      "textChecked": 12,
+      "textFailCount": 0,
+      "textMinRatio": 5.43,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "6",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "RUSH!",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#a6261d",
+          "ratio": 7.08,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#a6261d",
+          "bg": "#fffaf0",
+          "ratio": 6.92,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#a6261d",
+          "bg": "#d5e8a6",
+          "ratio": 5.46,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#ff7b54",
+          "bg": "#3a2410",
+          "ratio": 5.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#a86c3d",
+          "bg": "#24150b",
+          "ratio": 4.11,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mole-fur-vs-burrow-bg",
+          "fg": "#a86c3d",
+          "bg": "#24150b",
+          "ratio": 4.11,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "3hitmiss": {
+      "textChecked": 14,
+      "textFailCount": 0,
+      "textMinRatio": 5.43,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "5",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "BONK!",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "ratio": 6.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "−1s",
+          "testId": "whack-feedback-badge",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#a6261d",
+          "ratio": 7.08,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "+1",
+          "testId": "whack-feedback-badge",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#1b6b3a",
+          "ratio": 5.92,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap moles fast! Empty holes cost 1s.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#5ec94a",
+          "bg": "#3a2410",
+          "ratio": 6.9,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#a6261d",
+          "bg": "#d5e8a6",
+          "ratio": 5.46,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#ebd5b0",
+          "bg": "#24150b",
+          "ratio": 12.36,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "4newbest": {
+      "textChecked": 21,
+      "textFailCount": 0,
+      "textMinRatio": 4.77,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "12",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": true,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "FINISHED",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New best!",
+          "testId": "game-over",
+          "disabled": false,
+          "fontSize": 22.4,
+          "bold": true,
+          "fg": "#5b3a1e",
+          "bg": "#f3d9aa",
+          "ratio": 7.4,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Score: 12 · Best: 12 · Misses: 2 (86%)",
+          "testId": "whack-accuracy",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#f3d9aa",
+          "ratio": 10.64,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Play again",
+          "testId": "game-over",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "testId": "overlay-goal-hint",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7c3b0c",
+          "bg": "#f3d9aa",
+          "ratio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "testId": "overlay-submit",
+          "disabled": true,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "See this week's leaderboard",
+          "testId": "overlay-leaderboard",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#f3d9aa",
+          "ratio": 4.77,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Round complete — tap Play again.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#ff7b54",
+          "bg": "#3a2410",
+          "ratio": 5.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-input-border-vs-cozy-panel",
+          "fg": "#5b3a1e",
+          "bg": "#f3d9aa",
+          "ratio": 7.4,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    },
+    "5timesup": {
+      "textChecked": 21,
+      "textFailCount": 0,
+      "textMinRatio": 4.77,
+      "textFails": [],
+      "keyTextSamples": [
+        {
+          "text": "7",
+          "testId": "score",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart",
+          "testId": "game-shell-header",
+          "disabled": true,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "FINISHED",
+          "testId": "whack-phase-badge",
+          "disabled": false,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Misses",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "3",
+          "testId": "whack-misses",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Time's up!",
+          "testId": "game-over",
+          "disabled": false,
+          "fontSize": 22.4,
+          "bold": true,
+          "fg": "#5b3a1e",
+          "bg": "#f3d9aa",
+          "ratio": 7.4,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Score: 7 · Best: 18 · Misses: 3 (70%)",
+          "testId": "whack-accuracy",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#f3d9aa",
+          "ratio": 10.64,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Play again",
+          "testId": "game-over",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "testId": "overlay-goal-hint",
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7c3b0c",
+          "bg": "#f3d9aa",
+          "ratio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "testId": "overlay-submit",
+          "disabled": true,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "See this week's leaderboard",
+          "testId": "overlay-leaderboard",
+          "disabled": false,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#f3d9aa",
+          "ratio": 4.77,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Round complete — tap Play again.",
+          "testId": null,
+          "disabled": false,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream-paper-harmony",
+          "fg": "#ffe6cc",
+          "bg": "#fffaf0",
+          "ratio": 1.16,
+          "note": "garden-paper harmony (~1.0-1.2:1)"
+        },
+        {
+          "name": "board-rim-vs-paper",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-rim-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-bg",
+          "fg": "#6b4423",
+          "bg": "#fffdf7",
+          "ratio": 8.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-hud-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fff8ea",
+          "ratio": 9.6,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hud-strip-border-vs-meadow",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-track-vs-hud-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#ff7b54",
+          "bg": "#3a2410",
+          "ratio": 5.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-bg-vs-meadow-bg",
+          "fg": "#24150b",
+          "bg": "#d5e8a6",
+          "ratio": 13.41,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "burrow-rim-vs-meadow-bg",
+          "fg": "#5b3a1e",
+          "bg": "#d5e8a6",
+          "ratio": 7.7,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "mound-lip-vs-burrow-bg",
+          "fg": "#b67b3e",
+          "bg": "#24150b",
+          "ratio": 4.96,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-input-border-vs-cozy-panel",
+          "fg": "#5b3a1e",
+          "bg": "#f3d9aa",
+          "ratio": 7.4,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0
+    }
+  },
+  "captures": [
+    {
+      "blindFile": "01.png",
+      "rawFile": "whack-a-mole-7bea531-after-360-1first.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "phase": "idle",
+      "pace": "steady",
+      "badgeText": "30s ROUND",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "328x404",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "02.png",
+      "rawFile": "whack-a-mole-7bea531-after-360-2play-det.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "phase": "running",
+      "pace": "fast",
+      "badgeText": "FASTER",
+      "comboText": null,
+      "upHoles": [
+        1,
+        2
+      ],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "328x404",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "03.png",
+      "rawFile": "whack-a-mole-7bea531-after-390-1first.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "phase": "idle",
+      "pace": "steady",
+      "badgeText": "30s ROUND",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x434",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "04.png",
+      "rawFile": "whack-a-mole-7bea531-after-390-2play-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "phase": "running",
+      "pace": "fast",
+      "badgeText": "FASTER",
+      "comboText": null,
+      "upHoles": [
+        1,
+        2
+      ],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x434",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "05.png",
+      "rawFile": "whack-a-mole-7bea531-after-390-3hitmiss-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "3hitmiss",
+      "scrollY": 0,
+      "score": 5,
+      "time": 24,
+      "misses": 1,
+      "best": 0,
+      "phase": "running",
+      "pace": "steady",
+      "badgeText": "BONK!",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [
+        {
+          "cell": 0,
+          "kind": "miss"
+        },
+        {
+          "cell": 5,
+          "kind": "hit"
+        }
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x434",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "06.png",
+      "rawFile": "whack-a-mole-7bea531-after-390-4newbest-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "4newbest",
+      "scrollY": 0,
+      "score": 12,
+      "time": 0,
+      "misses": 2,
+      "best": 12,
+      "phase": "over",
+      "pace": "rush",
+      "badgeText": "FINISHED",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "boardCardSize": "358x434",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "07.png",
+      "rawFile": "whack-a-mole-7bea531-after-390-5timesup-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "5timesup",
+      "scrollY": 0,
+      "score": 7,
+      "time": 0,
+      "misses": 3,
+      "best": 18,
+      "phase": "over",
+      "pace": "rush",
+      "badgeText": "FINISHED",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "Time's up!",
+      "overflowX": 0,
+      "boardCardSize": "358x434",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "08.png",
+      "rawFile": "whack-a-mole-7bea531-after-1440-1first.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "phase": "idle",
+      "pace": "steady",
+      "badgeText": "30s ROUND",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x476",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "09.png",
+      "rawFile": "whack-a-mole-7bea531-after-1440-2play-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "phase": "running",
+      "pace": "fast",
+      "badgeText": "FASTER",
+      "comboText": null,
+      "upHoles": [
+        1,
+        2
+      ],
+      "feedbackHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x476",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "10.png",
+      "rawFile": "whack-a-mole-7bea531-after-1440-3hitmiss-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "3hitmiss",
+      "scrollY": 0,
+      "score": 5,
+      "time": 24,
+      "misses": 1,
+      "best": 0,
+      "phase": "running",
+      "pace": "steady",
+      "badgeText": "BONK!",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [
+        {
+          "cell": 0,
+          "kind": "miss"
+        },
+        {
+          "cell": 5,
+          "kind": "hit"
+        }
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x476",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "11.png",
+      "rawFile": "whack-a-mole-7bea531-after-1440-4newbest-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "4newbest",
+      "scrollY": 0,
+      "score": 12,
+      "time": 0,
+      "misses": 2,
+      "best": 12,
+      "phase": "over",
+      "pace": "rush",
+      "badgeText": "FINISHED",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "boardCardSize": "400x476",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "12.png",
+      "rawFile": "whack-a-mole-7bea531-after-1440-5timesup-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "5timesup",
+      "scrollY": 0,
+      "score": 7,
+      "time": 0,
+      "misses": 3,
+      "best": 18,
+      "phase": "over",
+      "pace": "rush",
+      "badgeText": "FINISHED",
+      "comboText": null,
+      "upHoles": [],
+      "feedbackHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "Time's up!",
+      "overflowX": 0,
+      "boardCardSize": "400x476",
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    }
+  ],
+  "blindBundleVerification": {
+    "mtimeIso": "2026-12-22T00:00:00.000Z",
+    "pairsChecked": 12,
+    "allDimensionsMatch": true,
+    "allChunksStrictIHDR_IDAT_IEND": true,
+    "allReverseSha256Match": true,
+    "pairs": [
+      {
+        "blindFile": "01.png",
+        "beforeSize": "720x1480",
+        "afterSize": "720x1480",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "02.png",
+        "beforeSize": "720x1480",
+        "afterSize": "720x1480",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "03.png",
+        "beforeSize": "780x1688",
+        "afterSize": "780x1688",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "04.png",
+        "beforeSize": "780x1688",
+        "afterSize": "780x1688",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "05.png",
+        "beforeSize": "780x1688",
+        "afterSize": "780x1688",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "06.png",
+        "beforeSize": "780x1688",
+        "afterSize": "780x1688",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "07.png",
+        "beforeSize": "780x1688",
+        "afterSize": "780x1688",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "08.png",
+        "beforeSize": "1440x900",
+        "afterSize": "1440x900",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "09.png",
+        "beforeSize": "1440x900",
+        "afterSize": "1440x900",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "10.png",
+        "beforeSize": "1440x900",
+        "afterSize": "1440x900",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "11.png",
+        "beforeSize": "1440x900",
+        "afterSize": "1440x900",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      },
+      {
+        "blindFile": "12.png",
+        "beforeSize": "1440x900",
+        "afterSize": "1440x900",
+        "dimMatch": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "reverseSha256Match": true
+      }
+    ]
+  }
+}
