@@ -1,0 +1,1835 @@
+{
+  "meta": {
+    "game": "battleship",
+    "route": "/battleship",
+    "sha7": "d26f229",
+    "capturedAt": "2026-12-22",
+    "viewports": [
+      "360x740",
+      "360x780",
+      "390x844",
+      "1440x900"
+    ]
+  },
+  "checks": {
+    "vitestEngine": {
+      "passed": 44,
+      "failed": 0,
+      "file": "src/lib/games/battleship/engine.test.ts"
+    },
+    "consistencyStrict": {
+      "games": 118,
+      "contradictions": 0,
+      "unlinked": 0
+    }
+  },
+  "viewports": {
+    "360x740": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 328
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "w": 62,
+            "h": 44,
+            "lines": 2
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 895,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 688
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 847,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 506
+          },
+          "startBtnBottom": 477,
+          "startBtnAboveFold": true,
+          "rotateBtnRect": {
+            "w": 148,
+            "h": 38
+          },
+          "enemyGrid": null,
+          "playerGrid": {
+            "top": 519,
+            "bottom": 847,
+            "height": 328,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 107,
+            "visibleAboveFoldPct": 67.5
+          }
+        },
+        "cellSizes": {
+          "enemy": null,
+          "player": {
+            "w": 30.2,
+            "h": 30.2
+          }
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 328
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "w": 58,
+            "h": 52,
+            "lines": 3
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 1113,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 906
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 1065,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 724
+          },
+          "startBtnBottom": null,
+          "startBtnAboveFold": null,
+          "rotateBtnRect": null,
+          "enemyGrid": {
+            "top": 367,
+            "bottom": 695,
+            "height": 328,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": {
+            "top": 737,
+            "bottom": 1065,
+            "height": 328,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 325,
+            "visibleAboveFoldPct": 1.1
+          }
+        },
+        "cellSizes": {
+          "enemy": {
+            "w": 30.2,
+            "h": 30.2
+          },
+          "player": {
+            "w": 30.2,
+            "h": 30.2
+          }
+        }
+      }
+    },
+    "360x780": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 328
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "w": 62,
+            "h": 44,
+            "lines": 2
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 895,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 688
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 847,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 506
+          },
+          "startBtnBottom": 477,
+          "startBtnAboveFold": true,
+          "rotateBtnRect": {
+            "w": 148,
+            "h": 38
+          },
+          "enemyGrid": null,
+          "playerGrid": {
+            "top": 519,
+            "bottom": 847,
+            "height": 328,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 67,
+            "visibleAboveFoldPct": 79.7
+          }
+        },
+        "cellSizes": {
+          "enemy": null,
+          "player": {
+            "w": 30.2,
+            "h": 30.2
+          }
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 328
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "w": 58,
+            "h": 52,
+            "lines": 3
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 1113,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 906
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 1065,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 724
+          },
+          "startBtnBottom": null,
+          "startBtnAboveFold": null,
+          "rotateBtnRect": null,
+          "enemyGrid": {
+            "top": 367,
+            "bottom": 695,
+            "height": 328,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": {
+            "top": 737,
+            "bottom": 1065,
+            "height": 328,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 285,
+            "visibleAboveFoldPct": 13.3
+          }
+        },
+        "cellSizes": {
+          "enemy": {
+            "w": 30.2,
+            "h": 30.2
+          },
+          "player": {
+            "w": 30.2,
+            "h": 30.2
+          }
+        }
+      }
+    },
+    "390x844": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 358
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "w": 62,
+            "h": 44,
+            "lines": 2
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 879,
+            "left": 0,
+            "right": 390,
+            "width": 390,
+            "height": 672
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 831,
+            "left": 16,
+            "right": 374,
+            "width": 358,
+            "height": 490
+          },
+          "startBtnBottom": 431,
+          "startBtnAboveFold": true,
+          "rotateBtnRect": {
+            "w": 148,
+            "h": 38
+          },
+          "enemyGrid": null,
+          "playerGrid": {
+            "top": 473,
+            "bottom": 831,
+            "height": 358,
+            "aboveFold": true,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "cellSizes": {
+          "enemy": null,
+          "player": {
+            "w": 33.2,
+            "h": 33.2
+          }
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 358
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "w": 58,
+            "h": 52,
+            "lines": 3
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 115,
+          "objectiveBottom": 191,
+          "gardenBoard": {
+            "top": 207,
+            "bottom": 1173,
+            "left": 0,
+            "right": 390,
+            "width": 390,
+            "height": 966
+          },
+          "battleshipBoard": {
+            "top": 341,
+            "bottom": 1125,
+            "left": 16,
+            "right": 374,
+            "width": 358,
+            "height": 784
+          },
+          "startBtnBottom": null,
+          "startBtnAboveFold": null,
+          "rotateBtnRect": null,
+          "enemyGrid": {
+            "top": 367,
+            "bottom": 725,
+            "height": 358,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": {
+            "top": 767,
+            "bottom": 1125,
+            "height": 358,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 281,
+            "visibleAboveFoldPct": 21.6
+          }
+        },
+        "cellSizes": {
+          "enemy": {
+            "w": 33.2,
+            "h": 33.2
+          },
+          "player": {
+            "w": 33.2,
+            "h": 33.2
+          }
+        }
+      }
+    },
+    "1440x900": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 448
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "w": 62,
+            "h": 44,
+            "lines": 2
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 129,
+          "objectiveBottom": 185,
+          "gardenBoard": {
+            "top": 201,
+            "bottom": 963,
+            "left": 336,
+            "right": 1104,
+            "width": 768,
+            "height": 762
+          },
+          "battleshipBoard": {
+            "top": 335,
+            "bottom": 915,
+            "left": 496,
+            "right": 944,
+            "width": 448,
+            "height": 580
+          },
+          "startBtnBottom": 425,
+          "startBtnAboveFold": true,
+          "rotateBtnRect": {
+            "w": 148,
+            "h": 38
+          },
+          "enemyGrid": null,
+          "playerGrid": {
+            "top": 467,
+            "bottom": 915,
+            "height": 448,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 15,
+            "visibleAboveFoldPct": 96.6
+          }
+        },
+        "cellSizes": {
+          "enemy": null,
+          "player": {
+            "w": 42.2,
+            "h": 42.2
+          }
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "height": 74,
+            "width": 448
+          },
+          "statsLineCount": 2,
+          "difficultyWrapped": true,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 52,
+              "h": 28
+            },
+            {
+              "label": "normal",
+              "w": 69,
+              "h": 28
+            },
+            {
+              "label": "hard",
+              "w": 53,
+              "h": 28
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "w": 76,
+            "h": 52,
+            "lines": 3
+          },
+          "muteRect": {
+            "w": 44,
+            "h": 44
+          }
+        },
+        "fold": {
+          "h1Bottom": 129,
+          "objectiveBottom": 185,
+          "gardenBoard": {
+            "top": 201,
+            "bottom": 1347,
+            "left": 336,
+            "right": 1104,
+            "width": 768,
+            "height": 1146
+          },
+          "battleshipBoard": {
+            "top": 335,
+            "bottom": 1299,
+            "left": 496,
+            "right": 944,
+            "width": 448,
+            "height": 964
+          },
+          "startBtnBottom": null,
+          "startBtnAboveFold": null,
+          "rotateBtnRect": null,
+          "enemyGrid": {
+            "top": 361,
+            "bottom": 809,
+            "height": 448,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": {
+            "top": 851,
+            "bottom": 1299,
+            "height": 448,
+            "aboveFold": false,
+            "partiallyAboveFold": true,
+            "clippedBelowFoldPx": 399,
+            "visibleAboveFoldPct": 10.8
+          }
+        },
+        "cellSizes": {
+          "enemy": {
+            "w": 42.2,
+            "h": 42.2
+          },
+          "player": {
+            "w": 42.2,
+            "h": 42.2
+          }
+        }
+      }
+    }
+  },
+  "modal": {
+    "390x844": {
+      "beforeGardenBoardHeight": 966,
+      "afterGardenBoardHeight": 966,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 784,
+      "afterBattleshipBoardHeight": 784,
+      "battleshipBoardStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-board\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 588,
+        "bottom": 878,
+        "width": 358,
+        "height": 290
+      },
+      "viewportOverflowPx": 34
+    },
+    "1440x900": {
+      "beforeGardenBoardHeight": 1146,
+      "afterGardenBoardHeight": 1146,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 964,
+      "afterBattleshipBoardHeight": 964,
+      "battleshipBoardStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-board\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 682,
+        "bottom": 952,
+        "width": 376,
+        "height": 270
+      },
+      "viewportOverflowPx": 52
+    }
+  },
+  "uxAudit390": {
+    "place": {
+      "smallTotal": 103,
+      "smallGridCellsCount": 100,
+      "smallNonGridCount": 3,
+      "smallByArea": {
+        "main": 3,
+        "board": 100
+      },
+      "smallNonGrid": [
+        {
+          "l": "easy",
+          "w": 52,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        },
+        {
+          "l": "normal",
+          "w": 69,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        },
+        {
+          "l": "hard",
+          "w": 53,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        }
+      ],
+      "gridCellSample": [
+        {
+          "l": "A1",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": true
+        },
+        {
+          "l": "A2, your ship",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": true
+        },
+        {
+          "l": "A3, your ship",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": true
+        }
+      ],
+      "overflowX": 0,
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "zoomInputs": [],
+      "touchNone": [],
+      "meta": "width=device-width, initial-scale=1"
+    },
+    "play": {
+      "smallTotal": 203,
+      "smallGridCellsCount": 200,
+      "smallNonGridCount": 3,
+      "smallByArea": {
+        "main": 3,
+        "board": 200
+      },
+      "smallNonGrid": [
+        {
+          "l": "easy",
+          "w": 52,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        },
+        {
+          "l": "normal",
+          "w": 69,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        },
+        {
+          "l": "hard",
+          "w": 53,
+          "h": 28,
+          "at": "main",
+          "isGridCell": false,
+          "disabled": false
+        }
+      ],
+      "gridCellSample": [
+        {
+          "l": "Enemy A1, unknown — fire here",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": false
+        },
+        {
+          "l": "Enemy A2, unknown — fire here",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": false
+        },
+        {
+          "l": "Enemy A3, unknown — fire here",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "isGridCell": true,
+          "disabled": false
+        }
+      ],
+      "overflowX": 0,
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "zoomInputs": [],
+      "touchNone": [],
+      "meta": "width=device-width, initial-scale=1"
+    }
+  },
+  "wcagContrast": {
+    "place390": {
+      "label": "place-390",
+      "text": {
+        "checked": 54,
+        "skipped": 0,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 15,
+        "boardMinRatio": 6.96,
+        "boardMinItem": {
+          "text": "Your Fleet",
+          "fg": "#9abd8a",
+          "bg": "#2e2342",
+          "ratio": 6.96,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 6,
+        "failCount": 5,
+        "minRatio": 1,
+        "minItem": {
+          "name": "difficulty-group-vs-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        "items": [
+          {
+            "name": "player-grid-border-vs-board",
+            "fg": "#484e5e",
+            "bg": "#241c4a",
+            "ratio": 1.88,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-empty-cell-vs-grid",
+            "fg": "#161c31",
+            "bg": "#0e0f25",
+            "ratio": 1.12,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-cell-vs-grid",
+            "fg": "#49556f",
+            "bg": "#0e0f25",
+            "ratio": 2.53,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-vs-empty-water",
+            "fg": "#49556f",
+            "bg": "#161c31",
+            "ratio": 2.25,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-group-vs-board",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "ratio": 1,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-active-btn-vs-group",
+            "fg": "#a7bdff",
+            "bg": "#2e2342",
+            "ratio": 7.92,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "place1440": {
+      "label": "place-1440",
+      "text": {
+        "checked": 54,
+        "skipped": 0,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 15,
+        "boardMinRatio": 6.96,
+        "boardMinItem": {
+          "text": "Your Fleet",
+          "fg": "#9abd8a",
+          "bg": "#2e2342",
+          "ratio": 6.96,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 6,
+        "failCount": 5,
+        "minRatio": 1,
+        "minItem": {
+          "name": "difficulty-group-vs-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        "items": [
+          {
+            "name": "player-grid-border-vs-board",
+            "fg": "#484e5e",
+            "bg": "#241c4a",
+            "ratio": 1.88,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-empty-cell-vs-grid",
+            "fg": "#161c31",
+            "bg": "#0e0f25",
+            "ratio": 1.12,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-cell-vs-grid",
+            "fg": "#49556f",
+            "bg": "#0e0f25",
+            "ratio": 2.53,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-vs-empty-water",
+            "fg": "#49556f",
+            "bg": "#161c31",
+            "ratio": 2.25,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-group-vs-board",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "ratio": 1,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-active-btn-vs-group",
+            "fg": "#a7bdff",
+            "bg": "#2e2342",
+            "ratio": 7.92,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "play390": {
+      "label": "play-with-hit-miss-sunk",
+      "text": {
+        "checked": 53,
+        "skipped": 0,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 14,
+        "boardMinRatio": 5.31,
+        "boardMinItem": {
+          "text": "You sank the Battleship!",
+          "fg": "#98ba89",
+          "bg": "#3b364b",
+          "ratio": 5.31,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 11,
+        "failCount": 9,
+        "minRatio": 1,
+        "minItem": {
+          "name": "difficulty-group-vs-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        "items": [
+          {
+            "name": "enemy-grid-border-vs-board",
+            "fg": "#4b577a",
+            "bg": "#2e2342",
+            "ratio": 2.06,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-unfired-cell-vs-grid",
+            "fg": "#0d1f37",
+            "bg": "#0e0f25",
+            "ratio": 1.14,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-cell-vs-grid",
+            "fg": "#171f34",
+            "bg": "#0e0f25",
+            "ratio": 1.15,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-dot-vs-miss-cell",
+            "fg": "#6c7a91",
+            "bg": "#171f34",
+            "ratio": 3.78,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "enemy-sunk-cell-vs-grid",
+            "fg": "#49313e",
+            "bg": "#0b0d27",
+            "ratio": 1.63,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-grid-border-vs-board",
+            "fg": "#484e5e",
+            "bg": "#241c4a",
+            "ratio": 1.88,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-empty-cell-vs-grid",
+            "fg": "#161c31",
+            "bg": "#0e0f25",
+            "ratio": 1.12,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-cell-vs-grid",
+            "fg": "#49556f",
+            "bg": "#0e0f25",
+            "ratio": 2.53,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-vs-empty-water",
+            "fg": "#49556f",
+            "bg": "#161c31",
+            "ratio": 2.25,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-group-vs-board",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "ratio": 1,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-active-btn-vs-group",
+            "fg": "#a7bdff",
+            "bg": "#2e2342",
+            "ratio": 7.92,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "overlay390": {
+      "label": "overlay-390",
+      "text": {
+        "checked": 58,
+        "skipped": 0,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 19,
+        "boardMinRatio": 6.11,
+        "boardMinItem": {
+          "text": "Your Carrier was sunk!",
+          "fg": "#ffa184",
+          "bg": "#432f48",
+          "ratio": 6.11,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 11,
+        "failCount": 9,
+        "minRatio": 1,
+        "minItem": {
+          "name": "difficulty-group-vs-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        "items": [
+          {
+            "name": "enemy-grid-border-vs-board",
+            "fg": "#4b577a",
+            "bg": "#2e2342",
+            "ratio": 2.06,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-unfired-cell-vs-grid",
+            "fg": "#0d1f37",
+            "bg": "#0e0f25",
+            "ratio": 1.14,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-cell-vs-grid",
+            "fg": "#171f34",
+            "bg": "#0e0f25",
+            "ratio": 1.15,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-dot-vs-miss-cell",
+            "fg": "#6c7a91",
+            "bg": "#171f34",
+            "ratio": 3.78,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "enemy-sunk-cell-vs-grid",
+            "fg": "#49313e",
+            "bg": "#0b0d27",
+            "ratio": 1.63,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-grid-border-vs-board",
+            "fg": "#484e5e",
+            "bg": "#241c4a",
+            "ratio": 1.88,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-empty-cell-vs-grid",
+            "fg": "#161c31",
+            "bg": "#0e0f25",
+            "ratio": 1.12,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-cell-vs-grid",
+            "fg": "#543943",
+            "bg": "#0b0d27",
+            "ratio": 1.86,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-vs-empty-water",
+            "fg": "#563a42",
+            "bg": "#161c31",
+            "ratio": 1.67,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-group-vs-board",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "ratio": 1,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-active-btn-vs-group",
+            "fg": "#a7bdff",
+            "bg": "#2e2342",
+            "ratio": 7.92,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "overlay1440": {
+      "label": "overlay-1440",
+      "text": {
+        "checked": 58,
+        "skipped": 0,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 19,
+        "boardMinRatio": 6.11,
+        "boardMinItem": {
+          "text": "Your Battleship was sunk!",
+          "fg": "#ffa184",
+          "bg": "#432f48",
+          "ratio": 6.11,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 11,
+        "failCount": 9,
+        "minRatio": 1,
+        "minItem": {
+          "name": "difficulty-group-vs-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        "items": [
+          {
+            "name": "enemy-grid-border-vs-board",
+            "fg": "#4b577a",
+            "bg": "#2e2342",
+            "ratio": 2.06,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-unfired-cell-vs-grid",
+            "fg": "#0d1f37",
+            "bg": "#0e0f25",
+            "ratio": 1.14,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-cell-vs-grid",
+            "fg": "#171f34",
+            "bg": "#0e0f25",
+            "ratio": 1.15,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "enemy-miss-dot-vs-miss-cell",
+            "fg": "#6c7a91",
+            "bg": "#171f34",
+            "ratio": 3.78,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "enemy-sunk-cell-vs-grid",
+            "fg": "#49313e",
+            "bg": "#0b0d27",
+            "ratio": 1.63,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-grid-border-vs-board",
+            "fg": "#484e5e",
+            "bg": "#241c4a",
+            "ratio": 1.88,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-empty-cell-vs-grid",
+            "fg": "#161c31",
+            "bg": "#0e0f25",
+            "ratio": 1.12,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-cell-vs-grid",
+            "fg": "#543943",
+            "bg": "#0b0d27",
+            "ratio": 1.86,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "player-ship-vs-empty-water",
+            "fg": "#563a42",
+            "bg": "#161c31",
+            "ratio": 1.67,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-group-vs-board",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "ratio": 1,
+            "need": 3,
+            "pass": false
+          },
+          {
+            "name": "difficulty-active-btn-vs-group",
+            "fg": "#a7bdff",
+            "bg": "#2e2342",
+            "ratio": 7.92,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    }
+  },
+  "colorblindAndShape": {
+    "enemyUnfired": {
+      "ariaLabel": "Enemy A1, unknown — fire here",
+      "cellBg": "oklab(0.715 -0.116822 -0.0824726 / 0.1)",
+      "cellSizePx": {
+        "w": 33.2,
+        "h": 33.2
+      },
+      "childText": "",
+      "childFontSize": null,
+      "childSizePx": null,
+      "childBg": null,
+      "animationName": "none"
+    },
+    "enemyMiss": {
+      "ariaLabel": "Enemy A5, miss",
+      "cellBg": "oklab(0.279 -0.00709772 -0.040381 / 0.6)",
+      "cellSizePx": {
+        "w": 33.2,
+        "h": 33.2
+      },
+      "childText": "",
+      "childFontSize": "16px",
+      "childSizePx": {
+        "w": 8.3,
+        "h": 8.3
+      },
+      "childBg": "oklab(0.704 -0.00914218 -0.0389412 / 0.7)",
+      "animationName": "none"
+    },
+    "enemyHit": null,
+    "enemySunk": {
+      "ariaLabel": "Enemy A7, sunk",
+      "cellBg": "oklab(0.797244 0.0944245 0.0735165 / 0.25)",
+      "cellSizePx": {
+        "w": 33.2,
+        "h": 33.2
+      },
+      "childText": "💥",
+      "childFontSize": "11.2px",
+      "childSizePx": {
+        "w": 14,
+        "h": 11.2
+      },
+      "childBg": "rgba(0, 0, 0, 0)",
+      "animationName": "bs-sunk"
+    },
+    "playerShip": {
+      "ariaLabel": "A8, your ship, ship sunk",
+      "cellBg": "oklab(0.797244 0.0944245 0.0735165 / 0.3)",
+      "cellSizePx": {
+        "w": 33.2,
+        "h": 33.2
+      },
+      "childText": "",
+      "childFontSize": "16px",
+      "childSizePx": {
+        "w": 23.9,
+        "h": 23.9
+      },
+      "childBg": "rgba(0, 0, 0, 0)",
+      "animationName": "bs-sunk"
+    },
+    "usesOsEmojiForHitAndSunk": true,
+    "hitEmoji": "🔥",
+    "sunkEmoji": "💥",
+    "sunkShipOutlineRevealed": false,
+    "enemyFleetRosterBreakdownShown": false,
+    "touchingPlayerShipsVisuallyMerged": true
+  },
+  "interactionsAndGuards": {
+    "placement": {
+      "initialAutoPlacedCells": 17,
+      "afterClearCells": 0,
+      "startDisabledWhenEmpty": true,
+      "rotateBefore": "Rotate: Horizontal",
+      "rotateAfter": "Rotate: Vertical",
+      "rKeyShortcutWorks": false,
+      "afterTwoShipsCells": 9,
+      "outOfBoundsRejected": true,
+      "overlapRejected": true,
+      "manualPlaceAll5Cells": 17,
+      "startEnabledAfterAll5": true,
+      "afterAutoPlaceCells": 17,
+      "individualShipRelocateWithoutClearSupported": false,
+      "touchOrKeyboardPlacementPreviewSupported": false
+    },
+    "keyboardAndA11y": {
+      "gridCount": 2,
+      "missingRowWrappers": 2,
+      "enabledEnemyTabStops": 100,
+      "hasVisualCoordLabels": false,
+      "arrowKeyGridNavWorks": false,
+      "focusLostWhenCpuTurnDisablesCells": true,
+      "activeElementDuringCpuTurn": {
+        "tag": "BODY",
+        "ariaLabel": null
+      },
+      "midGameDifficultySwitchResetsGame": false,
+      "midGameResetHasConfirmGuard": false
+    },
+    "audioContext": {
+      "usesIdleWarm": false,
+      "contextsCreatedBeforeClick": 0,
+      "contextsCreatedAfterFirstClick": 1,
+      "muteTogglePersistsLocalStorage": true
+    },
+    "reducedMotion": {
+      "measuredCpuDelayNormalMs": 684,
+      "measuredCpuDelayReducedMs": 267,
+      "inlineStyleHasReducedMotionMediaQuery": false,
+      "readsReducedRefDuringRenderInsteadOfState": true
+    },
+    "aiLogic": {
+      "easy": "Uniform random over unfired cells (engine.ts:508-511, ~95 shots avg)",
+      "normal": "Checkerboard parity hunt + orthogonal hit neighbours + 2-hit colinear line extension (engine.ts:517-537, ~52.4 shots avg)",
+      "hard": "Probability-density sliding placement tally with 100*coversActive target weight + pure-hunt parity gate (engine.ts:440-505, 544-551, ~46.3 shots avg)",
+      "usesHiddenShipPositionsBeforeHit": false,
+      "onlyUsesSinkAnnouncements": true,
+      "pureAndDeterministicWithSeed": true
+    }
+  },
+  "naturalPlayGames": [
+    {
+      "gameIndex": 1,
+      "viewport": "390x844",
+      "difficulty": "normal",
+      "firstReadyMs": 345,
+      "turns": 44,
+      "winner": "cpu",
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "recordAfter": {
+        "w": 0,
+        "l": 1
+      },
+      "rematchClearedShots": true,
+      "abortedApiHitNoiseCount": 4,
+      "consoleErrorNote": "Verified 0 app console errors when /api/hit returns 204; abortedApiHitNoiseCount came solely from route.abort() on /api/hit"
+    },
+    {
+      "gameIndex": 2,
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "viaRematch": true,
+      "firstReadyMs": 0,
+      "turns": 46,
+      "winner": "player",
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "recordAfter": {
+        "w": 1,
+        "l": 1
+      },
+      "abortedApiHitNoiseCount": 6,
+      "consoleErrorNote": "Verified 0 app console errors when /api/hit returns 204; abortedApiHitNoiseCount came solely from route.abort() on /api/hit"
+    },
+    {
+      "gameIndex": 3,
+      "viewport": "1440x900",
+      "difficulty": "hard",
+      "firstReadyMs": 343,
+      "turns": 32,
+      "winner": "cpu",
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "recordAfter": {
+        "w": 0,
+        "l": 1
+      },
+      "abortedApiHitNoiseCount": 4,
+      "consoleErrorNote": "Verified 0 app console errors when /api/hit returns 204; abortedApiHitNoiseCount came solely from route.abort() on /api/hit"
+    }
+  ],
+  "captures": [
+    {
+      "blind": "01.png",
+      "file": "battleship-d26f229-before-360x740-1first.png",
+      "viewport": "360x740",
+      "phase": "place",
+      "description": "Mobile 360x740 initial fleet placement"
+    },
+    {
+      "blind": "02.png",
+      "file": "battleship-d26f229-before-390-1first.png",
+      "viewport": "390x844",
+      "phase": "place",
+      "description": "Mobile 390x844 initial auto-placed fleet"
+    },
+    {
+      "blind": "03.png",
+      "file": "battleship-d26f229-before-390-2manual-place.png",
+      "viewport": "390x844",
+      "phase": "place",
+      "description": "Mobile 390x844 Clear + Rotate(V) + manual placement 2/5 ships"
+    },
+    {
+      "blind": "04.png",
+      "file": "battleship-d26f229-before-390-3battle-start.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 battle entry showing fold clipping of Your Fleet"
+    },
+    {
+      "blind": "05.png",
+      "file": "battleship-d26f229-before-390-4midgame-hitmiss.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 mid-game hits and misses"
+    },
+    {
+      "blind": "06.png",
+      "file": "battleship-d26f229-before-390-5cpu-turn.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 CPU turn thinking state"
+    },
+    {
+      "blind": "07.png",
+      "file": "battleship-d26f229-before-390-6sunk-flash.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 enemy ship sunk with flash banner"
+    },
+    {
+      "blind": "08.png",
+      "file": "battleship-d26f229-before-390-7ux8-reset.png",
+      "viewport": "390x844",
+      "phase": "place",
+      "description": "Mobile 390x844 after mid-battle New Fleet reset (no confirm guard)"
+    },
+    {
+      "blind": "09.png",
+      "file": "battleship-d26f229-before-390-8gameover.png",
+      "viewport": "390x844",
+      "phase": "end",
+      "description": "Mobile 390x844 end-game modal overlay"
+    },
+    {
+      "blind": "10.png",
+      "file": "battleship-d26f229-before-1440-1first.png",
+      "viewport": "1440x900",
+      "phase": "place",
+      "description": "Desktop 1440x900 initial fleet placement"
+    },
+    {
+      "blind": "11.png",
+      "file": "battleship-d26f229-before-1440-2battle-focus.png",
+      "viewport": "1440x900",
+      "phase": "play",
+      "description": "Desktop 1440x900 battle with keyboard focus ring"
+    },
+    {
+      "blind": "12.png",
+      "file": "battleship-d26f229-before-1440-3gameover.png",
+      "viewport": "1440x900",
+      "phase": "end",
+      "description": "Desktop 1440x900 end-game overlay"
+    }
+  ],
+  "sourceAudit": {
+    "files": [
+      "src/components/games/GameBattleship.tsx",
+      "src/lib/games/battleship/engine.ts",
+      "src/lib/games/battleship/engine.test.ts",
+      "src/components/game-shell/GameShell.tsx",
+      "src/lib/games/objectives.ts",
+      "src/lib/games/gardenRollout.ts"
+    ],
+    "findings": [
+      {
+        "id": "S1",
+        "severity": "high",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "368-377, 463-526",
+        "issue": "Legacy night-garden dark purple board (not in GARDEN_PAPER_BOARD); maxWidthClassName=\"max-w-md\" forces both 10x10 grids to stack vertically even on 1440px desktop, clipping 89.2% of Your Fleet below the 900px fold (399px) and 78.4% on 390x844 (281px), 98.9% on 360x740 (325px)."
+      },
+      {
+        "id": "S2",
+        "severity": "high",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "397, 528-540",
+        "issue": "GameOverlay sits inside the tall stacked battleship-board (784px mobile / 964px desktop) and centers vertically across both grids, pushing the win/lose modal bottom off-screen (+34px clipped at 390x844, +52px clipped at 1440x900; Next CTA cut off)."
+      },
+      {
+        "id": "S3",
+        "severity": "high",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "332-347, 368-377",
+        "issue": "GameShell header without compactHeader wraps onto 2 rows (74px) at every viewport (360/390/1440), wraps New Fleet onto 2 lines (58x52px), and renders Easy/Normal/Hard buttons at 28px height (failing 44px touch target)."
+      },
+      {
+        "id": "S4",
+        "severity": "high",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "419-458, 470-525",
+        "issue": "ARIA & keyboard defects: role=\"grid\" contains direct role=\"gridcell\" buttons without role=\"row\" wrappers (2 grids); no Arrow-key roving tabindex (100 sequential Tab stops); disabling Enemy grid cells during CPU turn drops focus to document.body; no R shortcut for Rotate; no visual A-J / 1-10 coordinate labels."
+      },
+      {
+        "id": "S5",
+        "severity": "high",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "440-454, 502-521, 571-593",
+        "issue": "Non-text contrast & colorblind/visual defects: 9/11 non-text WCAG 1.4.11 checks fail (<3.0:1, min 1.00 difficulty group bg == board bg, empty/unfired cell vs grid 1.12-1.14, ship vs water 2.25); Hit/Sunk rely on tiny 11.2px OS emojis (fire/boom) with no revealed sunk hull silhouette, no per-ship fleet roster, and touching player ships merge without seams."
+      },
+      {
+        "id": "S6",
+        "severity": "medium",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "223-242, 260-268, 499-501",
+        "issue": "Placement & reset UX gaps: mid-battle New Fleet wipes active game immediately without confirmation; no individual ship drag/click-to-relocate without Clear; touch/keyboard placement has no preview and tap-triggered onPointerEnter can leave stale red invalid preview obscuring placed ship hull (seen in 03.png)."
+      },
+      {
+        "id": "S7",
+        "severity": "medium",
+        "file": "src/components/games/GameBattleship.tsx",
+        "lines": "50-69, 93-94, 308, 378",
+        "issue": "Reduced-motion & audio gaps: reads reducedRef.current during render instead of reactive reduced state; inline <style>{BS_STYLE}</style> lacks @media (prefers-reduced-motion: reduce) fallback for infinite bs-sunk; useGameSound() omits warm/useIdleWarm so AudioContext constructs synchronously on first click."
+      },
+      {
+        "id": "S8",
+        "severity": "info",
+        "file": "src/lib/games/battleship/engine.ts",
+        "lines": "1-563",
+        "issue": "Pure deterministic engine is solid (44/44 vitest pass): Easy=random (~95 shots, :508-511), Normal=checkerboard parity hunt + orthogonal target + colinear line extension (~52.4 shots, :517-537), Hard=probability-density grid + hunt parity (~46.3 shots, :440-505, 544-551), no hidden-ship peeking."
+      }
+    ]
+  }
+}
