@@ -323,7 +323,7 @@ describe('GameNonogram', () => {
     expect(screen.getByTestId('nonogram-next-difficulty')).toHaveTextContent('Try Medium')
   })
 
-  it('renders Check toast in the dedicated inline status slot outside the board and dismisses on click', () => {
+  it('renders Check toast in the dedicated inline status slot outside the board with an explicit dismiss button', () => {
     mount()
     fireEvent.click(screen.getByTestId('nonogram-check'))
     const toast = screen.getByTestId('nonogram-toast')
@@ -333,8 +333,10 @@ describe('GameNonogram', () => {
     expect(statusSlot.contains(toast)).toBe(true)
     expect(board.contains(toast)).toBe(false)
 
-    // Clicking/tapping the toast dismisses it immediately and restores the mobile progress slot
-    fireEvent.click(toast)
+    // Explicit semantic dismiss button closes toast immediately and restores mobile progress slot
+    const dismissBtn = screen.getByRole('button', { name: 'Dismiss message' })
+    expect(toast.contains(dismissBtn)).toBe(true)
+    fireEvent.click(dismissBtn)
     expect(screen.queryByTestId('nonogram-toast')).not.toBeInTheDocument()
     expect(screen.getByTestId('nonogram-mobile-progress')).toBeInTheDocument()
   })
@@ -400,5 +402,85 @@ describe('GameNonogram', () => {
     expect(col3Clue).toHaveAttribute('data-active-line', 'true')
     expect(row0Clue).toHaveAttribute('data-active-line', 'false')
     expect(screen.getByTestId('nonogram-mobile-progress')).toHaveTextContent('1/')
+  })
+
+  it('clears active row/col highlight on touch pointercancel (both edge pan-y scroll and mid-board cancel)', () => {
+    const { size } = mount()
+    const board = screen.getByTestId('nonogram-board')
+
+    // Edge row (row 0, touch-action: pan-y) pointerdown should not activate highlight before tap confirms, and pointercancel leaves zero active lines
+    fireEvent.pointerDown(cellAt(0, 2, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    expect(document.querySelector('[data-active-line="true"]')).toBeNull()
+    fireEvent.pointerCancel(board, { pointerType: 'touch' })
+    expect(document.querySelector('[data-active-line="true"]')).toBeNull()
+
+    // Mid-board touch pointerdown activates row/col highlight, and pointercancel clears it completely
+    fireEvent.pointerDown(cellAt(2, 1, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    expect(document.querySelector('[data-row-clue="2"]')).toHaveAttribute('data-active-line', 'true')
+    expect(document.querySelector('[data-col-clue="1"]')).toHaveAttribute('data-active-line', 'true')
+    fireEvent.pointerCancel(board, { pointerType: 'touch' })
+    expect(document.querySelector('[data-active-line="true"]')).toBeNull()
+  })
+
+  it('hands crosshair cleanly from pointer hover to keyboard arrow navigation, Tab focus, and Escape clear', () => {
+    const { size } = mount()
+    const board = screen.getByTestId('nonogram-board')
+
+    // Touch tap cell (2, 2) leaves touch hover on row 2 / col 2
+    fireEvent.pointerDown(cellAt(2, 2, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    fireEvent.pointerUp(board, { pointerType: 'touch' })
+    expect(document.querySelector('[data-row-clue="2"]')).toHaveAttribute('data-active-line', 'true')
+    expect(document.querySelector('[data-col-clue="2"]')).toHaveAttribute('data-active-line', 'true')
+
+    // ArrowRight immediately clears stale hover and shifts crosshair to (2, 3)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(document.querySelector('[data-row-clue="2"]')).toHaveAttribute('data-active-line', 'true')
+    expect(document.querySelector('[data-col-clue="2"]')).toHaveAttribute('data-active-line', 'false')
+    expect(document.querySelector('[data-col-clue="3"]')).toHaveAttribute('data-active-line', 'true')
+
+    // ArrowDown shifts crosshair to (3, 3)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(document.querySelector('[data-row-clue="2"]')).toHaveAttribute('data-active-line', 'false')
+    expect(document.querySelector('[data-row-clue="3"]')).toHaveAttribute('data-active-line', 'true')
+    expect(document.querySelector('[data-col-clue="3"]')).toHaveAttribute('data-active-line', 'true')
+
+    // Touch tap (1, 1) again, wait past compat window, then Tab-focus (0, 0) -> hover cleared, keyboard focus wins
+    fireEvent.pointerDown(cellAt(1, 1, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    fireEvent.pointerUp(board, { pointerType: 'touch' })
+    expect(document.querySelector('[data-row-clue="1"]')).toHaveAttribute('data-active-line', 'true')
+    act(() => {
+      vi.advanceTimersByTime(POINTER_COMPAT_CLICK_MS + 10)
+    })
+    fireEvent.focus(cellAt(0, 0, size))
+    expect(document.querySelector('[data-row-clue="1"]')).toHaveAttribute('data-active-line', 'false')
+    expect(document.querySelector('[data-row-clue="0"]')).toHaveAttribute('data-active-line', 'true')
+    expect(document.querySelector('[data-col-clue="0"]')).toHaveAttribute('data-active-line', 'true')
+
+    // Touch tap (2, 1) then Escape -> clears hover & keyboard crosshair completely
+    fireEvent.pointerDown(cellAt(2, 1, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    fireEvent.pointerUp(board, { pointerType: 'touch' })
+    expect(document.querySelector('[data-row-clue="2"]')).toHaveAttribute('data-active-line', 'true')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(document.querySelector('[data-active-line="true"]')).toBeNull()
   })
 })

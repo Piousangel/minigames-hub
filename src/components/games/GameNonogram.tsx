@@ -862,6 +862,8 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     setViewingPicture(false)
     setHover(null)
     setDragCount(0)
+    clearHintTimer()
+    clearToastTimer()
     setHintCell(null)
     setToast(null)
   }
@@ -1006,7 +1008,6 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return
       e.preventDefault()
       lastCellPointerAtRef.current = Date.now()
-      setHover({ r, c })
       setActiveCell({ r, c })
       setKeyboardFocusActive(false)
 
@@ -1033,6 +1034,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
         pendingRef.current = { r, c, value }
         return
       }
+      setHover({ r, c })
       paintCell(r, c, value)
     },
     [actionValue, paintCell],
@@ -1063,7 +1065,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     [paintCell],
   )
 
-  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 보류 중이던 칠하기를 버린다.
+  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 보류 중이던 칠하기와 활성 하이라이트를 버린다.
   const cancelDrag = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     lastCellPointerAtRef.current = Date.now()
     pendingRef.current = null
@@ -1072,6 +1074,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     strokeChangedRef.current = false
     strokeStartCellRef.current = null
     setDragCount(0)
+    setHover(null)
     try {
       boardRef.current?.releasePointerCapture(e.pointerId)
     } catch {
@@ -1084,7 +1087,10 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
       lastCellPointerAtRef.current = Date.now()
       const pending = pendingRef.current
       pendingRef.current = null
-      if (pending && draggingRef.current) paintCell(pending.r, pending.c, pending.value)
+      if (pending && draggingRef.current) {
+        setHover({ r: pending.r, c: pending.c })
+        paintCell(pending.r, pending.c, pending.value)
+      }
       draggingRef.current = false
       strokeStartGridRef.current = null
       strokeChangedRef.current = false
@@ -1122,6 +1128,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
       if (!s || solvedRef.current || pausedRef.current || pendingConfirmRef.current) return
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
+        setHover(null)
         setActiveCell({ r, c })
         setKeyboardFocusActive(true)
         paintCell(r, c, actionValue(s.grid[r][c], modeRef.current))
@@ -1136,6 +1143,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     const cur = activeCellRef.current
     const nr = Math.max(0, Math.min(s.size - 1, cur.r + dr))
     const nc = Math.max(0, Math.min(s.size - 1, cur.c + dc))
+    setHover(null)
     setActiveCell({ r: nr, c: nc })
     setKeyboardFocusActive(true)
     const nextEl = rootRef.current?.querySelector<HTMLElement>(
@@ -1162,6 +1170,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
         } else {
           setHintCell(null)
           dismissToast()
+          setHover(null)
           setKeyboardFocusActive(false)
         }
         return
@@ -1594,15 +1603,22 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                 role="status"
                 aria-live="polite"
                 data-testid="nonogram-toast"
-                onClick={dismissToast}
-                title="Dismiss message"
-                className="flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-[1.5px] px-2.5 text-xs font-extrabold shadow-xs"
+                className="flex h-full w-full items-center justify-between gap-2 rounded-lg border-[1.5px] pl-2.5 pr-1 text-xs font-extrabold shadow-xs"
                 style={toastStyle}
               >
                 <span className="truncate">{toast.message}</span>
-                <span aria-hidden="true" className="shrink-0 text-sm leading-none">
-                  ×
-                </span>
+                <button
+                  type="button"
+                  data-testid="nonogram-toast-dismiss"
+                  onClick={(e) => {
+                    blurOnPointer(e)
+                    dismissToast()
+                  }}
+                  aria-label="Dismiss message"
+                  className="btn-press nono-focus inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sm leading-none"
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
               </div>
             ) : (
               <>
@@ -2007,6 +2023,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                             if (!solvedRef.current && !pausedRef.current) {
                               setActiveCell({ r, c })
                               if (Date.now() - lastCellPointerAtRef.current >= POINTER_COMPAT_CLICK_MS) {
+                                setHover(null)
                                 setKeyboardFocusActive(true)
                               }
                             }
