@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   BLOCK_SIZE,
   REACTION_COLORS,
+  SPEED_TIER_CUTOFFS,
+  bestImprovementText,
   blockProgress,
   contrast,
   formatStatMs,
+  nextTierHint,
   padAriaLabel,
   phaseBadge,
   recentAttemptSlots,
@@ -27,7 +30,9 @@ describe('Reaction Time 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(REACTION_COLORS.inkSoft, REACTION_COLORS.slotBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(REACTION_COLORS.inkDeep, REACTION_COLORS.confirmBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(REACTION_COLORS.inkDeep, REACTION_COLORS.secondaryBtnBg)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(REACTION_COLORS.inkDeep, REACTION_COLORS.disabledBg)).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrast(REACTION_COLORS.newGameDisabledInk, REACTION_COLORS.newGameDisabledBg),
+    ).toBeGreaterThanOrEqual(4.5)
     expect(contrast(REACTION_COLORS.slotBestInk, REACTION_COLORS.slotBestBg)).toBeGreaterThanOrEqual(4.5)
 
     // 5개 패드 상태 주/보조 텍스트 전부 ≥4.5:1 (waiting/early 서브텍스트 포함)
@@ -61,14 +66,27 @@ describe('Reaction Time 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(REACTION_COLORS.ink, REACTION_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(REACTION_COLORS.inkDeep, REACTION_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(REACTION_COLORS.inkDeep, REACTION_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(REACTION_COLORS.inkSoft, REACTION_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(REACTION_COLORS.inkSoft, REACTION_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('모든 핵심 비텍스트 UI(카드·헤더·패드 경계·이중 링·포커스 링·진행 핍·색각 휘도 도약)가 ≥3.0:1을 충족한다', () => {
-    // 카드 외곽 테두리·헤더 테두리·포커스 링 vs 크림 종이/카드
+    // 카드 외곽 테두리·헤더 테두리·비활성 점선 테두리·포커스 링 vs 크림 종이/카드
     expect(contrast(REACTION_COLORS.boardRim, REACTION_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(REACTION_COLORS.boardRim, REACTION_COLORS.paperTop)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(REACTION_COLORS.headerPillBorder, REACTION_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(REACTION_COLORS.headerPillBorder, REACTION_COLORS.paperTop)).toBeGreaterThanOrEqual(3.0)
+    expect(
+      contrast(REACTION_COLORS.newGameDisabledBorder, REACTION_COLORS.newGameDisabledBg),
+    ).toBeGreaterThanOrEqual(3.0)
+    expect(
+      contrast(REACTION_COLORS.newGameDisabledBorder, REACTION_COLORS.paperBg),
+    ).toBeGreaterThanOrEqual(3.0)
+    expect(
+      contrast(REACTION_COLORS.newGameDisabledBorder, REACTION_COLORS.paperTop),
+    ).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(REACTION_COLORS.stripBorder, REACTION_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(REACTION_COLORS.stripBorder, REACTION_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(REACTION_COLORS.focusRing, REACTION_COLORS.cardBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(REACTION_COLORS.focusRing, REACTION_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
 
@@ -99,21 +117,33 @@ describe('Reaction Time 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
 })
 
 describe('Reaction Time 순수 헬퍼 (포맷·티어·델타·5회 블록·모바일 힌트)', () => {
-  it('formatStatMs가 미시도 null을 em-dash로, 숫자를 ms 단위로 포맷한다', () => {
+  it('formatStatMs가 미시도 null을 em-dash로, 숫자를 공백 포함 ms 단위로 포맷한다', () => {
     expect(formatStatMs(null)).toBe('—')
     expect(formatStatMs(Number.NaN)).toBe('—')
-    expect(formatStatMs(0)).toBe('0ms')
-    expect(formatStatMs(182)).toBe('182ms')
-    expect(formatStatMs(245.6)).toBe('246ms')
+    expect(formatStatMs(0)).toBe('0 ms')
+    expect(formatStatMs(182)).toBe('182 ms')
+    expect(formatStatMs(245.6)).toBe('246 ms')
   })
 
-  it('speedTier가 150/200/250ms 기준으로 정확한 등급을 반환한다', () => {
+  it('speedTier·nextTierHint·bestImprovementText가 단일 컷오프 기준으로 정확히 계산한다', () => {
+    expect(SPEED_TIER_CUTOFFS).toEqual({ lightning: 150, fast: 200, steady: 250 })
     expect(speedTier(140).id).toBe('lightning')
     expect(speedTier(150).id).toBe('fast')
     expect(speedTier(199).id).toBe('fast')
     expect(speedTier(200).id).toBe('steady')
     expect(speedTier(250).id).toBe('steady')
     expect(speedTier(251).id).toBe('warmup')
+
+    expect(nextTierHint(140)).toBe('Top tier reached')
+    expect(nextTierHint(150)).toBe('Next: LIGHTNING < 150 ms')
+    expect(nextTierHint(199)).toBe('Next: LIGHTNING < 150 ms')
+    expect(nextTierHint(200)).toBe('Next: FAST < 200 ms')
+    expect(nextTierHint(250)).toBe('Next: FAST < 200 ms')
+    expect(nextTierHint(280)).toBe('Next: STEADY ≤ 250 ms')
+
+    expect(bestImprovementText(180, null)).toBe('First record')
+    expect(bestImprovementText(180, 0)).toBe('First record')
+    expect(bestImprovementText(180, 196)).toBe('-16 ms vs prev best')
   })
 
   it('resultDeltaText가 신기록·직전 대비 향상/저하·최고 대비 차이를 요약한다', () => {
@@ -152,24 +182,31 @@ describe('Reaction Time 순수 헬퍼 (포맷·티어·델타·5회 블록·모�
     expect(six[2].isFastest).toBe(true)
   })
 
-  it('statusHintCopy가 모바일 문구에서 Click·Space를 숨기고 전 상태와 동기화된다', () => {
+  it('statusHintCopy가 모바일(Tap)·데스크톱(Click) 카피를 정확히 분리하고 phaseBadge result는 RESULT로 고정된다', () => {
     for (const phase of ['idle', 'waiting', 'ready', 'early', 'result'] as const) {
       const h = statusHintCopy(phase, false, false)
       expect(h.touch).not.toMatch(/click|space|enter/i)
       expect(h.touch.length).toBeLessThanOrEqual(34)
+      expect(h.desktop).not.toMatch(/\btap\b/i)
+      expect(h.desktop).toMatch(/click/i)
     }
     const nb = statusHintCopy('result', true, false)
     expect(nb.touch).toMatch(/New best/i)
     expect(nb.touch).not.toMatch(/click|space/i)
+    expect(nb.desktop).not.toMatch(/\btap\b/i)
+    expect(nb.desktop).toMatch(/Click Play again/i)
 
     const paused = statusHintCopy('idle', false, true)
     expect(paused.touch).toMatch(/paused/i)
     expect(paused.touch).not.toMatch(/click|space/i)
+    expect(paused.desktop).not.toMatch(/\btap\b/i)
+    expect(paused.desktop).toMatch(/click to start/i)
 
-    expect(phaseBadge('waiting', null).label).toBe('WAIT')
-    expect(phaseBadge('ready', null).label).toBe('GO!')
-    expect(phaseBadge('early', null).label).toBe('TOO SOON')
-    expect(phaseBadge('result', 142).label).toBe('LIGHTNING')
+    expect(phaseBadge('waiting').label).toBe('WAIT')
+    expect(phaseBadge('ready').label).toBe('GO!')
+    expect(phaseBadge('early').label).toBe('TOO SOON')
+    expect(phaseBadge('result').label).toBe('RESULT')
+    expect(phaseBadge('idle').label).toBe('READY')
     expect(padAriaLabel('ready')).toBe('Green — tap now')
   })
 })
