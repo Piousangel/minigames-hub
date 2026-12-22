@@ -1,0 +1,1632 @@
+{
+  "game": "gomoku",
+  "route": "/gomoku",
+  "commitSha": "27e9d412f3574c11bae715809ecdec27a29b3832",
+  "shortSha": "27e9d412",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T17:41:42.029Z",
+  "metricsBaseline": {
+    "unscoredRank14d": {
+      "2026-12-20": {
+        "rank": 6,
+        "people": 2,
+        "events": 2
+      },
+      "2026-12-21": {
+        "rank": 6,
+        "people": 2,
+        "events": 2
+      },
+      "2026-12-22": {
+        "rank": 5,
+        "people": 2,
+        "events": 2
+      },
+      "2026-12-23": {
+        "rank": 5,
+        "people": 2,
+        "events": 2,
+        "totalTargets": 90,
+        "classicRankAfterFreecell": 1
+      }
+    },
+    "verdict": "sample_insufficient_n_lt_30",
+    "storageContract": {
+      "bestKey": "best:gomoku",
+      "leaderboardLabel": "Wins",
+      "recordsVsCpuOnly": true,
+      "twoPlayerExcludedFromStatsAndBest": true
+    }
+  },
+  "automatedGates": {
+    "vitest": {
+      "files": 5,
+      "tests": 73,
+      "passed": 73,
+      "failed": 0
+    },
+    "pnpmBuild": {
+      "status": "PASS",
+      "staticPages": 325
+    },
+    "checkRoutes": {
+      "status": "PASS",
+      "games": 118,
+      "hubRoutes": 54
+    },
+    "checkConsistencyStrict": {
+      "status": "PASS",
+      "games": 118,
+      "contradictions": 0,
+      "unlinked": 0
+    }
+  },
+  "blindBaseline": {
+    "reviewers": [
+      {
+        "id": "gm-blind-1-1223",
+        "overall": 3.6,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum24": 8
+      },
+      {
+        "id": "gm-blind-2-1223",
+        "overall": 4.2,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum24": 9
+      },
+      {
+        "id": "gm-blind-3-1223",
+        "overall": 3.8,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum24": 9
+      }
+    ],
+    "summary": {
+      "meanOverall": 3.87,
+      "medianOverall": 3.8,
+      "spreadOverall": 0.6,
+      "axesMedian8": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "axesMedianSum24": 9,
+      "individualSums24": [
+        8,
+        9,
+        9
+      ],
+      "unanimousVerdict": "출시 불가 (3/3)"
+    }
+  },
+  "viewports": {
+    "360x740": {
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "overflowX": false,
+      "cls": 0,
+      "gardenBoardAttr": "paper",
+      "headerRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 150
+      },
+      "headerRowCount": 5,
+      "newGameBtn": {
+        "w": 61.6,
+        "h": 52,
+        "renderedLines": 2,
+        "note": "button element getClientRects()=1; inner text wraps onto 2 visual lines ('New' / 'Game') at 61.6x52px"
+      },
+      "boardRect": {
+        "x": 8,
+        "y": 387.5,
+        "w": 344,
+        "h": 344,
+        "bottom": 731.5
+      },
+      "boardFitsAboveFold": true,
+      "undoBottom": 775.5,
+      "undoFitsAboveFold": false,
+      "hintBottom": 807.5,
+      "hintFitsAboveFold": false,
+      "gridPitchPx": 22.19,
+      "gridCellSize": {
+        "w": 22.2,
+        "h": 22.2
+      },
+      "smallControlsCount": 8,
+      "smallControls": [
+        {
+          "text": "vs CPU",
+          "w": 61.8,
+          "h": 28
+        },
+        {
+          "text": "2 Player",
+          "w": 66.5,
+          "h": 28
+        },
+        {
+          "text": "Black",
+          "w": 66.1,
+          "h": 28
+        },
+        {
+          "text": "White",
+          "w": 70.2,
+          "h": 28
+        },
+        {
+          "text": "easy",
+          "w": 45.9,
+          "h": 28
+        },
+        {
+          "text": "medium",
+          "w": 67.4,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 47.2,
+          "h": 28
+        },
+        {
+          "text": "Undo",
+          "w": 58.2,
+          "h": 32
+        }
+      ],
+      "statsHeight": 150,
+      "firstReadyMs": 773,
+      "hudJumpOnModeToggle": {
+        "cpuHeaderH": 150,
+        "twoPlayerHeaderH": 74,
+        "deltaHeaderH": -76,
+        "cpuBoardY": 387.5,
+        "twoPlayerBoardY": 311.5,
+        "deltaBoardY": -76
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflowX": false,
+      "cls": 0,
+      "gardenBoardAttr": "paper",
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 150
+      },
+      "headerRowCount": 5,
+      "newGameBtn": {
+        "w": 61.6,
+        "h": 52,
+        "renderedLines": 2,
+        "note": "button element getClientRects()=1; inner text wraps onto 2 visual lines ('New' / 'Game') at 61.6x52px"
+      },
+      "boardRect": {
+        "x": 8,
+        "y": 367.5,
+        "w": 374,
+        "h": 374,
+        "bottom": 741.5
+      },
+      "boardFitsAboveFold": true,
+      "undoBottom": 785.5,
+      "undoFitsAboveFold": true,
+      "hintBottom": 817.5,
+      "hintFitsAboveFold": true,
+      "gridPitchPx": 24.13,
+      "gridCellSize": {
+        "w": 24.1,
+        "h": 24.1
+      },
+      "smallControlsCount": 8,
+      "smallControls": [
+        {
+          "text": "vs CPU",
+          "w": 61.8,
+          "h": 28
+        },
+        {
+          "text": "2 Player",
+          "w": 66.5,
+          "h": 28
+        },
+        {
+          "text": "Black",
+          "w": 66.1,
+          "h": 28
+        },
+        {
+          "text": "White",
+          "w": 70.2,
+          "h": 28
+        },
+        {
+          "text": "easy",
+          "w": 45.9,
+          "h": 28
+        },
+        {
+          "text": "medium",
+          "w": 67.4,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 47.2,
+          "h": 28
+        },
+        {
+          "text": "Undo",
+          "w": 58.2,
+          "h": 32
+        }
+      ],
+      "statsHeight": 150,
+      "firstReadyMs": 776,
+      "hudJumpOnModeToggle": {
+        "cpuHeaderH": 150,
+        "twoPlayerHeaderH": 74,
+        "deltaHeaderH": -76,
+        "cpuBoardY": 367.5,
+        "twoPlayerBoardY": 291.5,
+        "deltaBoardY": -76
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflowX": false,
+      "cls": 0,
+      "gardenBoardAttr": "paper",
+      "headerRect": {
+        "x": 128,
+        "y": 209.4,
+        "w": 512,
+        "h": 112
+      },
+      "headerRowCount": 4,
+      "newGameBtn": {
+        "w": 61.6,
+        "h": 52,
+        "renderedLines": 2,
+        "note": "button element getClientRects()=1; inner text wraps onto 2 visual lines ('New' / 'Game') at 61.6x52px"
+      },
+      "boardRect": {
+        "x": 128,
+        "y": 333.4,
+        "w": 512,
+        "h": 512,
+        "bottom": 845.4
+      },
+      "boardFitsAboveFold": true,
+      "undoBottom": 889.4,
+      "undoFitsAboveFold": true,
+      "hintBottom": 921.4,
+      "hintFitsAboveFold": true,
+      "gridPitchPx": 33.03,
+      "gridCellSize": {
+        "w": 33,
+        "h": 33
+      },
+      "smallControlsCount": 8,
+      "smallControls": [
+        {
+          "text": "vs CPU",
+          "w": 61.8,
+          "h": 28
+        },
+        {
+          "text": "2 Player",
+          "w": 66.5,
+          "h": 28
+        },
+        {
+          "text": "Black",
+          "w": 66.1,
+          "h": 28
+        },
+        {
+          "text": "White",
+          "w": 70.2,
+          "h": 28
+        },
+        {
+          "text": "easy",
+          "w": 45.9,
+          "h": 28
+        },
+        {
+          "text": "medium",
+          "w": 67.4,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 47.2,
+          "h": 28
+        },
+        {
+          "text": "Undo",
+          "w": 58.2,
+          "h": 32
+        }
+      ],
+      "statsHeight": 112,
+      "firstReadyMs": 768,
+      "hudJumpOnModeToggle": {
+        "cpuHeaderH": 112,
+        "twoPlayerHeaderH": 44,
+        "deltaHeaderH": -68,
+        "cpuBoardY": 333.4,
+        "twoPlayerBoardY": 265.4,
+        "deltaBoardY": -68
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflowX": false,
+      "cls": 0,
+      "gardenBoardAttr": "paper",
+      "headerRect": {
+        "x": 464,
+        "y": 217.4,
+        "w": 512,
+        "h": 112
+      },
+      "headerRowCount": 4,
+      "newGameBtn": {
+        "w": 61.6,
+        "h": 52,
+        "renderedLines": 2,
+        "note": "button element getClientRects()=1; inner text wraps onto 2 visual lines ('New' / 'Game') at 61.6x52px"
+      },
+      "boardRect": {
+        "x": 464,
+        "y": 341.4,
+        "w": 512,
+        "h": 512,
+        "bottom": 853.4
+      },
+      "boardFitsAboveFold": true,
+      "undoBottom": 897.4,
+      "undoFitsAboveFold": true,
+      "hintBottom": 929.4,
+      "hintFitsAboveFold": false,
+      "gridPitchPx": 33.03,
+      "gridCellSize": {
+        "w": 33,
+        "h": 33
+      },
+      "smallControlsCount": 8,
+      "smallControls": [
+        {
+          "text": "vs CPU",
+          "w": 61.8,
+          "h": 28
+        },
+        {
+          "text": "2 Player",
+          "w": 66.5,
+          "h": 28
+        },
+        {
+          "text": "Black",
+          "w": 66.1,
+          "h": 28
+        },
+        {
+          "text": "White",
+          "w": 70.2,
+          "h": 28
+        },
+        {
+          "text": "easy",
+          "w": 45.9,
+          "h": 28
+        },
+        {
+          "text": "medium",
+          "w": 67.4,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 47.2,
+          "h": 28
+        },
+        {
+          "text": "Undo",
+          "w": 58.2,
+          "h": 32
+        }
+      ],
+      "statsHeight": 112,
+      "firstReadyMs": 769,
+      "hudJumpOnModeToggle": {
+        "cpuHeaderH": 112,
+        "twoPlayerHeaderH": 44,
+        "deltaHeaderH": -68,
+        "cpuBoardY": 341.4,
+        "twoPlayerBoardY": 273.4,
+        "deltaBoardY": -68
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-1-390-mobile-cpu-win",
+      "viewport": "390x844",
+      "mode": "vs CPU (Easy)",
+      "readyMs": 779,
+      "outcome": "win",
+      "stones": 91,
+      "winsAfterWin": "1",
+      "winsAfterReload": "1",
+      "localStorageBest": "1",
+      "statsEntry": null,
+      "overlayOverlapsWinLine": false,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-2-360-mobile-cpu-loss",
+      "viewport": "360x740",
+      "mode": "vs CPU (Hard)",
+      "readyMs": 776,
+      "outcome": "loss",
+      "stones": 10,
+      "localStorageBest": null,
+      "statsEntry": null,
+      "overlayOverlapsWinLine": false,
+      "panelOverflowsViewport": false,
+      "panelOverflowsBoard": false,
+      "overlayPanel": {
+        "top": 531.5,
+        "bottom": 731.5,
+        "h": 200
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-3-1440-desktop-cpu-win",
+      "viewport": "1440x900",
+      "mode": "vs CPU (Easy) + Undo",
+      "readyMs": 768,
+      "outcome": "win",
+      "stones": 85,
+      "undoBeforeAfter": [
+        6,
+        4
+      ],
+      "localStorageBest": "1",
+      "statsEntry": null,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "probes": {
+    "rafIdleSpin": {
+      "windowMs": 1500,
+      "initialReady": 0,
+      "midGameIdle": 0,
+      "gameOverAfter2500ms": 0
+    },
+    "ux8ResetConfirm": {
+      "stonesBeforeNewGame": 2,
+      "stonesAfterSingleNewGameClick": 0,
+      "confirmDialogCount": 0,
+      "resetImmediatelyWithoutConfirm": true,
+      "modeToggleWipesWithoutConfirm": true,
+      "difficultySwitchMidGameKeepsBoard": true
+    },
+    "touchDragAimTrap": {
+      "downCell": "row6_col6 (idx=80)",
+      "upCell": "row6_col9 (idx=83)",
+      "aimPointAtDown": "80",
+      "aimPointAfterDragMove": "80",
+      "aimIgnoredPointerMove": true,
+      "placedAtDownCellInsteadOfUp": true
+    },
+    "blurAndVisibilityPause": {
+      "cpuPlayedWhileTabHidden": true,
+      "hasVisibilityListenerPauseUi": false
+    },
+    "keyboardAndFocus": {
+      "tabbableCellsInBoard": 225,
+      "hasRovingTabIndex": false,
+      "toggleButtonsWithFocusVisibleRing": 0,
+      "toggleButtonsTotal": 7,
+      "arrowRightMovedFocus": false,
+      "ctrlNTriggeredRestart": true,
+      "ctrlUTriggeredUndo": true,
+      "boardInertWhenOverlayOpen": false
+    },
+    "overlayShield400ms": {
+      "resultDelayMs": 1000,
+      "configuredArmGuardMs": 250,
+      "clickAtMs1": 358,
+      "blockedAtMs1": false,
+      "clickAtMs2": 358,
+      "passedThroughBefore400ms": true,
+      "nKeyWipesDuringRevealDelay": true
+    },
+    "reducedMotion": {
+      "stuckAnimFloatCount": 1,
+      "stuckAnimFloatTexts": [
+        "+1"
+      ],
+      "confettiCanvasMountedCount": 1,
+      "sparkleCount": 0,
+      "petalCount": 0,
+      "winLineDashOffset": "0"
+    },
+    "storageAndSeedDeterminism": {
+      "restartReusesSameSeed": true,
+      "consecutiveGame1stCpuReplyIndices": [
+        127,
+        127,
+        127
+      ],
+      "afterCpuLoss": {
+        "best": null,
+        "stats": {
+          "plays": 1,
+          "wins": 0
+        }
+      },
+      "afterTwoPWin": {
+        "best": null,
+        "stats": {
+          "plays": 1,
+          "wins": 0
+        },
+        "winLineCount": 1
+      },
+      "twoPlayerIsolatedFromStatsAndBest": true
+    }
+  },
+  "wcagCvdAudit": {
+    "totalChecked": 47,
+    "activeChecked": 46,
+    "failNormal": 17,
+    "failAnyCvd": 19,
+    "pairs": [
+      {
+        "name": "HUD Stat label on bg-surface/80 (top)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameShell.tsx:61-69",
+        "fg": "#7a5636",
+        "bg": "#fff0d9",
+        "threshold": 4.5,
+        "normal": 5.83,
+        "protan": 6.17,
+        "deutan": 5.6,
+        "tritan": 5.79,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "HUD Stat value (Wins/Moves) on bg-surface/80 (top)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameShell.tsx:72-78",
+        "fg": "#b3431f",
+        "bg": "#fff0d9",
+        "threshold": 4.5,
+        "normal": 5.01,
+        "protan": 6.26,
+        "deutan": 4.42,
+        "tritan": 4.97,
+        "passNormal": true,
+        "passAllCvd": false
+      },
+      {
+        "name": "HUD Stat value on bg-surface/80 (paper)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameShell.tsx:72-78",
+        "fg": "#b3431f",
+        "bg": "#fff4e0",
+        "threshold": 4.5,
+        "normal": 5.15,
+        "protan": 6.44,
+        "deutan": 4.54,
+        "tritan": 5.12,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Active toggle & CTA text (#fff3dc on #b3431f)",
+        "kind": "text",
+        "loc": "src/components/games/GameGomoku.tsx:356-358,src/app/globals.css:1535",
+        "fg": "#fff3dc",
+        "bg": "#b3431f",
+        "threshold": 4.5,
+        "normal": 5.11,
+        "protan": 6.38,
+        "deutan": 4.5,
+        "tritan": 5.08,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Inactive toggle text (#7a5636 on #fff3dc)",
+        "kind": "text",
+        "loc": "src/components/games/GameGomoku.tsx:356-358",
+        "fg": "#7a5636",
+        "bg": "#fff3dc",
+        "threshold": 4.5,
+        "normal": 5.95,
+        "protan": 6.28,
+        "deutan": 5.7,
+        "tritan": 5.91,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Hint text (#7a5636 on #fffaf0)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameShell.tsx:211",
+        "fg": "#7a5636",
+        "bg": "#fffaf0",
+        "threshold": 4.5,
+        "normal": 6.28,
+        "protan": 6.73,
+        "deutan": 6,
+        "tritan": 6.29,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Thinking badge text (#5b3a1e on #fff3dc)",
+        "kind": "text",
+        "loc": "src/components/games/GameGomoku.tsx:695",
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "threshold": 4.5,
+        "normal": 9.24,
+        "protan": 9.72,
+        "deutan": 8.94,
+        "tritan": 9.17,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay title (#5b3a1e on #fff3dc)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:160-165",
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "threshold": 4.5,
+        "normal": 9.24,
+        "protan": 9.72,
+        "deutan": 8.94,
+        "tritan": 9.17,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay title (#5b3a1e on #f3d9aa)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:160-165",
+        "fg": "#5b3a1e",
+        "bg": "#f3d9aa",
+        "threshold": 4.5,
+        "normal": 7.4,
+        "protan": 7.63,
+        "deutan": 7.28,
+        "tritan": 7.43,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay goal hint (#a0561b on #fff3dc)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:169",
+        "fg": "#a0561b",
+        "bg": "#fff3dc",
+        "threshold": 4.5,
+        "normal": 4.97,
+        "protan": 5.71,
+        "deutan": 4.58,
+        "tritan": 4.92,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay goal hint (#a0561b on #f3d9aa)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:169",
+        "fg": "#a0561b",
+        "bg": "#f3d9aa",
+        "threshold": 4.5,
+        "normal": 3.99,
+        "protan": 4.48,
+        "deutan": 3.73,
+        "tritan": 3.99,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Overlay run nudge (#7a5230 on #f3d9aa)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:177-178",
+        "fg": "#7a5230",
+        "bg": "#f3d9aa",
+        "threshold": 4.5,
+        "normal": 4.98,
+        "protan": 5.23,
+        "deutan": 4.85,
+        "tritan": 4.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay Next button (#5b3a1e on #fff8e8)",
+        "kind": "text",
+        "loc": "src/components/game-shell/GameOverlay.tsx:189-191",
+        "fg": "#5b3a1e",
+        "bg": "#fff8e8",
+        "threshold": 4.5,
+        "normal": 9.59,
+        "protan": 10.16,
+        "deutan": 9.26,
+        "tritan": 9.56,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "LeaderboardStrip link (#7a5636 on #fffaf0)",
+        "kind": "text",
+        "loc": "src/components/games/ResultStrip.tsx:108",
+        "fg": "#7a5636",
+        "bg": "#fffaf0",
+        "threshold": 4.5,
+        "normal": 6.28,
+        "protan": 6.73,
+        "deutan": 6,
+        "tritan": 6.29,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Disabled Undo button text (opacity-50, informational)",
+        "kind": "text-disabled",
+        "loc": "src/components/games/GameGomoku.tsx:751,src/components/game-shell/GameButton.tsx:28",
+        "fg": "#ecc8b2",
+        "bg": "#d99e88",
+        "threshold": 4.5,
+        "normal": 1.46,
+        "protan": 1.54,
+        "deutan": 1.43,
+        "tritan": 1.47,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "HUD Stat border (ink 22%) vs paper top (#ffe6cc)",
+        "kind": "ui",
+        "loc": "src/components/game-shell/GameShell.tsx:57,src/app/globals.css:1522",
+        "fg": "#dbc0a6",
+        "bg": "#ffe6cc",
+        "threshold": 3,
+        "normal": 1.44,
+        "protan": 1.46,
+        "deutan": 1.44,
+        "tritan": 1.41,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "HUD Stat border (ink 22%) vs stat bg",
+        "kind": "ui",
+        "loc": "src/components/game-shell/GameShell.tsx:57,src/app/globals.css:1522",
+        "fg": "#dbc0a6",
+        "bg": "#fff0d9",
+        "threshold": 3,
+        "normal": 1.55,
+        "protan": 1.58,
+        "deutan": 1.53,
+        "tritan": 1.53,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Mute button border (ink 22%) vs paper top",
+        "kind": "ui",
+        "loc": "src/components/game-shell/GameShell.tsx:102,src/app/globals.css:1522",
+        "fg": "#dbc0a6",
+        "bg": "#ffe6cc",
+        "threshold": 3,
+        "normal": 1.44,
+        "protan": 1.46,
+        "deutan": 1.44,
+        "tritan": 1.41,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Toggle group ring-border (ink 22%) vs paper top",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:350,366,382",
+        "fg": "#dbc0a6",
+        "bg": "#ffe6cc",
+        "threshold": 3,
+        "normal": 1.44,
+        "protan": 1.46,
+        "deutan": 1.44,
+        "tritan": 1.41,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Toggle group bg (#fff3dc) vs paper top (#ffe6cc)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:350",
+        "fg": "#fff3dc",
+        "bg": "#ffe6cc",
+        "threshold": 3,
+        "normal": 1.1,
+        "protan": 1.11,
+        "deutan": 1.08,
+        "tritan": 1.11,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Active toggle (#b3431f) vs inactive bg (#fff3dc)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:356-358",
+        "fg": "#b3431f",
+        "bg": "#fff3dc",
+        "threshold": 3,
+        "normal": 5.11,
+        "protan": 6.38,
+        "deutan": 4.5,
+        "tritan": 5.08,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "White stone swatch (#f7f0e2) on inactive toggle (#fff3dc)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:377",
+        "fg": "#f7f0e2",
+        "bg": "#fff3dc",
+        "threshold": 3,
+        "normal": 1.03,
+        "protan": 1.03,
+        "deutan": 1.03,
+        "tritan": 1.02,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "White stone swatch (#f7f0e2) on active toggle (#b3431f)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:377",
+        "fg": "#f7f0e2",
+        "bg": "#b3431f",
+        "threshold": 3,
+        "normal": 4.95,
+        "protan": 6.22,
+        "deutan": 4.35,
+        "tritan": 4.97,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Black stone swatch (#2a2420) on active toggle (#b3431f)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:377",
+        "fg": "#2a2420",
+        "bg": "#b3431f",
+        "threshold": 3,
+        "normal": 2.73,
+        "protan": 2.17,
+        "deutan": 3.09,
+        "tritan": 2.7,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Board frame ink (#5b3a1e) vs paper (#fffaf0)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:405",
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "threshold": 3,
+        "normal": 9.76,
+        "protan": 10.42,
+        "deutan": 9.42,
+        "tritan": 9.76,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Wood frame (#dcae74) vs paper (#fffaf0)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:20",
+        "fg": "#dcae74",
+        "bg": "#fffaf0",
+        "threshold": 3,
+        "normal": 1.95,
+        "protan": 2.08,
+        "deutan": 1.88,
+        "tritan": 1.96,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Furrow grid (#2e1c0c) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:24",
+        "fg": "#2e1c0c",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 4.04,
+        "protan": 3.8,
+        "deutan": 4.18,
+        "tritan": 4.02,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Furrow grid (#2e1c0c) vs SOIL_LO (#9b6d44)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:24",
+        "fg": "#2e1c0c",
+        "bg": "#9b6d44",
+        "threshold": 3,
+        "normal": 3.62,
+        "protan": 3.39,
+        "deutan": 3.75,
+        "tritan": 3.6,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Black stone body (#2a2420) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:28",
+        "fg": "#2a2420",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 3.79,
+        "protan": 3.5,
+        "deutan": 3.97,
+        "tritan": 3.76,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Black stone body (#2a2420) vs SOIL_LO (#9b6d44)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:28",
+        "fg": "#2a2420",
+        "bg": "#9b6d44",
+        "threshold": 3,
+        "normal": 3.4,
+        "protan": 3.12,
+        "deutan": 3.56,
+        "tritan": 3.38,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Black stone highlight (#6a625a) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:28",
+        "fg": "#6a625a",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 1.48,
+        "protan": 1.38,
+        "deutan": 1.55,
+        "tritan": 1.48,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "White stone body (#f7f0e2) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:29",
+        "fg": "#f7f0e2",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 3.56,
+        "protan": 3.85,
+        "deutan": 3.38,
+        "tritan": 3.57,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "White stone body (#f7f0e2) vs SOIL_LO (#9b6d44)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:29",
+        "fg": "#f7f0e2",
+        "bg": "#9b6d44",
+        "threshold": 3,
+        "normal": 3.97,
+        "protan": 4.32,
+        "deutan": 3.77,
+        "tritan": 3.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "White stone rim (#ece1ca) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:29",
+        "fg": "#ece1ca",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 3.11,
+        "protan": 3.35,
+        "deutan": 2.97,
+        "tritan": 3.13,
+        "passNormal": true,
+        "passAllCvd": false
+      },
+      {
+        "name": "Last-move dot (#fff3dc) on Black stone (#2a2420)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:601",
+        "fg": "#fff3dc",
+        "bg": "#2a2420",
+        "threshold": 3,
+        "normal": 13.93,
+        "protan": 13.83,
+        "deutan": 13.9,
+        "tritan": 13.71,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Last-move dot (#5b3a1e) on White stone (#f7f0e2)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:601",
+        "fg": "#5b3a1e",
+        "bg": "#f7f0e2",
+        "threshold": 3,
+        "normal": 8.95,
+        "protan": 9.48,
+        "deutan": 8.64,
+        "tritan": 8.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Hover ghost black (50% alpha) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:525",
+        "fg": "#664c36",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 1.96,
+        "protan": 1.89,
+        "deutan": 2.02,
+        "tritan": 1.95,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Hover ghost white (50% alpha) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:525",
+        "fg": "#cdb296",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 2,
+        "protan": 2.1,
+        "deutan": 1.94,
+        "tritan": 2.01,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Aim crosshair line (#fff3dc 85%) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:644",
+        "fg": "#f1e0c6",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 3.12,
+        "protan": 3.34,
+        "deutan": 3,
+        "tritan": 3.13,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Aim ghost black (70% alpha) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:652-653",
+        "fg": "#4e3c2d",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 2.59,
+        "protan": 2.45,
+        "deutan": 2.68,
+        "tritan": 2.59,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Aim ghost white (70% alpha) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:652-653",
+        "fg": "#decbb5",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 2.56,
+        "protan": 2.73,
+        "deutan": 2.47,
+        "tritan": 2.57,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Win line Mine (#ffd966) vs under-stroke (#2e1c0c)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:154",
+        "fg": "#ffd966",
+        "bg": "#2e1c0c",
+        "threshold": 3,
+        "normal": 11.94,
+        "protan": 11.53,
+        "deutan": 12.11,
+        "tritan": 11.18,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Win line CPU (#ff8a6a) vs under-stroke (#2e1c0c)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:154",
+        "fg": "#ff8a6a",
+        "bg": "#2e1c0c",
+        "threshold": 3,
+        "normal": 7.06,
+        "protan": 6.05,
+        "deutan": 7.65,
+        "tritan": 6.32,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Win line Mine (#ffd966) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:154",
+        "fg": "#ffd966",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 2.95,
+        "protan": 3.03,
+        "deutan": 2.9,
+        "tritan": 2.78,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Win line CPU (#ff8a6a) vs SOIL_HI (#a3754b)",
+        "kind": "ui",
+        "loc": "src/components/games/gomokuArt.tsx:154",
+        "fg": "#ff8a6a",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 1.75,
+        "protan": 1.59,
+        "deutan": 1.83,
+        "tritan": 1.57,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "Cell focus-visible ring (#fff3dc) vs SOIL_HI",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:520",
+        "fg": "#fff3dc",
+        "bg": "#a3754b",
+        "threshold": 3,
+        "normal": 3.67,
+        "protan": 3.95,
+        "deutan": 3.5,
+        "tritan": 3.64,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Cell focus-visible ring (#fff3dc) vs White stone (#f7f0e2)",
+        "kind": "ui",
+        "loc": "src/components/games/GameGomoku.tsx:520",
+        "fg": "#fff3dc",
+        "bg": "#f7f0e2",
+        "threshold": 3,
+        "normal": 1.03,
+        "protan": 1.03,
+        "deutan": 1.03,
+        "tritan": 1.02,
+        "passNormal": false,
+        "passAllCvd": false
+      }
+    ],
+    "cvdSeparability": [
+      {
+        "name": "Black stone vs White stone",
+        "c1": "#2a2420",
+        "c2": "#f7f0e2",
+        "deNormal": 80.38,
+        "deProtan": 80.33,
+        "deDeutan": 80.17,
+        "deTritan": 80.07
+      },
+      {
+        "name": "Win line Mine (#ffd966) vs Win line CPU (#ff8a6a)",
+        "c1": "#ffd966",
+        "c2": "#ff8a6a",
+        "deNormal": 50.68,
+        "deProtan": 39.94,
+        "deDeutan": 24.81,
+        "deTritan": 41.18
+      },
+      {
+        "name": "Active toggle (#b3431f) vs Inactive toggle (#fff3dc)",
+        "c1": "#b3431f",
+        "c2": "#fff3dc",
+        "deNormal": 74.92,
+        "deProtan": 63.14,
+        "deDeutan": 59.91,
+        "deTritan": 80.91
+      },
+      {
+        "name": "Black stone (#2a2420) vs Furrow (#2e1c0c)",
+        "c1": "#2a2420",
+        "c2": "#2e1c0c",
+        "deNormal": 11.04,
+        "deProtan": 9.33,
+        "deDeutan": 10.45,
+        "deTritan": 10.56
+      },
+      {
+        "name": "White stone (#f7f0e2) vs Aim crosshair (#fff3dc)",
+        "c1": "#f7f0e2",
+        "c2": "#fff3dc",
+        "deNormal": 5.1,
+        "deProtan": 4.74,
+        "deDeutan": 4.81,
+        "deTritan": 1.49
+      },
+      {
+        "name": "Black stone (#2a2420) vs SOIL_HI (#a3754b)",
+        "c1": "#2a2420",
+        "c2": "#a3754b",
+        "deNormal": 47.82,
+        "deProtan": 43.91,
+        "deDeutan": 47.92,
+        "deTritan": 45.7
+      },
+      {
+        "name": "White stone (#f7f0e2) vs SOIL_HI (#a3754b)",
+        "c1": "#f7f0e2",
+        "c2": "#a3754b",
+        "deNormal": 49.46,
+        "deProtan": 48.69,
+        "deDeutan": 46.91,
+        "deTritan": 48.87
+      }
+    ]
+  },
+  "engineProbe": {
+    "size": 15,
+    "benchmarks": {
+      "hardBlackVsEasyWhite": {
+        "games": 30,
+        "bWins": 19,
+        "wWins": 8,
+        "draws": 3,
+        "avgMoves": 71.3,
+        "minMoves": 18,
+        "maxMoves": 225
+      },
+      "easyBlackVsHardWhite": {
+        "games": 30,
+        "bWins": 6,
+        "wWins": 14,
+        "draws": 10,
+        "avgMoves": 110.5,
+        "minMoves": 16,
+        "maxMoves": 225
+      },
+      "hardBlackVsMedWhite": {
+        "games": 30,
+        "bWins": 10,
+        "wWins": 7,
+        "draws": 13,
+        "avgMoves": 142.2,
+        "minMoves": 29,
+        "maxMoves": 225
+      },
+      "medBlackVsHardWhite": {
+        "games": 30,
+        "bWins": 2,
+        "wWins": 14,
+        "draws": 14,
+        "avgMoves": 147.1,
+        "minMoves": 33,
+        "maxMoves": 225
+      },
+      "hardVsHard": {
+        "games": 30,
+        "bWins": 7,
+        "wWins": 9,
+        "draws": 14,
+        "avgMoves": 151.5,
+        "minMoves": 55,
+        "maxMoves": 225
+      },
+      "medVsMed": {
+        "games": 30,
+        "bWins": 4,
+        "wWins": 10,
+        "draws": 16,
+        "avgMoves": 149.8,
+        "minMoves": 33,
+        "maxMoves": 225
+      },
+      "easyVsEasy": {
+        "games": 30,
+        "bWins": 13,
+        "wWins": 14,
+        "draws": 3,
+        "avgMoves": 65.5,
+        "minMoves": 21,
+        "maxMoves": 225
+      }
+    },
+    "tacticalProbes": {
+      "brokenThreeHardMove": [
+        7,
+        7
+      ],
+      "brokenThreeMedMove": [
+        7,
+        7
+      ],
+      "brokenThreeBlockedGap77": true,
+      "gapFourHardMove": [
+        7,
+        7
+      ],
+      "gapFourBlockedGap77": true,
+      "hardResponseToCenterCount": 8
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "resolution": "360x740",
+      "bytes": 91790,
+      "sha256": "d5f35999a984b0682d78a26a808371e83da90dc3713b746207191a70ebb1a719",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 360 cold initial load: multi-row header (Wins/Moves + 3 toggle groups + Mute/New Game), board bottom near/past fold"
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 103134,
+      "sha256": "f486572258583745196e460fbce8fda0ef0fc46d7703d70e8a6744455e1d0f36",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 cold initial load: wrapped header, 28px toggle buttons (<44px), 15x15 soil board with no coordinates"
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 108661,
+      "sha256": "a4ab74a68c8197b02f52be23bd247ad2b1890cd5fdd9804df0d6eee282db3396",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 mid-game vs CPU Easy (Moves 6, 3 Black / 3 White): Undo active, no visible last-move dot or gm-ripple yet"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 103582,
+      "sha256": "b36ed608295b6288cb83060dc1351f883f610485f0227354e5381e1238be8e88",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 2-Player mode toggled: dramatic HUD height collapse & board upward layout jump"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 116970,
+      "sha256": "41fb5a40b47359f1fe84b29599a106745a8739ac5d76fce54c00615d522e3734",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 scrolled down (scrollY=320): sticky header translucent overlap over Easy/Medium/Hard, rightmost White stone shows expanding gm-ripple + center last-move dot, Undo/hint/Play Next"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 93273,
+      "sha256": "0d20b923f50c45ebdceb7b2e9d529973025e9ddc3fc461c36a158e495b504b66",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 vs CPU win (Moves 91, Wins 1): horizontal yellow 5-in-a-row line fully visible below cozy peek GameOverlay (overlayOverlapsWinLine=false), bottom ResultStrip input clipped"
+    },
+    {
+      "file": "07.png",
+      "viewport": "360x740",
+      "resolution": "360x740",
+      "bytes": 73393,
+      "sha256": "46d9011ad3ded1872c6d7abd4214bed2d6dc372fcef8d852e89ffaaba62241fb",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 360 vs CPU Hard loss: coral win line, cozy peek overlay on tight 360x740 viewport"
+    },
+    {
+      "file": "08.png",
+      "viewport": "768x1024",
+      "resolution": "768x1024",
+      "bytes": 153960,
+      "sha256": "ebe8e7974d0b46858c82e0a9e66db852f0961b8b726c2ec9b998f7c05be5dd81",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Tablet 768 cold initial load: max-w-lg column with wrapped multi-row header & board framing"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "bytes": 162236,
+      "sha256": "9b65ea58f9f7733944334e0fa6a173a712268fd7ce03f1d660d242afed2ddb80",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Desktop 1440 cold initial load: wrapped header inside max-w-lg, calc(100svh-22rem) board, no coordinates"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "bytes": 177017,
+      "sha256": "982aedacac4d5e1f2955304d9b1b324f02ad5e57e14b8f6afb64a8b7bc8d7101",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Desktop 1440 mid-game vs CPU Easy with hover ghost preview stone (low-contrast 50% alpha)"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "bytes": 182339,
+      "sha256": "7f332fd39749b0471f15e00d7d4f924d0738fddad94c3232381dd1dc574dff02",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Desktop 1440 vs CPU win (Moves 85, Wins 1): cozy peek overlay directly occludes bottom 2 stones of vertical 5-in-a-row win line"
+    },
+    {
+      "file": "12.png",
+      "viewport": "390x844",
+      "resolution": "390x844",
+      "bytes": 90887,
+      "sha256": "f8b727b550977ebe23f731205c8dacaa0c4821a6a01d33babe7494a198cb6557",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "scene": "Mobile 390 prefers-reduced-motion win (Moves 67, Wins 1): stuck .anim-float +1 overlapping Wins 1 pill (float: true bug), overlay occludes upper diagonal 5-in-a-row win line, bottom ResultStrip clipped"
+    }
+  ]
+}
