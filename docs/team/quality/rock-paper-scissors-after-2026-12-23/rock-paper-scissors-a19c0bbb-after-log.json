@@ -1,0 +1,3842 @@
+{
+  "game": "rock-paper-scissors",
+  "route": "/rock-paper-scissors?ref=qa",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T15:25:40.709Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 980,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "coldCls": 0,
+      "hudHeightPx": 44,
+      "hudRowsIdle": 1,
+      "hudJumpPx": 0,
+      "boardHeightIdlePx": 346,
+      "boardJumpPx": 0,
+      "boardStretchPx": 0,
+      "choiceButtonYJumpPx": 0,
+      "maxFoldClipPx": 0,
+      "maxOverflowX": 0,
+      "overlayPanelOverflowPx": 0,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "top": 225.5,
+          "bottom": 269.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 1,
+        "hudHeightDeltaFromIdlePx": 0,
+        "overflowX": 0
+      },
+      "states": {
+        "idle": {
+          "headerRect": {
+            "x": 16,
+            "y": 225.5,
+            "w": 328,
+            "h": 44,
+            "top": 225.5,
+            "bottom": 269.5,
+            "left": 16,
+            "right": 344
+          },
+          "hudRows": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0,
+          "modeBtns": [
+            {
+              "text": "First to 3",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "First to 5",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Endless",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "aiBtns": [
+            {
+              "text": "Fair",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "Tactician",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Trickster",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "choiceBtns": [
+            {
+              "move": "rock",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "paper",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "scissors",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            }
+          ]
+        },
+        "endlessIdle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "firstTo5Idle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "suspense": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "withStreak": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "matchOver": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "overlayPanelRect": {
+            "x": 26,
+            "y": 428.4,
+            "w": 308,
+            "h": 240.1,
+            "top": 428.4,
+            "bottom": 668.6,
+            "left": 26,
+            "right": 334
+          },
+          "overlayPanelOverflowPx": 0,
+          "boardFoldClipPx": 0
+        }
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 959,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "coldCls": 0,
+      "hudHeightPx": 44,
+      "hudRowsIdle": 1,
+      "hudJumpPx": 0,
+      "boardHeightIdlePx": 346,
+      "boardJumpPx": 0,
+      "boardStretchPx": 0,
+      "choiceButtonYJumpPx": 0,
+      "maxFoldClipPx": 0,
+      "maxOverflowX": 0,
+      "overlayPanelOverflowPx": 0,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "top": 225.5,
+          "bottom": 269.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 1,
+        "hudHeightDeltaFromIdlePx": 0,
+        "overflowX": 0
+      },
+      "states": {
+        "idle": {
+          "headerRect": {
+            "x": 16,
+            "y": 225.5,
+            "w": 328,
+            "h": 44,
+            "top": 225.5,
+            "bottom": 269.5,
+            "left": 16,
+            "right": 344
+          },
+          "hudRows": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0,
+          "modeBtns": [
+            {
+              "text": "First to 3",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "First to 5",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Endless",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "aiBtns": [
+            {
+              "text": "Fair",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "Tactician",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Trickster",
+              "w": 105.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "choiceBtns": [
+            {
+              "move": "rock",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "paper",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "scissors",
+              "w": 91.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            }
+          ]
+        },
+        "endlessIdle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "firstTo5Idle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "suspense": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "withStreak": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "boardFoldClipPx": 0
+        },
+        "matchOver": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 328,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 344
+          },
+          "overlayPanelRect": {
+            "x": 26,
+            "y": 428.4,
+            "w": 308,
+            "h": 240.1,
+            "top": 428.4,
+            "bottom": 668.6,
+            "left": 26,
+            "right": 334
+          },
+          "overlayPanelOverflowPx": 0,
+          "boardFoldClipPx": 0
+        }
+      }
+    },
+    "390x844": {
+      "firstReadyMs": 954,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "coldCls": 0,
+      "hudHeightPx": 44,
+      "hudRowsIdle": 1,
+      "hudJumpPx": 0,
+      "boardHeightIdlePx": 346,
+      "boardJumpPx": 0,
+      "boardStretchPx": 0,
+      "choiceButtonYJumpPx": 0,
+      "maxFoldClipPx": 0,
+      "maxOverflowX": 0,
+      "overlayPanelOverflowPx": 0,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "top": 225.5,
+          "bottom": 269.5,
+          "left": 16,
+          "right": 374
+        },
+        "hudRows": 1,
+        "hudHeightDeltaFromIdlePx": 0,
+        "overflowX": 0
+      },
+      "states": {
+        "idle": {
+          "headerRect": {
+            "x": 16,
+            "y": 225.5,
+            "w": 358,
+            "h": 44,
+            "top": 225.5,
+            "bottom": 269.5,
+            "left": 16,
+            "right": 374
+          },
+          "hudRows": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "boardFoldClipPx": 0,
+          "modeBtns": [
+            {
+              "text": "First to 3",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "First to 5",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Endless",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "aiBtns": [
+            {
+              "text": "Fair",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "Tactician",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Trickster",
+              "w": 115.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "choiceBtns": [
+            {
+              "move": "rock",
+              "w": 101.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "paper",
+              "w": 101.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            },
+            {
+              "move": "scissors",
+              "w": 101.3,
+              "h": 82,
+              "top": 620.5,
+              "bottom": 702.5
+            }
+          ]
+        },
+        "endlessIdle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "boardFoldClipPx": 0
+        },
+        "firstTo5Idle": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "boardFoldClipPx": 0
+        },
+        "suspense": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "boardFoldClipPx": 0
+        },
+        "withStreak": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "boardFoldClipPx": 0
+        },
+        "matchOver": {
+          "boardRect": {
+            "x": 16,
+            "y": 375.5,
+            "w": 358,
+            "h": 346,
+            "top": 375.5,
+            "bottom": 721.5,
+            "left": 16,
+            "right": 374
+          },
+          "overlayPanelRect": {
+            "x": 26,
+            "y": 428.4,
+            "w": 338,
+            "h": 240.1,
+            "top": 428.4,
+            "bottom": 668.6,
+            "left": 26,
+            "right": 364
+          },
+          "overlayPanelOverflowPx": 0,
+          "boardFoldClipPx": 0
+        }
+      }
+    },
+    "1440x900": {
+      "firstReadyMs": 959,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "coldCls": 6.9e-05,
+      "hudHeightPx": 44,
+      "hudRowsIdle": 1,
+      "hudJumpPx": 0,
+      "boardHeightIdlePx": 470,
+      "boardJumpPx": 0,
+      "boardStretchPx": 0,
+      "choiceButtonYJumpPx": 0,
+      "maxFoldClipPx": 0,
+      "maxOverflowX": 0,
+      "overlayPanelOverflowPx": 0,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 352,
+          "y": 217.4,
+          "w": 736,
+          "h": 44,
+          "top": 217.4,
+          "bottom": 261.4,
+          "left": 352,
+          "right": 1088
+        },
+        "hudRows": 1,
+        "hudHeightDeltaFromIdlePx": 0,
+        "overflowX": 0
+      },
+      "states": {
+        "idle": {
+          "headerRect": {
+            "x": 352,
+            "y": 217.4,
+            "w": 736,
+            "h": 44,
+            "top": 217.4,
+            "bottom": 261.4,
+            "left": 352,
+            "right": 1088
+          },
+          "hudRows": 1,
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "boardFoldClipPx": 0,
+          "modeBtns": [
+            {
+              "text": "First to 3",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "First to 5",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Endless",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "aiBtns": [
+            {
+              "text": "Fair",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "true"
+            },
+            {
+              "text": "Tactician",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            },
+            {
+              "text": "Trickster",
+              "w": 79.3,
+              "h": 44,
+              "lines": 1,
+              "pressed": "false"
+            }
+          ],
+          "choiceBtns": [
+            {
+              "move": "rock",
+              "w": 124,
+              "h": 116,
+              "top": 593.4,
+              "bottom": 709.4
+            },
+            {
+              "move": "paper",
+              "w": 124,
+              "h": 116,
+              "top": 593.4,
+              "bottom": 709.4
+            },
+            {
+              "move": "scissors",
+              "w": 124,
+              "h": 116,
+              "top": 593.4,
+              "bottom": 709.4
+            }
+          ]
+        },
+        "endlessIdle": {
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "boardFoldClipPx": 0
+        },
+        "firstTo5Idle": {
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "boardFoldClipPx": 0
+        },
+        "suspense": {
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "boardFoldClipPx": 0
+        },
+        "withStreak": {
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "boardFoldClipPx": 0
+        },
+        "matchOver": {
+          "boardRect": {
+            "x": 352,
+            "y": 267.4,
+            "w": 444,
+            "h": 470,
+            "top": 267.4,
+            "bottom": 737.4,
+            "left": 352,
+            "right": 796
+          },
+          "overlayPanelRect": {
+            "x": 402,
+            "y": 377.1,
+            "w": 344,
+            "h": 250.6,
+            "top": 377.1,
+            "bottom": 627.7,
+            "left": 402,
+            "right": 746
+          },
+          "overlayPanelOverflowPx": 0,
+          "boardFoldClipPx": 0
+        }
+      }
+    }
+  },
+  "naturalPlay": {
+    "nat-390-endless-and-match": {
+      "viewport": "390x844",
+      "firstReadyMs": 610,
+      "roundsPlayed": 10,
+      "outcomes": {
+        "win": 3,
+        "lose": 3,
+        "draw": 4
+      },
+      "matchOutcome": "match-win",
+      "matchScoreModalText": "3 — 1 · 7 rounds vs Fair",
+      "dailyProgressText": "Daily Three: 1/3 today · 2 more games to go",
+      "storage": {
+        "best": {
+          "wins": 3,
+          "losses": 3,
+          "draws": 4
+        },
+        "stats": {
+          "plays": 10,
+          "wins": 3
+        },
+        "playedAll": [
+          "rock-paper-scissors"
+        ]
+      },
+      "hitEventCounts": {
+        "win": 3,
+        "lose": 3,
+        "draw": 4,
+        "other": 7
+      },
+      "drawBeaconExactMatch": true,
+      "afterReloadWins": "3",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "nat-1440-match-ft3": {
+      "viewport": "1440x900",
+      "firstReadyMs": 619,
+      "roundsPlayed": 5,
+      "outcomes": {
+        "win": 1,
+        "lose": 3,
+        "draw": 1
+      },
+      "matchOutcome": "match-lose",
+      "matchScoreModalText": "1 — 3 · 5 rounds vs Fair",
+      "dailyProgressText": "Daily Three: 1/3 today · 2 more games to go",
+      "storage": {
+        "best": {
+          "wins": 1,
+          "losses": 3,
+          "draws": 1
+        },
+        "stats": {
+          "plays": 5,
+          "wins": 1
+        },
+        "playedAll": [
+          "rock-paper-scissors"
+        ]
+      },
+      "hitEventCounts": {
+        "win": 1,
+        "lose": 3,
+        "draw": 1,
+        "other": 9
+      },
+      "drawBeaconExactMatch": true,
+      "afterReloadWins": "1",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "nat-360-match-ft3": {
+      "viewport": "360x740",
+      "firstReadyMs": 626,
+      "roundsPlayed": 8,
+      "outcomes": {
+        "win": 2,
+        "lose": 3,
+        "draw": 3
+      },
+      "matchOutcome": "match-lose",
+      "matchScoreModalText": "2 — 3 · 8 rounds vs Fair",
+      "dailyProgressText": "Daily Three: 1/3 today · 2 more games to go",
+      "storage": {
+        "best": {
+          "wins": 2,
+          "losses": 3,
+          "draws": 3
+        },
+        "stats": {
+          "plays": 8,
+          "wins": 2
+        },
+        "playedAll": [
+          "rock-paper-scissors"
+        ]
+      },
+      "hitEventCounts": {
+        "win": 2,
+        "lose": 3,
+        "draw": 3,
+        "other": 7
+      },
+      "drawBeaconExactMatch": true,
+      "afterReloadWins": "2",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "idle": {
+      "small": [],
+      "smallActiveInGame": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "matchOver": {
+      "small": [
+        {
+          "l": "Rock (Key 1 or R)",
+          "w": 101,
+          "h": 82,
+          "at": "board",
+          "disabled": true,
+          "inGameRoot": true,
+          "cls": "rps-choice-card btn-press relative flex h-[82px] flex-col it"
+        },
+        {
+          "l": "Paper (Key 2 or P)",
+          "w": 101,
+          "h": 82,
+          "at": "board",
+          "disabled": true,
+          "inGameRoot": true,
+          "cls": "rps-choice-card btn-press relative flex h-[82px] flex-col it"
+        },
+        {
+          "l": "Scissors (Key 3 or S)",
+          "w": 101,
+          "h": 82,
+          "at": "board",
+          "disabled": true,
+          "inGameRoot": true,
+          "cls": "rps-choice-card btn-press relative flex h-[82px] flex-col it"
+        }
+      ],
+      "smallActiveInGame": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "probes": {
+    "drawApiHit": {
+      "expectedDraws": 2,
+      "expectedWins": 1,
+      "expectedLosses": 0,
+      "hitPayloads": [
+        {
+          "slug": "rock-paper-scissors",
+          "event": "pageview",
+          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "rock-paper-scissors",
+          "event": "view",
+          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "rock-paper-scissors",
+          "event": "draw",
+          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "internal": 1
+        },
+        {
+          "slug": "rock-paper-scissors",
+          "event": "draw",
+          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "internal": 1
+        },
+        {
+          "slug": "rock-paper-scissors",
+          "event": "win",
+          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "internal": 1
+        }
+      ],
+      "drawEventsCount": 2,
+      "winEventsCount": 1,
+      "loseEventsCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "keyboardAndFocusVisible": {
+      "ctrlRBlocked": true,
+      "key1Result": "You Win! Rock beats Scissors",
+      "keyPResult": "You Win! Paper beats Rock",
+      "keyMToggledMute": true,
+      "expectedVisibleButtons": 11,
+      "focusStopsCount": 11,
+      "allHaveCustomDoubleRing": false,
+      "focusStops": [
+        {
+          "tag": "button",
+          "text": "Unmute sound",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(255, 250, 240) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "New",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": false
+        },
+        {
+          "tag": "button",
+          "text": "First to 3",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(255, 250, 240) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "First to 5",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Endless",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Fair",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(255, 250, 240) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Tactician",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Trickster",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Rock (Key 1 or R)",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Paper (Key 2 or P)",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(8, 76, 76) none 3px",
+          "hasCustomDoubleRing": true
+        },
+        {
+          "tag": "button",
+          "text": "Scissors (Key 3 or S)",
+          "matchesFocusVisible": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+          "outline": "rgb(59, 36, 18) none 3px",
+          "hasCustomDoubleRing": true
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "settledFocusCheck220ms": [
+        {
+          "text": "Mute sound",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "New",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "First to 3",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "First to 5",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Endless",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Fair",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Tactician",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Trickster",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Rock (Key 1 or R)",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Paper (Key 2 or P)",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        },
+        {
+          "text": "Scissors (Key 3 or S)",
+          "matchesFocusVisible": true,
+          "hasCustomDoubleRing": true,
+          "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset"
+        }
+      ],
+      "allHaveCustomDoubleRingSettled": true
+    },
+    "blurAndVisibility": {
+      "inSuspenseBeforeBlur": true,
+      "cancelledOnBlur": true,
+      "winsAfterBlur": "0",
+      "inSuspenseBeforeVis": true,
+      "cancelledOnVisibilityHidden": true,
+      "winsAfterVis": "0",
+      "pausedOnHiddenOrBlur": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "ux8ConfirmModal": {
+      "beforeNew": {
+        "wins": "2",
+        "streakText": "2 Win Streak"
+      },
+      "confirmCountOnNew": 1,
+      "preservedAfterCancel": true,
+      "confirmCountOnMode": 1,
+      "afterModeAccept": {
+        "mode5Pressed": "true",
+        "streakBadgeCount": 0,
+        "matchText": "You0 – 0AI",
+        "allTimeWinsPreserved": "2"
+      },
+      "streakClearedOnModeSwitch": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "overlayShield400ms": {
+      "immediateGuard": "true",
+      "immediatePointerEvents": "none",
+      "earlyClickMs": 124,
+      "stillOpenAfterEarlyClick": true,
+      "postShieldMs": 520,
+      "postGuard": "false",
+      "postPointerEvents": "auto",
+      "closedAfterShield": true,
+      "shieldPassed": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "reducedMotion": {
+      "midAnimations": {
+        "runningAnimationsInRoot": 0,
+        "playerHandAnimName": "none"
+      },
+      "winAudit": {
+        "confettiCanvasCount": 0,
+        "runningAnimationsInRoot": 0
+      },
+      "reducedMotionPassed": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "computedColors": {
+    "idle": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "resultText": null,
+      "streakBadge": null,
+      "matchPointBadge": null,
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "playAgainBtn": null,
+      "confirmResetBtn": null
+    },
+    "suspense": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "resultText": null,
+      "streakBadge": null,
+      "matchPointBadge": null,
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(246, 231, 200)",
+        "borderTopColor": "rgb(59, 36, 18)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "playAgainBtn": null,
+      "confirmResetBtn": null
+    },
+    "winStreak": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(223, 243, 242)",
+        "borderTopColor": "rgb(12, 92, 92)",
+        "boxShadow": "rgb(12, 92, 92) 0px 0px 0px 2px",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(232, 219, 196)",
+        "borderTopColor": "rgb(115, 81, 48)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "resultText": {
+        "color": "rgb(8, 76, 76)"
+      },
+      "streakBadge": {
+        "color": "rgb(99, 56, 0)",
+        "backgroundColor": "rgb(252, 236, 196)",
+        "borderTopColor": "rgb(138, 80, 0)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchPointBadge": {
+        "color": "rgb(102, 56, 0)",
+        "backgroundColor": "rgb(253, 232, 194)",
+        "borderTopColor": "rgb(138, 79, 0)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(8, 76, 76)",
+        "backgroundColor": "rgb(223, 243, 242)",
+        "borderTopColor": "rgb(12, 92, 92)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "playAgainBtn": null,
+      "confirmResetBtn": null
+    },
+    "draw": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(239, 227, 204)",
+        "borderTopColor": "rgb(120, 90, 58)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(239, 227, 204)",
+        "borderTopColor": "rgb(120, 90, 58)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "resultText": {
+        "color": "rgb(78, 53, 30)"
+      },
+      "streakBadge": {
+        "color": "rgb(99, 56, 0)",
+        "backgroundColor": "rgb(252, 236, 196)",
+        "borderTopColor": "rgb(138, 80, 0)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchPointBadge": {
+        "color": "rgb(102, 56, 0)",
+        "backgroundColor": "rgb(253, 232, 194)",
+        "borderTopColor": "rgb(138, 79, 0)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(78, 53, 30)",
+        "backgroundColor": "rgb(239, 227, 204)",
+        "borderTopColor": "rgb(120, 90, 58)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "playAgainBtn": null,
+      "confirmResetBtn": null
+    },
+    "lose": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(232, 219, 196)",
+        "borderTopColor": "rgb(115, 81, 48)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(252, 232, 228)",
+        "borderTopColor": "rgb(161, 37, 34)",
+        "boxShadow": "rgb(161, 37, 34) 0px 0px 0px 2px",
+        "opacity": "1"
+      },
+      "resultText": {
+        "color": "rgb(133, 27, 25)"
+      },
+      "streakBadge": null,
+      "matchPointBadge": {
+        "color": "rgb(102, 56, 0)",
+        "backgroundColor": "rgb(253, 232, 194)",
+        "borderTopColor": "rgb(138, 79, 0)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "playAgainBtn": null,
+      "confirmResetBtn": null
+    },
+    "matchWin": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(87, 58, 32)",
+        "backgroundColor": "rgb(232, 216, 189)",
+        "borderTopColor": "rgb(124, 90, 56)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 4px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(223, 243, 242)",
+        "borderTopColor": "rgb(12, 92, 92)",
+        "boxShadow": "rgb(12, 92, 92) 0px 0px 0px 2px",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(232, 219, 196)",
+        "borderTopColor": "rgb(115, 81, 48)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "resultText": {
+        "color": "rgb(8, 76, 76)"
+      },
+      "streakBadge": null,
+      "matchPointBadge": null,
+      "choiceRock": {
+        "color": "rgb(8, 76, 76)",
+        "backgroundColor": "rgb(223, 243, 242)",
+        "borderTopColor": "rgb(12, 92, 92)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": {
+        "backgroundColor": "rgb(239, 226, 200)"
+      },
+      "overlayPanel": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 234)",
+        "borderTopColor": "rgb(91, 58, 30)",
+        "boxShadow": "rgb(58, 36, 16) 0px 5px 0px 0px",
+        "opacity": "1"
+      },
+      "playAgainBtn": {
+        "color": "rgb(255, 253, 247)",
+        "backgroundColor": "rgb(13, 97, 92)",
+        "borderTopColor": "rgb(7, 59, 56)",
+        "boxShadow": "rgb(7, 59, 56) 0px 3px 0px 0px",
+        "opacity": "1"
+      },
+      "confirmResetBtn": null
+    },
+    "matchLose": {
+      "gardenMain": {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(91, 58, 30)"
+      },
+      "statPill": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 235)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "statLabel": {
+        "color": "rgb(104, 68, 37)"
+      },
+      "statValue": {
+        "color": "rgb(59, 36, 18)"
+      },
+      "muteBtn": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "newBtn": {
+        "color": "rgb(87, 58, 32)",
+        "backgroundColor": "rgb(232, 216, 189)",
+        "borderTopColor": "rgb(124, 90, 56)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeActive": {
+        "color": "rgb(255, 250, 240)",
+        "backgroundColor": "rgb(59, 36, 18)",
+        "borderTopColor": "rgb(36, 20, 8)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "modeInactive": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 246, 228)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "woodFrame": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(196, 150, 96)",
+        "borderTopColor": "rgb(110, 69, 34)",
+        "boxShadow": "rgb(74, 44, 18) 0px 5px 0px 0px, rgb(255, 250, 240) 0px 1px 0px 0px inset",
+        "opacity": "1"
+      },
+      "tableMat": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(243, 231, 208)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "matchBar": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(250, 241, 224)",
+        "borderTopColor": "rgb(135, 94, 54)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "playerHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(232, 219, 196)",
+        "borderTopColor": "rgb(115, 81, 48)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "aiHand": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(252, 232, 228)",
+        "borderTopColor": "rgb(161, 37, 34)",
+        "boxShadow": "rgb(161, 37, 34) 0px 0px 0px 2px",
+        "opacity": "1"
+      },
+      "resultText": {
+        "color": "rgb(133, 27, 25)"
+      },
+      "streakBadge": null,
+      "matchPointBadge": null,
+      "choiceRock": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "choicePaper": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "borderTopColor": "rgb(133, 90, 52)",
+        "boxShadow": "none",
+        "opacity": "1"
+      },
+      "overlayBackdrop": {
+        "backgroundColor": "rgb(239, 226, 200)"
+      },
+      "overlayPanel": {
+        "color": "rgb(59, 36, 18)",
+        "backgroundColor": "rgb(255, 248, 234)",
+        "borderTopColor": "rgb(91, 58, 30)",
+        "boxShadow": "rgb(58, 36, 16) 0px 5px 0px 0px",
+        "opacity": "1"
+      },
+      "playAgainBtn": {
+        "color": "rgb(255, 253, 247)",
+        "backgroundColor": "rgb(13, 97, 92)",
+        "borderTopColor": "rgb(7, 59, 56)",
+        "boxShadow": "rgb(7, 59, 56) 0px 3px 0px 0px",
+        "opacity": "1"
+      },
+      "confirmResetBtn": null
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 328,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "소형 모바일 초기 화면(First to 3 기본, 1행 44px HUD, 보태니컬 테이블탑 듀얼)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 173930,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "70893dcf6778874439373e2e60a4cee2ecbed9576179ae155e7cc56fd4f8438f",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/01.png"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 328,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "소형 모바일 First to 3 대결 연출 중(Rock 선택·1-2-3 펌프·비공개 주먹·폴드 절단 0)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 182411,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8262f20398b43b35a36a18f40093afb540bc0879e8284dfd55b258eb93b06062",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/02.png"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 190,
+      "hudRect": {
+        "x": 16,
+        "y": 35.5,
+        "w": 328,
+        "h": 44,
+        "top": 35.5,
+        "bottom": 79.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 185.5,
+        "w": 328,
+        "h": 346,
+        "top": 185.5,
+        "bottom": 531.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 20.5,
+      "description": "소형 모바일 하단 스크롤(scrollY 190, Rock beats Scissors 승리 결과·하단 섹션 확인)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 216193,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "e1fa396b4b11b91cc6aa86ea9137f234245a31dee3bb624eb989b856215b9ae9",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/03.png"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 358,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "표준 모바일 초기 화면(크림 정원 테이블탑 통합, 1행 44px HUD, 보태니컬 손 SVG)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 214448,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "2edc123ce3ebb1bdf17b77de4bdfac5dcfb94a16b8822389103aec267e0c717f",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/04.png"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 358,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "표준 모바일 승리 + 연승(You Win! Paper beats Rock, 2 Win Streak, Match Point, 보드 점프 0)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 225246,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "a6e68b08be2094668fbe54cd0c520f778f15de5e146d1378775c43565d7dae3b",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/05.png"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 358,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "표준 모바일 무승부(Draw — Both picked Paper, 연승 유지, 보드 점프 0)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 219925,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "392c0d8bd5e2bcb071035d3f137dbdc206b62c95d43f912f045753176f2b4d80",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/06.png"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 358,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "표준 모바일 First to 3 패배(You 2–1 AI, You Lose — Rock beats Scissors, 딥 크림슨 대비)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 225138,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "75e4d7f66607e096a4c6fc57ef670e578361ffb545e6aea42134d230c0713314",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/07.png"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "top": 225.5,
+        "bottom": 269.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 375.5,
+        "w": 358,
+        "h": 346,
+        "top": 375.5,
+        "bottom": 721.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "표준 모바일 매치 승리 오버레이(You Won the Match!, 3 — 1, 단일 크림 종이 카드, 콘페티)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 178557,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "f5815c6571578a70d44bca25968fdd2c6ae873f572ccd1213eff763a17920ab0",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/08.png"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 352,
+        "right": 1088
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 352,
+        "y": 267.4,
+        "w": 444,
+        "h": 470,
+        "top": 267.4,
+        "bottom": 737.4,
+        "left": 352,
+        "right": 796
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "데스크톱 초기 화면(2열 보태니컬 테이블탑 듀얼, 1행 44px HUD, 모드·AI·최근 5판 사이드 레저)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 158718,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "bd48d2fb2a1f07153f240c12f9f6f12b4eb0dc2eb5bb4c0dcf9554f2ae161c9d",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/09.png"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 352,
+        "right": 1088
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 352,
+        "y": 267.4,
+        "w": 444,
+        "h": 470,
+        "top": 267.4,
+        "bottom": 737.4,
+        "left": 352,
+        "right": 796
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "데스크톱 First to 5 대결 연출 중(You 3–1, Paper 선택, 이전 연승 미노출, 보드 점프 0)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 172850,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "a01d95ebf60a6ab07c9dafa5ecfdb960c07648e266e2d778afea0b3d9b5438bb",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/10.png"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 352,
+        "right": 1088
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 352,
+        "y": 267.4,
+        "w": 444,
+        "h": 470,
+        "top": 267.4,
+        "bottom": 737.4,
+        "left": 352,
+        "right": 796
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "데스크톱 First to 5 승리 + 3연승(You 4–1, You Win! Paper beats Rock, 3 Win Streak, 최근 5판 기록)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 173291,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8f7eae9447fefb38d156e78b29ad215aaceb4fd7daddc2ffc259442c97766775",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/11.png"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 352,
+        "right": 1088
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 352,
+        "y": 267.4,
+        "w": 444,
+        "h": 470,
+        "top": 267.4,
+        "bottom": 737.4,
+        "left": 352,
+        "right": 796
+      },
+      "boardFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "stickyOverlapHudPx": 0,
+      "description": "데스크톱 매치 패배 오버레이(Gardener AI Won, 1 — 3, 단일 크림 종이 모달, 우측 5판 복기)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 133514,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "768bd0ceefd93ccd184633874ee2e847aabba5b4d575dcd3ef15401dcfff6f3a",
+      "path": "docs/team/quality/rock-paper-scissors-after-2026-12-23/12.png"
+    }
+  ],
+  "wcagCvdAudit": {
+    "checkedPairs": 61,
+    "normalFailCount": 0,
+    "cvdAnyFailCount": 0,
+    "failedPairs": [],
+    "worldHarmonyRatios": [
+      {
+        "id": "world-harmony-table-mat-vs-paper",
+        "fgHex": "#f3e7d0",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 1.18,
+          "Protan": 1.19,
+          "Deutan": 1.17,
+          "Tritan": 1.17
+        },
+        "note": "Table mat #f3e7d0 vs Garden paper #fffaf0 (warm botanical harmony)"
+      },
+      {
+        "id": "world-harmony-panel-vs-paper",
+        "fgHex": "#faf1e0",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 1.08,
+          "Protan": 1.08,
+          "Deutan": 1.07,
+          "Tritan": 1.07
+        },
+        "note": "Panel surface #faf1e0 vs Garden paper #fffaf0"
+      }
+    ],
+    "semanticDeltaE": [
+      {
+        "pair": "win-teal vs lose-crimson (badges)",
+        "hex1": "#0b5c63",
+        "hex2": "#9e2422",
+        "deltaE76": {
+          "Normal": 81,
+          "Protan": 30.5,
+          "Deutan": 49.8,
+          "Tritan": 93.5
+        },
+        "minDeltaE": 30.5,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "win-teal vs lose-crimson (pips)",
+        "hex1": "#0b5c63",
+        "hex2": "#9e2422",
+        "deltaE76": {
+          "Normal": 81,
+          "Protan": 30.5,
+          "Deutan": 49.8,
+          "Tritan": 93.5
+        },
+        "minDeltaE": 30.5,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "win-teal vs lose-crimson (text)",
+        "hex1": "#084c4c",
+        "hex2": "#851b19",
+        "deltaE76": {
+          "Normal": 72.2,
+          "Protan": 24.2,
+          "Deutan": 41.3,
+          "Tritan": 82.6
+        },
+        "minDeltaE": 24.2,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "win-teal vs draw-umber (badges)",
+        "hex1": "#0b5c63",
+        "hex2": "#59422b",
+        "deltaE76": {
+          "Normal": 38.9,
+          "Protan": 25.8,
+          "Deutan": 31.4,
+          "Tritan": 42.1
+        },
+        "minDeltaE": 25.8,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "lose-crimson vs draw-umber (badges)",
+        "hex1": "#9e2422",
+        "hex2": "#59422b",
+        "deltaE76": {
+          "Normal": 45.3,
+          "Protan": 4.8,
+          "Deutan": 20.2,
+          "Tritan": 52.8
+        },
+        "minDeltaE": 4.8,
+        "clashUnder15": {
+          "Protan": 4.8
+        }
+      },
+      {
+        "pair": "win-bg vs lose-bg (cards)",
+        "hex1": "#dff3f2",
+        "hex2": "#fce8e4",
+        "deltaE76": {
+          "Normal": 14.3,
+          "Protan": 4.6,
+          "Deutan": 7.6,
+          "Tritan": 18.4
+        },
+        "minDeltaE": 4.6,
+        "clashUnder15": {
+          "Normal": 14.3,
+          "Protan": 4.6,
+          "Deutan": 7.6
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "id": "hud-stat-label",
+        "category": "hud",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#fff8eb",
+        "ratios": {
+          "Normal": 8.14,
+          "Protan": 8.72,
+          "Deutan": 7.81,
+          "Tritan": 8.12
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "HUD stat label on pill"
+      },
+      {
+        "id": "hud-stat-value",
+        "category": "hud",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff8eb",
+        "ratios": {
+          "Normal": 13.74,
+          "Protan": 14.18,
+          "Deutan": 13.47,
+          "Tritan": 13.65
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "HUD stat value on pill"
+      },
+      {
+        "id": "hud-new-btn-text",
+        "category": "hud",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "ratios": {
+          "Normal": 13.51,
+          "Protan": 13.91,
+          "Deutan": 13.27,
+          "Tritan": 13.39
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "HUD New button text"
+      },
+      {
+        "id": "hud-new-btn-disabled-text",
+        "category": "hud",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#573a20",
+        "bgHex": "#e8d8bd",
+        "ratios": {
+          "Normal": 7.38,
+          "Protan": 7.67,
+          "Deutan": 7.21,
+          "Tritan": 7.39
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "HUD New disabled text"
+      },
+      {
+        "id": "mode-btn-inactive-text",
+        "category": "controls",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "ratios": {
+          "Normal": 13.51,
+          "Protan": 13.91,
+          "Deutan": 13.27,
+          "Tritan": 13.39
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Mode/AI inactive button text"
+      },
+      {
+        "id": "mode-btn-active-text",
+        "category": "controls",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffaf0",
+        "bgHex": "#3b2412",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Mode/AI active button text"
+      },
+      {
+        "id": "controls-heading-text",
+        "category": "controls",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 7.67,
+          "Protan": 8.19,
+          "Deutan": 7.37,
+          "Tritan": 7.7
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Desktop controls heading on panel"
+      },
+      {
+        "id": "match-bar-label",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 12.94,
+          "Protan": 13.32,
+          "Deutan": 12.71,
+          "Tritan": 12.95
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match bar You/AI label"
+      },
+      {
+        "id": "match-bar-score",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 7.67,
+          "Protan": 8.19,
+          "Deutan": 7.37,
+          "Tritan": 7.7
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match bar score"
+      },
+      {
+        "id": "match-point-pill-text",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#663800",
+        "bgHex": "#fde8c2",
+        "ratios": {
+          "Normal": 8.21,
+          "Protan": 8.82,
+          "Deutan": 7.87,
+          "Tritan": 8.08
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match Point pill text"
+      },
+      {
+        "id": "hand-card-label",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Hand card title"
+      },
+      {
+        "id": "hand-card-sublabel",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 8.26,
+          "Protan": 8.87,
+          "Deutan": 7.92,
+          "Tritan": 8.26
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Hand card move label"
+      },
+      {
+        "id": "hand-card-dim-title",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#472d17",
+        "bgHex": "#e8dbc4",
+        "ratios": {
+          "Normal": 9.28,
+          "Protan": 9.59,
+          "Deutan": 9.09,
+          "Tritan": 9.28
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Dimmed losing card title"
+      },
+      {
+        "id": "hand-card-dim-sublabel",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#593a1e",
+        "bgHex": "#e8dbc4",
+        "ratios": {
+          "Normal": 7.5,
+          "Protan": 7.86,
+          "Deutan": 7.28,
+          "Tritan": 7.51
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Dimmed losing card move label"
+      },
+      {
+        "id": "vs-circle-text",
+        "category": "arena",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "VS circle text"
+      },
+      {
+        "id": "result-win-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#084c4c",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 8.71,
+          "Protan": 8.09,
+          "Deutan": 9.17,
+          "Tritan": 8.43
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Win banner text on panel"
+      },
+      {
+        "id": "result-lose-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#851b19",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 8.64,
+          "Protan": 10.71,
+          "Deutan": 7.67,
+          "Tritan": 8.27
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Lose banner text on panel"
+      },
+      {
+        "id": "result-draw-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#4e351e",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 10.11,
+          "Protan": 10.52,
+          "Deutan": 9.87,
+          "Tritan": 10.13
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Draw banner text on panel"
+      },
+      {
+        "id": "result-countdown-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 12.94,
+          "Protan": 13.32,
+          "Deutan": 12.71,
+          "Tritan": 12.95
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Suspense countdown text"
+      },
+      {
+        "id": "result-idle-prompt",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 7.67,
+          "Protan": 8.19,
+          "Deutan": 7.37,
+          "Tritan": 7.7
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Idle prompt text"
+      },
+      {
+        "id": "streak-badge-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#633800",
+        "bgHex": "#fcecc4",
+        "ratios": {
+          "Normal": 8.56,
+          "Protan": 9.17,
+          "Deutan": 8.2,
+          "Tritan": 8.45
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Win streak badge text"
+      },
+      {
+        "id": "win-badge-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#0b5c63",
+        "ratios": {
+          "Normal": 7.58,
+          "Protan": 7,
+          "Deutan": 8,
+          "Tritan": 7.23
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Win badge text"
+      },
+      {
+        "id": "lose-badge-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#9e2422",
+        "ratios": {
+          "Normal": 7.56,
+          "Protan": 9.85,
+          "Deutan": 6.56,
+          "Tritan": 7.26
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Lose badge text"
+      },
+      {
+        "id": "draw-badge-text",
+        "category": "feedback",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#59422b",
+        "ratios": {
+          "Normal": 9.22,
+          "Protan": 9.66,
+          "Deutan": 8.96,
+          "Tritan": 9.23
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Draw badge text"
+      },
+      {
+        "id": "choice-idle-label",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Choice button idle label"
+      },
+      {
+        "id": "choice-suspense-picked-label",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#f6e7c8",
+        "ratios": {
+          "Normal": 11.87,
+          "Protan": 12.1,
+          "Deutan": 11.73,
+          "Tritan": 11.86
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Choice button picked during suspense"
+      },
+      {
+        "id": "choice-win-label",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#084c4c",
+        "bgHex": "#dff3f2",
+        "ratios": {
+          "Normal": 8.49,
+          "Protan": 8.11,
+          "Deutan": 8.77,
+          "Tritan": 8.23
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Choice button win label"
+      },
+      {
+        "id": "choice-lose-label",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#851b19",
+        "bgHex": "#fce8e4",
+        "ratios": {
+          "Normal": 8.21,
+          "Protan": 10.11,
+          "Deutan": 7.33,
+          "Tritan": 7.84
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Choice button lose label"
+      },
+      {
+        "id": "choice-draw-label",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#4e351e",
+        "bgHex": "#efe3cc",
+        "ratios": {
+          "Normal": 8.93,
+          "Protan": 9.24,
+          "Deutan": 8.74,
+          "Tritan": 8.94
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Choice button draw label"
+      },
+      {
+        "id": "choice-keycap-text",
+        "category": "choices",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#4a2f18",
+        "bgHex": "#efe1c6",
+        "ratios": {
+          "Normal": 9.5,
+          "Protan": 9.83,
+          "Deutan": 9.3,
+          "Tritan": 9.5
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Desktop keycap hint text"
+      },
+      {
+        "id": "overlay-title-text",
+        "category": "overlay",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff8ea",
+        "ratios": {
+          "Normal": 13.73,
+          "Protan": 14.17,
+          "Deutan": 13.46,
+          "Tritan": 13.64
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Overlay heading text"
+      },
+      {
+        "id": "overlay-body-text",
+        "category": "overlay",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#fff8ea",
+        "ratios": {
+          "Normal": 8.13,
+          "Protan": 8.71,
+          "Deutan": 7.81,
+          "Tritan": 8.11
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Overlay score/body text"
+      },
+      {
+        "id": "overlay-primary-cta-text",
+        "category": "overlay",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#0d615c",
+        "ratios": {
+          "Normal": 7.16,
+          "Protan": 6.63,
+          "Deutan": 7.56,
+          "Tritan": 6.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Play Again CTA text"
+      },
+      {
+        "id": "overlay-accent-cta-text",
+        "category": "overlay",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#9e2624",
+        "ratios": {
+          "Normal": 7.49,
+          "Protan": 9.71,
+          "Deutan": 6.51,
+          "Tritan": 7.25
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Confirm Reset CTA text"
+      },
+      {
+        "id": "history-row-text",
+        "category": "desktop",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Recent 5 rounds row text"
+      },
+      {
+        "id": "hud-pill-border-vs-paper",
+        "category": "hud",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#875e36",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 5.48,
+          "Protan": 5.93,
+          "Deutan": 5.23,
+          "Tritan": 5.48
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Stat pill border vs garden paper"
+      },
+      {
+        "id": "btn-border-vs-paper",
+        "category": "controls",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#855a34",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 5.75,
+          "Protan": 6.25,
+          "Deutan": 5.47,
+          "Tritan": 5.76
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Button border vs garden paper"
+      },
+      {
+        "id": "btn-disabled-border-vs-disabled-bg",
+        "category": "controls",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#7c5a38",
+        "bgHex": "#e8d8bd",
+        "ratios": {
+          "Normal": 4.44,
+          "Protan": 4.66,
+          "Deutan": 4.31,
+          "Tritan": 4.45
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Disabled button border"
+      },
+      {
+        "id": "wood-outer-vs-paper",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#6e4522",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 7.95,
+          "Protan": 8.64,
+          "Deutan": 7.57,
+          "Tritan": 7.95
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Wood frame outer border vs paper"
+      },
+      {
+        "id": "panel-border-vs-table-mat",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#875e36",
+        "bgHex": "#f3e7d0",
+        "ratios": {
+          "Normal": 4.66,
+          "Protan": 4.99,
+          "Deutan": 4.47,
+          "Tritan": 4.68
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Panel border vs table mat"
+      },
+      {
+        "id": "card-border-vs-card-bg",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#875e36",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 5.48,
+          "Protan": 5.93,
+          "Deutan": 5.23,
+          "Tritan": 5.48
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Hand card border vs card bg"
+      },
+      {
+        "id": "dim-card-border-vs-dim-bg",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#735130",
+        "bgHex": "#e8dbc4",
+        "ratios": {
+          "Normal": 5.21,
+          "Protan": 5.5,
+          "Deutan": 5.04,
+          "Tritan": 5.23
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Dimmed losing card border"
+      },
+      {
+        "id": "win-border-vs-win-bg",
+        "category": "feedback",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#0c5c5c",
+        "bgHex": "#dff3f2",
+        "ratios": {
+          "Normal": 6.75,
+          "Protan": 6.38,
+          "Deutan": 7.03,
+          "Tritan": 6.51
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Win card border vs win bg"
+      },
+      {
+        "id": "lose-border-vs-lose-bg",
+        "category": "feedback",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#a12522",
+        "bgHex": "#fce8e4",
+        "ratios": {
+          "Normal": 6.35,
+          "Protan": 8.17,
+          "Deutan": 5.56,
+          "Tritan": 6.08
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Lose card border vs lose bg"
+      },
+      {
+        "id": "draw-border-vs-draw-bg",
+        "category": "feedback",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#785a3a",
+        "bgHex": "#efe3cc",
+        "ratios": {
+          "Normal": 4.98,
+          "Protan": 5.21,
+          "Deutan": 4.84,
+          "Tritan": 4.99
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Draw card border vs draw bg"
+      },
+      {
+        "id": "match-point-border-vs-bg",
+        "category": "feedback",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#8a4f00",
+        "bgHex": "#fde8c2",
+        "ratios": {
+          "Normal": 5.47,
+          "Protan": 6.04,
+          "Deutan": 5.16,
+          "Tritan": 5.39
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match Point pill border"
+      },
+      {
+        "id": "streak-border-vs-bg",
+        "category": "feedback",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#8a5000",
+        "bgHex": "#fcecc4",
+        "ratios": {
+          "Normal": 5.56,
+          "Protan": 6.15,
+          "Deutan": 5.23,
+          "Tritan": 5.5
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Streak badge border"
+      },
+      {
+        "id": "pip-player-fill-vs-panel",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#0b5c63",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 6.87,
+          "Protan": 6.29,
+          "Deutan": 7.3,
+          "Tritan": 6.56
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Filled player pip vs match bar"
+      },
+      {
+        "id": "pip-ai-fill-vs-panel",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#9e2422",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 6.86,
+          "Protan": 8.85,
+          "Deutan": 5.99,
+          "Tritan": 6.59
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Filled AI pip vs match bar"
+      },
+      {
+        "id": "pip-empty-border-vs-panel",
+        "category": "arena",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#7a5838",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 5.71,
+          "Protan": 6.06,
+          "Deutan": 5.51,
+          "Tritan": 5.73
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Empty pip border vs match bar"
+      },
+      {
+        "id": "choice-picked-border-vs-picked-bg",
+        "category": "choices",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#3b2412",
+        "bgHex": "#f6e7c8",
+        "ratios": {
+          "Normal": 11.87,
+          "Protan": 12.1,
+          "Deutan": 11.73,
+          "Tritan": 11.86
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Picked choice border"
+      },
+      {
+        "id": "overlay-card-border-vs-backdrop",
+        "category": "overlay",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#5b3a1e",
+        "bgHex": "#efe2c8",
+        "ratios": {
+          "Normal": 7.92,
+          "Protan": 8.33,
+          "Deutan": 7.68,
+          "Tritan": 7.93
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Modal card border vs backdrop"
+      },
+      {
+        "id": "focus-ring-dark-vs-light",
+        "category": "a11y",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#1b2b48",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 13.59,
+          "Protan": 13.04,
+          "Deutan": 13.93,
+          "Tritan": 13.36
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Double-contrast focus ring"
+      },
+      {
+        "id": "hand-rock-stroke-vs-fill",
+        "category": "illustration",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#2c3a47",
+        "bgHex": "#d8dfe6",
+        "ratios": {
+          "Normal": 8.66,
+          "Protan": 8.51,
+          "Deutan": 8.76,
+          "Tritan": 8.63
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Rock SVG medallion stroke"
+      },
+      {
+        "id": "hand-paper-stroke-vs-fill",
+        "category": "illustration",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#1b5440",
+        "bgHex": "#edf5e4",
+        "ratios": {
+          "Normal": 7.86,
+          "Protan": 7.47,
+          "Deutan": 8.15,
+          "Tritan": 7.85
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Paper SVG medallion stroke"
+      },
+      {
+        "id": "hand-scissors-stroke-vs-fill",
+        "category": "illustration",
+        "kind": "non-text",
+        "minRatio": 3,
+        "fgHex": "#6b3a08",
+        "bgHex": "#fce9c8",
+        "ratios": {
+          "Normal": 7.89,
+          "Protan": 8.57,
+          "Deutan": 7.52,
+          "Tritan": 7.8
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Scissors SVG medallion stroke"
+      },
+      {
+        "id": "dom-live-stat-label",
+        "category": "dom-live",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#684425",
+        "bgHex": "#fff8eb",
+        "ratios": {
+          "Normal": 8.14,
+          "Protan": 8.72,
+          "Deutan": 7.81,
+          "Tritan": 8.12
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Live computed HUD stat label"
+      },
+      {
+        "id": "dom-live-mode-active",
+        "category": "dom-live",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffaf0",
+        "bgHex": "#3b2412",
+        "ratios": {
+          "Normal": 13.95,
+          "Protan": 14.44,
+          "Deutan": 13.65,
+          "Tritan": 13.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Live computed active mode button"
+      },
+      {
+        "id": "dom-live-win-result",
+        "category": "dom-live",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#084c4c",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 8.71,
+          "Protan": 8.09,
+          "Deutan": 9.17,
+          "Tritan": 8.43
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Live computed win banner"
+      },
+      {
+        "id": "dom-live-lose-result",
+        "category": "dom-live",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#851b19",
+        "bgHex": "#faf1e0",
+        "ratios": {
+          "Normal": 8.64,
+          "Protan": 10.71,
+          "Deutan": 7.67,
+          "Tritan": 8.27
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Live computed lose banner"
+      },
+      {
+        "id": "dom-live-play-again",
+        "category": "dom-live",
+        "kind": "text",
+        "minRatio": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#0d615c",
+        "ratios": {
+          "Normal": 7.16,
+          "Protan": 6.63,
+          "Deutan": 7.56,
+          "Tritan": 6.9
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Live computed Play Again CTA"
+      }
+    ]
+  },
+  "commitSha": "a19c0bbb9c67a24ed190459c1639fd13eedf39bc",
+  "shortSha": "a19c0bbb",
+  "automatedGates": {
+    "vitestRps": "37/37 passed (rps/engine.test.ts 15, rps/garden.test.ts 13, GameRps.test.tsx 9)",
+    "pnpmBuild": "succeeded (325/325 static pages, 0 RPS warnings)",
+    "checkRoutes": "OK (118 games + 54 hub routes)",
+    "checkConsistencyStrict": "118 pages, 0 contradictions, 0 unlinked"
+  },
+  "remasterPr": {
+    "prNumber": 984,
+    "remasterCommitSha": "2646f5861767663b56c11efb8dd4337f7eece996",
+    "remasterShortSha": "2646f586",
+    "measuredOnMainSha": "a19c0bbb9c67a24ed190459c1639fd13eedf39bc",
+    "measuredOnMainShortSha": "a19c0bbb",
+    "followUpPolishPr": {
+      "prNumber": 993,
+      "commitSha": "2d31e5b5c0408971d06161a2848d8481edcfd62c",
+      "shortSha": "2d31e5b5",
+      "note": "5 unanimous post-blind polish items resolved in PR #993 after a19c0bbb measurement"
+    }
+  },
+  "blindAfter": {
+    "bundle": "3-reviewer reverse X/Y double-blind (72 PNGs, IHDR/IDAT/IEND only, mtime 2026-12-22T00:00:00Z)",
+    "reviewers": [
+      {
+        "id": "rps-xy-1-1223",
+        "order": "r1 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.2,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 17,
+        "beforeScore": 3.4,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "deltaScore": 3.8,
+        "deltaAxesSum": 10
+      },
+      {
+        "id": "rps-xy-2-1223",
+        "order": "r2 (X=Before, Y=After — reverse)",
+        "winner": "Y (After)",
+        "afterScore": 7.5,
+        "afterVerdict": "출시 가능",
+        "afterAxes8Custom": {
+          "visual": 2,
+          "layout": 2,
+          "feedback": 3,
+          "presentation": 2,
+          "depth": 2,
+          "controls": 3,
+          "ia": 2,
+          "polish": 2
+        },
+        "afterAxesSum": 18,
+        "beforeScore": 3.6,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "deltaScore": 3.9,
+        "deltaAxesSum": 11
+      },
+      {
+        "id": "rps-xy-3-1223",
+        "order": "r3 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.3,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8Custom": {
+          "visual": 2,
+          "layout": 2,
+          "loop": 2,
+          "depth": 2,
+          "ia": 2,
+          "controls": 3,
+          "a11y": 2,
+          "ending": 2
+        },
+        "afterAxesSum": 17,
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesSum": 6,
+        "deltaScore": 4.1,
+        "deltaAxesSum": 11
+      }
+    ],
+    "afterMean": 7.33,
+    "afterMedian": 7.3,
+    "afterSpread": 0.3,
+    "afterAxesSumMedian": 17,
+    "pairedBeforeMean": 3.4,
+    "pairedBeforeMedian": 3.4,
+    "pairedBeforeSpread": 0.4,
+    "pairedBeforeAxesSumMedian": 7,
+    "pairedDeltaMean": 3.93,
+    "pairedDeltaMedian": 3.9,
+    "baselineDeltaMean": 3.67,
+    "baselineDeltaAxesSum": 11,
+    "verdictSummary": "3/3 unanimous After win (29/29 streak), 1 Ship + 2 Conditional Ship"
+  }
+}
