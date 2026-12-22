@@ -288,4 +288,23 @@ describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
     expect(screen.getByTestId('game-over')).toBeTruthy()
     expect(screen.getByTestId('gm-new-best-badge')).toBeTruthy()
   })
+
+  it('does not leave suppressClick stuck after a PlayZone tap so subsequent direct cell click still selects', () => {
+    const { container } = render(<GameGemMatch storageKey="best:gem-match" />)
+    mockSurfaceRect()
+    const playZone = container.querySelector('[data-play-zone]') as HTMLElement
+    expect(playZone).toBeTruthy()
+
+    // Tap (0,0) through PlayZone -> selects (0,0)
+    fireEvent.pointerDown(playZone, { clientX: 20, clientY: 20, button: 0, pointerId: 10, pointerType: 'touch' })
+    fireEvent.pointerUp(playZone, { clientX: 20, clientY: 20, pointerId: 10, pointerType: 'touch' })
+    const gems = screen.getAllByTestId('gem')
+    expect(gems[0].getAttribute('aria-selected')).toBe('true')
+
+    // Subsequent direct click on non-adjacent gem (2,2) must NOT be swallowed by stale suppressClick
+    const cell22 = gems[2 * BOARD_SIZE + 2]
+    fireEvent.click(cell22)
+    expect(cell22.getAttribute('aria-selected')).toBe('true')
+    expect(gems[0].getAttribute('aria-selected')).toBe('false')
+  })
 })

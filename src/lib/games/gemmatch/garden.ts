@@ -150,7 +150,7 @@ export const PRISM_GEM_COLORS = {
 export const GM_COLORS = {
   paper: '#fffaf0',
   panelBg: '#faf1e0',
-  panelBorder: '#b89468',
+  panelBorder: '#8c6239',
   pillBg: '#fff8eb',
   pillBorder: '#8c6239',
   inkDeep: '#3b2412',
@@ -164,7 +164,6 @@ export const GM_COLORS = {
   trayLight: '#f7f1e3',
   trayDark: '#f0e7d4',
   trayPocketShadow: 'rgba(91, 58, 30, 0.14)',
-  trayPocketRim: 'rgba(138, 93, 50, 0.22)',
 
   // Selection, Focus, Hint, Cursor
   selectedFill: '#fde7b2',
@@ -172,7 +171,6 @@ export const GM_COLORS = {
   selectedGlow: 'rgba(173, 98, 0, 0.34)',
   hintFill: '#fcecc4',
   hintRing: '#9a5800',
-  cursorFill: 'rgba(27, 43, 72, 0.10)',
   cursorRing: '#1b2b48',
   focusRingLight: '#fffaf0',
   focusRingDark: '#1b2b48',
@@ -184,8 +182,8 @@ export const GM_COLORS = {
   btnActiveBg: '#3b2412',
   btnActiveBorder: '#241408',
   btnActiveInk: '#fffaf0',
-  btnDisabledBg: '#ede0c8',
-  btnDisabledBorder: '#a88a68',
+  btnDisabledBg: '#e8d8bd',
+  btnDisabledBorder: '#7c5a38',
   btnDisabledInk: '#593c22',
 
   primaryBtnBg: '#1e6b4b',
@@ -206,7 +204,6 @@ export const GM_COLORS = {
   comboBadgeBorder: '#340b52',
 
   shuffleBadgeBg: '#1864d8',
-  shuffleBadgeInk: '#fffdf7',
 
   // Star Progress Bar
   starTrack: '#e6d8be',
@@ -230,7 +227,6 @@ export const GM_COLORS = {
   // Modals & Overlays
   overlayBackdrop: 'rgba(59, 36, 18, 0.62)',
   overlayCardBg: '#fff5e0',
-  overlayCardBgEnd: '#f3dcb2',
   overlayCardBorder: '#5b3a1e',
   overlayCardShadow: '#3a2410',
   overlayGoalInk: '#7c3f0e',
@@ -791,8 +787,14 @@ function buildSynergyStep(
       extraSpecialTriggers = 1
     } else if (synergy === 'prism-line') {
       synergyLabel = 'Prism Line Storm!'
+      // The swapped line gem shares targetColor and is detonated in expandSpecialDetonations;
+      // count only the prism here so it is not double-counted.
+      extraSpecialTriggers = 1
     } else {
       synergyLabel = 'Prism Bloom Storm!'
+      // The swapped bomb shares targetColor and is detonated in expandSpecialDetonations;
+      // count only the prism here so it is not double-counted.
+      extraSpecialTriggers = 1
     }
     effects.push({ kind: 'prism-ray', row: prismCell.row, col: prismCell.col, color: targetColor, targets })
   } else if (synergy === 'line-line') {

@@ -220,7 +220,8 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   background-color: ${GM_COLORS.btnDisabledBg};
   border-color: ${GM_COLORS.btnDisabledBorder};
   color: ${GM_COLORS.btnDisabledInk};
-  opacity: 0.78;
+  opacity: 1;
+  cursor: not-allowed;
 }
 @media (min-width: 640px) {
   [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
@@ -248,7 +249,7 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   background-color: ${GM_COLORS.btnDisabledBg};
   border-color: ${GM_COLORS.btnDisabledBorder};
   color: ${GM_COLORS.btnDisabledInk};
-  opacity: 0.82;
+  opacity: 1;
   cursor: not-allowed;
 }
 [data-gm-root] .gm-primary-btn {
@@ -337,36 +338,36 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   width: 100%;
   max-width: 100%;
   max-height: 100%;
-  overflow: hidden;
+  overflow-y: auto;
   margin-inline: 0;
-  gap: 0.25rem;
-  padding: 0.5rem 0.625rem;
+  gap: 0.1875rem;
+  padding: 0.375rem 0.5625rem;
 }
 [data-gm-root] [data-overlay-panel] > p:first-child {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
   line-height: 1.15;
 }
 [data-gm-root] [data-overlay-panel] > div {
-  gap: 0.25rem;
+  gap: 0.1875rem;
   width: 100%;
 }
 [data-gm-root] [data-testid="overlay-goal-hint"],
 [data-gm-root] [data-testid="overlay-run"] {
-  font-size: 0.75rem;
-  line-height: 1.2;
+  font-size: 0.72rem;
+  line-height: 1.18;
   color: ${GM_COLORS.overlayGoalInk};
 }
 [data-gm-root] [data-testid="overlay-next-game"] {
-  min-height: 2.25rem;
-  padding-block: 0.25rem;
+  min-height: 2rem;
+  padding-block: 0.125rem;
 }
 [data-gm-root] [data-testid="overlay-leaderboard"] {
-  min-height: 2.25rem;
+  min-height: 1.875rem;
   padding-inline: 0.5rem;
 }
 [data-gm-root] [data-testid="overlay-submit-form"] {
   max-width: 100%;
-  gap: 0.25rem;
+  gap: 0.1875rem;
 }
 [data-gm-root] [data-testid="overlay-submit"]:disabled {
   opacity: 1;
@@ -770,6 +771,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     clearManagedTimers()
     busyRef.current = false
     dragRef.current = null
+    suppressClick.current = false
     beatDuringRunRef.current = false
     startBestRef.current = bestRef.current
     setSelected(null)
@@ -1082,7 +1084,9 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         ? { row: d.cell.row, col: d.cell.col + (dx > 0 ? 1 : -1) }
         : { row: d.cell.row + (dy > 0 ? 1 : -1), col: d.cell.col }
       d.swapped = true
-      suppressClick.current = true
+      if (e.target instanceof Element && e.target.closest('[data-testid="gem"]')) {
+        suppressClick.current = true
+      }
       dragRef.current = null
       if (!inBounds(target)) return
       setSelected(null)
@@ -1097,6 +1101,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       const d = dragRef.current
       dragRef.current = null
       if (!d || d.swapped) return
+      const hitGemCell = e.target instanceof Element && e.target.closest('[data-testid="gem"]') !== null
       const dx = e.clientX - d.x
       const dy = e.clientY - d.y
       const threshold = Math.max(12, strideRef.current * 0.32)
@@ -1105,7 +1110,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         const target: Cell = horizontal
           ? { row: d.cell.row, col: d.cell.col + (dx > 0 ? 1 : -1) }
           : { row: d.cell.row + (dy > 0 ? 1 : -1), col: d.cell.col }
-        suppressClick.current = true
+        if (hitGemCell) suppressClick.current = true
         if (inBounds(target)) {
           setSelected(null)
           setCursor(target)
@@ -1113,7 +1118,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         }
         return
       }
-      suppressClick.current = true
+      if (hitGemCell) suppressClick.current = true
       handleTap(d.cell)
     },
     [attemptSwap, handleTap],
@@ -1121,6 +1126,11 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   const onSurfacePointerCancel = useCallback(() => {
     dragRef.current = null
+    suppressClick.current = false
+  }, [])
+
+  const onSurfaceClick = useCallback(() => {
+    suppressClick.current = false
   }, [])
 
   // Keyboard roving focus on the single tabIndex=0 board container
@@ -1412,6 +1422,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                 onPointerMove={onSurfacePointerMove}
                 onPointerUp={onSurfacePointerUp}
                 onPointerCancel={onSurfacePointerCancel}
+                onClick={onSurfaceClick}
                 className="relative h-full w-full overflow-hidden rounded-xl border"
                 style={{
                   backgroundColor: GM_COLORS.trayLight,

@@ -255,6 +255,25 @@ describe('special gem detonation & synergies', () => {
     expect(pbRes.valid).toBe(true)
     expect(pbRes.steps[0].synergyLabel).toBe('Prism Bloom Storm!')
     expect(pbRes.steps[0].cleared.length).toBeGreaterThan(15)
+    // Exact special count: 1 prism + 7 color-0 tiles converted to bombs (no double-count of swapped bomb!)
+    expect(pbRes.steps[0].specialsTriggered).toBe(8)
+
+    const plState = makeState(
+      [
+        '012345',
+        '1*0450',
+        '234501',
+        '345012',
+        '450123',
+        '501234',
+      ],
+      { '1,2': 'line-h' },
+    )
+    const plRes = executeGardenSwap(plState, { row: 1, col: 1 }, { row: 1, col: 2 }, createSeededRng(83))
+    expect(plRes.valid).toBe(true)
+    expect(plRes.steps[0].synergyLabel).toBe('Prism Line Storm!')
+    // Exact special count: 1 prism + 7 color-0 tiles converted to line gems = 8 (no +1 overcount!)
+    expect(plRes.steps[0].specialsTriggered).toBe(8)
   })
 
   it('matching an existing Line Gem inside a 3-match chain-detonates its entire row', () => {
