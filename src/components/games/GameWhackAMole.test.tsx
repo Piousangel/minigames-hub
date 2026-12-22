@@ -149,14 +149,23 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
     expect(screen.getByTestId('score')).toHaveTextContent('1')
     expect(isUp(0)).toBe(false)
 
-    // PointerDown followed by compat click on hole 8 must only count as ONE miss (not two)
+    // PointerDown followed by compat click (even after >450ms long press) must only count as ONE miss
     fireEvent.pointerDown(holes()[8], { button: 0 })
-    fireEvent.click(holes()[8])
+    advance(1200)
+    fireEvent.pointerUp(holes()[8], { button: 0 })
+    fireEvent.click(holes()[8], { detail: 1 })
     expect(statValue('Misses')).toBe('1')
-    expect(statValue('Time')).toBe('29')
+    expect(Number(statValue('Time'))).toBeGreaterThanOrEqual(27)
+    expect(Number(statValue('Time'))).toBeLessThanOrEqual(28)
+
+    // Pointer click (detail > 0) blurs the hole button so focus is never trapped on a hole
+    holes()[7].focus()
+    expect(document.activeElement).toBe(holes()[7])
+    fireEvent.click(holes()[7], { detail: 1 })
+    expect(document.activeElement).not.toBe(holes()[7])
 
     // Every remaining hole button responds to direct click
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 1; i <= 6; i++) {
       const beforeMiss = Number(statValue('Misses'))
       const beforeScore = Number(screen.getByTestId('score').textContent)
       fireEvent.click(holes()[i])
@@ -164,6 +173,38 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
       const afterScore = Number(screen.getByTestId('score').textContent)
       expect(afterMiss + afterScore).toBe(beforeMiss + beforeScore + 1)
     }
+  })
+
+  it('blurs focused hole on paused/over and allows Space on focused hole to resume or restart without breaking external button/link guards', () => {
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('whack-start'))
+
+    // Play a beat so timeLeft < ROUND_MS, focus a hole as if played via keyboard/pointer, then pause
+    untilHole0Up()
+    fireEvent.click(holes()[0])
+    holes()[0].focus()
+    expect(document.activeElement).toBe(holes()[0])
+    setHidden(true)
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'paused')
+    expect(document.activeElement).not.toBe(holes()[0])
+
+    // Even when a hole is explicitly focused while paused, Space resumes cleanly
+    setHidden(false)
+    holes()[0].focus()
+    fireEvent.keyDown(holes()[0], { key: ' ', code: 'Space' })
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'running')
+
+    // Focus a hole during play, then let round finish → auto-blurs hole on over
+    holes()[0].focus()
+    advance(31_000)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(document.activeElement).not.toBe(holes()[0])
+
+    // Even when a hole is explicitly focused while over, Space restarts cleanly
+    holes()[0].focus()
+    fireEvent.keyDown(holes()[0], { key: ' ', code: 'Space' })
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'running')
+    expect(screen.getByTestId('score')).toHaveTextContent('0')
   })
 
   it('enforces UX #8 2-tap Restart confirmation mid-round and Escape/Cancel dismissal without stranding moles', () => {

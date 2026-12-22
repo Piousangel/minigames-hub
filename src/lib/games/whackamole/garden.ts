@@ -29,7 +29,6 @@ export const WAM_COLORS = {
   boardShadow: '#3a2410',
   meadowBg: '#d5e8a6',
   meadowAccent: '#b8d37b',
-  meadowSpeck: '#92b354',
 
   /** 보드 내장 상단 HUD 띠 & 타이머 바 */
   hudStripBg: '#fff8ea',

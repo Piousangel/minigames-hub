@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import {
   accuracy,
   GRID_SIZE,
@@ -130,6 +130,10 @@ const WAM_SCOPED_CSS = `
   background-color: ${WAM_COLORS.secondaryBtnBg};
   color: ${WAM_COLORS.ink};
 }
+[data-whack-root] [data-testid="whack-hole"]:focus-visible {
+  outline: 3px solid ${WAM_COLORS.burrowFocusRing};
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .wam-mole-pop,
   .wam-bonk-squash,
@@ -172,7 +176,8 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
   const deadlines = useRef<number[]>(Array<number>(HOLES).fill(0))
   const feedbackSeq = useRef(0)
   const feedbackTimers = useRef<Map<number, number>>(new Map())
-  const lastPointerDown = useRef<{ hole: number; at: number } | null>(null)
+  const pendingPointerHole = useRef<number | null>(null)
+  const pointerResetTimer = useRef<number | null>(null)
   const prevOver = useRef(false)
 
   runningRef.current = running
@@ -186,10 +191,19 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
     setState(next)
   }, [])
 
+  const clearPointerPending = useCallback(() => {
+    if (pointerResetTimer.current !== null) {
+      window.clearTimeout(pointerResetTimer.current)
+      pointerResetTimer.current = null
+    }
+    pendingPointerHole.current = null
+  }, [])
+
   const clearFeedbackTimers = useCallback(() => {
     feedbackTimers.current.forEach((id) => window.clearTimeout(id))
     feedbackTimers.current.clear()
-  }, [])
+    clearPointerPending()
+  }, [clearPointerPending])
 
   const clearHoleFeedback = useCallback((hole: number) => {
     const existing = feedbackTimers.current.get(hole)
@@ -396,23 +410,57 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
     [commitState, play, showHoleFeedback],
   )
 
+  // 진행 중단(paused/over/idle) 시 구멍 버튼 포커스 해제 → Space 재개/재시작 보장
+  useEffect(() => {
+    if (running) return
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.dataset.testid === 'whack-hole') {
+      active.blur()
+    }
+  }, [running])
+
+  // 포인터 드래그 이탈(click 미발생) 시에도 pendingPointerHole 정리 — 롱프레스 중엔 해제되지 않음
+  useEffect(() => {
+    const scheduleClear = () => {
+      if (pendingPointerHole.current === null) return
+      if (pointerResetTimer.current !== null) window.clearTimeout(pointerResetTimer.current)
+      pointerResetTimer.current = window.setTimeout(() => {
+        pendingPointerHole.current = null
+        pointerResetTimer.current = null
+      }, 0)
+    }
+    window.addEventListener('pointerup', scheduleClear)
+    window.addEventListener('pointercancel', scheduleClear)
+    return () => {
+      window.removeEventListener('pointerup', scheduleClear)
+      window.removeEventListener('pointercancel', scheduleClear)
+    }
+  }, [])
+
   const handleHolePointerDown = useCallback(
     (hole: number, button: number) => {
       if (button !== 0 || !runningRef.current) return
-      lastPointerDown.current = { hole, at: performance.now() }
+      if (pointerResetTimer.current !== null) {
+        window.clearTimeout(pointerResetTimer.current)
+        pointerResetTimer.current = null
+      }
+      pendingPointerHole.current = hole
       hit(hole)
     },
     [hit],
   )
 
   const handleHoleClick = useCallback(
-    (hole: number) => {
-      const last = lastPointerDown.current
-      lastPointerDown.current = null
-      if (last && last.hole === hole && performance.now() - last.at < 450) return
+    (hole: number, e: MouseEvent<HTMLButtonElement>) => {
+      if (e.detail > 0) e.currentTarget.blur()
+      if (pendingPointerHole.current === hole) {
+        clearPointerPending()
+        return
+      }
+      clearPointerPending()
       hit(hole)
     },
-    [hit],
+    [clearPointerPending, hit],
   )
 
   // 전역 키보드 단축키: 1~9 / Numpad1~9 구멍 타격, Space/Enter 시작·재개·재시작, Escape 리셋 확인 닫기
@@ -437,10 +485,13 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
       const isIdle = !runningRef.current && !isOver && !isPaused
 
       if (e.key === ' ' || e.key === 'Enter') {
-        if (
-          e.target instanceof Element &&
-          e.target.closest('button, a, [role="button"], summary') !== null
-        ) {
+        const interactive =
+          e.target instanceof Element
+            ? e.target.closest('button, a, [role="button"], summary')
+            : null
+        const isInertHole =
+          interactive?.getAttribute('data-testid') === 'whack-hole' && !runningRef.current
+        if (interactive !== null && !isInertHole) {
           return
         }
         if (isIdle) {
@@ -640,10 +691,10 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
                 aria-label={holeAriaLabel(up)}
                 onPointerDown={(e) => handleHolePointerDown(i, e.button)}
                 onPointerCancel={() => {
-                  if (lastPointerDown.current?.hole === i) lastPointerDown.current = null
+                  if (pendingPointerHole.current === i) clearPointerPending()
                 }}
-                onClick={() => handleHoleClick(i)}
-                className={`btn-press touch-manipulation relative flex h-full w-full cursor-pointer items-end justify-center overflow-hidden rounded-full border-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 ${
+                onClick={(e) => handleHoleClick(i, e)}
+                className={`btn-press touch-manipulation relative flex h-full w-full cursor-pointer items-end justify-center overflow-hidden rounded-full border-[3px] ${
                   !reduced && isMiss ? 'wam-miss-shake' : ''
                 }`}
                 style={{

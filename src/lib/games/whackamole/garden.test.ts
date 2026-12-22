@@ -61,9 +61,10 @@ describe('Whack-a-Mole 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(WAM_COLORS.timerFast, WAM_COLORS.timerTrack)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(WAM_COLORS.timerRush, WAM_COLORS.timerTrack)).toBeGreaterThanOrEqual(3.0)
 
-    // 3×3 구멍·흙더미 앞턱·키캡 테두리 vs 잔디/굴
+    // 3×3 구멍·흙더미 앞턱·포커스 링·키캡 테두리 vs 잔디/굴
     expect(contrast(WAM_COLORS.burrowBg, WAM_COLORS.meadowBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(WAM_COLORS.burrowRim, WAM_COLORS.meadowBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(WAM_COLORS.burrowFocusRing, WAM_COLORS.meadowBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(WAM_COLORS.moundLip, WAM_COLORS.burrowBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(WAM_COLORS.keycapBorder, WAM_COLORS.keycapBg)).toBeGreaterThanOrEqual(3.0)
 
