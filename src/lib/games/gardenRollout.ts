@@ -193,6 +193,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Hangman): 크림 종이 판(#fffaf0) 위 정원 스케치북 교수대·완전 원형 행맨·6칸 목숨 핍·색각 이중 부호화 키보드·크림 덮개로 리마스터해 종이 판으로.
 // 12-22(Color Sequence): 크림 종이 판(#fffaf0) 위 호두나무 정원 다이얼·불투명 실시간 허브·4패드 색각 이중 부호화·크림 덮개로 리마스터해 종이 판으로.
 // 12-22(Whack-a-Mole): 크림 종이 판(#fffaf0) 위 정원 잔디 화단·3×3 입체 흙굴·커스텀 SVG 두더지(OS 이모지 폐기)·크림 덮개로 리마스터해 종이 판으로.
+// 12-22(Reaction Time): 크림 종이 판(#fffaf0) 위 정원 정밀 스톱워치 패드·0ms 즉시 신호 전환·색각 이중 부호화 5상태·5회 블록 트랙·크림 덮개로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -221,6 +222,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'hangman',
   'simon',
   'whack-a-mole',
+  'reaction-time',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
