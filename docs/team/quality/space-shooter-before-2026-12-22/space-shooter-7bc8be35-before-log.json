@@ -1,0 +1,2819 @@
+{
+  "game": "space-shooter",
+  "route": "/space-shooter",
+  "commitSha": "7bc8be352f0e8a47501ecf5a1d61debfb94d5b07",
+  "shortSha": "7bc8be35",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T14:15:39.324Z",
+  "metricsBaseline": {
+    "unscoredRank14d": [
+      {
+        "date": "2026-12-20",
+        "rank": 45,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-21",
+        "rank": 45,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-22",
+        "rank": 46,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-23",
+        "rank": 45,
+        "people": 1,
+        "events": 1,
+        "poolSize": 90,
+        "windowUtc": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC"
+      }
+    ],
+    "verdict": "표본 부족 (view 1, n=1 < 30)",
+    "storageContract": {
+      "storageKey": "best:space-shooter",
+      "mergeRule": "max",
+      "hasLeaderboard": true,
+      "isEndless": true,
+      "statsHook": "recordFinish('space-shooter')"
+    }
+  },
+  "automatedGates": {
+    "pnpmBuild": "PASS (325/325 static pages, 0 warnings in space-shooter)",
+    "checkRoutes": "PASS (118 games + 54 hub routes in out/)",
+    "checkConsistencyStrict": "PASS (118 games, 0 contradictions, 0 unlinked)",
+    "vitest": "PASS (6 files, 161/161 tests: spaceshooter/engine.test.ts 14, arcadeGate.test.tsx 12, gameStats.consistency.test.ts 110, gardenRollout.test.ts 5, mergeRules.test.ts 8, loadingBox.test.ts 8; no dedicated GameSpaceShooter.test.tsx)"
+  },
+  "blindBaseline": {
+    "reviewers": [
+      {
+        "id": "ss-blind-1-1222",
+        "overall10": 3.4,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "sum24": 6
+      },
+      {
+        "id": "ss-blind-2-1222",
+        "overall10": 3.2,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "sum24": 6
+      },
+      {
+        "id": "ss-blind-3-1222",
+        "overall10": 2.8,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "sum24": 6
+      }
+    ],
+    "mean10": 3.13,
+    "median10": 3.2,
+    "spread10": 0.6,
+    "axes8Median": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "axes8MedianSum24": 6,
+    "individualSums24": [
+      6,
+      6,
+      6
+    ],
+    "unanimousVerdict": "출시 불가 (3/3)"
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 383,
+      "cls": 0,
+      "clsAfterPlay": 0.0051,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 281,
+          "y": 234.5,
+          "w": 63,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 281,
+          "right": 344,
+          "textLines": 2,
+          "estLines": 3
+        }
+      },
+      "hudRunning": {
+        "w": 328,
+        "h": 118,
+        "statRowCount": 3,
+        "hudJumpPx": 42
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 328,
+        "top": 310.5,
+        "bottom": 638.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 352.5,
+        "w": 328,
+        "h": 430,
+        "top": 352.5,
+        "bottom": 782.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardStretchPx": 102,
+      "overlayPanel": {
+        "x": 16,
+        "y": 364.5,
+        "w": 328,
+        "h": 406,
+        "top": 364.5,
+        "bottom": 770.5,
+        "left": 16,
+        "right": 344
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 240,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 360,
+      "cls": 0,
+      "clsAfterPlay": 0.0111,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 281,
+          "y": 234.5,
+          "w": 63,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 281,
+          "right": 344,
+          "textLines": 2,
+          "estLines": 3
+        }
+      },
+      "hudRunning": {
+        "w": 328,
+        "h": 118,
+        "statRowCount": 3,
+        "hudJumpPx": 42
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 328,
+        "top": 310.5,
+        "bottom": 638.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 352.5,
+        "w": 328,
+        "h": 430,
+        "top": 352.5,
+        "bottom": 782.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardStretchPx": 102,
+      "overlayPanel": {
+        "x": 16,
+        "y": 364.5,
+        "w": 328,
+        "h": 406,
+        "top": 364.5,
+        "bottom": 770.5,
+        "left": 16,
+        "right": 344
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 240,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 357,
+      "cls": 0,
+      "clsAfterPlay": 0.0148,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 358,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 311,
+          "y": 234.5,
+          "w": 63,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 311,
+          "right": 374,
+          "textLines": 2,
+          "estLines": 3
+        }
+      },
+      "hudRunning": {
+        "w": 358,
+        "h": 118,
+        "statRowCount": 3,
+        "hudJumpPx": 42
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 358,
+        "top": 310.5,
+        "bottom": 668.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 352.5,
+        "w": 358,
+        "h": 430,
+        "top": 352.5,
+        "bottom": 782.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardStretchPx": 72,
+      "overlayPanel": {
+        "x": 16,
+        "y": 364.5,
+        "w": 358,
+        "h": 406,
+        "top": 364.5,
+        "bottom": 770.5,
+        "left": 16,
+        "right": 374
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 260,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 357,
+      "cls": 0,
+      "clsAfterPlay": 0.0004,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 400,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 857,
+          "y": 249.4,
+          "w": 63,
+          "h": 52,
+          "top": 249.4,
+          "bottom": 301.4,
+          "left": 857,
+          "right": 920,
+          "textLines": 2,
+          "estLines": 3
+        }
+      },
+      "hudRunning": {
+        "w": 400,
+        "h": 76,
+        "statRowCount": 2,
+        "hudJumpPx": 0
+      },
+      "boardReady": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardOver": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardStretchPx": 0,
+      "overlayPanel": {
+        "x": 531.9,
+        "y": 332.4,
+        "w": 376.2,
+        "h": 386,
+        "top": 332.4,
+        "bottom": 718.4,
+        "left": 531.9,
+        "right": 908.1
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 310,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-1-390-touch",
+      "viewport": "390x844",
+      "input": "touch/drag",
+      "firstReadyMs": 348,
+      "finalScore": 440,
+      "finalWave": 1,
+      "finalLives": 2,
+      "reachedGameOver": true,
+      "storage": {
+        "best": "440",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "New best!",
+        "body": "New best!Score: 440 · Wave 1Play again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 440 — put it on the boardSubmitSee this week's leaderboard"
+      },
+      "longFrames": {
+        "count": 0,
+        "max": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-retry",
+      "viewport": "390x844",
+      "input": "touch/drag (Play again)",
+      "skippedGateOnRestart": true,
+      "finalScore": 200,
+      "finalWave": 1,
+      "finalLives": 0,
+      "reachedGameOver": true,
+      "storage": {
+        "best": "440",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "Game over",
+        "body": "Game overScore: 200 · Wave 1Play again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 440 — put it on the boardSubmitSee this week's leaderboard"
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop",
+      "viewport": "1440x900",
+      "input": "keyboard (ArrowLeft/Right + Space + P)",
+      "firstReadyMs": 353,
+      "pauseResumeCheck": {
+        "testedWhileRunning": true,
+        "pausedByP": true,
+        "resumeFocused": true,
+        "countdownByP": true,
+        "resumedAfterCountdown": true
+      },
+      "finalScore": 400,
+      "finalWave": 1,
+      "finalLives": 0,
+      "reachedGameOver": true,
+      "storage": {
+        "best": "400",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "New best!",
+        "body": "New best!Score: 400 · Wave 1Play again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 400 — put it on the boardSubmitSee this week's leaderboard"
+      },
+      "longFrames": {
+        "count": 0,
+        "max": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit390": {
+    "officialScript": {
+      "/space-shooter": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [
+          "div 358x315"
+        ],
+        "noFeedback": []
+      }
+    },
+    "extendedStates": {
+      "ready": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "touchNone": [
+          "div 358x315"
+        ],
+        "zoomInputs": [],
+        "overflowX": 0
+      },
+      "running": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "touchNone": [
+          "div 358x315"
+        ],
+        "zoomInputs": [],
+        "overflowX": 0
+      },
+      "paused": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "touchNone": [
+          "div 358x315"
+        ],
+        "zoomInputs": [],
+        "overflowX": 0
+      }
+    }
+  },
+  "probes": {
+    "keyboardAndSafety": {
+      "focusRingChecks": [
+        {
+          "target": "Mute",
+          "info": {
+            "tag": "BUTTON",
+            "text": "Mute sound",
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+          }
+        },
+        {
+          "target": "New Game",
+          "info": {
+            "tag": "BUTTON",
+            "text": "New Game",
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(251, 191, 36, 0.45) 0px 0px 14px 0px"
+          }
+        },
+        {
+          "target": "Gate Play",
+          "info": {
+            "tag": "BUTTON",
+            "text": "▶ Play",
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(251, 191, 36, 0.45) 0px 0px 14px 0px"
+          }
+        }
+      ],
+      "canvasTabIndex": null,
+      "adKeysSupported": false,
+      "ctrlArrowBypassedModifierGuard": true,
+      "playZoneTop12DeadZone": {
+        "top12StartedGame": false,
+        "dragOnPlayBtnSwallowed": true,
+        "shipLaneStartedGame": true
+      },
+      "blurPause": {
+        "beforeBlur": {
+          "score": 140,
+          "best": 140,
+          "lives": 3,
+          "wave": 1,
+          "over": false,
+          "gateReady": false,
+          "gatePaused": false,
+          "gateCountdown": false
+        },
+        "afterBlur": {
+          "score": 220,
+          "best": 220,
+          "lives": 3,
+          "wave": 1,
+          "over": false,
+          "gateReady": false,
+          "gatePaused": false,
+          "gateCountdown": false
+        },
+        "pausedOnBlur": false,
+        "canvasKeptAnimatingAfterBlur": true
+      },
+      "visibilityPause": {
+        "pausedOnHidden": true,
+        "stayedPausedOnVisible": true
+      },
+      "ux8MidGameReset": {
+        "scoreBeforeNewGame": 220,
+        "scoreAfterNewGame": 0,
+        "confirmDialogVisibleCount": 0,
+        "wipedWithoutConfirm": true
+      },
+      "overlayShield400ms": {
+        "reachedOver": true,
+        "btnInfo": {
+          "disabled": false,
+          "pointerEvents": "auto",
+          "overlayPointerEvents": "auto"
+        },
+        "earlyClickAtMount": {
+          "earlyCheckMs": 41,
+          "disabledAtMount": false,
+          "pointerEventsAtMount": "auto",
+          "clickPassedThroughImmediately": true
+        }
+      }
+    },
+    "desktopPauseResume": {
+      "testedWhileRunning": true,
+      "pausedByP": true,
+      "resumeFocused": true,
+      "countdownByP": true,
+      "resumedAfterCountdown": true
+    },
+    "ssrLoadingBox": {
+      "360x740": {
+        "gardenBoardH": 505.6,
+        "loadingBoxH": 473.6
+      },
+      "390x844": {
+        "gardenBoardH": 526.4,
+        "loadingBoxH": 494.4
+      },
+      "1440x900": {
+        "gardenBoardH": 552,
+        "loadingBoxH": 520
+      }
+    },
+    "reducedMotionAndZeroSpinRaf": {
+      "rafReady2000ms": 241,
+      "rafPaused2000ms": 240,
+      "rafOver2000ms": 241,
+      "zeroSpinCompliant": false,
+      "scoreReachedUnderRM": 240,
+      "animFloatSpansRenderedUnderRM": 14,
+      "gameOverReachedUnderRM": true,
+      "confettiCanvasesMountedOnNewBestUnderRM": 1
+    },
+    "focusRingNote": "Header buttons (Mute, Pause, New Game) and GatePanel Play/Resume render Tailwind focus-visible:ring-2 after 120ms .btn-press box-shadow transition (visible on ▶ Resume in 06.png); canvas has no tabIndex."
+  },
+  "wcagCvdAudit": {
+    "checkedPairs": 27,
+    "normalFails": 6,
+    "anyCvdFails": 7,
+    "worldDisconnect": {
+      "id": "world:night-slab-vs-cream-paper",
+      "category": "world",
+      "fgHex": "#2e2342",
+      "bgHex": "#fffaf0",
+      "threshold": 0.0,
+      "ratios": {
+        "Normal": 14.06,
+        "Protan": 13.94,
+        "Deutan": 14.11,
+        "Tritan": 13.84
+      },
+      "passNormal": true,
+      "passAllCvd": true,
+      "note": "Dark purple night-garden slab vs cream garden paper (brand rupture)"
+    },
+    "failedPairs": [
+      {
+        "id": "struct:hud-pill-bg-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill bg-surface/80 on slab #2e2342"
+      },
+      {
+        "id": "struct:hud-pill-border-vs-slab",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill & Mute/Pause border rgba(205,189,232,0.22) on #2e2342"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas wrapper bg-surface #2e2342 vs slab #2e2342"
+      },
+      {
+        "id": "struct:canvas-top-vs-slab",
+        "category": "non-text",
+        "fgHex": "#1e162f",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.19,
+          "Protan": 1.19,
+          "Deutan": 1.19,
+          "Tritan": 1.19
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas top gradient vs slab #2e2342"
+      },
+      {
+        "id": "struct:canvas-bot-vs-slab",
+        "category": "non-text",
+        "fgHex": "#110e1e",
+        "bgHex": "#241c4a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.21,
+          "Protan": 1.23,
+          "Deutan": 1.21,
+          "Tritan": 1.23
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas bottom gradient vs slab #241c4a"
+      },
+      {
+        "id": "overlay:submit-disabled-vs-accent",
+        "category": "text",
+        "fgHex": "#231d33",
+        "bgHex": "#796ba0",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.44,
+          "Protan": 3.46,
+          "Deutan": 3.43,
+          "Tritan": 3.47
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled:opacity-50 approximation"
+      },
+      {
+        "id": "canvas:invader-eye-vs-row0",
+        "category": "non-text",
+        "fgHex": "#6c1e52",
+        "bgHex": "#f042b6",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.17,
+          "Protan": 2.8,
+          "Deutan": 3.38,
+          "Tritan": 3.19
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Invader eye rgba(0,0,0,0.55) vs row 0 body"
+      }
+    ],
+    "allPairs": [
+      {
+        "id": "world:night-slab-vs-cream-paper",
+        "category": "world",
+        "fgHex": "#2e2342",
+        "bgHex": "#fffaf0",
+        "threshold": 0.0,
+        "ratios": {
+          "Normal": 14.06,
+          "Protan": 13.94,
+          "Deutan": 14.11,
+          "Tritan": 13.84
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Dark purple night-garden slab vs cream garden paper (brand rupture)"
+      },
+      {
+        "id": "struct:hud-pill-bg-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill bg-surface/80 on slab #2e2342"
+      },
+      {
+        "id": "struct:hud-pill-border-vs-slab",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill & Mute/Pause border rgba(205,189,232,0.22) on #2e2342"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas wrapper bg-surface #2e2342 vs slab #2e2342"
+      },
+      {
+        "id": "struct:canvas-top-vs-slab",
+        "category": "non-text",
+        "fgHex": "#1e162f",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.19,
+          "Protan": 1.19,
+          "Deutan": 1.19,
+          "Tritan": 1.19
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas top gradient vs slab #2e2342"
+      },
+      {
+        "id": "struct:canvas-bot-vs-slab",
+        "category": "non-text",
+        "fgHex": "#110e1e",
+        "bgHex": "#241c4a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.21,
+          "Protan": 1.23,
+          "Deutan": 1.21,
+          "Tritan": 1.23
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Canvas bottom gradient vs slab #241c4a"
+      },
+      {
+        "id": "hud:label-vs-pill",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.39,
+          "Protan": 8.36,
+          "Deutan": 8.41,
+          "Tritan": 8.38
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD Score/Best/Lives/Wave label text-fg-muted on #2e2342"
+      },
+      {
+        "id": "hud:value-vs-pill",
+        "category": "text",
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.98,
+          "Protan": 7.99,
+          "Deutan": 7.98,
+          "Tritan": 8.01
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD value text-accent (#c9b6f2) on #2e2342"
+      },
+      {
+        "id": "hud:new-game-text-vs-accent",
+        "category": "text",
+        "fgHex": "#1c1917",
+        "bgHex": "#c9b6f2",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.54,
+          "Protan": 9.6,
+          "Deutan": 9.53,
+          "Tritan": 9.66
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "New Game text-stone-900 on bg-accent (#c9b6f2)"
+      },
+      {
+        "id": "hud:hint-vs-slab-bottom",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.99,
+          "Protan": 8.82,
+          "Deutan": 9.09,
+          "Tritan": 8.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Bottom hint text-fg-muted on #241c4a"
+      },
+      {
+        "id": "gate:ready-title-vs-backdrop",
+        "category": "text-large",
+        "fgHex": "#fff3dc",
+        "bgHex": "#1d1637",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 15.58,
+          "Protan": 15.19,
+          "Deutan": 15.79,
+          "Tritan": 15.19
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Gate ready title text-fg on bg-bg/45 over canvas"
+      },
+      {
+        "id": "gate:ready-hint-vs-backdrop",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#1d1637",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.82,
+          "Protan": 9.72,
+          "Deutan": 9.88,
+          "Tritan": 9.82
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Gate ready hint text-fg-muted on bg-bg/45 over canvas"
+      },
+      {
+        "id": "gate:ready-btn-text-vs-accent",
+        "category": "text",
+        "fgHex": "#1c1917",
+        "bgHex": "#c9b6f2",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.54,
+          "Protan": 9.6,
+          "Deutan": 9.53,
+          "Tritan": 9.66
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Gate Play/Resume text-stone-900 on bg-accent (#c9b6f2)"
+      },
+      {
+        "id": "gate:paused-hint-vs-backdrop",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#1f183c",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.6,
+          "Protan": 9.49,
+          "Deutan": 9.67,
+          "Tritan": 9.58
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Gate 'Press P to resume' text-fg-muted on bg-bg/60"
+      },
+      {
+        "id": "overlay:lose-title-vs-card",
+        "category": "text-large",
+        "fgHex": "#ffa184",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 7.52,
+          "Protan": 6.46,
+          "Deutan": 8.2,
+          "Tritan": 6.81
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Game over title --neon-red on bg-bg-2/85"
+      },
+      {
+        "id": "overlay:win-title-vs-card",
+        "category": "text-large",
+        "fgHex": "#8fd98a",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 8.77,
+          "Protan": 9.01,
+          "Deutan": 8.56,
+          "Tritan": 8.54
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "New best! title --neon-green on bg-bg-2/85"
+      },
+      {
+        "id": "overlay:subtitle-vs-card",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.47,
+          "Protan": 8.32,
+          "Deutan": 8.56,
+          "Tritan": 8.42
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Score · Wave text-fg-muted on overlay card"
+      },
+      {
+        "id": "overlay:next-btn-vs-surface",
+        "category": "text",
+        "fgHex": "#b5e39c",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.06,
+          "Protan": 10.27,
+          "Deutan": 9.87,
+          "Tritan": 9.87
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Next game link text-neon-lime on bg-surface"
+      },
+      {
+        "id": "overlay:goal-hint-vs-card",
+        "category": "text",
+        "fgHex": "#ffd966",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.82,
+          "Protan": 9.98,
+          "Deutan": 11.32,
+          "Tritan": 9.99
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Goal hint text-neon-amber on overlay card"
+      },
+      {
+        "id": "overlay:submit-disabled-vs-accent",
+        "category": "text",
+        "fgHex": "#231d33",
+        "bgHex": "#796ba0",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.44,
+          "Protan": 3.46,
+          "Deutan": 3.43,
+          "Tritan": 3.47
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled:opacity-50 approximation"
+      },
+      {
+        "id": "canvas:enemy-row0-magenta-vs-bg",
+        "category": "non-text",
+        "fgHex": "#f042b6",
+        "bgHex": "#1e162f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 5.09,
+          "Protan": 3.96,
+          "Deutan": 5.86,
+          "Tritan": 5.14
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 0 enemy hsl(320 85% 60%) #f042b6 vs canvas top"
+      },
+      {
+        "id": "canvas:enemy-row1-violet-vs-bg",
+        "category": "non-text",
+        "fgHex": "#7242f0",
+        "bgHex": "#1e162f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.1,
+          "Protan": 3.66,
+          "Deutan": 3.31,
+          "Tritan": 3.31
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 1 enemy hsl(257 85% 60%) #7242f0 vs canvas top"
+      },
+      {
+        "id": "canvas:enemy-row2-cyan-vs-bg",
+        "category": "non-text",
+        "fgHex": "#42c9f0",
+        "bgHex": "#181227",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 9.39,
+          "Protan": 10.43,
+          "Deutan": 8.72,
+          "Tritan": 9.94
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 2 enemy hsl(193 85% 60%) #42c9f0 vs canvas mid"
+      },
+      {
+        "id": "canvas:enemy-row3-green-vs-bg",
+        "category": "non-text",
+        "fgHex": "#42f05f",
+        "bgHex": "#181227",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 12.01,
+          "Protan": 12.96,
+          "Deutan": 11.32,
+          "Tritan": 11.82
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 3 enemy hsl(130 85% 60%) #42f05f vs canvas mid"
+      },
+      {
+        "id": "canvas:player-ship-vs-bg",
+        "category": "non-text",
+        "fgHex": "#5eead4",
+        "bgHex": "#110e1e",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 12.87,
+          "Protan": 14.02,
+          "Deutan": 12.09,
+          "Tritan": 12.95
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Player ship #5eead4 vs canvas bottom"
+      },
+      {
+        "id": "canvas:player-bullet-vs-bg",
+        "category": "non-text",
+        "fgHex": "#7dd3fc",
+        "bgHex": "#181227",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 10.91,
+          "Protan": 11.82,
+          "Deutan": 10.32,
+          "Tritan": 10.97
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Player bullet #7dd3fc vs canvas mid"
+      },
+      {
+        "id": "canvas:enemy-bullet-vs-bg",
+        "category": "non-text",
+        "fgHex": "#fca5a5",
+        "bgHex": "#181227",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 9.58,
+          "Protan": 8.54,
+          "Deutan": 10.26,
+          "Tritan": 9.07
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Enemy bullet #fca5a5 vs canvas mid"
+      },
+      {
+        "id": "canvas:invader-eye-vs-row0",
+        "category": "non-text",
+        "fgHex": "#6c1e52",
+        "bgHex": "#f042b6",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.17,
+          "Protan": 2.8,
+          "Deutan": 3.38,
+          "Tritan": 3.19
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Invader eye rgba(0,0,0,0.55) vs row 0 body"
+      }
+    ],
+    "canvasPalette": {
+      "canvasBgTop": "#1e162f",
+      "canvasBgMid": "#181227",
+      "canvasBgBot": "#110e1e",
+      "enemyRows": [
+        {
+          "row": 0,
+          "points": 40,
+          "hue": 320.0,
+          "hex": "#f042b6"
+        },
+        {
+          "row": 1,
+          "points": 30,
+          "hue": 256.7,
+          "hex": "#7242f0"
+        },
+        {
+          "row": 2,
+          "points": 20,
+          "hue": 193.3,
+          "hex": "#42c9f0"
+        },
+        {
+          "row": 3,
+          "points": 10,
+          "hue": 130.0,
+          "hex": "#42f05f"
+        }
+      ],
+      "playerShip": "#5eead4",
+      "playerBullet": "#7dd3fc",
+      "enemyBullet": "#fca5a5"
+    },
+    "pairwiseDeltaE": [
+      {
+        "pair": "row0_magenta_40pt vs row1_violet_30pt",
+        "hex": [
+          "#f042b6",
+          "#7242f0"
+        ],
+        "deltaE76": {
+          "Normal": 59.9,
+          "Protan": 43.1,
+          "Deutan": 67.4,
+          "Tritan": 89.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs row2_cyan_20pt",
+        "hex": [
+          "#f042b6",
+          "#42c9f0"
+        ],
+        "deltaE76": {
+          "Normal": 100.6,
+          "Protan": 31.5,
+          "Deutan": 20.6,
+          "Tritan": 120.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs row3_green_10pt",
+        "hex": [
+          "#f042b6",
+          "#42f05f"
+        ],
+        "deltaE76": {
+          "Normal": 169.2,
+          "Protan": 113.3,
+          "Deutan": 69.8,
+          "Tritan": 129.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs player_ship",
+        "hex": [
+          "#f042b6",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 123.4,
+          "Protan": 57.7,
+          "Deutan": 23.9,
+          "Tritan": 127.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs player_bullet",
+        "hex": [
+          "#f042b6",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 93.3,
+          "Protan": 35.7,
+          "Deutan": 22.3,
+          "Tritan": 119.2
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs enemy_bullet",
+        "hex": [
+          "#f042b6",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 59.6,
+          "Protan": 50.8,
+          "Deutan": 37.0,
+          "Tritan": 38.9
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row1_violet_30pt vs row2_cyan_20pt",
+        "hex": [
+          "#7242f0",
+          "#42c9f0"
+        ],
+        "deltaE76": {
+          "Normal": 103.1,
+          "Protan": 63.9,
+          "Deutan": 55.9,
+          "Tritan": 49.9
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row1_violet_30pt vs row3_green_10pt",
+        "hex": [
+          "#7242f0",
+          "#42f05f"
+        ],
+        "deltaE76": {
+          "Normal": 194.1,
+          "Protan": 153.1,
+          "Deutan": 135.7,
+          "Tritan": 64.5
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row1_violet_30pt vs player_ship",
+        "hex": [
+          "#7242f0",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 136.7,
+          "Protan": 94.4,
+          "Deutan": 85.4,
+          "Tritan": 60.8
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row1_violet_30pt vs player_bullet",
+        "hex": [
+          "#7242f0",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 98.9,
+          "Protan": 66.5,
+          "Deutan": 60.9,
+          "Tritan": 50.8
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row1_violet_30pt vs enemy_bullet",
+        "hex": [
+          "#7242f0",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 102.8,
+          "Protan": 90.9,
+          "Deutan": 103.0,
+          "Tritan": 63.3
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs row3_green_10pt",
+        "hex": [
+          "#42c9f0",
+          "#42f05f"
+        ],
+        "deltaE76": {
+          "Normal": 98.9,
+          "Protan": 94.4,
+          "Deutan": 84.7,
+          "Tritan": 16.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs player_ship",
+        "hex": [
+          "#42c9f0",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 36.1,
+          "Protan": 31.7,
+          "Deutan": 30.8,
+          "Tritan": 11.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs player_bullet",
+        "hex": [
+          "#42c9f0",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 10.1,
+          "Protan": 4.4,
+          "Deutan": 6.2,
+          "Tritan": 3.9
+        },
+        "criticalCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs enemy_bullet",
+        "hex": [
+          "#42c9f0",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 70.5,
+          "Protan": 33.2,
+          "Deutan": 50.7,
+          "Tritan": 83.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs player_ship",
+        "hex": [
+          "#42f05f",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 63.8,
+          "Protan": 63.7,
+          "Deutan": 55.0,
+          "Tritan": 8.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs player_bullet",
+        "hex": [
+          "#42f05f",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 101.7,
+          "Protan": 93.7,
+          "Deutan": 81.7,
+          "Tritan": 17.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs enemy_bullet",
+        "hex": [
+          "#42f05f",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 112.6,
+          "Protan": 63.3,
+          "Deutan": 34.0,
+          "Tritan": 91.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "player_ship vs player_bullet",
+        "hex": [
+          "#5eead4",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 39.3,
+          "Protan": 30.4,
+          "Deutan": 27.0,
+          "Tritan": 10.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "player_ship vs enemy_bullet",
+        "hex": [
+          "#5eead4",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 76.9,
+          "Protan": 15.8,
+          "Deutan": 21.6,
+          "Tritan": 89.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "player_bullet vs enemy_bullet",
+        "hex": [
+          "#7dd3fc",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 63.0,
+          "Protan": 34.0,
+          "Deutan": 47.8,
+          "Tritan": 82.3
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      }
+    ],
+    "criticalCollisionsUnder15": [
+      {
+        "pair": "row2_cyan_20pt vs player_ship",
+        "hex": [
+          "#42c9f0",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 36.1,
+          "Protan": 31.7,
+          "Deutan": 30.8,
+          "Tritan": 11.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs player_bullet",
+        "hex": [
+          "#42c9f0",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 10.1,
+          "Protan": 4.4,
+          "Deutan": 6.2,
+          "Tritan": 3.9
+        },
+        "criticalCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs player_ship",
+        "hex": [
+          "#42f05f",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 63.8,
+          "Protan": 63.7,
+          "Deutan": 55.0,
+          "Tritan": 8.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "player_ship vs player_bullet",
+        "hex": [
+          "#5eead4",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 39.3,
+          "Protan": 30.4,
+          "Deutan": 27.0,
+          "Tritan": 10.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      }
+    ],
+    "weakCollisionsUnder25": [
+      {
+        "pair": "row0_magenta_40pt vs row2_cyan_20pt",
+        "hex": [
+          "#f042b6",
+          "#42c9f0"
+        ],
+        "deltaE76": {
+          "Normal": 100.6,
+          "Protan": 31.5,
+          "Deutan": 20.6,
+          "Tritan": 120.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs player_ship",
+        "hex": [
+          "#f042b6",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 123.4,
+          "Protan": 57.7,
+          "Deutan": 23.9,
+          "Tritan": 127.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row0_magenta_40pt vs player_bullet",
+        "hex": [
+          "#f042b6",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 93.3,
+          "Protan": 35.7,
+          "Deutan": 22.3,
+          "Tritan": 119.2
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs row3_green_10pt",
+        "hex": [
+          "#42c9f0",
+          "#42f05f"
+        ],
+        "deltaE76": {
+          "Normal": 98.9,
+          "Protan": 94.4,
+          "Deutan": 84.7,
+          "Tritan": 16.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs player_ship",
+        "hex": [
+          "#42c9f0",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 36.1,
+          "Protan": 31.7,
+          "Deutan": 30.8,
+          "Tritan": 11.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row2_cyan_20pt vs player_bullet",
+        "hex": [
+          "#42c9f0",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 10.1,
+          "Protan": 4.4,
+          "Deutan": 6.2,
+          "Tritan": 3.9
+        },
+        "criticalCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs player_ship",
+        "hex": [
+          "#42f05f",
+          "#5eead4"
+        ],
+        "deltaE76": {
+          "Normal": 63.8,
+          "Protan": 63.7,
+          "Deutan": 55.0,
+          "Tritan": 8.1
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "row3_green_10pt vs player_bullet",
+        "hex": [
+          "#42f05f",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 101.7,
+          "Protan": 93.7,
+          "Deutan": 81.7,
+          "Tritan": 17.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "player_ship vs player_bullet",
+        "hex": [
+          "#5eead4",
+          "#7dd3fc"
+        ],
+        "deltaE76": {
+          "Normal": 39.3,
+          "Protan": 30.4,
+          "Deutan": 27.0,
+          "Tritan": 10.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "player_ship vs enemy_bullet",
+        "hex": [
+          "#5eead4",
+          "#fca5a5"
+        ],
+        "deltaE76": {
+          "Normal": 76.9,
+          "Protan": 15.8,
+          "Deutan": 21.6,
+          "Tritan": 89.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": false
+        }
+      }
+    ]
+  },
+  "engineProbe": {
+    "constants": {
+      "FIELD_W": 480,
+      "FIELD_H": 480,
+      "ENEMY_COLS": 7,
+      "ENEMY_ROWS": 4,
+      "totalEnemiesPerWave": 28,
+      "fullWavePoints": 700,
+      "START_LIVES": 3,
+      "speedCurve": {
+        "w1Full": 0.9,
+        "w1Last": 1.68,
+        "w3Full": 1.4,
+        "w5Full": 1.91,
+        "w5Last": 3.56
+      }
+    },
+    "invulnerabilityProbe": {
+      "startLives": 3,
+      "afterFrame1Lives": 2,
+      "afterFrame2Lives": 1,
+      "hasInvulnerabilityFrames": false
+    },
+    "idle200Seeds": {
+      "medianSeconds": 10.4,
+      "minSeconds": 1.4,
+      "maxSeconds": 36.5,
+      "diedByBullets": 199,
+      "diedByBottom": 1,
+      "rapidDoubleHitsWithin05s": 50
+    },
+    "activeBot200Seeds": {
+      "medianScore": 4860,
+      "meanScore": 5078,
+      "minScore": 160,
+      "maxScore": 12560,
+      "medianWave": 7,
+      "maxWave": 18,
+      "medianDurationSec": 90.5,
+      "diedToBullets": 184,
+      "diedToBottom": 16,
+      "rapidDoubleHitsWithin05s": 32
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/01.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 229110,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "9f8013f52b8c65c72c7033b305f42a30e56d10cecb1e09beb87b63ab471b0c88",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 328,
+        "top": 310.5,
+        "bottom": 638.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 콜드 로드 ready 게이트(2행 76px HUD, 2줄 New Game, 블러 배경, GOAL ↑↓←→ 오표기)"
+    },
+    {
+      "file": "02.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/02.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 192215,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "be6754863340091891a2da6361b7422136d901504e45b00b3776eedd63792831",
+      "scrollY": 0,
+      "hud": {
+        "score": 210,
+        "best": 210,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 118,
+        "top": 222.5,
+        "bottom": 340.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 352.5,
+        "w": 328,
+        "h": 328,
+        "top": 352.5,
+        "bottom": 680.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 교전 중(Score 210, HUD 2행→3행 118px +42px 점프, +20 상단 유출, 레이저·적탄)"
+    },
+    {
+      "file": "03.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/03.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 223197,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "3bd9fc6c537e41f2d69d84a3757cea7e00a79ef42e07fa2ef2a021ebf7f64715",
+      "scrollY": 180,
+      "hud": {
+        "score": 240,
+        "best": 240,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 42.5,
+        "w": 328,
+        "h": 118,
+        "top": 42.5,
+        "bottom": 160.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 172.5,
+        "w": 328,
+        "h": 328,
+        "top": 172.5,
+        "bottom": 500.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 하단 스크롤(scrollY=180, 스티키 헤더가 Score 240 HUD 상단 침범·절단, PLAY NEXT)"
+    },
+    {
+      "file": "04.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/04.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 281582,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "3f4d60844f78ec0c26fac240b2f17d107f4204ab7704cf6904b6e977647f0efa",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 358,
+        "top": 310.5,
+        "bottom": 668.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 콜드 로드 ready 게이트(크림 정원 속 다크 남보라 슬랩 14.06:1, 2행 76px HUD, ←/→ 줄바꿈 분리)"
+    },
+    {
+      "file": "05.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/05.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 197776,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "016c8f60c18f102b167b3890f557148644dfb81f8f8cb64238d9c4750be8b354",
+      "scrollY": 0,
+      "hud": {
+        "score": 370,
+        "best": 370,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "top": 222.5,
+        "bottom": 340.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 352.5,
+        "w": 358,
+        "h": 358,
+        "top": 352.5,
+        "bottom": 710.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 교전·폭발(Score 370, HUD 3행 118px +42px 점프, +40/+20 중첩, OS 3D ⏸/🔊)"
+    },
+    {
+      "file": "06.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/06.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 223207,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "55fafbad7e0b28eb8bdda16b6e752e977d4c45cd3884f56819f3cdd214612bcc",
+      "scrollY": 0,
+      "hud": {
+        "score": 370,
+        "best": 370,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "top": 222.5,
+        "bottom": 340.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 352.5,
+        "w": 358,
+        "h": 358,
+        "top": 352.5,
+        "bottom": 710.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 일시정지(Paused, 모바일에 키보드 전용 Press P to resume 노출, ▶ Resume 포커스 링)"
+    },
+    {
+      "file": "07.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/07.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 179129,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "ebb008b583ce003a3a0a5ed836fa3818d1cf234de3933bd1c21f811fa21539ec",
+      "scrollY": 0,
+      "hud": {
+        "score": 410,
+        "best": 410,
+        "lives": 2,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "top": 222.5,
+        "bottom": 340.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 352.5,
+        "w": 358,
+        "h": 358,
+        "top": 352.5,
+        "bottom": 710.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 피격/위기(Lives 2, +30 플로트가 Score 440 직접 덮음, 포메이션 하강·적탄 접근)"
+    },
+    {
+      "file": "08.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/08.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 216476,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "af40d9f0b24676d1c73b6f963418ca0af757f5f3a12f14356f33895f7eccda3f",
+      "scrollY": 0,
+      "hud": {
+        "score": 440,
+        "best": 440,
+        "lives": 2,
+        "wave": 1,
+        "over": true
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "top": 222.5,
+        "bottom": 340.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 352.5,
+        "w": 358,
+        "h": 430,
+        "top": 352.5,
+        "bottom": 782.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 게임오버(Lives 2 바닥 도달 패배인데 초록 New best!+컨페티 이탈, 보드 +72px 신장 358×430, Play again vs Press New Game 모순)"
+    },
+    {
+      "file": "09.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/09.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 139094,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "4503a63df783386b9e59c7482901f3c2036b0c35ea54190c4c14167a9a518165",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 520,
+        "y": 237.4,
+        "w": 400,
+        "h": 76,
+        "top": 237.4,
+        "bottom": 313.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 콜드 로드 ready 게이트(데스크톱도 2행 76px HUD·2줄 New Game, 좌우 남보라 여백, Tap 안내)"
+    },
+    {
+      "file": "10.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/10.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 125527,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "a91e57f7d9c3f81663d1a3f74f5d5322a893e89cfa327bcbe65e49ef6dfc27ae",
+      "scrollY": 0,
+      "hud": {
+        "score": 400,
+        "best": 400,
+        "lives": 1,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 520,
+        "y": 237.4,
+        "w": 400,
+        "h": 76,
+        "top": 237.4,
+        "bottom": 313.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 키보드 전투(Score 400, Lives 1 무경고, 4행 동일 인베이더 실루엣, 적탄·아군탄)"
+    },
+    {
+      "file": "11.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/11.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 125655,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "3f91932af1fce825d0edf968ca61b872b056908ca81d692bb8befff6578d3667",
+      "scrollY": 0,
+      "hud": {
+        "score": 270,
+        "best": 270,
+        "lives": 3,
+        "wave": 1,
+        "over": false
+      },
+      "hudRect": {
+        "x": 520,
+        "y": 237.4,
+        "w": 400,
+        "h": 76,
+        "top": 237.4,
+        "bottom": 313.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 교전 중(Score 270, Lives 3, +20 상단 카드 테두리 클리핑, 폭발 파티클, OS 3D ⏸/🔊)"
+    },
+    {
+      "file": "12.png",
+      "path": "docs/team/quality/space-shooter-before-2026-12-22/12.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 135581,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8829549927be6d9a56471306cea92d81d4e885f4c1ea45dc591613582f28552b",
+      "scrollY": 0,
+      "hud": {
+        "score": 400,
+        "best": 400,
+        "lives": 0,
+        "wave": 1,
+        "over": true
+      },
+      "hudRect": {
+        "x": 520,
+        "y": 237.4,
+        "w": 400,
+        "h": 76,
+        "top": 237.4,
+        "bottom": 313.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "top": 325.4,
+        "bottom": 725.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 게임오버(Lives 0 패배인데 초록 New best!+컨페티, Play again vs Press New Game 모순, 저대비 비활성 Submit)"
+    }
+  ]
+}
