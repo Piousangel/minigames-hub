@@ -1,0 +1,4567 @@
+{
+  "sha": "5344988b08a2465d9ed344db77988c0f9302bea9",
+  "short7": "5344988",
+  "baselineSha": "3fb9448377e163d52366c75624cecd2062d58fbe",
+  "target": "/simon?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/simon",
+  "blindBundle": "simon-xy-blind-1222",
+  "captureCount": 12,
+  "automatedGates": {
+    "buildOut": "passed (325/325 static pages, 0 ESLint warnings in Simon)",
+    "vitest": "passed (180/180 across 7 files: simon/engine 11, simon/garden 7, GameSimon 9, gardenRollout 5, gameStats.consistency 110, strategyClaims 32, trademarkNames 6)",
+    "consistencyCheck": "passed (118 games, 0 contradictions, 0 unlinked)",
+    "e2eGardenFrameSimon": "passed (3.5s, 390 and 1440)",
+    "e2eSmokeSimon": "passed (750ms)"
+  },
+  "uxAudit390": {
+    "/simon": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-r3-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 628,
+      "roundsCompleted": 3,
+      "outcome": "new-best",
+      "overlayTestId": "you-win",
+      "overlayTitle": "New best! 3",
+      "mistakeText": "3 rounds cleared · Step 1/4: pressed ▲ Green, expected ● Red",
+      "expectedPad": "red",
+      "wrongPadPressed": "green",
+      "stuckLitImmediate": [],
+      "stuckLitAfter400ms": [],
+      "overlayHiddenDuringBeat": true,
+      "hintDuringBeat": "Missed step 1/4 — expected Red.",
+      "overlayAppearMs": 823,
+      "reviewToggle": {
+        "overlayHiddenDuringPeek": true,
+        "expectedPadHighlighted": true,
+        "reopenRestoredOverlay": true
+      },
+      "boardHeightBefore": 358,
+      "boardHeightWithOverlay": 358,
+      "boardStretchPx": 0,
+      "restartRound": 1,
+      "restartScore": 0,
+      "observedHistory": [
+        {
+          "round": 1,
+          "seq": [
+            "red"
+          ]
+        },
+        {
+          "round": 2,
+          "seq": [
+            "red",
+            "blue"
+          ]
+        },
+        {
+          "round": 3,
+          "seq": [
+            "red",
+            "blue",
+            "blue"
+          ]
+        },
+        {
+          "round": 4,
+          "seq": [
+            "red",
+            "blue",
+            "blue",
+            "red"
+          ],
+          "action": "deliberate-wrong",
+          "expectedPad": "red",
+          "wrongPad": "green"
+        }
+      ],
+      "storage": {
+        "best": "3",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:simon",
+          "vid"
+        ],
+        "newSimonKeys": []
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 1,
+      "maxLoadMs": 91.6,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "stuckLit=[]; boardStretchPx=0; beat=823ms; View board/Show result PASS; mistake recap shown"
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-gameover",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 634,
+      "roundsCompleted": "2 then 0",
+      "outcome": "new-best -> game-over",
+      "overlayTestId": "game-over",
+      "overlayTitle": "Game over",
+      "mistakeText": "0 rounds cleared · Step 1/1: pressed ● Red, expected ▲ Green",
+      "stuckLitAfter400ms": [],
+      "boardHeightBefore": 358,
+      "boardHeightWithOverlay": 358,
+      "boardStretchPx": 0,
+      "restartRound": 1,
+      "storage": {
+        "best": "2",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:simon",
+          "vid"
+        ],
+        "newSimonKeys": []
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 10,
+      "longFramesLoad": 0,
+      "maxLoadMs": 32.4,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "Best=2 preserved, stats.plays=2, finish beacons sent twice, boardStretchPx=0, stuckLit=[]"
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-mute-showinglock",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 610,
+      "roundsCompleted": 1,
+      "outcome": "ux8-2tap-confirmed-then-gameover",
+      "newGameDisabledIdle": true,
+      "disabledDuringShowing": true,
+      "ux8NewGame": {
+        "roundBefore": 2,
+        "scoreBefore": 1,
+        "confirmVisibleAfter1Tap": true,
+        "roundAfter1Tap": 2,
+        "scoreAfter1Tap": 1,
+        "confirmVisibleAfterCancel": false,
+        "roundAfterCancel": 2,
+        "scoreAfterCancel": 1,
+        "roundAfterConfirm": 1,
+        "scoreAfterConfirm": 0,
+        "bestPreservedAfterConfirm": true,
+        "pass": true
+      },
+      "muteToggle": {
+        "mutedAfterTap": "1",
+        "unmutedAfterTap": "0"
+      },
+      "storage": {
+        "best": "1",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": "0",
+        "allKeys": [
+          "best:simon",
+          "minigames:muted",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ],
+        "newSimonKeys": []
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 0,
+      "maxLoadMs": 33.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "UX #8 PASS: 1-tap opened confirm bar keeping R2/S1, Cancel preserved R2/S1, Confirm reset to R1/S0 while keeping best:simon=1"
+    },
+    {
+      "id": "nat-1440-g4-desktop-r5-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 618,
+      "roundsCompleted": 5,
+      "outcome": "new-best-5-then-reload",
+      "stuckLitAfter400ms": [],
+      "boardHeightBefore": 400,
+      "boardHeightWithOverlay": 400,
+      "boardStretchPx": 0,
+      "afterReload": {
+        "round": 0,
+        "score": 0,
+        "best": "5"
+      },
+      "observedHistory": [
+        {
+          "round": 1,
+          "seq": [
+            "red"
+          ]
+        },
+        {
+          "round": 2,
+          "seq": [
+            "red",
+            "yellow"
+          ]
+        },
+        {
+          "round": 3,
+          "seq": [
+            "red",
+            "yellow",
+            "blue"
+          ]
+        },
+        {
+          "round": 4,
+          "seq": [
+            "red",
+            "yellow",
+            "blue",
+            "red"
+          ]
+        },
+        {
+          "round": 5,
+          "seq": [
+            "red",
+            "yellow",
+            "blue",
+            "red",
+            "green"
+          ]
+        },
+        {
+          "round": 6,
+          "seq": [
+            "red",
+            "yellow",
+            "blue",
+            "red",
+            "green",
+            "yellow"
+          ],
+          "action": "deliberate-wrong",
+          "wrongPad": "green"
+        }
+      ],
+      "storage": {
+        "best": "5",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ],
+        "newSimonKeys": []
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 16,
+      "longFramesLoad": 0,
+      "maxLoadMs": 10.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 0,
+      "special": "5-round run completed smoothly on desktop; stuckLit=[]; boardStretchPx=0; Best=5 persisted across reload"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 619,
+      "roundsCompleted": 2,
+      "outcome": "keyboard-full-pass",
+      "spaceStartedFromIdle": true,
+      "numberKeysWorked": true,
+      "arrowKeysWorked": true,
+      "escapeClosedConfirm": true,
+      "escapeEnteredViewBoard": true,
+      "spaceRestartedFromOverlay": true,
+      "storage": {
+        "best": "2",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ],
+        "newSimonKeys": []
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 0,
+      "maxLoadMs": 33.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 17.9,
+      "special": "Global keyboard shortcuts PASS: Space start/restart, 1-4 & Arrow keys pad input, Escape dismiss confirm & open View board"
+    }
+  ],
+  "reducedMotionProbe": {
+    "prefersReducedMatches": true,
+    "simonPadLitPulseSkipped": true,
+    "litCheck": {
+      "pad": "green",
+      "hasPulseClass": false,
+      "animationName": "none",
+      "litBg": "rgb(140, 245, 173)",
+      "baseBg": "rgb(34, 125, 68)",
+      "colorChanged": true
+    },
+    "padColorChangePreserved": true,
+    "stuckAnimFloatCount": 0,
+    "stuckFloats": [],
+    "reducedOverlayAppearMs": 40,
+    "instantResultUnder200ms": true,
+    "stuckLit": []
+  },
+  "audioCleanupProbe": {
+    "createdBeforeUnmount": 2,
+    "closedBeforeUnmount": 0,
+    "createdAfterUnmount": 2,
+    "closedAfterUnmount": 2,
+    "allClosedOnUnmount": true
+  },
+  "toneSyncCurve": [
+    {
+      "round": 1,
+      "lightMs": 530,
+      "gapMs": 245,
+      "toneDurationSec": 0.32,
+      "totalAudioMs": 340,
+      "audioExceedsLight": false,
+      "silenceGapMs": 435
+    },
+    {
+      "round": 5,
+      "lightMs": 410,
+      "gapMs": 185,
+      "toneDurationSec": 0.32,
+      "totalAudioMs": 340,
+      "audioExceedsLight": false,
+      "silenceGapMs": 255
+    },
+    {
+      "round": 8,
+      "lightMs": 320,
+      "gapMs": 140,
+      "toneDurationSec": 0.264,
+      "totalAudioMs": 284,
+      "audioExceedsLight": false,
+      "silenceGapMs": 176
+    },
+    {
+      "round": 9,
+      "lightMs": 290,
+      "gapMs": 125,
+      "toneDurationSec": 0.238,
+      "totalAudioMs": 258,
+      "audioExceedsLight": false,
+      "silenceGapMs": 157
+    },
+    {
+      "round": 11,
+      "lightMs": 240,
+      "gapMs": 120,
+      "toneDurationSec": 0.194,
+      "totalAudioMs": 214,
+      "audioExceedsLight": false,
+      "silenceGapMs": 146
+    },
+    {
+      "round": 12,
+      "lightMs": 240,
+      "gapMs": 120,
+      "toneDurationSec": 0.194,
+      "totalAudioMs": 214,
+      "audioExceedsLight": false,
+      "silenceGapMs": 146
+    },
+    {
+      "round": 15,
+      "lightMs": 240,
+      "gapMs": 120,
+      "toneDurationSec": 0.194,
+      "totalAudioMs": 214,
+      "audioExceedsLight": false,
+      "silenceGapMs": 146
+    }
+  ],
+  "layouts": {
+    "360x740": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 474,
+          "bottom": 680.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": true,
+          "x": 247.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 609.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 384.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 506.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 621.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 661.5,
+          "text": "Tap Start or press Space, then repeat the color sequence.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "showingLit": {
+        "state": "showingLit",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 474,
+          "bottom": 680.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 247.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 609.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 384.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 506.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 621.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 661.5,
+          "text": "Watch the pattern (1 color) — pads unlock on your turn.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "input": {
+        "state": "input",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 454,
+          "bottom": 660.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 247.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 609.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 384.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 506.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 621.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 641.5,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "confirmReset": {
+        "state": "confirmReset",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 528,
+          "bottom": 734.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 247.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 355.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 683.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 458.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 580.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 695.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 715.5,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "overNewBest": {
+        "state": "overNewBest",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 474,
+          "bottom": 680.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 247.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 609.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 384.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 506.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 621.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 661.5,
+          "text": "Run ended at round 2 — tap Play again or press Space.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 23.5,
+          "y": 280.9,
+          "w": 313,
+          "h": 373.8,
+          "bottom": 654.7
+        },
+        "smallInteractive": []
+      },
+      "overViewBoard": {
+        "state": "overViewBoard",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 1,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 205.5,
+          "w": 360,
+          "h": 508,
+          "bottom": 713.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 224.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 268.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 227.3,
+          "w": 173.3,
+          "h": 38.4,
+          "bottom": 265.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 247.3,
+          "y": 224.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 268.5
+        },
+        "muteBtn": {
+          "x": 197.3,
+          "y": 224.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 268.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 280.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 608.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "142x142",
+        "hubCircle": {
+          "x": 119.2,
+          "y": 383.7,
+          "w": 121.6,
+          "h": 121.6,
+          "bottom": 505.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 674.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 694.5,
+          "text": "Reviewing the board — tap Show result to return.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "smallInteractive": []
+      }
+    },
+    "390x844": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 504,
+          "bottom": 710.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": true,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 639.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 394,
+          "w": 133,
+          "h": 133,
+          "bottom": 527
+        },
+        "hint": {
+          "x": 16,
+          "y": 651.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 691.5,
+          "text": "Tap Start or press Space, then repeat the color sequence.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "showingLit": {
+        "state": "showingLit",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 484,
+          "bottom": 690.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 639.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 394,
+          "w": 133,
+          "h": 133,
+          "bottom": 527
+        },
+        "hint": {
+          "x": 16,
+          "y": 651.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 671.5,
+          "text": "Watch the pattern (1 color) — pads unlock on your turn.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "input": {
+        "state": "input",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 484,
+          "bottom": 690.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 639.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 394,
+          "w": 133,
+          "h": 133,
+          "bottom": 527
+        },
+        "hint": {
+          "x": 16,
+          "y": 651.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 671.5,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "confirmReset": {
+        "state": "confirmReset",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 558,
+          "bottom": 764.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 355.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 713.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 468,
+          "w": 133,
+          "h": 133,
+          "bottom": 601
+        },
+        "hint": {
+          "x": 16,
+          "y": 725.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 745.5,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "overNewBest": {
+        "state": "overNewBest",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 484,
+          "bottom": 690.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 639.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 394,
+          "w": 133,
+          "h": 133,
+          "bottom": 527
+        },
+        "hint": {
+          "x": 16,
+          "y": 651.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 671.5,
+          "text": "Run ended at round 2 — tap Play again or press Space.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 23.7,
+          "y": 283.9,
+          "w": 342.6,
+          "h": 353.2,
+          "bottom": 637.1
+        },
+        "smallInteractive": []
+      },
+      "overViewBoard": {
+        "state": "overViewBoard",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 538,
+          "bottom": 744.5
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 228.3,
+          "w": 191.8,
+          "h": 38.4,
+          "bottom": 266.7
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "muteBtn": {
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 639.5
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "157x157",
+        "hubCircle": {
+          "x": 128.5,
+          "y": 394,
+          "w": 133,
+          "h": 133,
+          "bottom": 527
+        },
+        "hint": {
+          "x": 16,
+          "y": 705.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 725.5,
+          "text": "Reviewing the board — tap Show result to return.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "smallInteractive": []
+      }
+    },
+    "1440x900": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": true,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 418.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 567.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Tap Start or press Space, then repeat the color sequence.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "showingLit": {
+        "state": "showingLit",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 418.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 567.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Watch the pattern (1 color) — pads unlock on your turn.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "input": {
+        "state": "input",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 418.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 567.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "confirmReset": {
+        "state": "confirmReset",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 594,
+          "bottom": 815.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 367.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 767.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 492.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 641.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 779.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 799.4,
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": null,
+        "smallInteractive": []
+      },
+      "overNewBest": {
+        "state": "overNewBest",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 418.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 567.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Run ended at round 2 — tap Play again or press Space.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 527.5,
+          "y": 316.7,
+          "w": 384.9,
+          "h": 353.4,
+          "bottom": 670.1
+        },
+        "smallInteractive": []
+      },
+      "overViewBoard": {
+        "state": "overViewBoard",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 574,
+          "bottom": 795.4
+        },
+        "gardenBoardClippedBelowFold": false,
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 240.2,
+          "w": 195.8,
+          "h": 38.4,
+          "bottom": 278.6
+        },
+        "statDistinctTops": 1,
+        "newGameBtn": {
+          "text": "New Game",
+          "disabled": false,
+          "x": 823.3,
+          "y": 237.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "muteBtn": {
+          "x": 771.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4
+        },
+        "boardAspectDeltaPx": 0,
+        "padSize": "175x175",
+        "hubCircle": {
+          "x": 645.5,
+          "y": 418.9,
+          "w": 149,
+          "h": 149,
+          "bottom": 567.9
+        },
+        "hint": {
+          "x": 520,
+          "y": 759.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 779.4,
+          "text": "Reviewing the board — tap Show result to return.",
+          "clippedBelowFold": false
+        },
+        "overlayPanel": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "smallInteractive": []
+      }
+    }
+  },
+  "contrast": {
+    "idle": {
+      "state": "idle",
+      "textCount": 15,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#6b4423",
+          "bg": "#eedbb9",
+          "ratio": 6.25,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "READY",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Start",
+          "tag": "button",
+          "testId": "simon-start",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Tap Start or press Space, then repeat th",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#5b3a1e",
+          "gb": "#ffe6cc",
+          "ratio": 8.43,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#5b3a1e",
+          "hub": "#fff8ea",
+          "ratio": 9.6,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "showingLit": {
+      "state": "showingLit",
+      "textCount": 17,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "+ 1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#0f2552",
+          "bg": "#9ecbff",
+          "ratio": 8.84,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "WATCH",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "ratio": 11.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1/1",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Round 1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Watch the pattern (1 color) — pads unloc",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "ratio": 6.28,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#fffaf0",
+          "ratio": 16.9,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#5b3a1e",
+          "gb": "#fffaf0",
+          "ratio": 9.76,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#2c64c9",
+          "hub": "#fff8ea",
+          "ratio": 5.27,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#fffaf0",
+          "ratio": 8.15,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": true,
+            "bgHex": "#9ecbff",
+            "inkHex": "#0f2552",
+            "vsSimonBoardWell": 10.41,
+            "pass3VsWell": true,
+            "inkVsPadBg": 8.84,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "input": {
+      "state": "input",
+      "textCount": 16,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "GO!",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "ratio": 6.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0/1",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Round 1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#227d44",
+          "gb": "#ffe6cc",
+          "ratio": 4.27,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#227d44",
+          "hub": "#fff8ea",
+          "ratio": 4.86,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "confirmReset": {
+      "state": "confirmReset",
+      "textCount": 19,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart current run?",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#fff3dc",
+          "ratio": 13.27,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Cancel",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Confirm",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "GO!",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "ratio": 6.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0/1",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Round 1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your turn (0/1) — tap pads or press 1–4.",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#227d44",
+          "gb": "#ffe6cc",
+          "ratio": 4.27,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#227d44",
+          "hub": "#fff8ea",
+          "ratio": 4.86,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "overNewBest": {
+      "state": "overNewBest",
+      "textCount": 27,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Pressed",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Expected",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "OVER",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#8f1b15",
+          "ratio": 8.84,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1/2",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Exp ◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New best! 1",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 22.4,
+          "bold": true,
+          "fg": "#5b3a1e",
+          "bg": "#fff3dc",
+          "ratio": 9.24,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "1 round cleared · Step 1/2: pressed ▲ Gr",
+          "tag": "p",
+          "testId": "simon-mistake",
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#7d1613",
+          "bg": "#fdebe6",
+          "ratio": 9.12,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Play again",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "View board",
+          "tag": "button",
+          "testId": "simon-view-board",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7c3b0c",
+          "bg": "#fff3dc",
+          "ratio": 7.68,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Next: Today’s Fence Garden",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fff3dc",
+          "ratio": 5.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your best 1 — put it on the board",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fff3dc",
+          "ratio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "tag": "button",
+          "testId": "overlay-submit",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "See this week's leaderboard",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fff3dc",
+          "ratio": 5.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Run ended at round 2 — tap Play again or",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#5b3a1e",
+          "gb": "#ffe6cc",
+          "ratio": 8.43,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#5b3a1e",
+          "hub": "#fff8ea",
+          "ratio": 9.6,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "overViewBoard": {
+      "state": "overViewBoard",
+      "textCount": 20,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Pressed",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Expected",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "OVER",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#8f1b15",
+          "ratio": 8.84,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1/2",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Exp ◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Show result",
+          "tag": "button",
+          "testId": "simon-show-result",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Play again",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Reviewing the board — tap Show result to",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#5b3a1e",
+          "gb": "#ffe6cc",
+          "ratio": 8.43,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#5b3a1e",
+          "hub": "#fff8ea",
+          "ratio": 9.6,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    },
+    "overGameOver": {
+      "state": "overGameOver",
+      "textCount": 27,
+      "textFailCount": 0,
+      "minTextRatio": 5.05,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": "round",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "testId": "score",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 13,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "ratio": 6.43,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "🔊",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "▲",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Pressed",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#227d44",
+          "ratio": 5.05,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "●",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#c4352f",
+          "ratio": 5.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Expected",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 10,
+          "bold": true,
+          "fg": "#24160b",
+          "bg": "#b28800",
+          "ratio": 5.37,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "◆",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#2c64c9",
+          "ratio": 5.47,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "OVER",
+          "tag": "span",
+          "testId": "simon-phase-badge",
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#fffdf7",
+          "bg": "#8f1b15",
+          "ratio": 8.84,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1/1",
+          "tag": "span",
+          "testId": "simon-step-readout",
+          "fontSize": 18,
+          "bold": true,
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Exp ■",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 11,
+          "bold": true,
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "ratio": 8.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Game over",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 22.4,
+          "bold": true,
+          "fg": "#5b3a1e",
+          "bg": "#fff3dc",
+          "ratio": 9.24,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "0 rounds cleared · Step 1/1: pressed ▲ G",
+          "tag": "p",
+          "testId": "simon-mistake",
+          "fontSize": 12,
+          "bold": true,
+          "fg": "#7d1613",
+          "bg": "#fdebe6",
+          "ratio": 9.12,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Try again",
+          "tag": "button",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "View board",
+          "tag": "button",
+          "testId": "simon-view-board",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "ratio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7c3b0c",
+          "bg": "#fff3dc",
+          "ratio": 7.68,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Next: Today’s Fence Garden",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fff3dc",
+          "ratio": 5.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your best 1 — put it on the board",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#5b3a1e",
+          "bg": "#fff3dc",
+          "ratio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "tag": "button",
+          "testId": "overlay-submit",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#3a2410",
+          "bg": "#eedbb9",
+          "ratio": 10.74,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "See this week's leaderboard",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#fff3dc",
+          "ratio": 5.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Run ended at round 1 — tap Play again or",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#7a5636",
+          "bg": "#ffe6cc",
+          "ratio": 5.43,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        "simonBoardWellVsGardenBoard": {
+          "well": "#24160b",
+          "gb": "#ffe6cc",
+          "ratio": 14.6,
+          "pass3": true
+        },
+        "simonBoardRimVsGardenBoard": {
+          "rim": "#5b3a1e",
+          "gb": "#ffe6cc",
+          "ratio": 8.43,
+          "pass3": true
+        },
+        "centerHubVsSimonBoardWell": {
+          "hub": "#fff8ea",
+          "well": "#24160b",
+          "ratio": 16.63,
+          "pass3": true
+        },
+        "centerHubBorderVsHubBg": {
+          "border": "#5b3a1e",
+          "hub": "#fff8ea",
+          "ratio": 9.6,
+          "pass3": true
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#6b4423",
+          "gb": "#ffe6cc",
+          "ratio": 7.04,
+          "pass3": true
+        },
+        "statPillBorderVsPillBg": {
+          "border": "#6b4423",
+          "pill": "#fffdf7",
+          "ratio": 8.34,
+          "pass3": true
+        },
+        "pads": [
+          {
+            "pad": "green",
+            "isLit": false,
+            "bgHex": "#227d44",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.42,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.05,
+            "pass45Ink": true
+          },
+          {
+            "pad": "red",
+            "isLit": false,
+            "bgHex": "#c4352f",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.26,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.3,
+            "pass45Ink": true
+          },
+          {
+            "pad": "yellow",
+            "isLit": false,
+            "bgHex": "#b28800",
+            "inkHex": "#24160b",
+            "vsSimonBoardWell": 5.37,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.37,
+            "pass45Ink": true
+          },
+          {
+            "pad": "blue",
+            "isLit": false,
+            "bgHex": "#2c64c9",
+            "inkHex": "#fffdf7",
+            "vsSimonBoardWell": 3.16,
+            "pass3VsWell": true,
+            "inkVsPadBg": 5.47,
+            "pass45Ink": true
+          }
+        ]
+      }
+    }
+  },
+  "captures": [
+    {
+      "file": "simon-5344988-after-360-1first.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "pngSize": "720x1480",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "phase": "idle",
+      "hubBadge": "READY",
+      "hubStep": null,
+      "litPad": null,
+      "boardSize": "328x328",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-360-2lit-det.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "pngSize": "720x1480",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "phase": "showing",
+      "hubBadge": "WATCH",
+      "hubStep": "1/1",
+      "litPad": "blue",
+      "boardSize": "328x328",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-390-1first.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngSize": "780x1688",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "phase": "idle",
+      "hubBadge": "READY",
+      "hubStep": null,
+      "litPad": null,
+      "boardSize": "358x358",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-390-2lit-det.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngSize": "780x1688",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "phase": "showing",
+      "hubBadge": "WATCH",
+      "hubStep": "1/1",
+      "litPad": "blue",
+      "boardSize": "358x358",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-390-3input-det.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngSize": "780x1688",
+      "scene": "3input",
+      "scrollY": 0,
+      "round": 2,
+      "score": 1,
+      "best": "1",
+      "phase": "input",
+      "hubBadge": "GO!",
+      "hubStep": "0/2",
+      "litPad": null,
+      "boardSize": "358x358",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-390-4highround-det.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngSize": "780x1688",
+      "scene": "4highround",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "phase": "showing",
+      "hubBadge": "WATCH",
+      "hubStep": "1/5",
+      "litPad": "blue",
+      "boardSize": "358x358",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-390-5gameover-det.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngSize": "780x1688",
+      "scene": "5gameover",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "phase": "over",
+      "hubBadge": "OVER",
+      "hubStep": "1/5",
+      "litPad": null,
+      "boardSize": "358x358",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-1440-1first.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngSize": "1440x900",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "phase": "idle",
+      "hubBadge": "READY",
+      "hubStep": null,
+      "litPad": null,
+      "boardSize": "400x400",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-1440-2lit-det.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngSize": "1440x900",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "phase": "showing",
+      "hubBadge": "WATCH",
+      "hubStep": "1/1",
+      "litPad": "blue",
+      "boardSize": "400x400",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-1440-3input-det.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngSize": "1440x900",
+      "scene": "3input",
+      "scrollY": 0,
+      "round": 2,
+      "score": 1,
+      "best": "1",
+      "phase": "input",
+      "hubBadge": "GO!",
+      "hubStep": "0/2",
+      "litPad": null,
+      "boardSize": "400x400",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-1440-4highround-det.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngSize": "1440x900",
+      "scene": "4highround",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "phase": "showing",
+      "hubBadge": "WATCH",
+      "hubStep": "1/5",
+      "litPad": "blue",
+      "boardSize": "400x400",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "simon-5344988-after-1440-5gameover-det.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngSize": "1440x900",
+      "scene": "5gameover",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "phase": "over",
+      "hubBadge": "OVER",
+      "hubStep": "1/5",
+      "litPad": null,
+      "boardSize": "400x400",
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "padColorMatrix": {
+    "simonBoardWellHex": "#24160b",
+    "gardenBoardPaperHex": "#fffaf0",
+    "pads": [
+      {
+        "name": "green",
+        "motif": "leaf",
+        "symbol": "▲",
+        "key": "1",
+        "baseHex": "#227d44",
+        "litHex": "#8cf5ad",
+        "baseInkHex": "#fffdf7",
+        "litInkHex": "#133d22",
+        "baseVsWell": 3.42,
+        "baseVsWellPass3": true,
+        "litVsWell": 13.21,
+        "litVsWellPass3": true,
+        "litVsBase": 3.86,
+        "litVsBasePass3": true,
+        "baseInkVsBase": 5.05,
+        "baseInkPass45": true,
+        "litInkVsLit": 9.18,
+        "litInkPass45": true
+      },
+      {
+        "name": "red",
+        "motif": "flower",
+        "symbol": "●",
+        "key": "2",
+        "baseHex": "#c4352f",
+        "litHex": "#ffb5ab",
+        "baseInkHex": "#fffdf7",
+        "litInkHex": "#4d0d0d",
+        "baseVsWell": 3.26,
+        "baseVsWellPass3": true,
+        "litVsWell": 10.42,
+        "litVsWellPass3": true,
+        "litVsBase": 3.19,
+        "litVsBasePass3": true,
+        "baseInkVsBase": 5.3,
+        "baseInkPass45": true,
+        "litInkVsLit": 9.03,
+        "litInkPass45": true
+      },
+      {
+        "name": "yellow",
+        "motif": "sun",
+        "symbol": "■",
+        "key": "3",
+        "baseHex": "#b28800",
+        "litHex": "#fffec8",
+        "baseInkHex": "#24160b",
+        "litInkHex": "#3a2410",
+        "baseVsWell": 5.37,
+        "baseVsWellPass3": true,
+        "litVsWell": 16.96,
+        "litVsWellPass3": true,
+        "litVsBase": 3.16,
+        "litVsBasePass3": true,
+        "baseInkVsBase": 5.37,
+        "baseInkPass45": true,
+        "litInkVsLit": 14.07,
+        "litInkPass45": true
+      },
+      {
+        "name": "blue",
+        "motif": "drop",
+        "symbol": "◆",
+        "key": "4",
+        "baseHex": "#2c64c9",
+        "litHex": "#9ecbff",
+        "baseInkHex": "#fffdf7",
+        "litInkHex": "#0f2552",
+        "baseVsWell": 3.16,
+        "baseVsWellPass3": true,
+        "litVsWell": 10.41,
+        "litVsWellPass3": true,
+        "litVsBase": 3.3,
+        "litVsBasePass3": true,
+        "baseInkVsBase": 5.47,
+        "baseInkPass45": true,
+        "litInkVsLit": 8.84,
+        "litInkPass45": true
+      }
+    ]
+  }
+}
