@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { GameMastermind } from './GameMastermind'
 import * as garden from '@/lib/games/mastermind/garden'
-import { CONFIRM_TIMEOUT_MS, POINTER_COMPAT_CLICK_MS } from '@/lib/games/mastermind/garden'
+import {
+  CONFIRM_TIMEOUT_MS,
+  OVERLAY_SHIELD_MS,
+  POINTER_COMPAT_CLICK_MS,
+} from '@/lib/games/mastermind/garden'
 import { statsKey } from '@/lib/gameStats'
 
 const STORAGE_KEY = 'best:mastermind'
@@ -28,25 +32,47 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     vi.restoreAllMocks()
   })
 
-  it('초기 Classic(Duplicates ON)·10행 번호·미클리어 Best "—"·1:1 범례·6색 이중 단서·활성 슬롯을 렌더한다', () => {
+  it('초기 Classic(Duplicates ON)·난이도 스펙·0턴 1줄 가이드·미클리어 Best "—"·1:1 범례·SVG 스피커·6색 이중 단서·활성 슬롯을 렌더한다', () => {
     renderWithSecret()
 
     expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('10')
     expect(screen.getByTestId('mastermind-wins')).toHaveTextContent('0')
     expect(screen.getByTestId('mastermind-best')).toHaveTextContent('—')
     expect(screen.getByTestId('mastermind-diff-classic')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('mastermind-diff-spec-starter')).toHaveTextContent('No dup · 10')
+    expect(screen.getByTestId('mastermind-diff-spec-classic')).toHaveTextContent('Dup ON · 10')
+    expect(screen.getByTestId('mastermind-diff-spec-master')).toHaveTextContent('Dup ON · 8')
     expect(screen.getByTestId('mastermind-rule-badge')).toHaveTextContent('Duplicates ON')
     expect(screen.getByTestId('mastermind-rule-badge-mobile')).toHaveTextContent('Duplicates ON')
 
-    // All 10 numbered rows #1..#10 exist upfront for 0px CLS
-    for (let r = 1; r <= 10; r++) {
-      expect(screen.getByTestId(`mastermind-empty-row-${r}`)).toHaveTextContent(`#${r}`)
-    }
+    // Mobile legend clarifies Exact · Wrong spot
+    const mobileLegend = screen.getByTestId('mastermind-legend-mobile')
+    expect(mobileLegend).toHaveTextContent('Exact')
+    expect(mobileLegend).toHaveTextContent('Wrong spot')
 
-    // 1:1 feedback pin legend contains exact & misplaced pin kinds
+    // Flat inline SVG mute button replaces OS 3D speaker emoji
+    const muteBtn = screen.getByTestId('mastermind-mute-btn')
+    expect(muteBtn.querySelector('svg')).not.toBeNull()
+    expect(muteBtn.textContent).toBe('')
+    expect(muteBtn).toHaveAttribute('aria-label', 'Mute sound')
+
+    // 0-turn starter guide row replaces duplicate empty/future rows
+    expect(screen.getByTestId('mastermind-empty-state')).toHaveTextContent('#1')
+    expect(screen.queryByTestId('mastermind-empty-row-1')).not.toBeInTheDocument()
+    expect(screen.queryAllByTestId('mastermind-guess-row')).toHaveLength(0)
+
+    // 1:1 feedback pin legend contains exact, misplaced, and distinct small miss dot
     const legend = screen.getByTestId('mastermind-legend')
-    expect(legend.querySelector('[data-pin-kind="exact"]')).not.toBeNull()
-    expect(legend.querySelector('[data-pin-kind="misplaced"]')).not.toBeNull()
+    const exactPin = legend.querySelector('[data-pin-kind="exact"]')
+    const misplacedPin = legend.querySelector('[data-pin-kind="misplaced"]')
+    const emptyPin = legend.querySelector('[data-pin-kind="empty"]')
+    expect(exactPin).not.toBeNull()
+    expect(misplacedPin).not.toBeNull()
+    expect(emptyPin).not.toBeNull()
+    expect(exactPin?.querySelector('path')).not.toBeNull()
+    expect(misplacedPin?.querySelector('circle')).toHaveAttribute('stroke-width', '3.4')
+    expect(emptyPin?.querySelector('circle')).toHaveAttribute('r', '2.4')
+    expect(emptyPin?.querySelector('circle')).not.toHaveAttribute('stroke')
 
     // 6 dual-coded palette pegs with unique shapes & numbers 1..6
     const shapes = new Set<string>()
@@ -92,21 +118,25 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(screen.getByTestId('mastermind-undo-btn')).toBeDisabled()
     expect(screen.getByTestId('mastermind-draft-slot-0')).toHaveAttribute('data-active-slot', 'true')
 
-    // Fill 4 pegs, Undo one, replace it, then submit
+    // Fill 4 pegs → 4/4 clears active focus ring from slot 4!
     fireEvent.click(screen.getByTestId('mastermind-color-0'))
     fireEvent.click(screen.getByTestId('mastermind-color-2'))
     fireEvent.click(screen.getByTestId('mastermind-color-1'))
     fireEvent.click(screen.getByTestId('mastermind-color-5'))
     expect(screen.getByTestId('mastermind-submit')).not.toBeDisabled()
+    expect(draft.querySelector('[data-active-slot="true"]')).toBeNull()
 
     fireEvent.click(screen.getByTestId('mastermind-undo-btn'))
     expect(screen.getByTestId('mastermind-submit')).toBeDisabled()
+    expect(screen.getByTestId('mastermind-draft-slot-3')).toHaveAttribute('data-active-slot', 'true')
 
     fireEvent.click(screen.getByTestId('mastermind-color-4'))
     expect(screen.getByTestId('mastermind-submit')).not.toBeDisabled()
+    expect(draft.querySelector('[data-active-slot="true"]')).toBeNull()
     fireEvent.click(screen.getByTestId('mastermind-submit'))
 
-    // Submitted row #1 shows 1 exact (color 0 at pos 0) and 2 misplaced (colors 1, 2)
+    // Submitted row #1 replaces 0-turn starter guide; only completed guesses render
+    expect(screen.queryByTestId('mastermind-empty-state')).not.toBeInTheDocument()
     const rows = screen.getAllByTestId('mastermind-guess-row')
     expect(rows).toHaveLength(1)
     expect(rows[0]).toHaveTextContent('#1')
@@ -115,7 +145,7 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(fb.querySelectorAll('[data-pin-kind="misplaced"]')).toHaveLength(2)
     expect(fb.querySelectorAll('[data-pin-kind="empty"]')).toHaveLength(1)
     expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('9')
-    expect(screen.getByTestId('mastermind-live')).toHaveTextContent('Guess 1: 1 exact, 2 right color wrong spot. 9 tries left.')
+    expect(screen.getByTestId('mastermind-live')).toHaveTextContent('Guess 1: 1 exact, 2 wrong spot. 9 tries left.')
   })
 
   it('키보드 단축키(1~6·Backspace·Escape·Enter)와 수정자·IME·repeat·입력창·버튼 포커스·종료 차단 가드가 동작한다', () => {
@@ -284,15 +314,39 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(screen.getByTestId('mastermind-clear-btn')).toHaveAttribute('tabindex', '-1')
     expect(screen.getByTestId('mastermind-submit')).toHaveAttribute('tabindex', '-1')
 
+    // 400ms pointer-events-none overlay shield active immediately after win
+    const shield = screen.getByTestId('mastermind-overlay-shield')
+    expect(shield).toHaveAttribute('data-overlay-shield', 'true')
+    expect(shield.className).toContain('pointer-events-none')
+
     // 500ms overlay compat-click guard blocks premature Play again / Try Master
     fireEvent.click(screen.getByTestId('mastermind-play-again-btn'))
     fireEvent.click(screen.getByTestId('mastermind-next-difficulty-btn'))
     expect(screen.getByTestId('mastermind-win')).toBeInTheDocument()
     expect(spy).toHaveBeenCalledTimes(1)
 
-    // After 500ms, Try Master upgrades cleanly to Master
+    // After 400ms, shield lifts cleanly so overlay interactions & View board work
     act(() => {
-      vi.advanceTimersByTime(POINTER_COMPAT_CLICK_MS + 20)
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 10)
+    })
+    expect(shield).toHaveAttribute('data-overlay-shield', 'false')
+    expect(shield.className).toContain('pointer-events-auto')
+
+    // View board toggles overlay off, shows docked secret banner + Back to result, keeps inputs locked
+    fireEvent.click(screen.getByTestId('mastermind-view-board-btn'))
+    expect(screen.queryByTestId('mastermind-win')).not.toBeInTheDocument()
+    expect(screen.getByTestId('mastermind-review-banner')).toBeInTheDocument()
+    expect(screen.getByTestId('mastermind-review-secret').querySelectorAll('[data-peg-color]')).toHaveLength(4)
+    expect(screen.getByTestId('mastermind-color-0')).toBeDisabled()
+    expect(screen.getByTestId('mastermind-diff-master')).toBeDisabled()
+
+    // Back to result restores win modal
+    fireEvent.click(screen.getByTestId('mastermind-back-to-result-btn'))
+    expect(screen.getByTestId('mastermind-win')).toBeInTheDocument()
+
+    // After 500ms total, Try Master upgrades cleanly to Master
+    act(() => {
+      vi.advanceTimersByTime(POINTER_COMPAT_CLICK_MS - OVERLAY_SHIELD_MS + 20)
     })
     expect(screen.getByTestId('mastermind-next-difficulty-btn')).toHaveTextContent('Try Master')
     fireEvent.click(screen.getByTestId('mastermind-next-difficulty-btn'))
@@ -301,7 +355,7 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(screen.queryByTestId('mastermind-win')).not.toBeInTheDocument()
   })
 
-  it('패배 모달(Master 8회): Left 1 경고 강조·정답 코드 공개·마지막 추리 요약·Play again을 검증한다', () => {
+  it('패배 모달(Master 8회): Left 1 긴장 문구·400ms 쉴드·Try Classic 완충·View board 복기·Play again을 검증한다', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-22T12:20:00Z'))
     renderWithSecret([0, 0, 0, 0])
@@ -310,15 +364,16 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     fireEvent.click(screen.getByTestId('mastermind-diff-master'))
     expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('8')
 
-    // Submit 7 wrong guesses → Left 1 warning active!
+    // Submit 7 wrong guesses → Left 1 warning & tension copy active!
     for (let t = 0; t < 7; t++) {
       for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: '2' })
       fireEvent.keyDown(window, { key: 'Enter' })
     }
     expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('1')
     expect(document.querySelector('[data-mastermind-root]')).toHaveAttribute('data-low-left', 'true')
+    expect(screen.getAllByText('Last try — make it count!').length).toBeGreaterThanOrEqual(1)
 
-    // 8th wrong guess triggers lose overlay
+    // 8th wrong guess triggers lose overlay + 400ms shield
     fireEvent.keyDown(window, { key: '1' })
     fireEvent.keyDown(window, { key: '2' })
     fireEvent.keyDown(window, { key: '3' })
@@ -326,20 +381,73 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     fireEvent.keyDown(window, { key: 'Enter' })
 
     expect(screen.getByTestId('mastermind-lose')).toBeInTheDocument()
+    expect(screen.getByTestId('mastermind-overlay-shield')).toHaveAttribute('data-overlay-shield', 'true')
     expect(screen.getByTestId('mastermind-reveal').querySelectorAll('[data-peg-color]')).toHaveLength(4)
     expect(screen.getByTestId('mastermind-lose-summary')).toHaveTextContent(
-      'Master · Last guess: 1 exact, 0 color',
+      'Master · Last guess: 1 exact, 0 wrong spot',
     )
+    expect(screen.getByTestId('mastermind-easier-difficulty-btn')).toHaveTextContent('Try Classic')
 
-    // 500ms guard then Play again restarts Master
+    // 500ms guard blocks premature clicks
     fireEvent.click(screen.getByTestId('mastermind-play-again-btn'))
+    fireEvent.click(screen.getByTestId('mastermind-easier-difficulty-btn'))
     expect(screen.getByTestId('mastermind-lose')).toBeInTheDocument()
+
     act(() => {
       vi.advanceTimersByTime(POINTER_COMPAT_CLICK_MS + 20)
     })
-    fireEvent.click(screen.getByTestId('mastermind-play-again-btn'))
+    expect(screen.getByTestId('mastermind-overlay-shield')).toHaveAttribute('data-overlay-shield', 'false')
+
+    // View board on lose modal + Escape returns to lose modal
+    fireEvent.click(screen.getByTestId('mastermind-view-board-btn'))
     expect(screen.queryByTestId('mastermind-lose')).not.toBeInTheDocument()
-    expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('8')
+    expect(screen.getByTestId('mastermind-review-banner')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByTestId('mastermind-lose')).toBeInTheDocument()
+
+    // Try Classic cushion switches cleanly from Master to Classic (10 tries)
+    fireEvent.click(screen.getByTestId('mastermind-easier-difficulty-btn'))
+    expect(screen.queryByTestId('mastermind-lose')).not.toBeInTheDocument()
+    expect(screen.getByTestId('mastermind-diff-classic')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('mastermind-remaining')).toHaveTextContent('10')
+  })
+
+  it('Classic 패배 시 Try Starter 완충 버튼이 Starter(No duplicates)로 전환하고 handleSubmit/startRound ref 정합성을 보장한다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-22T12:30:00Z'))
+    renderWithSecret([0, 0, 0, 0])
+
+    // Same-tick synchronous ref test: 4 keydowns + Enter in one act() reads draftRef.current cleanly
+    act(() => {
+      fireEvent.keyDown(window, { key: '2' })
+      fireEvent.keyDown(window, { key: '2' })
+      fireEvent.keyDown(window, { key: '2' })
+      fireEvent.keyDown(window, { key: '2' })
+      fireEvent.keyDown(window, { key: 'Enter' })
+    })
+    expect(screen.getAllByTestId('mastermind-guess-row')).toHaveLength(1)
+
+    // Finish remaining 9 wrong guesses in Classic
+    for (let t = 0; t < 9; t++) {
+      act(() => {
+        for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: '3' })
+        fireEvent.keyDown(window, { key: 'Enter' })
+      })
+    }
+    expect(screen.getByTestId('mastermind-lose')).toBeInTheDocument()
+    expect(screen.getByTestId('mastermind-easier-difficulty-btn')).toHaveTextContent('Try Starter')
+
+    act(() => {
+      vi.advanceTimersByTime(POINTER_COMPAT_CLICK_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('mastermind-easier-difficulty-btn'))
+    expect(screen.getByTestId('mastermind-diff-starter')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('mastermind-rule-badge')).toHaveTextContent('No duplicates')
+    expect(screen.getByTestId('mastermind-empty-state')).toBeInTheDocument()
+
+    // After startRound synchronous ref reset, Enter with empty draft must NOT submit stale draft
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.queryAllByTestId('mastermind-guess-row')).toHaveLength(0)
   })
 
   it('.mm-peg/.mm-slot/.mm-btn:focus-visible이 인라인 box-shadow와 충돌하지 않는 outline으로 정의된다', () => {

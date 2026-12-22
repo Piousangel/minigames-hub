@@ -5,11 +5,14 @@ import {
   DIFFICULTY_CONFIGS,
   MASTERMIND_COLORS,
   NEXT_DIFFICULTY,
+  OVERLAY_SHIELD_MS,
   PEG_PALETTE,
+  PREV_DIFFICULTY,
   bestTriesFromStats,
   contrast,
   createMastermindGame,
   draftToCode,
+  easierDifficultyCta,
   emptyDraft,
   evaluateWinRating,
   generateSecretCode,
@@ -116,12 +119,15 @@ describe('mastermind/garden — 6색 CVD 이중 단서 페그 & WCAG 2.1 수학 
       ['inkDeep/paperBg', c.inkDeep, c.paperBg],
       ['inkDeep/paperTop', c.inkDeep, c.paperTop],
       ['inkDeep/boardFrameBg', c.inkDeep, c.boardFrameBg],
+      ['inkDeep/rowActiveBg', c.inkDeep, c.rowActiveBg],
       ['inkDeep/cozyPanelBottom', c.inkDeep, c.cozyPanelBottom],
       ['inkSoft/paperBg', c.inkSoft, c.paperBg],
       ['inkSoft/paperTop', c.inkSoft, c.paperTop],
       ['inkSoft/pillBg', c.inkSoft, c.pillBg],
       ['inkSoft/rowCardBg', c.inkSoft, c.rowCardBg],
+      ['inkSoft/rowActiveBg', c.inkSoft, c.rowActiveBg],
       ['inkSoft/rowEmptyBg', c.inkSoft, c.rowEmptyBg],
+      ['inkSoft/segmentInactiveBg', c.inkSoft, c.segmentInactiveBg],
       ['inkSoft/boardFrameBg', c.inkSoft, c.boardFrameBg],
       ['inkSoft/cozyPanelBottom', c.inkSoft, c.cozyPanelBottom],
       ['overlayGoalInk/cozyPanelBottom', c.overlayGoalInk, c.cozyPanelBottom],
@@ -175,19 +181,23 @@ describe('mastermind/garden — 6색 CVD 이중 단서 페그 & WCAG 2.1 수학 
 describe('mastermind/garden — 난이도 3단계·코드 생성·제출·드래프트·등급·카피 분기', () => {
   it('Starter는 중복 없는 4색(10회), Classic은 중복 허용(10회), Master는 중복 허용(8회)을 보장한다', () => {
     expect(DIFFICULTIES).toEqual(['starter', 'classic', 'master'])
+    expect(OVERLAY_SHIELD_MS).toBe(400)
     expect(DIFFICULTY_CONFIGS.starter).toMatchObject({
       allowDuplicates: false,
       maxGuesses: 10,
+      tabSpec: 'No dup · 10',
       ruleBadge: 'No duplicates',
     })
     expect(DIFFICULTY_CONFIGS.classic).toMatchObject({
       allowDuplicates: true,
       maxGuesses: 10,
+      tabSpec: 'Dup ON · 10',
       ruleBadge: 'Duplicates ON',
     })
     expect(DIFFICULTY_CONFIGS.master).toMatchObject({
       allowDuplicates: true,
       maxGuesses: 8,
+      tabSpec: 'Dup ON · 8',
       ruleBadge: 'Duplicates ON',
     })
 
@@ -248,10 +258,23 @@ describe('mastermind/garden — 난이도 3단계·코드 생성·제출·드래
     expect(nextDifficultyCta('classic')).toBe('Try Master')
     expect(nextDifficultyCta('master')).toBeNull()
 
-    for (const mode of ['building', 'ready', 'gameover'] as const) {
+    expect(PREV_DIFFICULTY).toEqual({ starter: null, classic: 'starter', master: 'classic' })
+    expect(easierDifficultyCta('starter')).toBeNull()
+    expect(easierDifficultyCta('classic')).toBe('Try Starter')
+    expect(easierDifficultyCta('master')).toBe('Try Classic')
+
+    for (const mode of ['building', 'ready', 'lastTry', 'gameover', 'reviewing'] as const) {
       const copy = statusHintCopy(mode)
       expect(copy.mobile).not.toMatch(/\b(click|space)\b/i)
       expect(copy.desktop).not.toMatch(/\btap\b/i)
+      expect(copy.mobile).not.toMatch(/\bpick\b/i)
+      expect(copy.desktop).not.toMatch(/\bpick\b/i)
     }
+    expect(statusHintCopy('lastTry')).toEqual({
+      mobile: 'Last try — make it count!',
+      desktop: 'Last try — make it count!',
+    })
+    expect(statusHintCopy('building').desktop).not.toContain('Backspace')
+    expect(statusHintCopy('building').desktop).not.toContain('Esc')
   })
 })

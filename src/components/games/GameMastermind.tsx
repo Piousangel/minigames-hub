@@ -24,11 +24,14 @@ import {
   LOW_LEFT_THRESHOLD,
   MASTERMIND_COLORS,
   NEXT_DIFFICULTY,
+  OVERLAY_SHIELD_MS,
   PEG_PALETTE,
   POINTER_COMPAT_CLICK_MS,
+  PREV_DIFFICULTY,
   bestTriesFromStats,
   createMastermindGame,
   draftToCode,
+  easierDifficultyCta,
   emptyDraft,
   evaluateWinRating,
   guessesRemainingForDifficulty,
@@ -66,15 +69,41 @@ const MASTERMIND_STYLE = `
 }
 .mm-pop { animation: mm-pop 180ms ease-out both; }
 .mm-reveal { animation: mm-reveal 220ms ease-out both; }
+@media (max-width: 639px) {
+  main[data-world="garden"]:has([data-mastermind-root]) {
+    padding-top: 0.375rem;
+  }
+  main[data-world="garden"]:has([data-mastermind-root]) > h1.garden-page-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  main[data-world="garden"]:has([data-mastermind-root]) [data-testid="objective"] {
+    margin-bottom: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world="garden"] [data-garden-board]:has([data-mastermind-root]) {
+    padding: 0.5rem 0.75rem 0.625rem;
+  }
+}
 [data-mastermind-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.375rem;
   gap: 0.25rem;
+  align-items: center;
 }
 [data-mastermind-root] [data-testid="game-shell-stats"] {
   gap: 0.25rem;
+  align-items: center;
 }
 [data-mastermind-root] [data-testid="game-shell-header"] > div:last-child {
   gap: 0.25rem;
+  align-items: center;
+}
+[data-mastermind-root] [data-testid="game-shell-header"] > div:last-child > button[title="Mute"],
+[data-mastermind-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
+  display: none;
 }
 [data-mastermind-root] [data-testid="game-shell-header"] > div:first-child > div,
 [data-mastermind-root] [data-testid="game-shell-header"] button {
@@ -177,6 +206,10 @@ const MASTERMIND_STYLE = `
   box-shadow: none;
   cursor: not-allowed;
 }
+[data-mastermind-root] [data-overlay-shield="true"],
+[data-mastermind-root] [data-overlay-shield="true"] * {
+  pointer-events: none !important;
+}
 [data-mastermind-root] [role="alertdialog"] {
   z-index: 20;
   background-color: ${MASTERMIND_COLORS.overlayBackdrop};
@@ -204,14 +237,18 @@ const MASTERMIND_STYLE = `
   color: ${MASTERMIND_COLORS.inkSoft};
 }
 [data-mastermind-root] > div > p {
-  margin-top: 0.375rem;
+  margin-top: 0.25rem;
   font-size: 0.75rem;
   line-height: 1.25;
   color: ${MASTERMIND_COLORS.inkSoft};
 }
+[data-mastermind-root][data-low-left="true"] > div > p {
+  color: ${MASTERMIND_COLORS.leftLowInk};
+  font-weight: 700;
+}
 @media (min-width: 640px) {
   [data-mastermind-root] > div > p {
-    margin-top: 0.625rem;
+    margin-top: 0.5rem;
     font-size: 0.875rem;
   }
 }
@@ -285,8 +322,8 @@ function PegBadge({
       ? 'h-9 w-9 text-[11px]'
       : size === 'reveal'
         ? 'h-9 w-9 text-[11px]'
-        : 'h-7 w-7 text-[10px]'
-  const glyphSize = size === 'row' ? 11 : 13
+        : 'h-[26px] w-[26px] text-[9.5px] sm:h-7 sm:w-7 sm:text-[10px]'
+  const glyphSize = size === 'row' ? 10 : 13
   return (
     <span
       role={label ? 'img' : undefined}
@@ -311,9 +348,9 @@ function PegBadge({
 
 /**
  * 1:1 shared feedback pin component used identically in BOTH the legend and the 2×2 board grids.
- * - exact: deep espresso filled circle with crisp inner check dot (>= 12:1 contrast)
- * - misplaced: vivid terracotta thick ring (>= 4:1 contrast)
- * - empty: soft recessed garden socket
+ * - exact: deep espresso filled disc with crisp inner checkmark (>= 12:1 contrast)
+ * - misplaced: vivid terracotta thick hollow ring (>= 4:1 contrast)
+ * - empty: compact recessed miss dot (visually distinct from hollow ring even at 12px on mobile)
  */
 function FeedbackPin({
   kind,
@@ -336,11 +373,11 @@ function FeedbackPin({
     >
       {kind === 'exact' && (
         <>
-          <circle cx="8" cy="8" r="6.5" fill={MASTERMIND_COLORS.pinExactFill} />
+          <circle cx="8" cy="8" r="7" fill={MASTERMIND_COLORS.pinExactFill} />
           <path
-            d="M5 8.1L7.1 10.2L11.2 5.9"
+            d="M4.6 8.2L7 10.6L11.6 5.6"
             stroke={MASTERMIND_COLORS.pinExactCheck}
-            strokeWidth="2.1"
+            strokeWidth="2.3"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -353,17 +390,15 @@ function FeedbackPin({
           r="5.4"
           fill={MASTERMIND_COLORS.pinMisplacedFill}
           stroke={MASTERMIND_COLORS.pinMisplacedStroke}
-          strokeWidth="3.2"
+          strokeWidth="3.4"
         />
       )}
       {kind === 'empty' && (
         <circle
           cx="8"
           cy="8"
-          r="4.8"
-          fill={MASTERMIND_COLORS.pinEmptyBg}
-          stroke={MASTERMIND_COLORS.pinEmptyBorder}
-          strokeWidth="1.6"
+          r="2.4"
+          fill={MASTERMIND_COLORS.pinEmptyBorder}
         />
       )}
     </svg>
@@ -381,10 +416,10 @@ function FeedbackPegs({
   reveal: boolean
 }) {
   const empty = Math.max(0, CODE_LENGTH - black - white)
-  const label = `${black} exact, ${white} right color wrong spot`
+  const label = `${black} exact, ${white} wrong spot`
   return (
     <div
-      className="grid grid-cols-2 grid-rows-2 gap-1 rounded-md p-1"
+      className="grid grid-cols-2 grid-rows-2 gap-[3px] rounded-md p-[3px]"
       style={{
         backgroundColor: MASTERMIND_COLORS.rowEmptyBg,
         border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
@@ -394,15 +429,47 @@ function FeedbackPegs({
       data-testid="mastermind-feedback"
     >
       {Array.from({ length: black }, (_, i) => (
-        <FeedbackPin key={`b${i}`} kind="exact" size={12} animate={reveal} />
+        <FeedbackPin key={`b${i}`} kind="exact" size={11} animate={reveal} />
       ))}
       {Array.from({ length: white }, (_, i) => (
-        <FeedbackPin key={`w${i}`} kind="misplaced" size={12} animate={reveal} />
+        <FeedbackPin key={`w${i}`} kind="misplaced" size={11} animate={reveal} />
       ))}
       {Array.from({ length: empty }, (_, i) => (
-        <FeedbackPin key={`e${i}`} kind="empty" size={12} />
+        <FeedbackPin key={`e${i}`} kind="empty" size={11} />
       ))}
     </div>
+  )
+}
+
+/** Flat inline SVG speaker icon replacing OS 3D emoji — inherits currentColor. */
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3v6h3l5 4V5Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path
+          d="M16 9l5 6M21 9l-5 6"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
   )
 }
 
@@ -451,6 +518,12 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
   const [isNewBest, setIsNewBest] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
   const [liveMessage, setLiveMessage] = useState('')
+  const [overlayShielded, setOverlayShielded] = useState(false)
+  const [viewingBoard, setViewingBoard] = useState(false)
+  const [scrollMask, setScrollMask] = useState<{ top: boolean; bottom: boolean }>({
+    top: false,
+    bottom: false,
+  })
 
   const { play, muted, toggleMuted, warm } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -469,16 +542,43 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
   const lastPointerAtRef = useRef<number>(-Infinity)
   const confirmTimerRef = useRef<number | null>(null)
   const pendingConfirmRef = useRef<PendingConfirm>(null)
+  const overlayShieldTimerRef = useRef<number | null>(null)
+  const overlayShieldedRef = useRef(false)
+  const viewingBoardRef = useRef(false)
 
   draftRef.current = draft
   activeSlotRef.current = activeSlot
   pendingConfirmRef.current = pendingConfirm
+  viewingBoardRef.current = viewingBoard
 
   const clearConfirmTimer = useCallback(() => {
     if (confirmTimerRef.current !== null) {
       window.clearTimeout(confirmTimerRef.current)
       confirmTimerRef.current = null
     }
+  }, [])
+
+  const clearOverlayShield = useCallback(() => {
+    if (overlayShieldTimerRef.current !== null) {
+      window.clearTimeout(overlayShieldTimerRef.current)
+      overlayShieldTimerRef.current = null
+    }
+    overlayShieldedRef.current = false
+    setOverlayShielded(false)
+  }, [])
+
+  const syncHistoryScrollMask = useCallback(() => {
+    const list = historyListRef.current
+    if (!list) {
+      setScrollMask((prev) => (prev.top || prev.bottom ? { top: false, bottom: false } : prev))
+      return
+    }
+    const maxScroll = list.scrollHeight - list.clientHeight
+    const nextTop = maxScroll > 4 && list.scrollTop > 4
+    const nextBottom = maxScroll > 4 && list.scrollTop < maxScroll - 4
+    setScrollMask((prev) =>
+      prev.top === nextTop && prev.bottom === nextBottom ? prev : { top: nextTop, bottom: nextBottom },
+    )
   }, [])
 
   const dismissConfirm = useCallback(() => {
@@ -509,18 +609,26 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
         window.clearTimeout(confirmTimerRef.current)
         confirmTimerRef.current = null
       }
+      clearOverlayShield()
+      const fresh = emptyDraft()
       difficultyRef.current = diff
+      draftRef.current = fresh
+      activeSlotRef.current = 0
       draftUndoRef.current = []
+      pendingConfirmRef.current = null
+      viewingBoardRef.current = false
       endedAtRef.current = -Infinity
       setDifficulty(diff)
-      setDraft(emptyDraft())
+      setDraft(fresh)
       setActiveSlot(0)
       setPendingConfirm(null)
+      setViewingBoard(false)
       setIsNewBest(false)
       setLiveMessage('')
+      setScrollMask({ top: false, bottom: false })
       commit(createMastermindGame(diff, Math.random))
     },
-    [commit],
+    [clearOverlayShield, commit],
   )
 
   const restart = useCallback(() => {
@@ -538,7 +646,13 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     setBest(initialBest)
   }, [])
 
-  useEffect(() => () => clearConfirmTimer(), [clearConfirmTimer])
+  useEffect(
+    () => () => {
+      clearConfirmTimer()
+      clearOverlayShield()
+    },
+    [clearConfirmTimer, clearOverlayShield],
+  )
 
   const recordWin = useCallback(() => {
     setWins((prev) => {
@@ -649,7 +763,8 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
   const handleSubmit = useCallback(() => {
     const s = stateRef.current
     if (!s || s.status !== 'playing') return
-    const code = draftToCode(draft)
+    const latestDraft = draftRef.current.length === CODE_LENGTH ? draftRef.current : draft
+    const code = draftToCode(latestDraft)
     if (!code || !isValidGuess(code)) {
       play('error')
       return
@@ -658,6 +773,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
       window.clearTimeout(confirmTimerRef.current)
       confirmTimerRef.current = null
     }
+    pendingConfirmRef.current = null
     setPendingConfirm(null)
     const diff = difficultyRef.current
     const next = submitMastermindGuess(s, code, diff)
@@ -671,8 +787,22 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
 
     const last = next.guesses[next.guesses.length - 1]
     const leftNow = guessesRemainingForDifficulty(next, diff)
-    if (next.status === 'won') {
+    if (next.status === 'won' || next.status === 'lost') {
       endedAtRef.current = Date.now()
+      viewingBoardRef.current = false
+      setViewingBoard(false)
+      if (overlayShieldTimerRef.current !== null) {
+        window.clearTimeout(overlayShieldTimerRef.current)
+      }
+      overlayShieldedRef.current = true
+      setOverlayShielded(true)
+      overlayShieldTimerRef.current = window.setTimeout(() => {
+        overlayShieldTimerRef.current = null
+        overlayShieldedRef.current = false
+        setOverlayShielded(false)
+      }, OVERLAY_SHIELD_MS)
+    }
+    if (next.status === 'won') {
       const tries = next.guesses.length
       if (bestRef.current === null || tries < bestRef.current) {
         bestRef.current = tries
@@ -685,12 +815,11 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
       play('win')
       recordWin()
     } else if (next.status === 'lost') {
-      endedAtRef.current = Date.now()
       setLiveMessage('Out of guesses. Secret code revealed.')
       play('lose')
     } else {
       setLiveMessage(
-        `Guess ${next.guesses.length}: ${last.black} exact, ${last.white} right color wrong spot. ${leftNow} ${leftNow === 1 ? 'try' : 'tries'} left.`,
+        `Guess ${next.guesses.length}: ${last.black} exact, ${last.white} wrong spot. ${leftNow} ${leftNow === 1 ? 'try' : 'tries'} left.`,
       )
       play('move')
     }
@@ -704,20 +833,31 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     }
   }, [draft, play, commit, recordWin, storageKey])
 
-  // Auto-scroll history list to keep latest guess & active turn row visible without page shift.
+  // Auto-scroll history list to keep the latest completed guess aligned at the bottom without page shift.
   useEffect(() => {
     const list = historyListRef.current
     if (!list || !state) return
-    const focusIdx = Math.min(
-      DIFFICULTY_CONFIGS[difficulty].maxGuesses - 1,
-      state.guesses.length,
-    )
-    const targetRow = list.children[focusIdx] as HTMLElement | undefined
-    if (targetRow && typeof list.scrollTo === 'function') {
-      const top = Math.max(0, targetRow.offsetTop - list.clientHeight + targetRow.offsetHeight + 8)
+    if (state.guesses.length === 0) {
+      if (typeof list.scrollTo === 'function') {
+        list.scrollTo({ top: 0, behavior: 'auto' })
+      }
+      syncHistoryScrollMask()
+      return
+    }
+    if (typeof list.scrollTo === 'function') {
+      const top = Math.max(0, list.scrollHeight - list.clientHeight)
       list.scrollTo({ top, behavior: reducedRef.current ? 'auto' : 'smooth' })
     }
-  }, [state, difficulty, reducedRef])
+    syncHistoryScrollMask()
+  }, [state, difficulty, reducedRef, syncHistoryScrollMask])
+
+  useEffect(() => {
+    const list = historyListRef.current
+    if (!list || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => syncHistoryScrollMask())
+    ro.observe(list)
+    return () => ro.disconnect()
+  }, [state, syncHistoryScrollMask])
 
   // Blur any internal control when game ends so keyboard focus never stays trapped behind overlay.
   useEffect(() => {
@@ -774,13 +914,22 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     else startRound(p.difficulty)
   }, [startRound])
 
-  // Global keyboard shortcuts: 1-6 pick peg, Backspace undo, Escape clear/dismiss, Enter submit.
+  // Global keyboard shortcuts: 1-6 choose peg, Backspace undo, Escape clear/dismiss/return, Enter submit.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.repeat || isTypingTarget(e.target)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const s = stateRef.current
-      if (!s || s.status !== 'playing') return
+      if (!s) return
+
+      if (s.status !== 'playing') {
+        if (e.key === 'Escape' && viewingBoardRef.current) {
+          e.preventDefault()
+          viewingBoardRef.current = false
+          setViewingBoard(false)
+        }
+        return
+      }
 
       if (
         e.target instanceof Element &&
@@ -892,14 +1041,50 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     [startRound],
   )
 
+  const onOverlayEasierDifficulty = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (Date.now() - endedAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      if (e.detail > 0) e.currentTarget.blur()
+      const prevDiff = PREV_DIFFICULTY[difficultyRef.current]
+      if (prevDiff) startRound(prevDiff)
+    },
+    [startRound],
+  )
+
+  const onOverlayViewBoard = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    if (overlayShieldedRef.current && e.detail > 0) return
+    if (e.detail > 0) e.currentTarget.blur()
+    viewingBoardRef.current = true
+    setViewingBoard(true)
+  }, [])
+
+  const onBackToResult = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    if (e.detail > 0) e.currentTarget.blur()
+    viewingBoardRef.current = false
+    setViewingBoard(false)
+  }, [])
+
   const diffCfg = DIFFICULTY_CONFIGS[difficulty]
   const draftFilledCount = useMemo(() => draft.filter((p) => p !== null).length, [draft])
+  const isDraftComplete = draftFilledCount === CODE_LENGTH
   const gameOver = state !== null && state.status !== 'playing'
   const remaining = state ? guessesRemainingForDifficulty(state, difficulty) : diffCfg.maxGuesses
   const isLowLeft = state !== null && state.status === 'playing' && remaining <= LOW_LEFT_THRESHOLD
-  const canSubmit = state !== null && state.status === 'playing' && draftFilledCount === CODE_LENGTH
+  const canSubmit = state !== null && state.status === 'playing' && isDraftComplete
 
-  const hintCopy = statusHintCopy(gameOver ? 'gameover' : canSubmit ? 'ready' : 'building')
+  const hintMode = gameOver
+    ? viewingBoard
+      ? 'reviewing'
+      : 'gameover'
+    : isLowLeft
+      ? 'lastTry'
+      : canSubmit
+        ? 'ready'
+        : 'building'
+  const hintCopy = statusHintCopy(hintMode)
   const hint = (
     <>
       <span className="sm:hidden">{hintCopy.mobile}</span>
@@ -912,6 +1097,19 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     { label: 'Wins', value: wins, testId: 'mastermind-wins' },
     { label: 'Best', value: best !== null ? best : '—', testId: 'mastermind-best' },
   ]
+
+  const soundButton = (
+    <button
+      type="button"
+      data-testid="mastermind-mute-btn"
+      onClick={toggleMuted}
+      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={muted}
+      className="btn-press mm-btn inline-flex h-11 w-11 items-center justify-center rounded-lg"
+    >
+      <SoundIcon muted={muted} />
+    </button>
+  )
 
   const boardFrameStyle: CSSProperties = {
     backgroundColor: MASTERMIND_COLORS.boardFrameBg,
@@ -950,13 +1148,14 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
             key={d}
             type="button"
             tabIndex={gameOver ? -1 : 0}
+            disabled={gameOver}
             data-testid={`mastermind-diff-${d}`}
             onClick={(e) => {
               blurOnPointer(e)
               requestDifficulty(d)
             }}
             aria-pressed={active}
-            className="btn-press mm-btn h-11 rounded-lg px-2 text-xs font-extrabold tracking-wide transition-colors sm:text-sm"
+            className="btn-press mm-btn flex h-11 flex-col items-center justify-center rounded-lg px-1.5 leading-tight transition-colors"
             style={{
               backgroundColor: active
                 ? MASTERMIND_COLORS.segmentActiveBg
@@ -975,7 +1174,22 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
                   : `1px solid ${MASTERMIND_COLORS.segmentBorder}`,
             }}
           >
-            {cfg.label}
+            <span className="whitespace-nowrap text-xs font-extrabold tracking-wide sm:text-[13px]">
+              {cfg.label}
+            </span>
+            <span
+              data-testid={`mastermind-diff-spec-${d}`}
+              className="whitespace-nowrap text-[10px] font-bold leading-none"
+              style={{
+                color: active
+                  ? MASTERMIND_COLORS.segmentActiveInk
+                  : isPending
+                    ? MASTERMIND_COLORS.confirmInk
+                    : MASTERMIND_COLORS.inkSoft,
+              }}
+            >
+              {cfg.tabSpec}
+            </span>
           </button>
         )
       })}
@@ -991,6 +1205,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
           readableLabels
           maxWidthClassName="max-w-[736px]"
           stats={stats}
+          headerActions={soundButton}
           onNewGame={requestNewGame}
           newGameLabel="New"
           newGameVariant="ghost"
@@ -1006,7 +1221,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
               style={boardFrameStyle}
             >
               <div
-                className="h-[260px] min-[380px]:h-[284px] w-full rounded-xl md:h-[458px]"
+                className="h-[314px] w-full rounded-xl md:h-[508px]"
                 style={{ backgroundColor: MASTERMIND_COLORS.rowEmptyBg }}
                 data-testid="mastermind-loading"
               />
@@ -1023,7 +1238,11 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
   const currentTurnNumber = Math.min(totalRows, state.guesses.length + 1)
   const rating = evaluateWinRating(state.guesses.length)
   const nextDiffLabel = nextDifficultyCta(difficulty)
+  const easierDiffLabel = easierDifficultyCta(difficulty)
   const lastGuess = state.guesses[state.guesses.length - 1]
+  const showWinOverlay = state.status === 'won' && !viewingBoard
+  const showLoseOverlay = state.status === 'lost' && !viewingBoard
+  const showOverlay = showWinOverlay || showLoseOverlay
 
   const confirmText =
     pendingConfirm?.kind === 'new'
@@ -1045,6 +1264,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
         readableLabels
         maxWidthClassName="max-w-[736px]"
         stats={stats}
+        headerActions={soundButton}
         onNewGame={requestNewGame}
         newGameLabel={pendingConfirm?.kind === 'new' ? 'Confirm?' : 'New'}
         newGameVariant="ghost"
@@ -1133,184 +1353,239 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <FeedbackPin kind="misplaced" size={11} />
-                  <span>Color</span>
+                  <span>Wrong spot</span>
                 </span>
               </div>
             </div>
 
-            {/* Fixed-height numbered guess history (#1..#10 or #1..#8) — 0px CLS across turns 1..10 */}
-            <ol
-              ref={historyListRef}
-              className="flex h-[172px] min-[380px]:h-[196px] flex-col gap-1 overflow-y-auto pr-0.5 md:h-[396px]"
-              data-testid="mastermind-history"
-              aria-label="Guess history"
-            >
-              {Array.from({ length: totalRows }, (_, rowIdx) => {
-                const g = state.guesses[rowIdx]
-                const isNextRow = !gameOver && rowIdx === state.guesses.length
-                const isLatest = rowIdx === state.guesses.length - 1
-                if (g) {
-                  return (
-                    <li
-                      key={rowIdx}
-                      className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-1"
-                      style={{
-                        backgroundColor: MASTERMIND_COLORS.rowCardBg,
-                        border: `1.5px solid ${MASTERMIND_COLORS.rowBorder}`,
-                      }}
-                      data-testid="mastermind-guess-row"
-                    >
-                      <span
-                        className="w-6 shrink-0 text-center text-xs font-extrabold tabular-nums"
-                        style={{ color: MASTERMIND_COLORS.inkSoft }}
-                      >
-                        #{rowIdx + 1}
-                      </span>
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        {g.pegs.map((c, pi) => (
-                          <PegBadge
-                            key={pi}
-                            color={c}
-                            size="row"
-                            label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
-                          />
-                        ))}
-                      </div>
-                      <FeedbackPegs
-                        black={g.black}
-                        white={g.white}
-                        reveal={!reducedRef.current && isLatest}
-                      />
-                    </li>
-                  )
-                }
-                return (
+            {/* Fixed-height compact guess history — completed guesses only + 0-turn starter guide + soft scroll fades */}
+            <div className="relative">
+              <ol
+                ref={historyListRef}
+                onScroll={syncHistoryScrollMask}
+                className="flex h-[226px] flex-col gap-1 overflow-y-auto pr-0.5 md:h-[446px]"
+                data-testid="mastermind-history"
+                aria-label="Guess history"
+              >
+                {state.guesses.length === 0 ? (
                   <li
-                    key={rowIdx}
-                    className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-1"
+                    data-testid="mastermind-empty-state"
+                    className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2.5 py-2"
                     style={{
-                      backgroundColor: isNextRow
-                        ? MASTERMIND_COLORS.rowActiveBg
-                        : MASTERMIND_COLORS.rowEmptyBg,
-                      border: isNextRow
-                        ? `1.5px solid ${MASTERMIND_COLORS.rowActiveBorder}`
-                        : `1px dashed ${MASTERMIND_COLORS.rowBorder}`,
+                      backgroundColor: MASTERMIND_COLORS.rowActiveBg,
+                      border: `1.5px solid ${MASTERMIND_COLORS.rowActiveBorder}`,
                     }}
-                    data-testid={`mastermind-empty-row-${rowIdx + 1}`}
                   >
                     <span
                       className="w-6 shrink-0 text-center text-xs font-extrabold tabular-nums"
-                      style={{
-                        color: isNextRow
-                          ? MASTERMIND_COLORS.rowActiveBorder
-                          : MASTERMIND_COLORS.inkSoft,
-                      }}
+                      style={{ color: MASTERMIND_COLORS.rowActiveBorder }}
                     >
-                      #{rowIdx + 1}
+                      #1
                     </span>
-                    <div className="flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
-                      {Array.from({ length: CODE_LENGTH }, (_, si) => (
-                        <span
-                          key={si}
-                          className="h-7 w-7 rounded-full"
-                          style={{
-                            backgroundColor: MASTERMIND_COLORS.draftSlotBg,
-                            border: `1.5px dashed ${MASTERMIND_COLORS.rowBorder}`,
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div
-                      className="grid grid-cols-2 grid-rows-2 gap-1 rounded-md p-1"
-                      style={{
-                        backgroundColor: MASTERMIND_COLORS.rowEmptyBg,
-                        border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
-                      }}
-                      aria-hidden="true"
+                    <span
+                      className="min-w-0 flex-1 text-xs font-bold leading-snug"
+                      style={{ color: MASTERMIND_COLORS.inkDeep }}
                     >
-                      {Array.from({ length: CODE_LENGTH }, (_, pi) => (
-                        <FeedbackPin key={pi} kind="empty" size={12} />
-                      ))}
-                    </div>
+                      <span className="sm:hidden">
+                        Choose 4 pegs below &amp; tap Guess ({totalRows} tries)
+                      </span>
+                      <span className="hidden sm:inline">
+                        Choose 4 pegs or press 1–6, then Guess ({totalRows} tries)
+                      </span>
+                    </span>
                   </li>
-                )
-              })}
-            </ol>
-
-            {/* Docked working input row — stays mounted during gameOver so board height never shifts */}
-            <div
-              className="mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1"
-              style={{
-                backgroundColor: MASTERMIND_COLORS.draftRowBg,
-                border: `2px solid ${MASTERMIND_COLORS.boardOuterBorder}`,
-              }}
-            >
-              <span
-                className="w-7 shrink-0 text-center text-xs font-extrabold tabular-nums"
-                style={{ color: MASTERMIND_COLORS.inkDeep }}
-                data-testid="mastermind-turn-badge"
-              >
-                #{currentTurnNumber}
-              </span>
-              <div className="flex items-center gap-1.5 sm:gap-2" data-testid="mastermind-draft">
-                {draft.map((peg, i) => {
-                  const isActive = !gameOver && i === activeSlot
-                  const spec = peg !== null ? PEG_PALETTE[peg] : null
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      tabIndex={gameOver ? -1 : 0}
-                      disabled={gameOver}
-                      data-testid={
-                        peg !== null ? 'mastermind-draft-peg' : `mastermind-draft-slot-${i}`
-                      }
-                      data-slot-index={i}
-                      data-active-slot={isActive ? 'true' : undefined}
-                      aria-label={
-                        spec
-                          ? `Slot ${i + 1}: ${spec.number} ${spec.name} ${spec.shapeLabel}, activate to clear`
-                          : `Empty slot ${i + 1}${isActive ? ', active' : ''}`
-                      }
-                      onPointerDown={(e) => onSlotPointerDown(i, e)}
-                      onPointerUp={onControlPointerEnd}
-                      onPointerCancel={onControlPointerEnd}
-                      onClick={(e) => onSlotClick(i, e)}
-                      className="btn-press mm-slot relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-transform"
-                      style={{
-                        backgroundColor: isActive
-                          ? MASTERMIND_COLORS.draftSlotActiveBg
-                          : MASTERMIND_COLORS.draftSlotBg,
-                        border: isActive
-                          ? `2.5px solid ${MASTERMIND_COLORS.draftSlotActiveBorder}`
-                          : `1.5px dashed ${MASTERMIND_COLORS.draftSlotBorder}`,
-                      }}
-                    >
-                      {peg !== null ? (
-                        <PegBadge color={peg} size="draft" animate={!reducedRef.current} />
-                      ) : (
+                ) : (
+                  state.guesses.map((g, rowIdx) => {
+                    const isLatest = rowIdx === state.guesses.length - 1
+                    return (
+                      <li
+                        key={rowIdx}
+                        className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-[3px]"
+                        style={{
+                          backgroundColor: MASTERMIND_COLORS.rowCardBg,
+                          border: `1.5px solid ${MASTERMIND_COLORS.rowBorder}`,
+                        }}
+                        data-testid="mastermind-guess-row"
+                      >
                         <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{
-                            backgroundColor: isActive
-                              ? MASTERMIND_COLORS.draftSlotActiveBorder
-                              : MASTERMIND_COLORS.rowBorder,
-                          }}
+                          className="w-6 shrink-0 text-center text-xs font-extrabold tabular-nums"
+                          style={{ color: MASTERMIND_COLORS.inkSoft }}
+                        >
+                          #{rowIdx + 1}
+                        </span>
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                          {g.pegs.map((c, pi) => (
+                            <PegBadge
+                              key={pi}
+                              color={c}
+                              size="row"
+                              label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                            />
+                          ))}
+                        </div>
+                        <FeedbackPegs
+                          black={g.black}
+                          white={g.white}
+                          reveal={!reducedRef.current && isLatest}
                         />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-              <span
-                className="w-8 shrink-0 text-right text-xs font-extrabold tabular-nums"
-                style={{ color: MASTERMIND_COLORS.inkSoft }}
-                aria-hidden="true"
-              >
-                {draftFilledCount}/{CODE_LENGTH}
-              </span>
+                      </li>
+                    )
+                  })
+                )}
+              </ol>
+
+              {scrollMask.top && (
+                <div
+                  aria-hidden="true"
+                  data-testid="mastermind-scroll-fade-top"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5 rounded-t-lg"
+                  style={{
+                    background: `linear-gradient(to bottom, ${MASTERMIND_COLORS.boardFrameBg}, transparent)`,
+                  }}
+                />
+              )}
+              {scrollMask.bottom && (
+                <div
+                  aria-hidden="true"
+                  data-testid="mastermind-scroll-fade-bottom"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-5 rounded-b-lg"
+                  style={{
+                    background: `linear-gradient(to top, ${MASTERMIND_COLORS.boardFrameBg}, transparent)`,
+                  }}
+                />
+              )}
+              {(scrollMask.top || scrollMask.bottom) && (
+                <span
+                  aria-hidden="true"
+                  data-testid="mastermind-scroll-hint"
+                  className="pointer-events-none absolute top-1 right-1 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none shadow-xs"
+                  style={{
+                    backgroundColor: MASTERMIND_COLORS.pillBg,
+                    border: `1px solid ${MASTERMIND_COLORS.pillBorder}`,
+                    color: MASTERMIND_COLORS.inkDeep,
+                  }}
+                >
+                  {scrollMask.top && scrollMask.bottom
+                    ? '↑↓ Scroll'
+                    : scrollMask.top
+                      ? '↑ Earlier'
+                      : '↓ Latest'}
+                </span>
+              )}
             </div>
+
+            {/* Docked bottom bar — swaps cleanly to Secret Code Review Banner during View board (0px CLS) */}
+            {gameOver && viewingBoard ? (
+              <div
+                data-testid="mastermind-review-banner"
+                className="mt-1.5 flex min-h-[56px] items-center justify-between gap-1.5 rounded-xl px-2 py-1"
+                style={{
+                  backgroundColor: MASTERMIND_COLORS.draftRowBg,
+                  border: `2px solid ${MASTERMIND_COLORS.boardOuterBorder}`,
+                }}
+              >
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className="shrink-0 text-[11px] font-extrabold uppercase tracking-wide"
+                    style={{ color: MASTERMIND_COLORS.inkSoft }}
+                  >
+                    Secret
+                  </span>
+                  <div className="flex items-center gap-1" data-testid="mastermind-review-secret">
+                    {state.secret.map((c, i) => (
+                      <PegBadge
+                        key={i}
+                        color={c}
+                        size="row"
+                        label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="mastermind-back-to-result-btn"
+                  onClick={onBackToResult}
+                  className="btn-press mm-btn mm-primary-btn inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
+                >
+                  Back to result
+                </button>
+              </div>
+            ) : (
+              <div
+                className="mt-1.5 flex min-h-[56px] items-center justify-between gap-2 rounded-xl px-2 py-1"
+                style={{
+                  backgroundColor: MASTERMIND_COLORS.draftRowBg,
+                  border: `2px solid ${MASTERMIND_COLORS.boardOuterBorder}`,
+                }}
+              >
+                <span
+                  className="w-7 shrink-0 text-center text-xs font-extrabold tabular-nums"
+                  style={{ color: MASTERMIND_COLORS.inkDeep }}
+                  data-testid="mastermind-turn-badge"
+                >
+                  #{currentTurnNumber}
+                </span>
+                <div className="flex items-center gap-1.5 sm:gap-2" data-testid="mastermind-draft">
+                  {draft.map((peg, i) => {
+                    const isActive = !gameOver && !isDraftComplete && i === activeSlot
+                    const spec = peg !== null ? PEG_PALETTE[peg] : null
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        tabIndex={gameOver ? -1 : 0}
+                        disabled={gameOver}
+                        data-testid={
+                          peg !== null ? 'mastermind-draft-peg' : `mastermind-draft-slot-${i}`
+                        }
+                        data-slot-index={i}
+                        data-active-slot={isActive ? 'true' : undefined}
+                        aria-label={
+                          spec
+                            ? `Slot ${i + 1}: ${spec.number} ${spec.name} ${spec.shapeLabel}, activate to clear`
+                            : `Empty slot ${i + 1}${isActive ? ', active' : ''}`
+                        }
+                        onPointerDown={(e) => onSlotPointerDown(i, e)}
+                        onPointerUp={onControlPointerEnd}
+                        onPointerCancel={onControlPointerEnd}
+                        onClick={(e) => onSlotClick(i, e)}
+                        className="btn-press mm-slot relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-transform"
+                        style={{
+                          backgroundColor: isActive
+                            ? MASTERMIND_COLORS.draftSlotActiveBg
+                            : MASTERMIND_COLORS.draftSlotBg,
+                          border: isActive
+                            ? `2.5px solid ${MASTERMIND_COLORS.draftSlotActiveBorder}`
+                            : `1.5px dashed ${MASTERMIND_COLORS.draftSlotBorder}`,
+                        }}
+                      >
+                        {peg !== null ? (
+                          <PegBadge color={peg} size="draft" animate={!reducedRef.current} />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{
+                              backgroundColor: isActive
+                                ? MASTERMIND_COLORS.draftSlotActiveBorder
+                                : MASTERMIND_COLORS.rowBorder,
+                            }}
+                          />
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+                <span
+                  className="w-8 shrink-0 text-right text-xs font-extrabold tabular-nums"
+                  style={{ color: MASTERMIND_COLORS.inkSoft }}
+                  aria-hidden="true"
+                >
+                  {draftFilledCount}/{CODE_LENGTH}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Desktop-only Rule & 1:1 Pin Legend Card */}
@@ -1465,160 +1740,201 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
             <p className="font-bold" style={{ color: MASTERMIND_COLORS.inkDeep }}>
               Keyboard shortcuts
             </p>
-            <p className="mt-0.5">1–6 pick peg · Backspace undo · Esc clear · Enter guess</p>
+            <p className="mt-0.5">1–6 choose peg · Backspace undo · Esc clear · Enter guess</p>
           </div>
 
-          {/* Garden Paper Cozy Win Overlay — GameOverlay.tsx untouched, 0px board stretch */}
-          <GameOverlay
-            show={state.status === 'won'}
-            variant="win"
-            title="Code cracked!"
-            testId="mastermind-win"
-            tone="cozy"
-            compact
-            keepSeat
-            quietNext
+          {/* 400ms pointer-events-none shield wrapper around Win/Lose GameOverlay — GameOverlay.tsx untouched */}
+          <div
+            data-testid="mastermind-overlay-shield"
+            data-overlay-shield={overlayShielded ? 'true' : 'false'}
+            onClickCapture={(e) => {
+              if (overlayShieldedRef.current && e.detail > 0) {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
+            className={`absolute inset-0 z-20 ${
+              !showOverlay || overlayShielded ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
           >
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              <span
-                data-testid="mastermind-rating"
-                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                style={
-                  rating.tier === 'genius'
-                    ? {
-                        backgroundColor: MASTERMIND_COLORS.badgeGeniusBg,
-                        color: MASTERMIND_COLORS.badgeGeniusInk,
-                      }
-                    : rating.tier === 'sharp'
-                      ? {
-                          backgroundColor: MASTERMIND_COLORS.badgeSharpBg,
-                          color: MASTERMIND_COLORS.badgeSharpInk,
-                        }
-                      : {
-                          backgroundColor: MASTERMIND_COLORS.badgeCrackedBg,
-                          color: MASTERMIND_COLORS.badgeCrackedInk,
-                          border: `1px solid ${MASTERMIND_COLORS.badgeCrackedBorder}`,
-                        }
-                }
-              >
-                {rating.label}
-              </span>
-              {isNewBest && (
-                <span
-                  data-testid="mastermind-new-best-badge"
-                  className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                  style={{
-                    backgroundColor: MASTERMIND_COLORS.badgeBestBg,
-                    color: MASTERMIND_COLORS.badgeBestInk,
-                  }}
-                >
-                  New best!
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-col items-center gap-1.5">
-              <span
-                className="text-xs font-bold uppercase tracking-wide"
-                style={{ color: MASTERMIND_COLORS.inkSoft }}
-              >
-                Secret code
-              </span>
-              <div className="flex items-center gap-2" data-testid="mastermind-reveal">
-                {state.secret.map((c, i) => (
-                  <PegBadge
-                    key={i}
-                    color={c}
-                    size="reveal"
-                    label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <p
-              data-testid="mastermind-win-summary"
-              className="text-sm font-bold tabular-nums"
-              style={{ color: MASTERMIND_COLORS.inkDeep }}
+            {/* Garden Paper Cozy Win Overlay — GameOverlay.tsx untouched, 0px board stretch */}
+            <GameOverlay
+              show={showWinOverlay}
+              variant="win"
+              title="Code cracked!"
+              testId="mastermind-win"
+              tone="cozy"
+              compact
+              keepSeat
+              quietNext
             >
-              {diffCfg.label} · Solved in {state.guesses.length}{' '}
-              {state.guesses.length === 1 ? 'try' : 'tries'}
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <GameButton
-                onClick={onOverlayPlayAgain}
-                data-testid="mastermind-play-again-btn"
-                className="mm-primary-btn mm-btn min-h-11 px-4 py-2 text-sm font-extrabold"
-              >
-                Play again
-              </GameButton>
-              {nextDiffLabel && (
-                <GameButton
-                  variant="ghost"
-                  onClick={onOverlayNextDifficulty}
-                  data-testid="mastermind-next-difficulty-btn"
-                  className="mm-secondary-btn mm-btn min-h-11 px-3.5 py-2 text-sm font-bold"
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <span
+                  data-testid="mastermind-rating"
+                  className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                  style={
+                    rating.tier === 'genius'
+                      ? {
+                          backgroundColor: MASTERMIND_COLORS.badgeGeniusBg,
+                          color: MASTERMIND_COLORS.badgeGeniusInk,
+                        }
+                      : rating.tier === 'sharp'
+                        ? {
+                            backgroundColor: MASTERMIND_COLORS.badgeSharpBg,
+                            color: MASTERMIND_COLORS.badgeSharpInk,
+                          }
+                        : {
+                            backgroundColor: MASTERMIND_COLORS.badgeCrackedBg,
+                            color: MASTERMIND_COLORS.badgeCrackedInk,
+                            border: `1px solid ${MASTERMIND_COLORS.badgeCrackedBorder}`,
+                          }
+                  }
                 >
-                  {nextDiffLabel}
-                </GameButton>
-              )}
-            </div>
-          </GameOverlay>
-
-          {/* Garden Paper Cozy Lose Overlay — reveals dual-coded secret code + last guess summary */}
-          <GameOverlay
-            show={state.status === 'lost'}
-            variant="lose"
-            title="Out of guesses"
-            testId="mastermind-lose"
-            tone="cozy"
-            compact
-            keepSeat
-            quietNext
-          >
-            <div className="flex flex-col items-center gap-1.5">
-              <span
-                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                style={{
-                  backgroundColor: MASTERMIND_COLORS.badgeLoseBg,
-                  color: MASTERMIND_COLORS.badgeLoseInk,
-                }}
-              >
-                Secret code
-              </span>
-              <div className="flex items-center gap-2" data-testid="mastermind-reveal">
-                {state.secret.map((c, i) => (
-                  <PegBadge
-                    key={i}
-                    color={c}
-                    size="reveal"
-                    label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
-                  />
-                ))}
+                  {rating.label}
+                </span>
+                {isNewBest && (
+                  <span
+                    data-testid="mastermind-new-best-badge"
+                    className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                    style={{
+                      backgroundColor: MASTERMIND_COLORS.badgeBestBg,
+                      color: MASTERMIND_COLORS.badgeBestInk,
+                    }}
+                  >
+                    New best!
+                  </span>
+                )}
               </div>
-            </div>
 
-            {lastGuess && (
+              <div className="flex flex-col items-center gap-1.5">
+                <span
+                  className="text-xs font-bold uppercase tracking-wide"
+                  style={{ color: MASTERMIND_COLORS.inkSoft }}
+                >
+                  Secret code
+                </span>
+                <div className="flex items-center gap-2" data-testid="mastermind-reveal">
+                  {state.secret.map((c, i) => (
+                    <PegBadge
+                      key={i}
+                      color={c}
+                      size="reveal"
+                      label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
               <p
-                data-testid="mastermind-lose-summary"
+                data-testid="mastermind-win-summary"
                 className="text-sm font-bold tabular-nums"
                 style={{ color: MASTERMIND_COLORS.inkDeep }}
               >
-                {diffCfg.label} · Last guess: {lastGuess.black} exact, {lastGuess.white} color
+                {diffCfg.label} · Solved in {state.guesses.length}{' '}
+                {state.guesses.length === 1 ? 'try' : 'tries'}
               </p>
-            )}
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <GameButton
-                onClick={onOverlayPlayAgain}
-                data-testid="mastermind-play-again-btn"
-                className="mm-primary-btn mm-btn min-h-11 px-4 py-2 text-sm font-extrabold"
-              >
-                Play again
-              </GameButton>
-            </div>
-          </GameOverlay>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <GameButton
+                  onClick={onOverlayPlayAgain}
+                  data-testid="mastermind-play-again-btn"
+                  className="mm-primary-btn mm-btn min-h-11 px-3.5 py-2 text-sm font-extrabold"
+                >
+                  Play again
+                </GameButton>
+                {nextDiffLabel && (
+                  <GameButton
+                    variant="ghost"
+                    onClick={onOverlayNextDifficulty}
+                    data-testid="mastermind-next-difficulty-btn"
+                    className="mm-secondary-btn mm-btn min-h-11 px-3 py-2 text-sm font-bold"
+                  >
+                    {nextDiffLabel}
+                  </GameButton>
+                )}
+                <GameButton
+                  variant="ghost"
+                  onClick={onOverlayViewBoard}
+                  data-testid="mastermind-view-board-btn"
+                  className="mm-secondary-btn mm-btn min-h-11 px-3 py-2 text-sm font-bold"
+                >
+                  View board
+                </GameButton>
+              </div>
+            </GameOverlay>
+
+            {/* Garden Paper Cozy Lose Overlay — reveals dual-coded secret code + easier tier cushion + View board */}
+            <GameOverlay
+              show={showLoseOverlay}
+              variant="lose"
+              title="Out of guesses"
+              testId="mastermind-lose"
+              tone="cozy"
+              compact
+              keepSeat
+              quietNext
+            >
+              <div className="flex flex-col items-center gap-1.5">
+                <span
+                  className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                  style={{
+                    backgroundColor: MASTERMIND_COLORS.badgeLoseBg,
+                    color: MASTERMIND_COLORS.badgeLoseInk,
+                  }}
+                >
+                  Secret code
+                </span>
+                <div className="flex items-center gap-2" data-testid="mastermind-reveal">
+                  {state.secret.map((c, i) => (
+                    <PegBadge
+                      key={i}
+                      color={c}
+                      size="reveal"
+                      label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {lastGuess && (
+                <p
+                  data-testid="mastermind-lose-summary"
+                  className="text-sm font-bold tabular-nums"
+                  style={{ color: MASTERMIND_COLORS.inkDeep }}
+                >
+                  {diffCfg.label} · Last guess: {lastGuess.black} exact, {lastGuess.white} wrong spot
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <GameButton
+                  onClick={onOverlayPlayAgain}
+                  data-testid="mastermind-play-again-btn"
+                  className="mm-primary-btn mm-btn min-h-11 px-3.5 py-2 text-sm font-extrabold"
+                >
+                  Play again
+                </GameButton>
+                {easierDiffLabel && (
+                  <GameButton
+                    variant="ghost"
+                    onClick={onOverlayEasierDifficulty}
+                    data-testid="mastermind-easier-difficulty-btn"
+                    className="mm-secondary-btn mm-btn min-h-11 px-3 py-2 text-sm font-bold"
+                  >
+                    {easierDiffLabel}
+                  </GameButton>
+                )}
+                <GameButton
+                  variant="ghost"
+                  onClick={onOverlayViewBoard}
+                  data-testid="mastermind-view-board-btn"
+                  className="mm-secondary-btn mm-btn min-h-11 px-3 py-2 text-sm font-bold"
+                >
+                  View board
+                </GameButton>
+              </div>
+            </GameOverlay>
+          </div>
         </div>
       </GameShell>
     </div>
