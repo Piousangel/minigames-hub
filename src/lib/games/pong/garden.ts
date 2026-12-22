@@ -33,15 +33,18 @@ export const COURT_MOBILE_W = 420
 export const COURT_MIN_W = 400
 export const COURT_MAX_W = 640
 
-/** Top/bottom wooden rail inset and playable bounds. */
+/** Top/bottom wooden rail inset, chalk perimeter, and safe paddle bounds. */
 export const COURT_PAD_Y = 14
+export const COURT_LINE_INSET_Y = COURT_PAD_Y + 4 // 18px (2.5px chalk line inner face at 19.25px)
+export const COURT_LINE_WIDTH = 2.5
 export const PADDLE_H = 74
 export const PADDLE_W = 14
 export const PADDLE_MARGIN_X = 24
+export const PADDLE_SAFE_MARGIN = 4 // >= 3.8px stroke-to-stroke clearance inside white chalk inner line
 export const BALL_R = 7.5
 
-export const PADDLE_MIN_Y = COURT_PAD_Y + PADDLE_H / 2 + 2
-export const PADDLE_MAX_Y = COURT_H - COURT_PAD_Y - PADDLE_H / 2 - 2
+export const PADDLE_MIN_Y = COURT_LINE_INSET_Y + 2 + PADDLE_SAFE_MARGIN + PADDLE_H / 2
+export const PADDLE_MAX_Y = COURT_H - COURT_LINE_INSET_Y - 2 - PADDLE_SAFE_MARGIN - PADDLE_H / 2
 
 /** Ball speed, rally ramp, and English spin parameters. */
 export const BASE_BALL_SPEED = 6.2
@@ -53,6 +56,7 @@ export const SPIN_TRANSFER = 0.24
 export const SPIN_CURVE_ACCEL = 0.055
 export const SPIN_DECAY = 0.992
 export const MAX_SPIN = 2.4
+export const SPIN_VISUAL_THRESHOLD = 0.45
 
 /** Keyboard paddle speed (logical units per 60fps frame). */
 export const KEY_PADDLE_SPEED = 7.8
@@ -149,7 +153,7 @@ export const PONG_COLORS = {
   btnActiveBorder: '#083831',
   btnActiveInk: '#fffdf7',
   btnDisabledBg: '#efe2c7',
-  btnDisabledBorder: '#6b4423',
+  btnDisabledBorder: 'rgba(91, 58, 30, 0.36)',
   btnDisabledInk: '#4a2e16',
   segmentTrackBg: '#efe2c7',
   segmentBorder: '#5b3a1e',
@@ -190,6 +194,13 @@ export const PONG_COLORS = {
   courtRallyBg: '#fff8ea',
   courtRallyInk: '#3a2410',
   courtRallyBorder: '#4a2e16',
+  rallyWarmBg: '#fff0c2',
+  rallyWarmInk: '#3a2410',
+  rallyWarmBorder: '#7c4a0a',
+  matchPointBg: '#fff1cc',
+  matchPointInk: '#422106',
+  matchPointBorder: '#7c4a0a',
+  matchPointRail: '#ffd166',
 
   /** Dual-encoded Paddles on dark sage court (Teal solid vs Terracotta striped) */
   p1PaddleFill: '#7de3e6',
@@ -198,12 +209,15 @@ export const PONG_COLORS = {
   p2PaddleFill: '#ffb082',
   p2PaddleEdge: '#ffe0cc',
   p2PaddleStripe: '#59200e',
+  p2PaddleBadgeBg: '#fff0e5',
   p2PaddleMark: '#421507',
 
   /** Ball, serve cue & impact juice */
   ballFill: '#fffdf4',
+  ballShade: '#e5d9be',
   ballOutline: '#14261c',
   ballTrail: '#d8f5ee',
+  spinAura: '#ffd166',
   serveArrow: '#ffe58f',
   sparkP1: '#8ef0f2',
   sparkP2: '#ffc199',
@@ -287,6 +301,18 @@ export interface GardenBall {
 export interface TrailPoint {
   x: number
   y: number
+  spin: number
+  speed: number
+}
+
+export interface ScoreFlash {
+  side: CourtSide
+  life: number
+}
+
+export interface ScoreCallout {
+  side: CourtSide
+  life: number
 }
 
 export interface SparkParticle {
@@ -359,6 +385,8 @@ export interface GardenPongState {
   sparks: SparkParticle[]
   rings: ImpactRing[]
   wallFlashes: WallFlash[]
+  scoreFlash: ScoreFlash | null
+  scoreCallout: ScoreCallout | null
   petals: ConfettiPetal[]
   events: GardenFrameEvents
 }
@@ -421,6 +449,8 @@ export function createGardenPong(fieldW: number = COURT_DESKTOP_W, rng: Rng = Ma
     sparks: [],
     rings: [],
     wallFlashes: [],
+    scoreFlash: null,
+    scoreCallout: null,
     petals: [],
     events: NO_EVENTS,
   }
@@ -437,7 +467,7 @@ export function resizeGardenPong(state: GardenPongState, newFieldW: number): Gar
       ...state.ball,
       x: clamp(state.ball.x * ratio, BALL_R, w - BALL_R),
     },
-    trail: state.trail.map((pt) => ({ x: pt.x * ratio, y: pt.y })),
+    trail: state.trail.map((pt) => ({ ...pt, x: pt.x * ratio })),
   }
 }
 
@@ -540,6 +570,40 @@ function spawnHitJuice(
   }
 }
 
+function spawnWallJuice(
+  sparks: SparkParticle[],
+  rings: ImpactRing[],
+  x: number,
+  y: number,
+  dirY: 1 | -1,
+  reducedMotion: boolean,
+) {
+  if (reducedMotion) return
+  rings.push({
+    x,
+    y,
+    radius: BALL_R * 0.65,
+    maxRadius: 22,
+    life: 0.92,
+    color: PONG_COLORS.sparkWall,
+  })
+  const count = 5
+  for (let i = 0; i < count; i++) {
+    const frac = (i / (count - 1)) * 2 - 1
+    const angle = frac * 1.05
+    const spd = 1.6 + (i % 2) * 1.1
+    sparks.push({
+      x,
+      y,
+      vx: Math.sin(angle) * spd,
+      vy: dirY * Math.cos(angle) * spd,
+      life: 0.88,
+      size: 1.9 + (i % 2) * 0.8,
+      color: PONG_COLORS.sparkWall,
+    })
+  }
+}
+
 function spawnVictoryPetals(fieldW: number, winner: CourtSide, reducedMotion: boolean): ConfettiPetal[] {
   if (reducedMotion) return []
   const palette =
@@ -624,6 +688,20 @@ export function stepGardenPong(
         .map((w) => ({ ...w, life: w.life - 0.09 * dt }))
         .filter((w) => w.life > 0)
 
+  let scoreFlash: ScoreFlash | null =
+    reducedMotion || !state.scoreFlash
+      ? null
+      : state.scoreFlash.life - 0.045 * dt > 0
+        ? { ...state.scoreFlash, life: state.scoreFlash.life - 0.045 * dt }
+        : null
+
+  let scoreCallout: ScoreCallout | null =
+    !state.scoreCallout
+      ? null
+      : state.scoreCallout.life - 0.022 * dt > 0
+        ? { ...state.scoreCallout, life: state.scoreCallout.life - 0.022 * dt }
+        : null
+
   const petals = reducedMotion
     ? []
     : state.petals
@@ -703,6 +781,8 @@ export function stepGardenPong(
       sparks,
       rings,
       wallFlashes,
+      scoreFlash,
+      scoreCallout,
       petals,
       events,
     }
@@ -759,13 +839,19 @@ export function stepGardenPong(
       vy = Math.abs(vy)
       spin *= 0.72
       events.wallHit = true
-      if (!reducedMotion) wallFlashes.push({ edge: 'top', x, life: 1 })
+      if (!reducedMotion) {
+        wallFlashes.push({ edge: 'top', x, life: 1 })
+        spawnWallJuice(sparks, rings, x, COURT_PAD_Y + 2, 1, reducedMotion)
+      }
     } else if (y > botWall) {
       y = botWall
       vy = -Math.abs(vy)
       spin *= 0.72
       events.wallHit = true
-      if (!reducedMotion) wallFlashes.push({ edge: 'bottom', x, life: 1 })
+      if (!reducedMotion) {
+        wallFlashes.push({ edge: 'bottom', x, life: 1 })
+        spawnWallJuice(sparks, rings, x, COURT_H - COURT_PAD_Y - 2, -1, reducedMotion)
+      }
     }
 
     // Left (Player / P1) swept paddle collision
@@ -784,7 +870,7 @@ export function stepGardenPong(
       rally += 1
       totalHits += 1
       if (rally > bestRally) bestRally = rally
-      playerRecoil = 1
+      playerRecoil = reducedMotion ? 0 : 1
       playerFlash = 1
       events.paddleHit = 'player'
       spawnHitJuice(sparks, rings, x, y, 1, PONG_COLORS.sparkP1, reducedMotion)
@@ -806,7 +892,7 @@ export function stepGardenPong(
       rally += 1
       totalHits += 1
       if (rally > bestRally) bestRally = rally
-      cpuRecoil = 1
+      cpuRecoil = reducedMotion ? 0 : 1
       cpuFlash = 1
       events.paddleHit = 'cpu'
       spawnHitJuice(sparks, rings, x, y, -1, PONG_COLORS.sparkP2, reducedMotion)
@@ -817,6 +903,8 @@ export function stepGardenPong(
       cpuScore += 1
       rally = 0
       events.scored = 'cpu'
+      scoreFlash = reducedMotion ? null : { side: 'cpu', life: 1 }
+      scoreCallout = { side: 'cpu', life: 1 }
       over = cpuScore >= WIN_SCORE
       winner = over ? 'cpu' : null
       if (over) {
@@ -841,6 +929,8 @@ export function stepGardenPong(
       playerScore += 1
       rally = 0
       events.scored = 'player'
+      scoreFlash = reducedMotion ? null : { side: 'player', life: 1 }
+      scoreCallout = { side: 'player', life: 1 }
       over = playerScore >= WIN_SCORE
       winner = over ? 'player' : null
       if (over) {
@@ -865,8 +955,10 @@ export function stepGardenPong(
   if (reducedMotion || events.scored || over) {
     nextTrail = []
   } else {
-    nextTrail = [...state.trail, { x, y }]
-    if (nextTrail.length > 10) nextTrail.shift()
+    const curSpeed = Math.hypot(vx, vy)
+    nextTrail = [...state.trail, { x, y, spin, speed: curSpeed }]
+    const maxTrail = curSpeed >= BASE_BALL_SPEED * 1.25 || Math.abs(spin) >= SPIN_VISUAL_THRESHOLD ? 13 : 10
+    while (nextTrail.length > maxTrail) nextTrail.shift()
   }
 
   return {
@@ -895,6 +987,8 @@ export function stepGardenPong(
     sparks: sparks.slice(-36),
     rings: rings.slice(-10),
     wallFlashes: wallFlashes.slice(-6),
+    scoreFlash,
+    scoreCallout,
     petals: nextPetals,
     events,
   }
@@ -905,25 +999,25 @@ export function stepGardenPong(
 export function statusHintCopy(phase: PongUiPhase, mode: GameMode): { mobile: string; desktop: string } {
   if (phase === 'over') {
     return {
-      mobile: 'Match complete — tap Play again or View court.',
-      desktop: 'Match complete — choose Play again or View court.',
+      mobile: 'Match over — tap Play again or View court.',
+      desktop: 'Match over — choose Play again or View court.',
     }
   }
   if (phase === 'paused') {
     return {
-      mobile: 'Match paused — tap Resume to continue.',
-      desktop: 'Match paused — press P or Resume to continue.',
+      mobile: 'Paused — tap Resume to continue.',
+      desktop: 'Paused — press P or Resume to continue.',
     }
   }
   if (mode === '2p') {
     return {
-      mobile: 'Drag left side for P1, right side for P2. Fast swings add spin.',
-      desktop: 'P1: W / S · P2: ↑ / ↓ · Fast paddle swings curve the ball with spin · P pauses.',
+      mobile: 'Left half: P1 · Right half: P2 · Swing fast for spin.',
+      desktop: 'P1: W / S · P2: ↑ / ↓ · Fast swings curve spin · P pauses.',
     }
   }
   return {
-    mobile: 'Drag anywhere on the court to move your paddle. Fast swings add spin.',
-    desktop: 'Move with mouse, drag, or ↑ / ↓ (W / S) · Fast swings add spin · P pauses.',
+    mobile: 'Drag court to move · Fast swings add spin.',
+    desktop: 'Mouse, drag, or ↑ / ↓ (W / S) · Fast swings add spin · P pauses.',
   }
 }
 
@@ -960,8 +1054,9 @@ function drawGardenPaddle(
   side: CourtSide,
   flash: number,
   recoil: number,
+  reduced: boolean,
 ) {
-  const recoilShift = side === 'player' ? -recoil * 3.5 : recoil * 3.5
+  const recoilShift = reduced ? 0 : side === 'player' ? -recoil * 3 : recoil * 3
   const px = x + recoilShift
   const py = cy - PADDLE_H / 2
   const fill = side === 'player' ? PONG_COLORS.p1PaddleFill : PONG_COLORS.p2PaddleFill
@@ -970,10 +1065,13 @@ function drawGardenPaddle(
 
   ctx.save()
 
-  // Subtle drop shadow onto court surface
+  // Layered grounded table-surface drop shadow (soft ambient + crisp contact shadow)
   ctx.fillStyle = PONG_COLORS.ballOutline
-  ctx.globalAlpha = 0.28
-  roundRectPath(ctx, px + 2, py + 3, PADDLE_W, PADDLE_H, 6)
+  ctx.globalAlpha = 0.16
+  roundRectPath(ctx, px + 3, py + 5, PADDLE_W + 1, PADDLE_H + 1, 6.5)
+  ctx.fill()
+  ctx.globalAlpha = 0.3
+  roundRectPath(ctx, px + 1.5, py + 2.5, PADDLE_W, PADDLE_H, 6)
   ctx.fill()
   ctx.globalAlpha = 1
 
@@ -998,14 +1096,34 @@ function drawGardenPaddle(
     ctx.restore()
   }
 
+  // Subtle top/front bevel highlight for tactile depth
+  ctx.save()
+  roundRectPath(ctx, px, py, PADDLE_W, PADDLE_H, 6)
+  ctx.clip()
+  ctx.fillStyle = edge
+  ctx.globalAlpha = 0.45
+  const bevelX = side === 'player' ? px + PADDLE_W - 3.2 : px + 0.8
+  ctx.fillRect(bevelX, py + 2, 2.4, PADDLE_H - 4)
+  ctx.restore()
+
   // Crisp outer rim
   roundRectPath(ctx, px, py, PADDLE_W, PADDLE_H, 6)
   ctx.strokeStyle = PONG_COLORS.ballOutline
   ctx.lineWidth = 1.8
   ctx.stroke()
 
-  // Inner directional chevron (› on left paddle, ‹ on right paddle)
+  // Solid center badge behind CPU ‹ chevron so stripes never overlap/muddy the arrow
   const cx = px + PADDLE_W / 2
+  if (side === 'cpu') {
+    roundRectPath(ctx, px + 1.6, cy - 9.5, PADDLE_W - 3.2, 19, 3.5)
+    ctx.fillStyle = PONG_COLORS.p2PaddleBadgeBg
+    ctx.fill()
+    ctx.strokeStyle = PONG_COLORS.p2PaddleStripe
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
+
+  // Inner directional chevron (› on left paddle, ‹ on right paddle)
   ctx.strokeStyle = mark
   ctx.lineWidth = 2.2
   ctx.lineCap = 'round'
@@ -1016,9 +1134,9 @@ function drawGardenPaddle(
     ctx.lineTo(cx + 2.4, cy)
     ctx.lineTo(cx - 2.2, cy + 6)
   } else {
-    ctx.moveTo(cx + 2.2, cy - 6)
+    ctx.moveTo(cx + 2.2, cy - 5.5)
     ctx.lineTo(cx - 2.4, cy)
-    ctx.lineTo(cx + 2.2, cy + 6)
+    ctx.lineTo(cx + 2.2, cy + 5.5)
   }
   ctx.stroke()
 
@@ -1032,6 +1150,8 @@ export function drawGardenPong(
 ) {
   const w = state.fieldW
   const h = COURT_H
+  const isMatchPoint =
+    !state.over && (state.playerScore === WIN_SCORE - 1 || state.cpuScore === WIN_SCORE - 1)
 
   // 1. Deep sage garden table-tennis surface
   const bg = ctx.createLinearGradient(0, 0, 0, h)
@@ -1047,19 +1167,19 @@ export function drawGardenPong(
     ctx.fillRect(i * stripeW, COURT_PAD_Y, stripeW, h - COURT_PAD_Y * 2)
   }
 
-  // 2. Top & bottom warm wooden table rails
+  // 2. Top & bottom warm wooden table rails (gold accent highlight on Match Point)
   ctx.fillStyle = PONG_COLORS.courtRail
   ctx.fillRect(0, 0, w, COURT_PAD_Y)
   ctx.fillRect(0, h - COURT_PAD_Y, w, COURT_PAD_Y)
-  ctx.fillStyle = PONG_COLORS.courtRailHi
-  ctx.fillRect(0, COURT_PAD_Y - 2, w, 2)
-  ctx.fillRect(0, h - COURT_PAD_Y, w, 2)
+  ctx.fillStyle = isMatchPoint ? PONG_COLORS.matchPointRail : PONG_COLORS.courtRailHi
+  ctx.fillRect(0, COURT_PAD_Y - 2.5, w, isMatchPoint ? 2.5 : 2)
+  ctx.fillRect(0, h - COURT_PAD_Y, w, isMatchPoint ? 2.5 : 2)
 
   // 3. Crisp chalk court perimeter & horizontal center service line
   ctx.save()
   ctx.strokeStyle = PONG_COLORS.courtLine
-  ctx.lineWidth = 2.5
-  ctx.strokeRect(10, COURT_PAD_Y + 4, w - 20, h - COURT_PAD_Y * 2 - 8)
+  ctx.lineWidth = COURT_LINE_WIDTH
+  ctx.strokeRect(10, COURT_LINE_INSET_Y, w - 20, h - COURT_LINE_INSET_Y * 2)
 
   // Horizontal center service guide line
   ctx.lineWidth = 1.5
@@ -1075,7 +1195,7 @@ export function drawGardenPong(
   ctx.stroke()
   ctx.restore()
 
-  // 4. Wall bounce chalk flashes
+  // 4. Wall bounce chalk flashes & post-score endline flash
   if (!opts.reduced) {
     for (const wf of state.wallFlashes) {
       ctx.save()
@@ -1083,6 +1203,16 @@ export function drawGardenPong(
       ctx.fillStyle = PONG_COLORS.sparkWall
       const fy = wf.edge === 'top' ? COURT_PAD_Y : h - COURT_PAD_Y - 5
       roundRectPath(ctx, clamp(wf.x - 36, 12, w - 84), fy, 72, 5, 2.5)
+      ctx.fill()
+      ctx.restore()
+    }
+    if (state.scoreFlash) {
+      const sf = state.scoreFlash
+      ctx.save()
+      ctx.globalAlpha = Math.max(0, sf.life * 0.72)
+      ctx.fillStyle = sf.side === 'player' ? PONG_COLORS.p1PaddleFill : PONG_COLORS.p2PaddleFill
+      const fx = sf.side === 'player' ? w - 13 : 7
+      roundRectPath(ctx, fx, COURT_LINE_INSET_Y + 2, 6, h - COURT_LINE_INSET_Y * 2 - 4, 3)
       ctx.fill()
       ctx.restore()
     }
@@ -1097,6 +1227,41 @@ export function drawGardenPong(
   ctx.fillText(String(state.playerScore), w * 0.27, COURT_PAD_Y + 22)
   ctx.fillText(String(state.cpuScore), w * 0.73, COURT_PAD_Y + 22)
   ctx.restore()
+
+  // 5b. Brief post-score micro-callout (+1 YOU / +1 CPU or +1 P1 / +1 P2)
+  if (state.scoreCallout && !state.over) {
+    const sc = state.scoreCallout
+    const isPlayer = sc.side === 'player'
+    const label =
+      opts.mode === '2p'
+        ? isPlayer
+          ? '+1 P1'
+          : '+1 P2'
+        : isPlayer
+          ? '+1 YOU'
+          : '+1 CPU'
+    const cx = isPlayer ? w * 0.27 : w * 0.73
+    const floatY = opts.reduced ? 0 : (1 - sc.life) * 14
+    const cy = COURT_PAD_Y + 92 - floatY
+
+    ctx.save()
+    ctx.globalAlpha = opts.reduced ? 1 : Math.min(1, sc.life * 1.5)
+    ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif'
+    const textW = ctx.measureText(label).width
+    const pillW = Math.max(60, textW + 18)
+    const pillH = 22
+    roundRectPath(ctx, cx - pillW / 2, cy - pillH / 2, pillW, pillH, 11)
+    ctx.fillStyle = isPlayer ? PONG_COLORS.p1PillBg : PONG_COLORS.p2PillBg
+    ctx.fill()
+    ctx.strokeStyle = isPlayer ? PONG_COLORS.p1PillBorder : PONG_COLORS.p2PillBorder
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.fillStyle = isPlayer ? PONG_COLORS.p1PillInk : PONG_COLORS.p2PillInk
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, cx, cy + 0.5)
+    ctx.restore()
+  }
 
   // 6. Woven cream center net & wooden net posts
   ctx.save()
@@ -1121,30 +1286,7 @@ export function drawGardenPong(
   ctx.stroke()
   ctx.restore()
 
-  // 7. Live Rally counter badge (appears once rally >= 2)
-  if (state.rally >= 2 && !state.over) {
-    ctx.save()
-    const label = `RALLY ×${state.rally}`
-    ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif'
-    const textW = ctx.measureText(label).width
-    const pillW = Math.max(82, textW + 20)
-    const pillH = 24
-    const px = w / 2 - pillW / 2
-    const py = COURT_PAD_Y + 14
-    roundRectPath(ctx, px, py, pillW, pillH, 12)
-    ctx.fillStyle = PONG_COLORS.courtRallyBg
-    ctx.fill()
-    ctx.strokeStyle = PONG_COLORS.courtRallyBorder
-    ctx.lineWidth = 2
-    ctx.stroke()
-    ctx.fillStyle = PONG_COLORS.courtRallyInk
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(label, w / 2, py + pillH / 2 + 0.5)
-    ctx.restore()
-  }
-
-  // 8. Impact shockwave rings
+  // 7. Impact shockwave rings
   if (!opts.reduced) {
     for (const r of state.rings) {
       ctx.save()
@@ -1158,23 +1300,35 @@ export function drawGardenPong(
     }
   }
 
-  // 9. Ball trail
+  // 8. Curved Spin / Acceleration Ball Trail
   if (!opts.reduced && state.trail.length > 1) {
     const tr = state.trail
     for (let i = 0; i < tr.length; i++) {
+      const pt = tr[i]
       const ratio = (i + 1) / tr.length
+      const hasSpin = Math.abs(pt.spin) >= SPIN_VISUAL_THRESHOLD
+      const isFast = pt.speed >= BASE_BALL_SPEED * 1.28
       ctx.save()
-      ctx.globalAlpha = ratio * 0.34
-      ctx.fillStyle = PONG_COLORS.ballTrail
+      ctx.globalAlpha = ratio * (hasSpin ? 0.52 : isFast ? 0.42 : 0.34)
+      ctx.fillStyle = hasSpin ? PONG_COLORS.spinAura : PONG_COLORS.ballTrail
+      const radScale = hasSpin ? 0.42 + ratio * 0.62 : 0.35 + ratio * 0.55
       ctx.beginPath()
-      ctx.arc(tr[i].x, tr[i].y, BALL_R * (0.35 + ratio * 0.55), 0, Math.PI * 2)
+      ctx.arc(pt.x, pt.y, BALL_R * radScale, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
     }
   }
 
-  // 10. Dual-encoded Left & Right Paddles
-  drawGardenPaddle(ctx, PADDLE_MARGIN_X, state.playerY, 'player', state.playerFlash, state.playerRecoil)
+  // 9. Dual-encoded Left & Right Paddles
+  drawGardenPaddle(
+    ctx,
+    PADDLE_MARGIN_X,
+    state.playerY,
+    'player',
+    state.playerFlash,
+    state.playerRecoil,
+    opts.reduced,
+  )
   drawGardenPaddle(
     ctx,
     w - PADDLE_MARGIN_X - PADDLE_W,
@@ -1182,9 +1336,10 @@ export function drawGardenPong(
     'cpu',
     state.cpuFlash,
     state.cpuRecoil,
+    opts.reduced,
   )
 
-  // 11. Serve countdown ring & direction arrow
+  // 10. Serve countdown ring & direction arrow
   if (!state.over && !opts.readyMode && state.serveHoldMs > 0) {
     const progress = clamp(1 - state.serveHoldMs / SERVE_HOLD_MS, 0, 1)
     const cx = state.ball.x
@@ -1222,38 +1377,77 @@ export function drawGardenPong(
     ctx.restore()
   }
 
-  // 12. Ivory Table-Tennis Ball with subtle dark rim & spin indicator
+  // 11. Ivory Table-Tennis Ball with grounded 3D drop shadow, spherical highlight & rotating spin aura
   if (!state.over) {
+    const bx = state.ball.x
+    const by = state.ball.y
+    const absSpin = Math.abs(state.ball.spin)
+    const hasSpin = absSpin >= SPIN_VISUAL_THRESHOLD && state.serveHoldMs === 0
+
     ctx.save()
-    // Shadow
+    // Grounded elliptical table-surface drop shadow
     ctx.fillStyle = PONG_COLORS.ballOutline
-    ctx.globalAlpha = 0.25
+    ctx.globalAlpha = 0.28
     ctx.beginPath()
-    ctx.arc(state.ball.x + 2, state.ball.y + 3, BALL_R, 0, Math.PI * 2)
+    ctx.ellipse(bx + 3.2, by + 4.8, BALL_R * 0.94, BALL_R * 0.62, 0, 0, Math.PI * 2)
     ctx.fill()
     ctx.globalAlpha = 1
 
-    // High-spin arc indicator
-    if (!opts.reduced && Math.abs(state.ball.spin) > 0.65 && state.serveHoldMs === 0) {
-      ctx.strokeStyle = PONG_COLORS.serveArrow
-      ctx.lineWidth = 2
+    // Rotating dual spin-aura arcs around the ball when spin is active
+    if (!opts.reduced && hasSpin) {
+      const spinPhase = state.clock * state.ball.spin * 0.28
+      ctx.strokeStyle = PONG_COLORS.spinAura
+      ctx.lineWidth = 2.2
+      ctx.lineCap = 'round'
       ctx.beginPath()
-      ctx.arc(state.ball.x, state.ball.y, BALL_R + 3.5, 0, Math.PI * 1.15)
+      ctx.arc(bx, by, BALL_R + 3.8, spinPhase, spinPhase + Math.PI * 0.72)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(bx, by, BALL_R + 3.8, spinPhase + Math.PI, spinPhase + Math.PI * 1.72)
       ctx.stroke()
     }
 
-    // Ball body
+    // Ball base body + subtle lower-right spherical shade
     ctx.fillStyle = PONG_COLORS.ballFill
     ctx.beginPath()
-    ctx.arc(state.ball.x, state.ball.y, BALL_R, 0, Math.PI * 2)
+    ctx.arc(bx, by, BALL_R, 0, Math.PI * 2)
     ctx.fill()
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(bx, by, BALL_R, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.fillStyle = PONG_COLORS.ballShade
+    ctx.beginPath()
+    ctx.arc(bx + 2.4, by + 2.6, BALL_R * 0.92, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = PONG_COLORS.ballFill
+    ctx.beginPath()
+    ctx.arc(bx - 1.5, by - 1.7, BALL_R * 0.84, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Subtle rotating spin seam inside the ball
+    if (!opts.reduced && hasSpin) {
+      const seamAng = state.clock * state.ball.spin * 0.32
+      ctx.strokeStyle = PONG_COLORS.courtRailHi
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.moveTo(bx - Math.cos(seamAng) * (BALL_R - 2), by - Math.sin(seamAng) * (BALL_R - 2))
+      ctx.lineTo(bx + Math.cos(seamAng) * (BALL_R - 2), by + Math.sin(seamAng) * (BALL_R - 2))
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    // Crisp outer rim
     ctx.strokeStyle = PONG_COLORS.ballOutline
     ctx.lineWidth = 1.6
+    ctx.beginPath()
+    ctx.arc(bx, by, BALL_R, 0, Math.PI * 2)
     ctx.stroke()
     ctx.restore()
   }
 
-  // 13. Spark particles
+  // 12. Spark particles
   if (!opts.reduced) {
     for (const p of state.sparks) {
       ctx.save()
@@ -1266,7 +1460,7 @@ export function drawGardenPong(
     }
   }
 
-  // 14. Victory garden celebration petals
+  // 13. Victory garden celebration petals
   if (!opts.reduced && state.petals.length > 0) {
     for (const pt of state.petals) {
       ctx.save()

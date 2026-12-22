@@ -20,6 +20,7 @@ import {
   POINTER_COMPAT_CLICK_MS,
   PONG_COLORS,
   SERVE_HOLD_MS as GARDEN_SERVE_HOLD_MS,
+  WIN_SCORE,
   clampPaddleY,
   computeCourtWidth,
   createGardenPong,
@@ -96,11 +97,6 @@ main[data-world="garden"]:has([data-pong-root]) [data-testid="objective"] span:h
     padding: 0.375rem 0.5rem 0.5rem;
   }
 }
-@media (min-width: 1024px) {
-  main[data-world="garden"]:has([data-pong-root]) {
-    max-width: 58rem;
-  }
-}
 [data-pong-root] .pg-hud-pill {
   height: 44px;
   border: 1.5px solid ${PONG_COLORS.pillBorder};
@@ -161,9 +157,12 @@ main[data-world="garden"]:has([data-pong-root]) [data-testid="objective"] span:h
   opacity: 1;
   background-color: ${PONG_COLORS.btnDisabledBg};
   border-color: ${PONG_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${PONG_COLORS.btnDisabledInk};
   cursor: not-allowed;
+}
+[data-pong-root] .pg-mode-strip-live {
+  opacity: 0.85;
 }
 [data-pong-root] .pg-focus:focus-visible,
 [data-pong-root] button:focus-visible,
@@ -233,16 +232,21 @@ main[data-world="garden"]:has([data-pong-root]) [data-testid="objective"] span:h
   max-height: 100%;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.2rem;
+  padding: 0.375rem 0.625rem;
+}
+[data-pong-root] [data-overlay-panel] > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 @media (min-width: 640px) {
   [data-pong-root] [data-overlay-panel] {
-    max-width: 364px;
+    max-width: 344px;
+    padding: 0.45rem 0.75rem;
   }
 }
 [data-pong-root] [data-overlay-panel] > div {
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 [data-pong-root] [data-testid="overlay-goal-hint"] {
   color: ${PONG_COLORS.overlayGoalInk};
@@ -334,6 +338,32 @@ function StepUpIcon() {
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ServeArrowIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <circle cx="7" cy="12" r="3.2" fill="currentColor" />
+      <path
+        d="M12 12H20M16.5 8.5L20 12L16.5 15.5"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function MatchStarIcon() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M12 2.5L14.8 8.8L21.5 9.5L16.4 14L17.9 20.6L12 17.1L6.1 20.6L7.6 14L2.5 9.5L9.2 8.8L12 2.5Z"
+        fill="currentColor"
       />
     </svg>
   )
@@ -1090,9 +1120,42 @@ export function GamePong({ storageKey }: { storageKey: string }) {
   const over = phase === 'won' || phase === 'lost'
   const uiPhase: PongUiPhase = over ? 'over' : gatePhase
   const modalOpen = gatePhase === 'paused' || Boolean(pendingConfirm) || (over && !viewingCourt)
+  const isLiveRally = gatePhase === 'running' && !over && !pendingConfirm
+  const isMatchPoint = !over && (hud.player === WIN_SCORE - 1 || hud.cpu === WIN_SCORE - 1)
   const nextTier = mode === 'cpu' && phase === 'won' ? nextDifficultyTier(difficulty) : null
   const hint = statusHintCopy(uiPhase, mode)
   const activeDiffSpec = DIFFICULTY_CONFIGS[difficulty]
+  const rallyTier =
+    hud.rally >= 10 ? 'hot' : hud.rally >= 5 ? 'milestone' : hud.rally >= 3 ? 'warm' : 'base'
+  const rallyBadgeStyle =
+    rallyTier === 'hot'
+      ? {
+          backgroundColor: PONG_COLORS.primaryBtnBg,
+          borderColor: PONG_COLORS.primaryBtnShadow,
+          color: PONG_COLORS.primaryBtnInk,
+        }
+      : rallyTier === 'milestone'
+        ? {
+            backgroundColor: PONG_COLORS.btnActiveBg,
+            borderColor: PONG_COLORS.btnActiveBorder,
+            color: PONG_COLORS.btnActiveInk,
+          }
+        : rallyTier === 'warm'
+          ? {
+              backgroundColor: PONG_COLORS.rallyWarmBg,
+              borderColor: PONG_COLORS.rallyWarmBorder,
+              color: PONG_COLORS.rallyWarmInk,
+            }
+          : {
+              backgroundColor: PONG_COLORS.courtRallyBg,
+              borderColor: PONG_COLORS.courtRallyBorder,
+              color: PONG_COLORS.courtRallyInk,
+            }
+  const endModeLabel =
+    mode === '2p'
+      ? '2P Local'
+      : `vs CPU · ${activeDiffSpec.label} (${activeDiffSpec.tag})`
+  const hasHighRally = hud.bestRally >= 5
 
   const endTitle =
     mode === '2p'
@@ -1200,14 +1263,14 @@ export function GamePong({ storageKey }: { storageKey: string }) {
         </div>
       </div>
 
-      {/* Main Responsive Stage: Wide 16:10 Court + Desktop Right Match Panel */}
-      <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start lg:gap-4">
+      {/* Main Responsive Stage: Balanced Court + Desktop Right Match Panel */}
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_224px] lg:items-stretch lg:gap-3.5">
         <div className="flex flex-col">
           {/* Warm Garden Wood Court Frame */}
           <div className="pg-board-frame anim-board-in w-full rounded-2xl p-1.5 sm:p-2.5">
             <div
               ref={wrapRef}
-              className="pg-board-stage relative h-[332px] w-full overflow-hidden rounded-xl sm:h-auto sm:aspect-[16/10]"
+              className="pg-board-stage relative h-[326px] w-full overflow-hidden rounded-xl sm:h-auto sm:aspect-[16/10] lg:aspect-[6/5]"
               style={{ backgroundColor: PONG_COLORS.courtBgTop }}
             >
               <canvas
@@ -1239,11 +1302,39 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                 onPointerCancel={onZonePointerEnd}
               />
 
-              {/* Ready Prompt: Non-blocking garden badge at lower court */}
+              {/* Live In-Court Rally & Match Point Badges (non-intrusive top-center, visible on mobile & desktop) */}
+              {isLiveRally && (
+                <div className="pointer-events-none absolute inset-x-0 top-6 z-10 flex flex-col items-center gap-1 px-2">
+                  <div
+                    data-testid="pong-live-rally-badge"
+                    data-rally-tier={rallyTier}
+                    className="inline-flex items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold leading-tight tracking-wide tabular-nums"
+                    style={rallyBadgeStyle}
+                  >
+                    <span>{hud.rally > 0 ? `RALLY ×${hud.rally}` : 'RALLY 0'}</span>
+                  </div>
+                  {isMatchPoint && (
+                    <div
+                      data-testid="pong-match-point-badge"
+                      className="inline-flex items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-[10px] font-extrabold uppercase leading-tight tracking-wider"
+                      style={{
+                        backgroundColor: PONG_COLORS.matchPointBg,
+                        borderColor: PONG_COLORS.matchPointBorder,
+                        color: PONG_COLORS.matchPointInk,
+                      }}
+                    >
+                      <MatchStarIcon />
+                      <span>Match Point</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Ready Prompt: Non-blocking garden CTA card lifted clear above bottom net post */}
               {gatePhase === 'ready' && !over && (
                 <div
                   data-testid="gate-ready"
-                  className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-3"
+                  className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center px-3 sm:bottom-8"
                 >
                   <div
                     className="flex flex-col items-center rounded-2xl border-2 px-4 py-2 text-center"
@@ -1254,14 +1345,17 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                       color: PONG_COLORS.readyPillInk,
                     }}
                   >
-                    <span className="text-sm font-extrabold tracking-tight sm:text-base">
-                      <span className="sm:hidden">Tap or drag anywhere to serve</span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-extrabold tracking-tight sm:text-base">
+                      <span style={{ color: PONG_COLORS.primaryBtnBg }}>
+                        <ServeArrowIcon />
+                      </span>
+                      <span className="sm:hidden">Tap or drag to serve</span>
                       <span className="hidden sm:inline">Click, drag, or press arrows to serve</span>
                     </span>
                     <span className="text-[11px] font-semibold" style={{ color: PONG_COLORS.readyPillSubInk }}>
                       {mode === '2p'
                         ? 'P1 Teal vs P2 Terracotta'
-                        : `${activeDiffSpec.label} (${activeDiffSpec.tag}) · Swing fast for spin`}
+                        : `${activeDiffSpec.label} (${activeDiffSpec.tag})`}
                     </span>
                   </div>
                 </div>
@@ -1392,16 +1486,52 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                 keepSeat
                 quietNext
               >
+                <div
+                  data-testid="pong-end-mode-badge"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold leading-tight"
+                  style={
+                    phase === 'won' || mode === '2p'
+                      ? {
+                          backgroundColor: PONG_COLORS.p1PillBg,
+                          borderColor: PONG_COLORS.p1PillBorder,
+                          color: PONG_COLORS.p1PillInk,
+                        }
+                      : {
+                          backgroundColor: PONG_COLORS.p2PillBg,
+                          borderColor: PONG_COLORS.p2PillBorder,
+                          color: PONG_COLORS.p2PillInk,
+                        }
+                  }
+                >
+                  <span>{endModeLabel}</span>
+                  {mode === 'cpu' && phase === 'won' && best > 0 && (
+                    <span data-testid="pong-end-win-badge" className="tabular-nums">
+                      · Win #{best}
+                    </span>
+                  )}
+                </div>
+
                 <div className="grid w-full grid-cols-3 gap-1.5" data-testid="pong-end-stats">
                   <div
                     className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
-                    style={{
-                      backgroundColor: PONG_COLORS.statBoxBg,
-                      borderColor: PONG_COLORS.statBoxBorder,
-                      color: PONG_COLORS.inkDeep,
-                    }}
+                    style={
+                      phase === 'won'
+                        ? {
+                            backgroundColor: PONG_COLORS.p1PillBg,
+                            borderColor: PONG_COLORS.p1PillBorder,
+                            color: PONG_COLORS.p1PillInk,
+                          }
+                        : {
+                            backgroundColor: PONG_COLORS.statBoxBg,
+                            borderColor: PONG_COLORS.statBoxBorder,
+                            color: PONG_COLORS.inkDeep,
+                          }
+                    }
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: PONG_COLORS.inkSoft }}>
+                    <span
+                      className="text-[10px] font-bold uppercase leading-none"
+                      style={{ color: phase === 'won' ? PONG_COLORS.p1PillInk : PONG_COLORS.inkSoft }}
+                    >
                       Score
                     </span>
                     <span data-testid="pong-end-score" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
@@ -1409,14 +1539,26 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                     </span>
                   </div>
                   <div
+                    data-highlight={hasHighRally ? 'true' : undefined}
                     className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
-                    style={{
-                      backgroundColor: PONG_COLORS.statBoxBg,
-                      borderColor: PONG_COLORS.statBoxBorder,
-                      color: PONG_COLORS.inkDeep,
-                    }}
+                    style={
+                      hasHighRally
+                        ? {
+                            backgroundColor: PONG_COLORS.rallyWarmBg,
+                            borderColor: PONG_COLORS.rallyWarmBorder,
+                            color: PONG_COLORS.rallyWarmInk,
+                          }
+                        : {
+                            backgroundColor: PONG_COLORS.statBoxBg,
+                            borderColor: PONG_COLORS.statBoxBorder,
+                            color: PONG_COLORS.inkDeep,
+                          }
+                    }
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: PONG_COLORS.inkSoft }}>
+                    <span
+                      className="text-[10px] font-bold uppercase leading-none"
+                      style={{ color: hasHighRally ? PONG_COLORS.rallyWarmInk : PONG_COLORS.inkSoft }}
+                    >
                       Best Rally
                     </span>
                     <span data-testid="pong-end-best-rally" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
@@ -1508,12 +1650,13 @@ export function GamePong({ storageKey }: { storageKey: string }) {
             </div>
           </div>
 
-          {/* Mobile Single-Row 44px Mode & Difficulty Selector (fits cleanly above 360×740 fold!) */}
+          {/* Mobile Single-Row 44px Mode & Difficulty Selector (safety margin + live-rally dimming) */}
           <div
             role="group"
             aria-label="Match mode and CPU difficulty"
             data-testid="pong-mobile-mode-strip"
-            className="mt-1.5 grid grid-cols-4 gap-1 rounded-xl border-2 p-0.5 lg:hidden"
+            data-live-dimmed={isLiveRally ? 'true' : undefined}
+            className={`mt-2.5 grid grid-cols-4 gap-1 rounded-xl border-2 p-0.5 transition-opacity lg:hidden ${isLiveRally ? 'pg-mode-strip-live' : ''}`}
             style={{
               backgroundColor: PONG_COLORS.segmentTrackBg,
               borderColor: PONG_COLORS.segmentBorder,
@@ -1560,11 +1703,11 @@ export function GamePong({ storageKey }: { storageKey: string }) {
               }}
               className="btn-press pg-focus flex h-11 flex-col items-center justify-center rounded-lg px-1 leading-tight transition-colors"
               style={{
-                backgroundColor: mode === '2p' ? PONG_COLORS.primaryBtnBg : PONG_COLORS.btnBg,
-                color: mode === '2p' ? PONG_COLORS.primaryBtnInk : PONG_COLORS.btnInk,
+                backgroundColor: mode === '2p' ? PONG_COLORS.btnActiveBg : PONG_COLORS.btnBg,
+                color: mode === '2p' ? PONG_COLORS.btnActiveInk : PONG_COLORS.btnInk,
                 border:
                   mode === '2p'
-                    ? `2px solid ${PONG_COLORS.primaryBtnShadow}`
+                    ? `2px solid ${PONG_COLORS.btnActiveBorder}`
                     : `1.5px solid ${PONG_COLORS.segmentBorder}`,
               }}
             >
@@ -1573,10 +1716,10 @@ export function GamePong({ storageKey }: { storageKey: string }) {
             </button>
           </div>
 
-          {/* Platform-split 1-line hint (0 desktop keys on mobile · 0 duplicate goal) */}
+          {/* Platform-split 1-line hint (hidden on lg desktop where side panel shows controls) */}
           <p
             data-testid="pong-hint"
-            className="mt-1.5 text-center text-xs font-semibold leading-snug sm:mt-2 sm:text-sm"
+            className="mt-1.5 text-center text-xs font-semibold leading-snug [text-wrap:balance] sm:mt-2 sm:text-sm lg:hidden"
             style={{ color: PONG_COLORS.inkSoft }}
           >
             <span className="sm:hidden">{hint.mobile}</span>
@@ -1588,7 +1731,7 @@ export function GamePong({ storageKey }: { storageKey: string }) {
         <aside
           aria-label="Match settings and court guide"
           data-testid="pong-side-panel"
-          className="hidden flex-col gap-3 rounded-2xl border-2 p-3.5 lg:flex"
+          className="hidden flex-col justify-between gap-3 rounded-2xl border-2 p-3.5 lg:flex"
           style={{
             backgroundColor: PONG_COLORS.panelBg,
             borderColor: PONG_COLORS.panelBorder,
@@ -1681,10 +1824,10 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                       }}
                       className="btn-press pg-focus flex h-11 items-center justify-center rounded-lg px-1.5 text-xs font-extrabold transition-colors"
                       style={{
-                        backgroundColor: active ? PONG_COLORS.primaryBtnBg : PONG_COLORS.btnBg,
-                        color: active ? PONG_COLORS.primaryBtnInk : PONG_COLORS.btnInk,
+                        backgroundColor: active ? PONG_COLORS.btnActiveBg : PONG_COLORS.btnBg,
+                        color: active ? PONG_COLORS.btnActiveInk : PONG_COLORS.btnInk,
                         border: active
-                          ? `2px solid ${PONG_COLORS.primaryBtnShadow}`
+                          ? `2px solid ${PONG_COLORS.btnActiveBorder}`
                           : `1.5px solid ${PONG_COLORS.segmentBorder}`,
                       }}
                     >
@@ -1693,7 +1836,10 @@ export function GamePong({ storageKey }: { storageKey: string }) {
                   )
                 })}
               </div>
-              <p className="mt-1.5 text-xs font-medium leading-snug" style={{ color: PONG_COLORS.inkSoft }}>
+              <p
+                className="mt-1.5 text-[11px] font-medium leading-snug [text-wrap:balance]"
+                style={{ color: PONG_COLORS.inkSoft }}
+              >
                 {activeDiffSpec.description}
               </p>
             </div>
@@ -1732,34 +1878,35 @@ export function GamePong({ storageKey }: { storageKey: string }) {
               </div>
             </div>
           </div>
-
-          {/* Dual-Encoded Paddle Key & Controls */}
-          <div
-            className="rounded-xl border px-3 py-2.5 text-xs"
-            style={{
-              backgroundColor: PONG_COLORS.statBoxBg,
-              borderColor: PONG_COLORS.panelRule,
-              color: PONG_COLORS.ink,
-            }}
-          >
-            <div className="mb-2 flex items-center justify-between gap-2 font-extrabold">
-              <span className="inline-flex items-center gap-1.5" style={{ color: PONG_COLORS.p1PillInk }}>
-                <PaddleBadgeIcon side="player" />
-                <span>{mode === '2p' ? 'P1 · Solid' : 'You · Solid'}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5" style={{ color: PONG_COLORS.p2PillInk }}>
-                <PaddleBadgeIcon side="cpu" />
-                <span>{mode === '2p' ? 'P2 · Striped' : 'CPU · Striped'}</span>
-              </span>
-            </div>
-            <p className="mb-1 text-[11px] font-bold leading-snug" style={{ color: PONG_COLORS.inkDeep }}>
-              {mode === '2p' ? 'P1: W / S · P2: ↑ / ↓' : 'Mouse, drag, ↑ / ↓, or W / S'}
-            </p>
-            <p className="text-[11px] font-semibold leading-relaxed" style={{ color: PONG_COLORS.inkSoft }}>
-              Paddle motion adds curved spin · P or Esc pauses · Serves show launch arrow
-            </p>
-          </div>
         </aside>
+      </div>
+
+      {/* Desktop Full-Width Paddle Key & Compact Controls Strip (>= 1024px · 0 duplicate hints) */}
+      <div
+        data-testid="pong-desktop-guide-bar"
+        className="mt-3 hidden min-h-11 items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2 text-xs lg:flex"
+        style={{
+          backgroundColor: PONG_COLORS.panelBg,
+          borderColor: PONG_COLORS.panelBorder,
+          color: PONG_COLORS.inkDeep,
+        }}
+      >
+        <div className="flex shrink-0 items-center gap-3 font-extrabold">
+          <span className="inline-flex items-center gap-1.5" style={{ color: PONG_COLORS.p1PillInk }}>
+            <PaddleBadgeIcon side="player" />
+            <span>{mode === '2p' ? 'P1 · Solid' : 'You · Solid'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5" style={{ color: PONG_COLORS.p2PillInk }}>
+            <PaddleBadgeIcon side="cpu" />
+            <span>{mode === '2p' ? 'P2 · Striped' : 'CPU · Striped'}</span>
+          </span>
+        </div>
+        <p className="text-right text-xs font-semibold [text-wrap:balance]" style={{ color: PONG_COLORS.inkSoft }}>
+          <span className="font-extrabold" style={{ color: PONG_COLORS.inkDeep }}>
+            {mode === '2p' ? 'P1: W / S · P2: ↑ / ↓' : 'Move: Mouse, ↑ / ↓, or W / S'}
+          </span>
+          {' · Fast swings curve spin · P pauses'}
+        </p>
       </div>
     </div>
   )

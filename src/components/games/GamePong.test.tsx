@@ -113,14 +113,23 @@ describe('GamePong — Garden Table-Tennis Court remaster verification', () => {
     expect(screen.getByTestId('wins')).toHaveTextContent('4')
     expect(screen.getByTestId('game-shell-stats').textContent).toContain('CPU 0')
 
-    // Default difficulty is Normal (Club)
-    expect(screen.getByTestId('pong-diff-normal')).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByTestId('pong-mobile-diff-normal')).toHaveAttribute('aria-pressed', 'true')
+    // Default difficulty is Normal (Club) with unified garden active color across desktop & mobile
+    const desktopNormal = screen.getByTestId('pong-diff-normal')
+    const mobileNormal = screen.getByTestId('pong-mobile-diff-normal')
+    expect(desktopNormal).toHaveAttribute('aria-pressed', 'true')
+    expect(mobileNormal).toHaveAttribute('aria-pressed', 'true')
+    expect(desktopNormal.style.backgroundColor).toBe(mobileNormal.style.backgroundColor)
 
-    // Zero OS emojis; inline SVGs for Mute and Pause
+    // Disabled pause button uses crisp solid border (not wireframe dashed)
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toMatch(/\.pg-hud-btn:disabled\s*\{[^}]*border-style:\s*solid/)
+    expect(styleText).not.toMatch(/\.pg-hud-btn:disabled\s*\{[^}]*border-style:\s*dashed/)
+
+    // Zero OS emojis; inline SVGs for Mute, Pause, and Ready Serve CTA
     expect(container.textContent).not.toMatch(/[⏸🔊🔇↔▶🏓]/u)
     expect(screen.getByTestId('pong-mute-btn').querySelector('svg')).not.toBeNull()
     expect(screen.getByTestId('gate-pause').querySelector('svg')).not.toBeNull()
+    expect(screen.getByTestId('gate-ready').querySelector('svg')).not.toBeNull()
 
     // 0-spin rAF in ready state!
     expect(rafCalls).toBe(0)
@@ -285,8 +294,11 @@ describe('GamePong — Garden Table-Tennis Court remaster verification', () => {
     const callsAtOver = stepSpy.mock.calls.length
     flushFrames(3)
     expect(stepSpy.mock.calls.length).toBe(callsAtOver)
+    expect(screen.getByTestId('pong-end-mode-badge')).toHaveTextContent(/vs CPU · Normal \(Club\)/)
+    expect(screen.getByTestId('pong-end-win-badge')).toHaveTextContent('Win #1')
     expect(screen.getByTestId('pong-end-score')).toHaveTextContent('7 – 4')
     expect(screen.getByTestId('pong-end-best-rally')).toHaveTextContent('9')
+    expect(screen.getByTestId('pong-end-best-rally').parentElement).toHaveAttribute('data-highlight', 'true')
     expect(screen.getByTestId('pong-end-hits')).toHaveTextContent('23')
     expect(screen.getByTestId('pong-play-again-btn')).toHaveTextContent('Play again')
     // Normal win promotes to Hard
@@ -368,5 +380,46 @@ describe('GamePong — Garden Table-Tennis Court remaster verification', () => {
     fireEvent.click(screen.getByTestId('pong-step-up-btn'), { detail: 0 })
     expect(screen.queryByTestId('game-over')).not.toBeInTheDocument()
     expect(screen.getByTestId('pong-diff-normal')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows live in-court Rally badge tiers, Match Point badge at 6 points, and dims mobile mode strip during live rally', () => {
+    let rallyCount = 3
+    let playerPts = 2
+    vi.spyOn(garden, 'stepGardenPong').mockImplementation((state) => ({
+      ...state,
+      playerScore: playerPts,
+      cpuScore: 2,
+      rally: rallyCount,
+      bestRally: Math.max(state.bestRally, rallyCount),
+      totalHits: state.totalHits + 1,
+      serveHoldMs: 0,
+      events: { paddleHit: 'player', wallHit: false, scored: null, serveLaunched: false },
+    }))
+
+    render(<GamePong storageKey="best:pong" />)
+    expect(screen.queryByTestId('pong-live-rally-badge')).not.toBeInTheDocument()
+    expect(screen.getByTestId('pong-mobile-mode-strip')).not.toHaveAttribute('data-live-dimmed')
+
+    // Start match -> mobile mode strip dims and rally badge appears at warm tier (3)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    flushFrames(1)
+    expect(screen.getByTestId('pong-mobile-mode-strip')).toHaveAttribute('data-live-dimmed', 'true')
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveTextContent('RALLY ×3')
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveAttribute('data-rally-tier', 'warm')
+    expect(screen.queryByTestId('pong-match-point-badge')).not.toBeInTheDocument()
+
+    // Milestone 5 + Match Point (6 points)
+    rallyCount = 5
+    playerPts = 6
+    flushFrames(1)
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveTextContent('RALLY ×5')
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveAttribute('data-rally-tier', 'milestone')
+    expect(screen.getByTestId('pong-match-point-badge')).toHaveTextContent(/Match Point/i)
+
+    // Milestone 10+ hot tier
+    rallyCount = 10
+    flushFrames(1)
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveTextContent('RALLY ×10')
+    expect(screen.getByTestId('pong-live-rally-badge')).toHaveAttribute('data-rally-tier', 'hot')
   })
 })
