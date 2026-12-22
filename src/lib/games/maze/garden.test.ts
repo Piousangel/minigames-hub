@@ -13,8 +13,11 @@ import {
   createSeededRng,
   createTrailTracker,
   dailySeedFor,
+  FOG_HIDDEN_OPACITY,
+  FOG_SEEN_OPACITY,
   formatMazeTime,
   getDailyDateKey,
+  glideStatusLabel,
   MAZE_COLORS,
   nextDifficultyTier,
   parseEdgePairKey,
@@ -24,6 +27,7 @@ import {
   revealAroundPlayer,
   solveHintPath,
   solveShortestPath,
+  starRatingLabel,
   stepWithAutoRun,
 } from './garden'
 
@@ -230,5 +234,18 @@ describe('Lantern fog, ratings, resetSameMaze, and helpers', () => {
     expect(reset.solved).toBe(false)
     expect(MAZE_COLORS.playerFill).toMatch(/^#[0-9a-f]{6}$/i)
     expect(WALL_UP | WALL_RIGHT | WALL_DOWN | WALL_LEFT).toBe(ALL_WALLS)
+  })
+
+  it('enforces 100% opaque unseen fog, brand focus tokens, and unified status labels', () => {
+    expect(FOG_HIDDEN_OPACITY).toBe(1)
+    expect(FOG_SEEN_OPACITY).toBeGreaterThan(0.2)
+    expect(FOG_SEEN_OPACITY).toBeLessThan(0.4)
+    expect(starRatingLabel(0)).toBe('Target')
+    expect(starRatingLabel(1)).toBe('Current')
+    expect(starRatingLabel(12)).toBe('Current')
+    expect(glideStatusLabel(true)).toBe('Glide: ON')
+    expect(glideStatusLabel(false)).toBe('Glide: OFF')
+    expect(MAZE_COLORS.focusRingDark).not.toBe(MAZE_COLORS.playerFill)
+    expect(MAZE_COLORS.focusRingLight).toMatch(/^#[0-9a-f]{6}$/i)
   })
 })
