@@ -16,6 +16,7 @@ import { PlayZone } from '@/components/game-shell/PlayZone'
 import {
   AUTO_HINT_IDLE_MS,
   BOARD_SIZE,
+  COMBO_BANNER_MS,
   GARDEN_GEMS,
   GM_COLORS,
   LOW_MOVES_THRESHOLD,
@@ -74,14 +75,31 @@ const SCOPED_CSS = `
   100% { transform: scale(0.12); opacity: 0; }
 }
 @keyframes gmBurst {
-  from { transform: scale(0.35); opacity: 0.9; }
-  to { transform: scale(1.85); opacity: 0; }
+  0% { transform: scale(0.32); opacity: 0.95; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes gmShardTL {
+  0% { transform: translate(0, 0) rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: translate(-15px, -15px) rotate(135deg) scale(0.2); opacity: 0; }
+}
+@keyframes gmShardTR {
+  0% { transform: translate(0, 0) rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: translate(15px, -15px) rotate(135deg) scale(0.2); opacity: 0; }
+}
+@keyframes gmShardBL {
+  0% { transform: translate(0, 0) rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: translate(-15px, 15px) rotate(135deg) scale(0.2); opacity: 0; }
+}
+@keyframes gmShardBR {
+  0% { transform: translate(0, 0) rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: translate(15px, 15px) rotate(135deg) scale(0.2); opacity: 0; }
 }
 @keyframes gmPopupRise {
-  0% { transform: translate(-50%, -25%) scale(0.78); opacity: 0; }
-  22% { transform: translate(-50%, -55%) scale(1.06); opacity: 1; }
-  80% { transform: translate(-50%, -88%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -115%) scale(0.96); opacity: 0; }
+  0% { transform: translate(-50%, -20%) scale(0.72); opacity: 0; }
+  20% { transform: translate(-50%, -56%) scale(1.1); opacity: 1; }
+  36% { transform: translate(-50%, -66%) scale(1); opacity: 1; }
+  80% { transform: translate(-50%, -94%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -122%) scale(0.95); opacity: 0; }
 }
 @keyframes gmHintPulse {
   0%, 100% { transform: scale(1); opacity: 0.85; }
@@ -105,7 +123,11 @@ const SCOPED_CSS = `
 .gm-fall { animation: gmFall ${DROP_MS}ms cubic-bezier(0.22, 0.9, 0.35, 1); }
 .gm-pop { animation: gmPop ${POP_MS}ms ease-in forwards; z-index: 14; }
 .gm-burst { animation: gmBurst ${POP_MS + 45}ms ease-out forwards; }
-.gm-popup { animation: gmPopupRise 640ms ease-out forwards; }
+.gm-shard-1 { animation: gmShardTL ${POP_MS + 45}ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.gm-shard-2 { animation: gmShardTR ${POP_MS + 45}ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.gm-shard-3 { animation: gmShardBL ${POP_MS + 45}ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.gm-shard-4 { animation: gmShardBR ${POP_MS + 45}ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.gm-popup { animation: gmPopupRise 680ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
 .gm-hint-pulse { animation: gmHintPulse 1.15s ease-in-out infinite; }
 .gm-low-pulse { animation: gmLowPulse 1.1s ease-in-out infinite; }
 .gm-beam { animation: gmBeamFlash ${POP_MS + 60}ms ease-out forwards; }
@@ -121,17 +143,17 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   margin-bottom: 0.375rem;
   min-height: 2.75rem;
   height: 2.75rem;
-  gap: 0.25rem;
+  gap: 0.125rem;
   align-items: center;
   flex-wrap: nowrap;
 }
 [data-gm-root] [data-testid="game-shell-stats"] {
-  gap: 0.25rem;
+  gap: 0.125rem;
   align-items: center;
   flex-wrap: nowrap;
 }
 [data-gm-root] [data-testid="game-shell-header"] > div:last-child {
-  gap: 0.25rem;
+  gap: 0.125rem;
   align-items: center;
   flex-wrap: nowrap;
 }
@@ -144,31 +166,31 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   height: 2.75rem;
   min-width: 0;
   justify-content: center;
-  padding-inline: 0.1875rem;
+  padding-inline: 0.125rem;
   padding-block: 0;
   border: 1.5px solid ${GM_COLORS.pillBorder};
   border-radius: 0.625rem;
   background-color: ${GM_COLORS.pillBg};
   box-shadow: none;
   color: ${GM_COLORS.inkDeep};
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   line-height: 1.1;
 }
 [data-gm-root] [data-testid="game-shell-stats"] > div > span:first-child {
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
   line-height: 1.05;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: ${GM_COLORS.inkSoft};
 }
 [data-gm-root] [data-testid="game-shell-stats"] > div > span:last-child {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   line-height: 1.15;
   color: ${GM_COLORS.inkDeep};
   text-shadow: none;
 }
-[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 60px; }
-[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 46px; }
-[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 60px; }
+[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 50px; }
+[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 40px; }
+[data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 50px; }
 
 [data-gm-root][data-low-moves="true"] [data-testid="game-shell-stats"] > div:nth-child(2) {
   background-color: ${GM_COLORS.lowMovesBg};
@@ -179,16 +201,30 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
 }
 
 @media (min-width: 380px) {
-  [data-gm-root] [data-testid="game-shell-stats"] > div > span:last-child {
-    font-size: 0.8125rem;
+  [data-gm-root] [data-testid="game-shell-header"],
+  [data-gm-root] [data-testid="game-shell-stats"],
+  [data-gm-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.1875rem;
   }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 70px; }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 52px; }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 70px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.625rem;
+    letter-spacing: 0.03em;
+  }
+  [data-gm-root] [data-testid="game-shell-stats"] > div > span:last-child {
+    font-size: 0.75rem;
+  }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 58px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 44px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 58px; }
 }
 @media (min-width: 640px) {
+  [data-gm-root] [data-testid="game-shell-header"],
+  [data-gm-root] [data-testid="game-shell-stats"],
+  [data-gm-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.375rem;
+  }
   [data-gm-root] [data-testid="game-shell-stats"] > div {
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
   }
   [data-gm-root] [data-testid="game-shell-stats"] > div > span:first-child {
     font-size: 0.6875rem;
@@ -196,17 +232,30 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   [data-gm-root] [data-testid="game-shell-stats"] > div > span:last-child {
     font-size: 0.875rem;
   }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 96px; }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 70px; }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 96px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 90px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 64px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 90px; }
+}
+@media (min-width: 1024px) {
+  [data-gm-root] [data-testid="game-shell-header"],
+  [data-gm-root] [data-testid="game-shell-stats"],
+  [data-gm-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.5rem;
+  }
+  [data-gm-root] [data-testid="game-shell-stats"] > div {
+    padding-inline: 0.75rem;
+  }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 118px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 84px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 118px; }
 }
 
 /* Restrained secondary New button (removes hot-pink destructive prominence) */
 [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
   height: 2.75rem;
   min-height: 2.75rem;
-  min-width: 46px;
-  padding-inline: 0.4375rem;
+  min-width: 44px;
+  padding-inline: 0.25rem;
   border: 1.5px solid ${GM_COLORS.btnBorder};
   border-radius: 0.625rem;
   background-color: ${GM_COLORS.btnBg};
@@ -223,11 +272,29 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   opacity: 1;
   cursor: not-allowed;
 }
+/* Clean Game Over header: hide gameplay-only New, Hint & Guide buttons so Mute sits cleanly flush-right with 0px height shift */
+[data-gm-root][data-game-over="true"] [data-testid="game-shell-header"] > div:last-child > button:last-child,
+[data-gm-root][data-game-over="true"] [data-testid="gm-hint-btn"],
+[data-gm-root][data-game-over="true"] [data-testid="gm-guide-btn"] {
+  display: none;
+}
+@media (min-width: 380px) {
+  [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+    min-width: 46px;
+    padding-inline: 0.375rem;
+  }
+}
 @media (min-width: 640px) {
   [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
-    min-width: 72px;
+    min-width: 68px;
     padding-inline: 0.75rem;
     font-size: 0.875rem;
+  }
+}
+@media (min-width: 1024px) {
+  [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+    min-width: 78px;
+    padding-inline: 0.875rem;
   }
 }
 
@@ -341,10 +408,10 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   overflow-y: auto;
   margin-inline: 0;
   gap: 0.1875rem;
-  padding: 0.375rem 0.5625rem;
+  padding: 0.3125rem 0.5625rem;
 }
 [data-gm-root] [data-overlay-panel] > p:first-child {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.15;
 }
 [data-gm-root] [data-overlay-panel] > div {
@@ -358,11 +425,21 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   color: ${GM_COLORS.overlayGoalInk};
 }
 [data-gm-root] [data-testid="overlay-next-game"] {
-  min-height: 2rem;
-  padding-block: 0.125rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  padding-block: 0.25rem;
+  border-radius: 0.625rem;
+  border: 1.5px solid ${GM_COLORS.panelBorder};
+  background-color: ${GM_COLORS.pillBg};
+  color: ${GM_COLORS.inkDeep};
+  text-decoration: none;
+  font-weight: 700;
+}
+[data-gm-root] [data-testid="overlay-next-game"]:hover {
+  background-color: ${GM_COLORS.paper};
 }
 [data-gm-root] [data-testid="overlay-leaderboard"] {
-  min-height: 1.875rem;
+  min-height: 1.75rem;
   padding-inline: 0.5rem;
 }
 [data-gm-root] [data-testid="overlay-submit-form"] {
@@ -432,14 +509,39 @@ function SoundSvg({ muted }: { muted: boolean }) {
 
 function HintSvg() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
       <path
-        d="M12 2.5l2.1 5.4 5.4 2.1-5.4 2.1L12 17.5l-2.1-5.4-5.4-2.1 5.4-2.1L12 2.5Z"
+        d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.7.56 1.2 1.4 1.2 2.3h5c0-.9.5-1.74 1.2-2.3A6 6 0 0 0 12 3Z"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M18.5 16l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" fill="currentColor" />
+      <path d="M12 1.2v.6M4.4 4.4l.45.45M19.6 4.4l-.45.45" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function GuideSvg() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.1" />
+      <path
+        d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.7-2.6 2.1-2.6 3.6"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="17.2" r="1.15" fill="currentColor" />
+    </svg>
+  )
+}
+
+function CloseSvg() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   )
 }
@@ -463,7 +565,9 @@ function StarSvg({ filled, size = 15 }: { filled: boolean; size?: number }) {
 function GemSvg({ color, special }: { color: number; special: GemSpecial }) {
   if (special === 'prism' || color < 0) {
     return (
-      <svg viewBox="0 0 64 64" aria-hidden="true" className="h-[82%] w-[82%] drop-shadow-[0_1.5px_1.5px_rgba(59,36,18,0.28)]">
+      <svg viewBox="0 0 64 64" aria-hidden="true" className="h-[86%] w-[86%] drop-shadow-[0_1.5px_1.5px_rgba(59,36,18,0.3)]">
+        {/* High-contrast luminous crown halo around Prism Bloom */}
+        <circle cx="32" cy="32" r="29" fill={GM_COLORS.prismAuraFill} stroke={GM_COLORS.prismAuraStroke} strokeWidth="2.4" />
         {/* 8-petal iridescent botanical prism bloom */}
         <polygon points="32,4 40,18 32,32 24,18" fill={PRISM_GEM_COLORS.petalRuby} stroke={PRISM_GEM_COLORS.bezel} strokeWidth="2.2" strokeLinejoin="round" />
         <polygon points="60,32 46,40 32,32 46,24" fill={PRISM_GEM_COLORS.petalGold} stroke={PRISM_GEM_COLORS.bezel} strokeWidth="2.2" strokeLinejoin="round" />
@@ -481,17 +585,27 @@ function GemSvg({ color, special }: { color: number; special: GemSpecial }) {
   }
 
   const spec = GARDEN_GEMS[((color % GARDEN_GEMS.length) + GARDEN_GEMS.length) % GARDEN_GEMS.length]
+  const isSpecial = special !== 'none'
 
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className="h-[82%] w-[82%] drop-shadow-[0_1.5px_1.5px_rgba(59,36,18,0.24)]">
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className={`${isSpecial ? 'h-[86%] w-[86%]' : 'h-[82%] w-[82%]'} drop-shadow-[0_1.5px_1.5px_rgba(59,36,18,0.24)]`}
+    >
+      {/* Line Gem high-contrast golden aura ring behind gem */}
+      {(special === 'line-h' || special === 'line-v') && (
+        <circle cx="32" cy="32" r="29" fill={GM_COLORS.specialLineAura} stroke={GM_COLORS.specialLineRing} strokeWidth="2.4" />
+      )}
+
       {/* Bloom Bomb golden botanical floral collar behind gem */}
       {special === 'bomb' && (
         <g>
           <path
-            d="M32 2 L38 11 L49 8 L50 19 L60 24 L54 33 L60 42 L50 47 L49 58 L38 55 L32 62 L26 55 L15 58 L14 47 L4 42 L10 33 L4 24 L14 19 L15 8 L26 11 Z"
+            d="M32 1.5 L38.5 10.5 L49.5 7.5 L50.5 18.5 L61 23.5 L54.5 32.5 L61 41.5 L50.5 46.5 L49.5 57.5 L38.5 54.5 L32 62.5 L25.5 54.5 L14.5 57.5 L13.5 46.5 L3 41.5 L9.5 32.5 L3 23.5 L13.5 18.5 L14.5 7.5 L25.5 10.5 Z"
             fill={GM_COLORS.bombAuraFill}
             stroke={GM_COLORS.bombAuraStroke}
-            strokeWidth="2.4"
+            strokeWidth="2.6"
             strokeLinejoin="round"
           />
         </g>
@@ -587,44 +701,47 @@ function GemSvg({ color, special }: { color: number; special: GemSpecial }) {
       {spec.shape === 'round' && (
         <g>
           <circle cx="32" cy="32" r="25" fill={spec.body} stroke={spec.stroke} strokeWidth="3.2" />
-          <path d="M32 7 A25 25 0 0 1 57 32 A25 25 0 0 1 32 57 Z" fill={spec.shade} opacity="0.45" />
+          <path d="M32 7 A25 25 0 0 1 57 32 A25 25 0 0 1 32 57 Z" fill={spec.shade} opacity="0.48" />
+          {/* Luminous pearlescent moonstone silver-blue inner crown */}
+          <circle cx="32" cy="32" r="19.5" fill={spec.crown} stroke={spec.stroke} strokeWidth="1.2" opacity="0.94" />
           {/* Brilliant-cut inner star table */}
           <polygon
-            points="32,12 38,24 51,26 41,35 44,48 32,41 20,48 23,35 13,26 26,24"
-            fill={spec.crown}
+            points="32,12 37.5,24 50.5,26 41,35 43.5,48 32,41.5 20.5,48 23,35 13.5,26 26.5,24"
+            fill={spec.highlight}
             stroke={spec.stroke}
-            strokeWidth="1.5"
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
-          <circle cx="32" cy="32" r="7.5" fill={spec.highlight} opacity="0.82" />
-          <path d="M18 22 A18 18 0 0 1 28 14" stroke={spec.highlight} strokeWidth="2.8" strokeLinecap="round" fill="none" />
+          <circle cx="32" cy="32" r="7" fill={spec.crown} opacity="0.72" />
+          <circle cx="30" cy="29.5" r="3.6" fill={spec.highlight} />
+          <path d="M17 22 A18 18 0 0 1 28 13.5" stroke={spec.highlight} strokeWidth="2.8" strokeLinecap="round" fill="none" />
         </g>
       )}
 
-      {/* Special Line Gem Directional Gleam Bands */}
+      {/* Special Line Gem Directional Gleam Bands + High-Contrast Arrows */}
       {special === 'line-h' && (
         <g>
-          <rect x="7" y="25" width="50" height="5" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.4" />
-          <rect x="7" y="34" width="50" height="5" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.4" />
-          <polygon points="4,32 12,26 12,38" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" strokeLinejoin="round" />
-          <polygon points="60,32 52,26 52,38" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="9" y="25" width="46" height="5" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" />
+          <rect x="9" y="34" width="46" height="5" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" />
+          <polygon points="2.5,32 13,24.5 13,39.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.7" strokeLinejoin="round" />
+          <polygon points="61.5,32 51,24.5 51,39.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.7" strokeLinejoin="round" />
         </g>
       )}
 
       {special === 'line-v' && (
         <g>
-          <rect x="25" y="7" width="5" height="50" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.4" />
-          <rect x="34" y="7" width="5" height="50" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.4" />
-          <polygon points="32,4 26,12 38,12" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" strokeLinejoin="round" />
-          <polygon points="32,60 26,52 38,52" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="25" y="9" width="5" height="46" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" />
+          <rect x="34" y="9" width="5" height="46" rx="2.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.5" />
+          <polygon points="32,2.5 24.5,13 39.5,13" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.7" strokeLinejoin="round" />
+          <polygon points="32,61.5 24.5,51 39.5,51" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.lineBandStroke} strokeWidth="1.7" strokeLinejoin="round" />
         </g>
       )}
 
       {/* Bloom Bomb Center Emblem */}
       {special === 'bomb' && (
         <g>
-          <circle cx="32" cy="32" r="7" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.bombAuraStroke} strokeWidth="2.2" />
-          <circle cx="32" cy="32" r="3" fill={GM_COLORS.bombAuraStroke} />
+          <circle cx="32" cy="32" r="8.5" fill={GM_COLORS.lineBandFill} stroke={GM_COLORS.bombAuraStroke} strokeWidth="2.4" />
+          <circle cx="32" cy="32" r="3.6" fill={GM_COLORS.bombAuraStroke} />
         </g>
       )}
     </svg>
@@ -675,6 +792,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const [comboBanner, setComboBanner] = useState<{ text: string; key: number } | null>(null)
   const [shuffleNotice, setShuffleNotice] = useState(false)
   const [hintMove, setHintMove] = useState<{ a: Cell; b: Cell } | null>(null)
+  const [showGuide, setShowGuide] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [finished, setFinished] = useState<null | 'over'>(null)
   const [newBest, setNewBest] = useState(false)
@@ -696,6 +814,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const runTokenRef = useRef(0)
   const timersRef = useRef<Set<number>>(new Set())
   const hintTimerRef = useRef<number | null>(null)
+  const comboTimerRef = useRef<number | null>(null)
+  const showGuideRef = useRef(false)
   const overlayOpenedAtRef = useRef(0)
   const comboSeq = useRef(0)
   const popupSeq = useRef(0)
@@ -704,6 +824,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const strideRef = useRef(0)
   const hiddenRef = useRef(false)
   const confirmCancelRef = useRef<HTMLButtonElement | null>(null)
+  const guideCloseRef = useRef<HTMLButtonElement | null>(null)
+  const guideBtnRef = useRef<HTMLButtonElement | null>(null)
 
   const clearManagedTimers = useCallback(() => {
     for (const id of timersRef.current) window.clearTimeout(id)
@@ -711,6 +833,10 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     if (hintTimerRef.current !== null) {
       window.clearTimeout(hintTimerRef.current)
       hintTimerRef.current = null
+    }
+    if (comboTimerRef.current !== null) {
+      window.clearTimeout(comboTimerRef.current)
+      comboTimerRef.current = null
     }
   }, [])
 
@@ -754,13 +880,13 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       window.clearTimeout(hintTimerRef.current)
       hintTimerRef.current = null
     }
-    if (hiddenRef.current) return
+    if (hiddenRef.current || showGuideRef.current) return
     const cur = stateRef.current
     if (!cur || cur.over || busyRef.current) return
     hintTimerRef.current = window.setTimeout(() => {
       hintTimerRef.current = null
       const latest = stateRef.current
-      if (!latest || latest.over || busyRef.current || hiddenRef.current) return
+      if (!latest || latest.over || busyRef.current || hiddenRef.current || showGuideRef.current) return
       const move = findBestHintMove(latest.grid)
       if (move) setHintMove(move)
     }, AUTO_HINT_IDLE_MS)
@@ -783,6 +909,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     setComboBanner(null)
     setShuffleNotice(false)
     setHintMove(null)
+    showGuideRef.current = false
+    setShowGuide(false)
     setConfirmRestart(false)
     setFinished(null)
     setNewBest(false)
@@ -871,7 +999,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   const showManualHint = useCallback(() => {
     const s = stateRef.current
-    if (!s || s.over || busyRef.current || confirmRestart) return
+    if (!s || s.over || busyRef.current || confirmRestart || showGuide) return
     const move = findBestHintMove(s.grid)
     if (move) {
       setHintMove(move)
@@ -880,7 +1008,29 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         `Hint: swap row ${move.a.row + 1} column ${move.a.col + 1} with row ${move.b.row + 1} column ${move.b.col + 1}.`,
       )
     }
-  }, [confirmRestart, play])
+  }, [confirmRestart, play, showGuide])
+
+  const openGuide = useCallback(() => {
+    if (confirmRestart) setConfirmRestart(false)
+    showGuideRef.current = true
+    setShowGuide(true)
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current)
+      hintTimerRef.current = null
+    }
+  }, [confirmRestart])
+
+  const closeGuide = useCallback(() => {
+    showGuideRef.current = false
+    setShowGuide(false)
+    resetAutoHintTimer()
+    guideBtnRef.current?.focus()
+  }, [resetAutoHintTimer])
+
+  const toggleGuide = useCallback(() => {
+    if (showGuideRef.current) closeGuide()
+    else openGuide()
+  }, [closeGuide, openGuide])
 
   const requestRestart = useCallback(() => {
     const s = stateRef.current
@@ -890,6 +1040,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       return
     }
     if (s.movesLeft < MOVES_START) {
+      showGuideRef.current = false
+      setShowGuide(false)
       setConfirmRestart(true)
       armOverlayShield()
       return
@@ -907,6 +1059,11 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       setSelected(null)
       setHintMove(null)
       setShuffleNotice(false)
+      setComboBanner(null)
+      if (comboTimerRef.current !== null) {
+        window.clearTimeout(comboTimerRef.current)
+        comboTimerRef.current = null
+      }
       if (hintTimerRef.current !== null) {
         window.clearTimeout(hintTimerRef.current)
         hintTimerRef.current = null
@@ -942,6 +1099,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       play('move')
 
       let runningScore = s.score
+      let showedBanner = false
       for (const step of execution.steps) {
         if (runTokenRef.current !== myToken) return
         setPopping(new Set(step.cleared.map(cellKey)))
@@ -953,9 +1111,11 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         }
 
         if (step.synergyLabel) {
+          showedBanner = true
           setComboBanner({ text: step.synergyLabel, key: ++comboSeq.current })
           play('merge', { pitch: 1.15 })
         } else if (step.multiplier > 1) {
+          showedBanner = true
           setComboBanner({ text: `Combo ×${step.multiplier}`, key: ++comboSeq.current })
           play('eat', { pitch: Math.min(1.8, 1 + (step.multiplier - 1) * 0.14) })
         } else if (step.specialsTriggered > 0 || step.spawnedSpecials.length > 0) {
@@ -994,6 +1154,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       if (runTokenRef.current !== myToken) return
       setPopups([])
       if (execution.shuffled) {
+        showedBanner = true
         setShuffleNotice(true)
         setComboBanner({ text: 'Shuffled!', key: ++comboSeq.current })
         play('turn')
@@ -1023,6 +1184,15 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         play(beatPrior || starsForScore(finalScore) >= 2 ? 'win' : 'lose')
         recordFinish(storageKey.replace(/^best:/, ''))
       } else {
+        if (showedBanner) {
+          const bannerToken = myToken
+          comboTimerRef.current = window.setTimeout(() => {
+            comboTimerRef.current = null
+            if (runTokenRef.current !== bannerToken) return
+            setComboBanner(null)
+            setShuffleNotice(false)
+          }, COMBO_BANNER_MS)
+        }
         resetAutoHintTimer()
       }
 
@@ -1035,7 +1205,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   const handleTap = useCallback(
     (cell: Cell) => {
-      if (busyRef.current || !stateRef.current || stateRef.current.over || confirmRestart) return
+      if (busyRef.current || !stateRef.current || stateRef.current.over || confirmRestart || showGuide) return
       setCursor(cell)
       setKbVisible(false)
       resetAutoHintTimer()
@@ -1053,13 +1223,13 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         return cell
       })
     },
-    [attemptSwap, confirmRestart, play, resetAutoHintTimer],
+    [attemptSwap, confirmRestart, play, resetAutoHintTimer, showGuide],
   )
 
   const onSurfacePointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return
-      if (busyRef.current || !stateRef.current || stateRef.current.over || confirmRestart) return
+      if (busyRef.current || !stateRef.current || stateRef.current.over || confirmRestart || showGuide) return
       const surface = gridSurfaceRef.current
       if (!surface) return
       const cell = clientPointToBoardCell(e.clientX, e.clientY, surface.getBoundingClientRect())
@@ -1068,7 +1238,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       setKbVisible(false)
       resetAutoHintTimer()
     },
-    [confirmRestart, resetAutoHintTimer],
+    [confirmRestart, resetAutoHintTimer, showGuide],
   )
 
   const onSurfacePointerMove = useCallback(
@@ -1138,7 +1308,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const s = stateRef.current
-      if (!s || s.over || confirmRestart) return
+      if (!s || s.over || confirmRestart || showGuide) return
       if (busyRef.current) return
 
       let dr = 0
@@ -1184,10 +1354,10 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         setSelected(null)
       }
     },
-    [attemptSwap, confirmRestart, cursor, play, resetAutoHintTimer, selected],
+    [attemptSwap, confirmRestart, cursor, play, resetAutoHintTimer, selected, showGuide],
   )
 
-  // Global keyboard shortcuts (H Hint, M Mute, R Restart, Esc cancel) + 400ms overlay shield
+  // Global keyboard shortcuts (H Hint, M Mute, ? Guide, R Restart, Esc cancel) + 400ms overlay shield
   useEffect(() => {
     const onWindowKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -1203,12 +1373,23 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       }
 
       if (e.key === 'Escape') {
-        if (confirmRestart) {
+        if (showGuide) {
+          e.preventDefault()
+          closeGuide()
+        } else if (confirmRestart) {
           e.preventDefault()
           setConfirmRestart(false)
         } else if (selected) {
           e.preventDefault()
           setSelected(null)
+        }
+        return
+      }
+
+      if (e.key === '?') {
+        if (finished !== 'over' && !confirmRestart) {
+          e.preventDefault()
+          toggleGuide()
         }
         return
       }
@@ -1223,14 +1404,14 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         e.preventDefault()
         if (finished === 'over') {
           if (!isOverlayShielded()) restart()
-        } else if (!confirmRestart) {
+        } else if (!confirmRestart && !showGuide) {
           requestRestart()
         }
       }
     }
     window.addEventListener('keydown', onWindowKeyDown)
     return () => window.removeEventListener('keydown', onWindowKeyDown)
-  }, [confirmRestart, finished, isOverlayShielded, requestRestart, restart, selected, showManualHint, toggleMuted])
+  }, [closeGuide, confirmRestart, finished, isOverlayShielded, requestRestart, restart, selected, showGuide, showManualHint, toggleGuide, toggleMuted])
 
   useEffect(() => {
     if (confirmRestart) {
@@ -1238,8 +1419,15 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     }
   }, [confirmRestart])
 
+  useEffect(() => {
+    if (showGuide) {
+      guideCloseRef.current?.focus()
+    }
+  }, [showGuide])
+
   const movesLeft = state?.movesLeft ?? MOVES_START
   const score = state?.score ?? 0
+  const displayBest = Math.max(best, score)
   const stars = starsForScore(score)
   const progressPct = starProgressPct(score)
   const nextStar = nextStarTarget(score)
@@ -1250,24 +1438,41 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     () => [
       { label: 'Score', value: formatGemScore(score), testId: 'score' },
       { label: 'Moves', value: movesLeft, testId: 'moves' },
-      { label: 'Best', value: formatGemScore(best), testId: 'best' },
+      { label: 'Best', value: formatGemScore(displayBest), testId: 'best' },
     ],
-    [best, movesLeft, score],
+    [displayBest, movesLeft, score],
   )
 
   const headerActions = useMemo(
     () => (
       <>
         <button
+          ref={guideBtnRef}
+          type="button"
+          data-testid="gm-guide-btn"
+          aria-label="How to play and special gems guide"
+          aria-expanded={showGuide}
+          aria-controls="gm-guide-dialog"
+          aria-pressed={showGuide}
+          title="Special gems & star goals (?)"
+          disabled={!ready || finished === 'over'}
+          onClick={toggleGuide}
+          className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] lg:w-auto lg:px-3"
+        >
+          <GuideSvg />
+          <span className="hidden text-sm font-bold lg:inline">Rules</span>
+        </button>
+        <button
           type="button"
           data-testid="gm-hint-btn"
-          aria-label="Show hint"
-          title="Hint (H)"
-          disabled={!ready || finished === 'over' || confirmRestart}
+          aria-label="Show move hint (H)"
+          title="Show move hint (H)"
+          disabled={!ready || finished === 'over' || confirmRestart || showGuide}
           onClick={showManualHint}
-          className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-[10px]"
+          className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] lg:w-auto lg:px-3"
         >
           <HintSvg />
+          <span className="hidden text-sm font-bold lg:inline">Hint</span>
         </button>
         <button
           type="button"
@@ -1282,7 +1487,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
         </button>
       </>
     ),
-    [confirmRestart, finished, muted, ready, showManualHint, toggleMuted],
+    [confirmRestart, finished, muted, ready, showGuide, showManualHint, toggleGuide, toggleMuted],
   )
 
   const overlayTitle = newBest ? 'New Best!' : stars >= 1 ? 'Jewel Box Complete!' : 'Out of Moves'
@@ -1290,11 +1495,14 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   const grid = state?.grid ?? emptyGardenGrid()
   const runStats = state?.stats ?? { maxCombo: 0, specialsCreated: 0, specialsTriggered: 0, gemsCleared: 0 }
+  const star1NotchPct = `${(STAR_THRESHOLDS[0] / STAR_THRESHOLDS[2]) * 100}%`
+  const star2NotchPct = `${(STAR_THRESHOLDS[1] / STAR_THRESHOLDS[2]) * 100}%`
 
   return (
     <div
       data-gm-root=""
       data-low-moves={isLowMoves ? 'true' : 'false'}
+      data-game-over={finished === 'over' ? 'true' : 'false'}
       data-overlay-guard={overlayGuard ? 'true' : 'false'}
       className="w-full"
     >
@@ -1348,16 +1556,16 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                       backgroundColor: GM_COLORS.starFill,
                     }}
                   />
-                  {/* Star milestone notch dividers (25% = 1,500, 58.3% = 3,500) */}
+                  {/* Dynamic star milestone notch dividers aligned with STAR_THRESHOLDS */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 bottom-0 w-px"
-                    style={{ left: '25%', backgroundColor: GM_COLORS.woodOuter }}
+                    style={{ left: star1NotchPct, backgroundColor: GM_COLORS.woodOuter }}
                   />
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 bottom-0 w-px"
-                    style={{ left: '58.3%', backgroundColor: GM_COLORS.woodOuter }}
+                    style={{ left: star2NotchPct, backgroundColor: GM_COLORS.woodOuter }}
                   />
                 </div>
               </div>
@@ -1446,7 +1654,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                         !isSel &&
                         ((hintMove?.a.row === r && hintMove?.a.col === c) ||
                           (hintMove?.b.row === r && hintMove?.b.col === c))
-                      const isCursor = kbVisible && !finished && !confirmRestart && cursor.row === r && cursor.col === c
+                      const isCursor =
+                        kbVisible && !finished && !confirmRestart && !showGuide && cursor.row === r && cursor.col === c
                       const isPop = popping.has(k)
                       const inSwap =
                         swapAnim &&
@@ -1463,13 +1672,22 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                       const slideClass = inSwap ? (swapAnim.invalid ? 'gm-slide-back' : 'gm-slide') : ''
                       const fallClass = !reduced && fallRows > 0 && !isPop && !inSwap ? 'gm-fall' : ''
                       const isDarkPocket = (r + c) % 2 === 1
+                      const specialKind = tile?.special ?? 'none'
+                      const popGemColor =
+                        tile && tile.color >= 0
+                          ? GARDEN_GEMS[((tile.color % GARDEN_GEMS.length) + GARDEN_GEMS.length) % GARDEN_GEMS.length]
+                          : null
 
                       const animStyle: CSSProperties = {
                         ['--gx' as string]: `${gx}px`,
                         ['--gy' as string]: `${gy}px`,
                         ['--drop-y' as string]: `-${fallRows * 100}%`,
-                        transform: isSel && !inSwap && !isPop ? 'scale(1.08)' : undefined,
-                        transition: reduced ? undefined : 'transform 120ms ease',
+                        transform: isSel && !inSwap && !isPop ? 'scale(1.07) translateY(-1px)' : undefined,
+                        filter:
+                          isSel && !inSwap && !isPop
+                            ? `drop-shadow(0 3px 4px ${GM_COLORS.selectedGlow})`
+                            : undefined,
+                        transition: reduced ? undefined : 'transform 120ms ease, filter 120ms ease',
                       }
 
                       return (
@@ -1480,7 +1698,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                           data-testid="gem"
                           data-row={r}
                           data-col={c}
-                          data-special={tile?.special ?? 'none'}
+                          data-special={specialKind}
                           aria-selected={isSel}
                           aria-label={`${gemAccessibleName(tile)} at row ${r + 1}, column ${c + 1}`}
                           onClick={() => {
@@ -1499,15 +1717,69 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                                 : isDarkPocket
                                   ? GM_COLORS.trayDark
                                   : GM_COLORS.trayLight,
-                            boxShadow: isSel
-                              ? `inset 0 0 0 2.5px ${GM_COLORS.selectedRing}`
-                              : isCursor
-                                ? `inset 0 0 0 2.5px ${GM_COLORS.cursorRing}`
-                                : isHinted
-                                  ? `inset 0 0 0 2px ${GM_COLORS.hintRing}`
-                                  : `inset 0 1px 2px ${GM_COLORS.trayPocketShadow}`,
+                            boxShadow: `inset 0 1px 2px ${GM_COLORS.trayPocketShadow}`,
                           }}
                         >
+                          {/* Cell-fitted high-contrast special gem aura ring */}
+                          {specialKind !== 'none' && !isSel && !isPop && (
+                            <span
+                              aria-hidden="true"
+                              data-testid="gm-special-aura"
+                              className="pointer-events-none absolute inset-[2px] rounded-[10px]"
+                              style={{
+                                border: `2px solid ${
+                                  specialKind === 'prism'
+                                    ? GM_COLORS.prismAuraStroke
+                                    : specialKind === 'bomb'
+                                      ? GM_COLORS.bombAuraStroke
+                                      : GM_COLORS.specialLineRing
+                                }`,
+                                boxShadow: `inset 0 0 0 1.5px ${
+                                  specialKind === 'prism'
+                                    ? GM_COLORS.prismAuraFill
+                                    : specialKind === 'bomb'
+                                      ? GM_COLORS.bombAuraFill
+                                      : GM_COLORS.specialLineAura
+                                }`,
+                              }}
+                            />
+                          )}
+
+                          {/* Rounded botanical golden glow selection ring (replaces sharp square dark box) */}
+                          {isSel && (
+                            <span
+                              aria-hidden="true"
+                              data-testid="gm-selected-ring"
+                              className="pointer-events-none absolute inset-[2px] z-10 rounded-[11px]"
+                              style={{
+                                border: `2.5px solid ${GM_COLORS.selectedRing}`,
+                                boxShadow: `0 0 0 2px ${GM_COLORS.selectedGlow}, inset 0 0 0 1.5px ${GM_COLORS.starFilledCore}`,
+                              }}
+                            />
+                          )}
+
+                          {/* Rounded botanical hint ring */}
+                          {isHinted && !isSel && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-[2px] z-10 rounded-[11px]"
+                              style={{
+                                border: `2px solid ${GM_COLORS.hintRing}`,
+                              }}
+                            />
+                          )}
+
+                          {/* Rounded keyboard roving cursor ring */}
+                          {isCursor && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-[1.5px] z-15 rounded-[10px]"
+                              style={{
+                                border: `2.5px solid ${GM_COLORS.cursorRing}`,
+                              }}
+                            />
+                          )}
+
                           {tile && (
                             <span
                               key={fallRows > 0 ? `${tile.id}-f${fallSeq}` : `${tile.id}`}
@@ -1521,14 +1793,36 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                           )}
 
                           {isPop && !reduced && (
-                            <span
-                              aria-hidden="true"
-                              className="gm-burst pointer-events-none absolute h-[58%] w-[58%] rounded-full border-2"
-                              style={{
-                                borderColor: GM_COLORS.beamGlow,
-                                backgroundColor: GM_COLORS.selectedGlow,
-                              }}
-                            />
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="gm-burst pointer-events-none absolute h-[58%] w-[58%] rounded-full border-2"
+                                style={{
+                                  borderColor: popGemColor ? popGemColor.crown : GM_COLORS.beamGlow,
+                                  backgroundColor: GM_COLORS.selectedGlow,
+                                }}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="gm-shard-1 pointer-events-none absolute h-1.5 w-1.5 rounded-[1px]"
+                                style={{ backgroundColor: popGemColor ? popGemColor.highlight : GM_COLORS.beamCore }}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="gm-shard-2 pointer-events-none absolute h-1.5 w-1.5 rounded-[1px]"
+                                style={{ backgroundColor: popGemColor ? popGemColor.crown : GM_COLORS.starFilledCore }}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="gm-shard-3 pointer-events-none absolute h-1.5 w-1.5 rounded-[1px]"
+                                style={{ backgroundColor: popGemColor ? popGemColor.crown : GM_COLORS.starFilledCore }}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="gm-shard-4 pointer-events-none absolute h-1.5 w-1.5 rounded-[1px]"
+                                style={{ backgroundColor: popGemColor ? popGemColor.highlight : GM_COLORS.beamCore }}
+                              />
+                            </>
                           )}
                         </div>
                       )
@@ -1620,20 +1914,22 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                 {popups.length > 0 && !reduced && (
                   <div className="pointer-events-none absolute inset-0 z-25 overflow-hidden" aria-hidden="true">
                     {popups.map((p) => {
-                      const leftPct = Math.max(16, Math.min(84, ((p.col + 0.5) / BOARD_SIZE) * 100))
+                      const leftPct = Math.max(18, Math.min(82, ((p.col + 0.5) / BOARD_SIZE) * 100))
                       const topPct = Math.max(14, Math.min(86, ((p.row + 0.5) / BOARD_SIZE) * 100))
                       return (
                         <span
                           key={p.uid}
-                          className="gm-popup absolute whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums shadow-sm"
+                          data-testid="gm-score-popup"
+                          className="gm-popup absolute whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums shadow-md"
                           style={{
                             left: `${leftPct}%`,
                             top: `${topPct}%`,
                             backgroundColor: GM_COLORS.popupBg,
                             color: GM_COLORS.popupInk,
+                            border: `1.5px solid ${GM_COLORS.starFilledCore}`,
                           }}
                         >
-                          +{formatGemScore(p.points)}
+                          {p.label ? `${p.label} ` : ''}+{formatGemScore(p.points)}
                         </span>
                       )
                     })}
@@ -1641,10 +1937,127 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                 )}
 
                 {/* Full-Board 0-Inset PlayZone (touch-action: none across rows 0..7, zero scroll hijack) */}
-                {!finished && !confirmRestart && (
+                {!finished && !confirmRestart && !showGuide && (
                   <PlayZone top={0} bottom={0} left={0} right={0} axis="none" style={{ zIndex: 30 }} />
                 )}
               </div>
+
+              {/* Mobile & Desktop Quick Guide Sheet (? button: Special Gems + Star Goals) */}
+              {showGuide && !finished && (
+                <div
+                  id="gm-guide-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Special gems and star goals guide"
+                  data-testid="gm-guide-overlay"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) closeGuide()
+                  }}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  <div
+                    data-overlay-panel=""
+                    className="flex flex-col rounded-2xl text-left"
+                    style={{
+                      backgroundColor: GM_COLORS.overlayCardBg,
+                      border: `3px solid ${GM_COLORS.overlayCardBorder}`,
+                      boxShadow: `0 5px 0 ${GM_COLORS.overlayCardShadow}`,
+                      color: GM_COLORS.inkDeep,
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-extrabold tracking-tight sm:text-base">Jewel Box Guide</p>
+                      <button
+                        ref={guideCloseRef}
+                        type="button"
+                        data-testid="gm-guide-close"
+                        aria-label="Close guide"
+                        onClick={closeGuide}
+                        className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-xl"
+                      >
+                        <CloseSvg />
+                      </button>
+                    </div>
+
+                    {/* Star Goals */}
+                    <div className="mt-1">
+                      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: GM_COLORS.inkSoft }}>
+                        Star Goals
+                      </p>
+                      <div className="grid grid-cols-3 gap-1">
+                        {STAR_THRESHOLDS.map((threshold, idx) => {
+                          const achieved = score >= threshold
+                          return (
+                            <div
+                              key={threshold}
+                              className="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1 text-[11px] font-extrabold tabular-nums"
+                              style={{
+                                background: achieved
+                                  ? `linear-gradient(180deg, ${GM_COLORS.badgeGoldHighlight}, ${GM_COLORS.badgeGoldBg})`
+                                  : GM_COLORS.pillBg,
+                                borderColor: achieved ? GM_COLORS.badgeGoldBorder : GM_COLORS.panelBorder,
+                                color: achieved ? GM_COLORS.badgeGoldInk : GM_COLORS.inkDeep,
+                              }}
+                            >
+                              <StarSvg filled={achieved} size={12} />
+                              <span>{idx + 1}★</span>
+                              <span>{formatGemScore(threshold)}</span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Special Gems */}
+                    <div className="mt-1.5">
+                      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: GM_COLORS.inkSoft }}>
+                        Special Gems
+                      </p>
+                      <ul className="space-y-1 text-[11px] leading-tight">
+                        <li className="flex items-center gap-2">
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border"
+                            style={{ backgroundColor: GM_COLORS.trayLight, borderColor: GM_COLORS.panelBorder }}
+                          >
+                            <GemSvg color={0} special="line-h" />
+                          </span>
+                          <span>
+                            <strong>Match 4</strong> → Line Gem clears a row or column
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border"
+                            style={{ backgroundColor: GM_COLORS.trayLight, borderColor: GM_COLORS.panelBorder }}
+                          >
+                            <GemSvg color={2} special="bomb" />
+                          </span>
+                          <span>
+                            <strong>L / T Match</strong> → Bloom Bomb blasts 3×3
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border"
+                            style={{ backgroundColor: GM_COLORS.trayLight, borderColor: GM_COLORS.panelBorder }}
+                          >
+                            <GemSvg color={-1} special="prism" />
+                          </span>
+                          <span>
+                            <strong>Match 5</strong> → Prism clears all of swapped color
+                          </span>
+                        </li>
+                      </ul>
+                      <p
+                        className="mt-1.5 border-t pt-1 text-[11px] font-bold"
+                        style={{ borderColor: GM_COLORS.panelBorder, color: GM_COLORS.inkSoft }}
+                      >
+                        Swap any two special gems for a mega combo blast!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* UX #8 Mid-Game Restart Confirmation Modal */}
               {confirmRestart && !finished && (
@@ -1725,27 +2138,29 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                   {newBest && (
                     <span
                       data-testid="gm-new-best-badge"
-                      className="rounded-full border px-2 py-0.5 text-[11px] font-extrabold"
+                      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold shadow-xs"
                       style={{
-                        backgroundColor: GM_COLORS.badgeGoldBg,
+                        background: `linear-gradient(180deg, ${GM_COLORS.badgeGoldHighlight}, ${GM_COLORS.badgeGoldBg})`,
                         borderColor: GM_COLORS.badgeGoldBorder,
                         color: GM_COLORS.badgeGoldInk,
                       }}
                     >
-                      New Best!
+                      <StarSvg filled size={12} />
+                      <span>New Best!</span>
                     </span>
                   )}
                   {!newBest && firstRunBestSet && (
                     <span
                       data-testid="gm-first-best-badge"
-                      className="rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold shadow-xs"
                       style={{
-                        backgroundColor: GM_COLORS.pillBg,
-                        borderColor: GM_COLORS.pillBorder,
-                        color: GM_COLORS.inkSoft,
+                        background: `linear-gradient(180deg, ${GM_COLORS.badgeGoldHighlight}, ${GM_COLORS.badgeGoldBg})`,
+                        borderColor: GM_COLORS.badgeGoldBorder,
+                        color: GM_COLORS.badgeGoldInk,
                       }}
                     >
-                      Best Recorded
+                      <StarSvg filled size={12} />
+                      <span>Best Recorded</span>
                     </span>
                   )}
                 </div>
@@ -1801,7 +2216,9 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                       key={threshold}
                       className="flex items-center justify-between rounded-lg border px-2 py-1"
                       style={{
-                        backgroundColor: achieved ? GM_COLORS.badgeGoldBg : GM_COLORS.pillBg,
+                        background: achieved
+                          ? `linear-gradient(180deg, ${GM_COLORS.badgeGoldHighlight}, ${GM_COLORS.badgeGoldBg})`
+                          : GM_COLORS.pillBg,
                         borderColor: achieved ? GM_COLORS.badgeGoldBorder : GM_COLORS.panelBorder,
                         color: achieved ? GM_COLORS.badgeGoldInk : GM_COLORS.inkDeep,
                       }}
@@ -1897,7 +2314,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
               </p>
               <p className="mt-0.5">Drag or click two adjacent gems to swap</p>
               <p>Arrows / WASD + Space or Enter to swap</p>
-              <p>H Hint · M Mute · R Restart</p>
+              <p>H Hint · ? Guide · M Mute · R Restart</p>
             </div>
           </aside>
         </div>

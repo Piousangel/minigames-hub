@@ -9,8 +9,9 @@ export const MOVES_START = 30
 export const LOW_MOVES_THRESHOLD = 5
 export const OVERLAY_SHIELD_MS = 400
 export const AUTO_HINT_IDLE_MS = 4000
+export const COMBO_BANNER_MS = 1200
 
-export const STAR_THRESHOLDS = [1500, 3500, 6000] as const
+export const STAR_THRESHOLDS = [2500, 5500, 9000] as const
 
 export const BASE_GEM_SCORE = 20
 export const SPECIAL_CREATE_BONUS = {
@@ -60,8 +61,8 @@ export interface GardenGemSpec {
 /**
  * 6 Botanical Gemstones with triple-channel accessibility:
  * 1) Distinct geometric cut silhouettes (Heart, Diamond, Octagon, Teardrop, Hexagon, Round)
- * 2) Luminance & hue separation (pairwise delta-E >= 18.6 across Normal/Protan/Deutan/Tritan)
- * 3) High bevel contrast (>= 7.39:1) & main body contrast (>= 3.48:1) on linen tray pockets
+ * 2) Luminance & hue separation (pairwise delta-E >= 18.5 across Normal/Protan/Deutan/Tritan)
+ * 3) High bevel contrast (>= 7.39:1) & main body contrast (>= 3.41:1) on linen tray pockets
  */
 export const GARDEN_GEMS: readonly GardenGemSpec[] = [
   {
@@ -124,11 +125,11 @@ export const GARDEN_GEMS: readonly GardenGemSpec[] = [
     id: 'moonstone',
     name: 'Moonstone pearl',
     shape: 'round',
-    body: '#506378',
-    stroke: '#273445',
-    crown: '#879eb8',
-    shade: '#374759',
-    highlight: '#f0f5fa',
+    body: '#70779c',
+    stroke: '#363e63',
+    crown: '#c4d8f2',
+    shade: '#505880',
+    highlight: '#f7fbff',
   },
 ] as const
 
@@ -167,7 +168,7 @@ export const GM_COLORS = {
 
   // Selection, Focus, Hint, Cursor
   selectedFill: '#fde7b2',
-  selectedRing: '#3b2412',
+  selectedRing: '#8f4e00',
   selectedGlow: 'rgba(173, 98, 0, 0.34)',
   hintFill: '#fcecc4',
   hintRing: '#9a5800',
@@ -216,8 +217,12 @@ export const GM_COLORS = {
   // Special Gem VFX & Overlays
   lineBandFill: '#fffdf7',
   lineBandStroke: '#5b3a1e',
+  specialLineAura: '#ffe799',
+  specialLineRing: '#7a4200',
   bombAuraStroke: '#8c4c00',
   bombAuraFill: '#ffd966',
+  prismAuraFill: '#e8d4ff',
+  prismAuraStroke: '#4e1a85',
   beamCore: '#fffdf7',
   beamGlow: '#e59a18',
   shockwaveStroke: '#b86200',
@@ -231,8 +236,9 @@ export const GM_COLORS = {
   overlayCardShadow: '#3a2410',
   overlayGoalInk: '#7c3f0e',
   badgeGoldBg: '#fcecc4',
+  badgeGoldHighlight: '#ffe394',
   badgeGoldBorder: '#8c5200',
-  badgeGoldInk: '#6b3e00',
+  badgeGoldInk: '#593200',
   submitDisabledBg: '#e8d8bd',
   submitDisabledBorder: '#7c5a38',
   submitDisabledInk: '#593c22',
