@@ -20,6 +20,9 @@ import {
 /** 포인터 입력 직후 및 종료 오버레이 오픈 직후 compat click 이중/오발화 차단 창(ms) */
 export const POINTER_COMPAT_CLICK_MS = 500
 
+/** 게임 종료 오버레이 오픈 직후 pointer-events-none 차폐 창(ms) — 44ms 관통 이탈 원천 차단 */
+export const OVERLAY_SHIELD_MS = 400
+
 /** UX #8 진행 중 New/난이도 전환 2탭 확인 자동 해제 시간(ms) */
 export const CONFIRM_TIMEOUT_MS = 3500
 
@@ -33,6 +36,7 @@ export interface DifficultyConfig {
   label: string
   allowDuplicates: boolean
   maxGuesses: number
+  tabSpec: string
   ruleBadge: string
   ruleDetail: string
 }
@@ -43,6 +47,7 @@ export const DIFFICULTY_CONFIGS: Record<MastermindDifficulty, DifficultyConfig> 
     label: 'Starter',
     allowDuplicates: false,
     maxGuesses: 10,
+    tabSpec: 'No dup · 10',
     ruleBadge: 'No duplicates',
     ruleDetail: '4 distinct colors · 10 tries',
   },
@@ -51,6 +56,7 @@ export const DIFFICULTY_CONFIGS: Record<MastermindDifficulty, DifficultyConfig> 
     label: 'Classic',
     allowDuplicates: true,
     maxGuesses: 10,
+    tabSpec: 'Dup ON · 10',
     ruleBadge: 'Duplicates ON',
     ruleDetail: 'Colors may repeat · 10 tries',
   },
@@ -59,6 +65,7 @@ export const DIFFICULTY_CONFIGS: Record<MastermindDifficulty, DifficultyConfig> 
     label: 'Master',
     allowDuplicates: true,
     maxGuesses: 8,
+    tabSpec: 'Dup ON · 8',
     ruleBadge: 'Duplicates ON',
     ruleDetail: 'Colors may repeat · 8 tries',
   },
@@ -73,10 +80,24 @@ export const NEXT_DIFFICULTY: Record<MastermindDifficulty, MastermindDifficulty 
   master: null,
 }
 
+/** 패배 시 하위 난이도 완충 매핑 */
+export const PREV_DIFFICULTY: Record<MastermindDifficulty, MastermindDifficulty | null> = {
+  starter: null,
+  classic: 'starter',
+  master: 'classic',
+}
+
 /** 승리 모달 난이도 승격 버튼 문구 */
 export function nextDifficultyCta(difficulty: MastermindDifficulty): string | null {
   if (difficulty === 'starter') return 'Try Classic'
   if (difficulty === 'classic') return 'Try Master'
+  return null
+}
+
+/** 패배 모달 하위 난이도 완충 버튼 문구 */
+export function easierDifficultyCta(difficulty: MastermindDifficulty): string | null {
+  if (difficulty === 'classic') return 'Try Starter'
+  if (difficulty === 'master') return 'Try Classic'
   return null
 }
 
@@ -401,7 +422,7 @@ export function evaluateWinRating(tries: number): WinRating {
   return { tier: 'cracked', label: 'Cracked · 7–10 tries' }
 }
 
-export type MastermindHintMode = 'building' | 'ready' | 'gameover'
+export type MastermindHintMode = 'building' | 'ready' | 'lastTry' | 'gameover' | 'reviewing'
 
 export interface MastermindHintCopy {
   /** 모바일(< sm) 전용 1줄 안내 — Click/Space 단어 0건 */
@@ -410,24 +431,34 @@ export interface MastermindHintCopy {
   desktop: string
 }
 
-/** 전 상태 동기화 하단 힌트 — 모바일 Click/Space 0건, 데스크톱 Tap 0건 */
+/** 전 상태 동기화 하단 힌트 — 모바일 Click/Space 0건, 데스크톱 Tap 0건, 데스크톱 단축키 중복 제거 */
 export function statusHintCopy(mode: MastermindHintMode): MastermindHintCopy {
   switch (mode) {
+    case 'lastTry':
+      return {
+        mobile: 'Last try — make it count!',
+        desktop: 'Last try — make it count!',
+      }
     case 'ready':
       return {
         mobile: '4 pegs ready — tap Guess to check your clues.',
         desktop: '4 pegs ready — click Guess or press Enter to check clues.',
       }
+    case 'reviewing':
+      return {
+        mobile: 'Reviewing board — choose Back to result to continue.',
+        desktop: 'Reviewing board — choose Back to result to continue.',
+      }
     case 'gameover':
       return {
-        mobile: 'Round complete — choose Play again in the card above.',
-        desktop: 'Round complete — pick Play again in the card above.',
+        mobile: 'Round complete — choose Play again or View board above.',
+        desktop: 'Round complete — choose Play again or View board above.',
       }
     case 'building':
     default:
       return {
         mobile: 'Tap 4 pegs to build your code, then tap Guess.',
-        desktop: 'Click 4 pegs or press 1–6, then Guess · Backspace undo · Esc clear.',
+        desktop: 'Click 4 pegs to build your code, then click Guess.',
       }
   }
 }
