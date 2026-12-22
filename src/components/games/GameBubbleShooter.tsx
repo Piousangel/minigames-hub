@@ -1,77 +1,482 @@
 'use client'
 
 import { PlayZone } from '@/components/game-shell/PlayZone'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  BUBBLE_R,
-  DEATH_ROW,
-  FIELD_H,
-  FIELD_W,
-  MAX_ROWS,
-  SHOOTER,
-  cellX,
-  cellY,
-  colsInRow,
-  newGame,
-  shoot,
-  traceShot,
-  type BubbleState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
+import {
+  BUBBLE_COLORS,
+  DEWDROP_PALETTE,
+  GARDEN_FIELD_H,
+  GARDEN_FIELD_W,
+  KEY_AIM_STEP,
+  MAX_COMBO_MULT,
+  MISSES_PER_DROP,
+  OVERLAY_SHIELD_MS,
+  POINTER_COMPAT_CLICK_MS,
+  SHOT_SPEED_STEPS,
+  aimAngleFromPoint,
+  clampAimAngle,
+  createGardenBubbleGame,
+  drawGardenBubbleBoard,
+  gardenCellCenter,
+  isDangerActive,
+  remainingBubbles,
+  shootGardenBubble,
+  statusHintCopy,
+  swapGardenBubbles,
+  traceGardenShot,
+  type ActiveShot,
+  type BubbleUiPhase,
+  type CanvasScorePopup,
   type ColoredCell,
-} from '@/lib/games/bubbleshooter/engine'
+  type DewParticle,
+  type DewdropSymbol,
+  type FallingBubble,
+  type GardenBubbleState,
+  type PopRing,
+  type TraceResult,
+} from '@/lib/games/bubbleshooter/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { updateBestScore } from '@/lib/bestScore'
 import { recordResult } from '@/lib/gameStats'
-import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { GameOverlay } from '@/components/game-shell'
 
-// 네온 팔레트(색 인덱스 0..4). 채움/글로우 모두 여기서 파생한다.
-const COLORS = ['#22d3ee', '#f472b6', '#facc15', '#4ade80', '#a78bfa']
-const GLOW = ['rgba(34,211,238,0.75)', 'rgba(244,114,182,0.75)', 'rgba(250,204,21,0.75)', 'rgba(74,222,128,0.75)', 'rgba(167,139,250,0.75)']
+type GatePhase = 'ready' | 'playing' | 'paused'
 
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  life: number // 1 → 0
-  color: string
+interface HudSnapshot {
+  score: number
+  current: number
+  next: number
+  combo: number
+  bestCombo: number
+  poppedTotal: number
+  droppedTotal: number
+  shotsFired: number
+  missesLeft: number
+  ceilingDrops: number
+  bubblesLeft: number
+  danger: boolean
 }
 
-interface Shot {
-  path: { x: number; y: number }[]
-  color: number
-  i: number // 현재 경로 인덱스
-  angle: number
+const INITIAL_HUD: HudSnapshot = {
+  score: 0,
+  current: 0,
+  next: 1,
+  combo: 0,
+  bestCombo: 0,
+  poppedTotal: 0,
+  droppedTotal: 0,
+  shotsFired: 0,
+  missesLeft: MISSES_PER_DROP,
+  ceilingDrops: 0,
+  bubblesLeft: 38,
+  danger: false,
 }
 
-const SHOT_SPEED = 7 // 프레임당 진행할 경로 인덱스 수(경로 간격 2px → ≈14px/frame)
+const BUBBLE_STYLE = `
+[data-bubble-root] .bs-hud-pill {
+  height: 44px;
+  border: 1.5px solid ${BUBBLE_COLORS.pillBorder};
+  background-color: ${BUBBLE_COLORS.pillBg};
+  color: ${BUBBLE_COLORS.inkDeep};
+}
+[data-bubble-root] .bs-hud-label {
+  font-size: 10px;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: ${BUBBLE_COLORS.inkSoft};
+}
+[data-bubble-root] .bs-hud-val {
+  font-size: 13px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+[data-bubble-root] .bs-pill-score { width: 66px; }
+[data-bubble-root] .bs-pill-best  { width: 66px; }
+[data-bubble-root] .bs-btn-new    { width: 52px; font-size: 12px; }
+@media (min-width: 380px) {
+  [data-bubble-root] .bs-pill-score { width: 72px; }
+  [data-bubble-root] .bs-pill-best  { width: 72px; }
+  [data-bubble-root] .bs-btn-new    { width: 56px; }
+}
+@media (min-width: 640px) {
+  [data-bubble-root] .bs-hud-label { font-size: 11px; letter-spacing: 0.05em; }
+  [data-bubble-root] .bs-hud-val   { font-size: 14px; }
+  [data-bubble-root] .bs-pill-score { width: 92px; }
+  [data-bubble-root] .bs-pill-best  { width: 92px; }
+  [data-bubble-root] .bs-btn-new    { width: 92px; font-size: 14px; }
+}
+[data-bubble-root] .bs-hud-btn {
+  height: 44px;
+  min-width: 44px;
+  border: 1.5px solid ${BUBBLE_COLORS.btnBorder};
+  background-color: ${BUBBLE_COLORS.btnBg};
+  color: ${BUBBLE_COLORS.btnInk};
+}
+[data-bubble-root] .bs-hud-btn[aria-pressed="true"] {
+  background-color: ${BUBBLE_COLORS.btnActiveBg};
+  border-color: ${BUBBLE_COLORS.btnActiveBorder};
+  color: ${BUBBLE_COLORS.btnActiveInk};
+}
+[data-bubble-root] .bs-hud-btn:disabled {
+  opacity: 1;
+  background-color: ${BUBBLE_COLORS.btnDisabledBg};
+  border-color: ${BUBBLE_COLORS.btnDisabledBorder};
+  border-style: dashed;
+  color: ${BUBBLE_COLORS.btnDisabledInk};
+  cursor: not-allowed;
+}
+[data-bubble-root] .bs-focus:focus-visible,
+[data-bubble-root] button:focus-visible,
+[data-bubble-root] a:focus-visible {
+  outline: 3px solid ${BUBBLE_COLORS.focusRing};
+  outline-offset: 2px;
+}
+[data-bubble-root] .bs-canvas-focus:focus-visible {
+  outline: 3px solid ${BUBBLE_COLORS.focusRingLight};
+  outline-offset: -5px;
+}
+[data-bubble-root] .bs-board-stage:has(canvas:focus-visible) .bs-canvas-focus-ring {
+  box-shadow: inset 0 0 0 3px ${BUBBLE_COLORS.focusRingLight}, inset 0 0 0 6px ${BUBBLE_COLORS.focusRingDark};
+}
+[data-bubble-root] .bs-primary-btn {
+  background-color: ${BUBBLE_COLORS.primaryBtnBg};
+  color: ${BUBBLE_COLORS.primaryBtnInk};
+  border: 2px solid ${BUBBLE_COLORS.primaryBtnShadow};
+  box-shadow: 0 3px 0 ${BUBBLE_COLORS.primaryBtnShadow};
+}
+[data-bubble-root] .bs-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+[data-bubble-root] .bs-secondary-btn {
+  border: 2px solid ${BUBBLE_COLORS.btnBorder};
+  background-color: ${BUBBLE_COLORS.btnBg};
+  color: ${BUBBLE_COLORS.btnInk};
+}
+[data-bubble-root] .bs-secondary-btn:disabled {
+  opacity: 1;
+  background-color: ${BUBBLE_COLORS.btnDisabledBg};
+  border-color: ${BUBBLE_COLORS.btnDisabledBorder};
+  border-style: dashed;
+  color: ${BUBBLE_COLORS.btnDisabledInk};
+  cursor: not-allowed;
+}
+[data-bubble-root] .bs-swap-tray {
+  min-height: 44px;
+  background-color: ${BUBBLE_COLORS.bayBg};
+  border: 1.5px solid ${BUBBLE_COLORS.bayBorder};
+  color: ${BUBBLE_COLORS.bayInk};
+}
+[data-bubble-root] .bs-swap-tray:disabled {
+  opacity: 1;
+  background-color: ${BUBBLE_COLORS.bayDisabledBg};
+  border-color: ${BUBBLE_COLORS.bayDisabledBorder};
+  border-style: dashed;
+  color: ${BUBBLE_COLORS.bayDisabledInk};
+  cursor: not-allowed;
+}
+[data-bubble-root] .bs-board-frame {
+  background-color: ${BUBBLE_COLORS.boardFrameBg};
+  border: 2px solid ${BUBBLE_COLORS.boardOuterBorder};
+  box-shadow: 0 4px 0 ${BUBBLE_COLORS.boardShadow};
+}
+@media (min-width: 640px) {
+  [data-bubble-root] .bs-board-frame {
+    border-width: 3px;
+    box-shadow: 0 5px 0 ${BUBBLE_COLORS.boardShadow};
+  }
+}
+[data-bubble-root] [role="alertdialog"] {
+  z-index: 25;
+  background-color: ${BUBBLE_COLORS.overlayBackdrop};
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0.75rem;
+  padding: 0.375rem;
+  overflow: hidden;
+}
+[data-bubble-root][data-overlay-guard="true"] [role="alertdialog"] {
+  pointer-events: none;
+}
+[data-bubble-root] [data-overlay-panel] {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  margin-inline: 0;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+}
+@media (min-width: 640px) {
+  [data-bubble-root] [data-overlay-panel] {
+    max-width: 344px;
+  }
+}
+[data-bubble-root] [data-overlay-panel] > p:first-child {
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+[data-bubble-root] [data-overlay-panel] > div {
+  gap: 0.25rem;
+}
+[data-bubble-root] [data-testid="overlay-goal-hint"] {
+  color: ${BUBBLE_COLORS.overlayGoalInk};
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+[data-bubble-root] [data-testid="overlay-leaderboard"] {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bubble-root] .anim-board-in,
+  [data-bubble-root] .anim-overlay-in,
+  [data-bubble-root] .anim-backdrop-in,
+  [data-bubble-root] .anim-float {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+`
+
+function SoundOnIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3V15H6L11 19V5Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M15.5 8.5C16.7 9.7 16.7 14.3 15.5 15.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M18.5 6C21 8.5 21 15.5 18.5 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function SoundOffIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3V15H6L11 19V5Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M16 9L21 15M21 9L16 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function PauseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="6" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor" />
+      <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor" />
+    </svg>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M7 5.2L19 12L7 18.8V5.2Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function SwapIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M7 7H19M19 7L15.5 3.5M19 7L15.5 10.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M17 17H5M5 17L8.5 13.5M5 17L8.5 20.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function EyeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M2.5 12C4.6 7.8 8 5.5 12 5.5C16 5.5 19.4 7.8 21.5 12C19.4 16.2 16 18.5 12 18.5C8 18.5 4.6 16.2 2.5 12Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+    </svg>
+  )
+}
+
+function DewdropGlyphSvg({ symbol, ink }: { symbol: DewdropSymbol; ink: string }) {
+  if (symbol === 'heart') {
+    return (
+      <path
+        d="M12 16.6C12 16.6 6.2 13 6.2 9.4C6.2 7.6 7.6 6.4 9.2 6.4C10.4 6.4 11.4 7.1 12 8.2C12.6 7.1 13.6 6.4 14.8 6.4C16.4 6.4 17.8 7.6 17.8 9.4C17.8 13 12 16.6 12 16.6Z"
+        fill={ink}
+      />
+    )
+  }
+  if (symbol === 'star') {
+    return (
+      <polygon
+        points="12,5.6 13.9,9.6 18.2,10.1 15,13.1 15.8,17.4 12,15.3 8.2,17.4 9,13.1 5.8,10.1 10.1,9.6"
+        fill={ink}
+      />
+    )
+  }
+  if (symbol === 'leaf') {
+    return (
+      <>
+        <path d="M12 5.8C16.2 8.2 16.2 14.8 12 17.8C7.8 14.8 7.8 8.2 12 5.8Z" fill={ink} />
+        <path d="M12 8.5V16" stroke={BUBBLE_COLORS.tealBtnBg} strokeWidth="1.2" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (symbol === 'drop') {
+    return <path d="M12 5.6C15.4 10.2 16.6 15.8 12 17.6C7.4 15.8 8.6 10.2 12 5.6Z" fill={ink} />
+  }
+  return <polygon points="12,5.6 16.8,11.8 12,18 7.2,11.8" fill={ink} />
+}
+
+function DewdropBadge({ colorIndex, size = 24 }: { colorIndex: number; size?: number }) {
+  const spec = DEWDROP_PALETTE[((colorIndex % DEWDROP_PALETTE.length) + DEWDROP_PALETTE.length) % DEWDROP_PALETTE.length]
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="12" r="10.5" fill={spec.fill} stroke={spec.rim} strokeWidth="1.6" />
+      <ellipse cx="8.2" cy="7.8" rx="2.3" ry="1.2" transform="rotate(-35 8.2 7.8)" fill={spec.rim} opacity="0.55" />
+      <DewdropGlyphSvg symbol={spec.symbol} ink={spec.symbolInk} />
+    </svg>
+  )
+}
+
+function headerButton(e: ReactMouseEvent<HTMLDivElement>): HTMLElement | null {
+  const b = e.target instanceof Element ? e.target.closest('button') : null
+  return b instanceof HTMLElement && e.currentTarget.contains(b) ? b : null
+}
+
+function preventPointerFocus(e: ReactMouseEvent<HTMLDivElement>) {
+  if (e.button === 0 && headerButton(e)) e.preventDefault()
+}
+
+function blurAfterPointerClick(e: ReactMouseEvent<HTMLDivElement>) {
+  if (e.detail > 0) headerButton(e)?.blur()
+}
+
+function blurOnPointer(e: ReactMouseEvent<HTMLButtonElement>) {
+  if (e.detail > 0) e.currentTarget.blur()
+}
+
+function snapshotFromState(s: GardenBubbleState): HudSnapshot {
+  return {
+    score: s.score,
+    current: s.current,
+    next: s.next,
+    combo: s.combo,
+    bestCombo: s.bestCombo,
+    poppedTotal: s.poppedTotal,
+    droppedTotal: s.droppedTotal,
+    shotsFired: s.shotsFired,
+    missesLeft: s.missesLeft,
+    ceilingDrops: s.ceilingDrops,
+    bubblesLeft: remainingBubbles(s),
+    danger: isDangerActive(s),
+  }
+}
 
 export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   const [best, setBest] = useState(0)
   const [isBest, setIsBest] = useState(false)
-  const [hud, setHud] = useState({ score: 0 })
+  const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD)
   const [phase, setPhase] = useState<'playing' | 'won' | 'over'>('playing')
+  const [gatePhase, setGatePhase] = useState<GatePhase>('ready')
   const [ready, setReady] = useState(false)
+  const [aimCancelled, setAimCancelled] = useState(false)
+  const [pendingConfirm, setPendingConfirm] = useState(false)
+  const [overlayGuard, setOverlayGuard] = useState(false)
+  const [viewingBoard, setViewingBoard] = useState(false)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
-  const gameRef = useRef<BubbleState | null>(null)
+  const resumeBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmTriggerRef = useRef<HTMLElement | null>(null)
+  const confirmPriorGateRef = useRef<GatePhase>('playing')
+
+  const gameRef = useRef<GardenBubbleState | null>(null)
   const rafRef = useRef<number>(0)
-  const particlesRef = useRef<Particle[]>([])
-  const shotRef = useRef<Shot | null>(null)
-  const aimAngleRef = useRef(0) // 수직 기준(우측 +)
-  const guidePathRef = useRef<{ x: number; y: number }[]>([])
-  const cssSizeRef = useRef(FIELD_W)
+  const particlesRef = useRef<DewParticle[]>([])
+  const popRingsRef = useRef<PopRing[]>([])
+  const fallingRef = useRef<FallingBubble[]>([])
+  const popupsRef = useRef<CanvasScorePopup[]>([])
+  const recoilRef = useRef(0)
+  const shakeRef = useRef(0)
+  const shotRef = useRef<ActiveShot | null>(null)
+  const aimAngleRef = useRef(0)
+  const aimCancelledRef = useRef(false)
+  const draggingPointerIdRef = useRef<number | null>(null)
+  const traceRef = useRef<TraceResult | null>(null)
+  const cssWidthRef = useRef(GARDEN_FIELD_W)
+  const cssHeightRef = useRef(GARDEN_FIELD_H)
   const bestRef = useRef(0)
+  const beatDuringRunRef = useRef(false)
+
+  const phaseRef = useRef<'playing' | 'won' | 'over'>('playing')
+  const gatePhaseRef = useRef<GatePhase>('ready')
+  const pendingConfirmRef = useRef(false)
+  const endedAtRef = useRef(0)
+  const lastBoardPointerAtRef = useRef(0)
+  const shieldTimerRef = useRef<number | null>(null)
+  const ensureLoopRef = useRef<() => void>(() => {})
+
+  const setGate = useCallback((next: GatePhase) => {
+    gatePhaseRef.current = next
+    setGatePhase(next)
+  }, [])
+
+  const stopLoop = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
+    }
+  }, [])
+
+  const clearShieldTimer = useCallback(() => {
+    if (shieldTimerRef.current !== null) {
+      window.clearTimeout(shieldTimerRef.current)
+      shieldTimerRef.current = null
+    }
+  }, [])
+
+  const armOverlayShield = useCallback(() => {
+    clearShieldTimer()
+    endedAtRef.current = Date.now()
+    setOverlayGuard(true)
+    shieldTimerRef.current = window.setTimeout(() => {
+      shieldTimerRef.current = null
+      setOverlayGuard(false)
+    }, OVERLAY_SHIELD_MS)
+  }, [clearShieldTimer])
 
   // ---- HUD/Best 동기화 ----
   const syncHud = useCallback(
-    (s: BubbleState) => {
-      setHud((prev) => (prev.score === s.score ? prev : { score: s.score }))
+    (s: GardenBubbleState) => {
+      setHud(snapshotFromState(s))
       return updateBestScore(s.score, bestRef, storageKey, setBest)
     },
     [storageKey],
@@ -80,32 +485,90 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   const spawnPops = useCallback(
     (cells: ColoredCell[]) => {
       if (reducedRef.current) return
+      const g = gameRef.current
+      const parity = g?.rowOffsetParity ?? 0
       const arr = particlesRef.current
+      const rings = popRingsRef.current
       for (const c of cells) {
-        const cx = cellX(c.row, c.col)
-        const cy = cellY(c.row)
-        const color = COLORS[c.color] ?? '#fff'
+        const { x: cx, y: cy } = gardenCellCenter(c.row, c.col, parity)
+        const spec = DEWDROP_PALETTE[((c.color % DEWDROP_PALETTE.length) + DEWDROP_PALETTE.length) % DEWDROP_PALETTE.length]
+        rings.push({ x: cx, y: cy, color: spec.guideColor, life: 1 })
         for (let i = 0; i < 8; i++) {
-          const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.5
-          const sp = 1.5 + Math.random() * 3
-          arr.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color })
+          const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.45
+          const sp = 1.6 + Math.random() * 3.1
+          arr.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.6,
+            size: 3.4 + Math.random() * 1.4,
+            color: spec.particleColor,
+            life: 1,
+          })
         }
       }
     },
     [reducedRef],
   )
 
-  // ---- 조준선 갱신(포인터 이동 시) ----
+  const spawnFallingRef = useRef((cells: ColoredCell[], parity: 0 | 1) => {
+    if (reducedRef.current) return
+    const list = fallingRef.current
+    for (const c of cells) {
+      const { x, y } = gardenCellCenter(c.row, c.col, parity)
+      list.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 3.6,
+        vy: -1.8 - Math.random() * 1.8,
+        color: c.color,
+        life: 1,
+      })
+    }
+  })
+  spawnFallingRef.current = (cells: ColoredCell[], parity: 0 | 1) => {
+    if (reducedRef.current) return
+    const list = fallingRef.current
+    for (const c of cells) {
+      const { x, y } = gardenCellCenter(c.row, c.col, parity)
+      list.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 3.6,
+        vy: -1.8 - Math.random() * 1.8,
+        color: c.color,
+        life: 1,
+      })
+    }
+  }
+
+  const spawnPopupRef = useRef((x: number, y: number, text: string, subtext: string | undefined, gold: boolean) => {
+    if (reducedRef.current) return
+    popupsRef.current.push({ x, y, vy: -0.9, text, subtext, gold, life: 1 })
+  })
+  spawnPopupRef.current = (x: number, y: number, text: string, subtext: string | undefined, gold: boolean) => {
+    if (reducedRef.current) return
+    popupsRef.current.push({ x, y, vy: -0.9, text, subtext, gold, life: 1 })
+  }
+
+  const triggerShakeRef = useRef(() => {
+    if (!reducedRef.current) shakeRef.current = 1
+  })
+  triggerShakeRef.current = () => {
+    if (!reducedRef.current) shakeRef.current = 1
+  }
+
+  // ---- 조준선 갱신 ----
   const updateGuide = useCallback(() => {
     const g = gameRef.current
-    if (!g || g.over || g.cleared) {
-      guidePathRef.current = []
+    if (!g || g.over || g.cleared || aimCancelledRef.current) {
+      traceRef.current = null
       return
     }
-    guidePathRef.current = traceShot(g, aimAngleRef.current).path
+    traceRef.current = traceGardenShot(g, aimAngleRef.current)
   }, [])
 
-  // ---- 렌더 ----
+  // ---- 렌더 (1회 동기화 호출 — idle 시 0-스핀 rAF!) ----
   const draw = useCallback(() => {
     const canvas = canvasRef.current
     const g = gameRef.current
@@ -114,330 +577,1161 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     if (!ctx) return
 
     const dpr = Math.min(window.devicePixelRatio || 1, 3)
-    const scale = (cssSizeRef.current / FIELD_W) * dpr
-    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    const sx = (cssWidthRef.current / GARDEN_FIELD_W) * dpr
+    const sy = (cssHeightRef.current / GARDEN_FIELD_H) * dpr
+    ctx.setTransform(sx, 0, 0, sy, 0, 0)
 
-    // 배경
-    ctx.clearRect(0, 0, FIELD_W, FIELD_H)
-    const bg = ctx.createLinearGradient(0, 0, 0, FIELD_H)
-    bg.addColorStop(0, 'rgba(255,255,255,0.03)')
-    bg.addColorStop(1, 'rgba(0,0,0,0.12)')
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, FIELD_W, FIELD_H)
+    const shake = shakeRef.current
+    const shakeX = shake > 0.05 ? (Math.random() - 0.5) * shake * 6 : 0
+    const shakeY = shake > 0.05 ? (Math.random() - 0.5) * shake * 4 : 0
 
-    // 바닥선(위험선)
-    const deathY = cellY(DEATH_ROW)
-    ctx.save()
-    ctx.strokeStyle = 'rgba(248,113,113,0.35)'
-    ctx.lineWidth = 1.5
-    ctx.setLineDash([6, 8])
-    ctx.beginPath()
-    ctx.moveTo(0, deathY)
-    ctx.lineTo(FIELD_W, deathY)
-    ctx.stroke()
-    ctx.restore()
-
-    const reduced = reducedRef.current
-    const active = !g.over && !g.cleared
-
-    // 조준선(점선) — 발사 중이 아닐 때만
-    if (active && !shotRef.current && guidePathRef.current.length > 1) {
-      const gp = guidePathRef.current
-      ctx.save()
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'
-      ctx.lineWidth = 2
-      ctx.setLineDash([2, 10])
-      ctx.beginPath()
-      ctx.moveTo(gp[0].x, gp[0].y)
-      for (let i = 1; i < gp.length; i += 3) ctx.lineTo(gp[i].x, gp[i].y)
-      ctx.stroke()
-      ctx.restore()
-    }
-
-    // 그리드 버블
-    for (let r = 0; r < MAX_ROWS; r++) {
-      for (let c = 0; c < colsInRow(r); c++) {
-        const color = g.grid[r][c]
-        if (color === null) continue
-        drawBubble(ctx, cellX(r, c), cellY(r), COLORS[color], GLOW[color], reduced)
-      }
-    }
-
-    // 파티클
-    if (!reduced) {
-      for (const p of particlesRef.current) {
-        ctx.globalAlpha = Math.max(0, p.life)
-        ctx.fillStyle = p.color
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, 3 * p.life + 0.5, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      ctx.globalAlpha = 1
-    }
-
-    // 발사대 & 대기 버블
-    const shot = shotRef.current
-    if (active || shot) {
-      // 다음 버블 미리보기(우측)
-      drawBubble(ctx, SHOOTER.x + BUBBLE_R * 2.2, SHOOTER.y, COLORS[g.next], GLOW[g.next], reduced, 0.7)
-      // 발사대 링
-      ctx.save()
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)'
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.arc(SHOOTER.x, SHOOTER.y, BUBBLE_R + 3, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.restore()
-    }
-
-    // 날아가는 버블 / 대기 중인 현재 버블
-    if (shot) {
-      const p = shot.path[Math.min(shot.i, shot.path.length - 1)]
-      drawBubble(ctx, p.x, p.y, COLORS[shot.color], GLOW[shot.color], reduced)
-    } else if (active) {
-      drawBubble(ctx, SHOOTER.x, SHOOTER.y, COLORS[g.current], GLOW[g.current], reduced)
-    }
+    drawGardenBubbleBoard(ctx, g, {
+      aimAngle: aimAngleRef.current,
+      aimCancelled: aimCancelledRef.current,
+      trace: traceRef.current,
+      activeShot: shotRef.current,
+      popRings: popRingsRef.current,
+      particles: particlesRef.current,
+      falling: fallingRef.current,
+      popups: popupsRef.current,
+      recoil: recoilRef.current,
+      shakeX,
+      shakeY,
+      reducedMotion: reducedRef.current,
+      paused: gatePhaseRef.current === 'paused' || pendingConfirmRef.current,
+    })
   }, [reducedRef])
+
+  const drawRef = useRef(draw)
+  drawRef.current = draw
+
+  const endRunRef = useRef((nextPhase: 'won' | 'over') => {
+    phaseRef.current = nextPhase
+    particlesRef.current = []
+    popRingsRef.current = []
+    fallingRef.current = []
+    popupsRef.current = []
+    recoilRef.current = 0
+    shakeRef.current = 0
+    setViewingBoard(false)
+    armOverlayShield()
+    stopLoop()
+    drawRef.current()
+  })
+  endRunRef.current = (nextPhase: 'won' | 'over') => {
+    phaseRef.current = nextPhase
+    particlesRef.current = []
+    popRingsRef.current = []
+    fallingRef.current = []
+    popupsRef.current = []
+    recoilRef.current = 0
+    shakeRef.current = 0
+    setViewingBoard(false)
+    armOverlayShield()
+    stopLoop()
+    drawRef.current()
+  }
 
   // ---- 발사 착지 처리 ----
   const land = useCallback(() => {
     const g = gameRef.current
     const shot = shotRef.current
     if (!g || !shot) return
-    const res = shoot(g, shot.angle, Math.random)
+    const prevParity = g.rowOffsetParity
+    const res = shootGardenBubble(g, shot.angle, Math.random)
     gameRef.current = res
     shotRef.current = null
 
     if (res.events.popped.length) {
-      spawnPops(res.events.popped)
-      spawnPops(res.events.dropped)
-      play('eat')
+      if (!res.cleared && !res.over) {
+        spawnPops(res.events.popped)
+        if (res.events.dropped.length) {
+          spawnFallingRef.current(res.events.dropped, prevParity)
+        }
+        // Compute cluster centroid for floating score/combo/drop popup (spawnPopupRef skips under reduced-motion)
+        let sumX = 0
+        let sumY = 0
+        for (const c of res.events.popped) {
+          const pt = gardenCellCenter(c.row, c.col, prevParity)
+          sumX += pt.x
+          sumY += pt.y
+        }
+        const cx = sumX / res.events.popped.length
+        const cy = sumY / res.events.popped.length
+        const subParts: string[] = []
+        if (res.events.comboMult > 1) subParts.push(`COMBO ×${res.events.comboMult}`)
+        if (res.events.dropped.length > 0) subParts.push(`DROP +${res.events.dropped.length}`)
+        spawnPopupRef.current(
+          cx,
+          cy,
+          `+${res.events.pointsEarned}`,
+          subParts.length ? subParts.join(' · ') : undefined,
+          res.events.comboMult > 1 || res.events.dropped.length > 0,
+        )
+      }
+      play('eat', { pitch: 1 + (res.events.comboMult - 1) * 0.14 })
     } else {
-      play('move')
+      if (res.events.ceilingDropped) {
+        if (!res.over) triggerShakeRef.current()
+        play('bump')
+      } else {
+        play('move')
+      }
     }
 
     const beat = syncHud(res)
+    if (beat) beatDuringRunRef.current = true
+    const achievedBest = beatDuringRunRef.current || beat
     if (res.cleared) {
+      setIsBest((v) => v || achievedBest)
       setPhase('won')
       play('win')
       recordResult(storageKey.replace(/^best:/, ''), { won: true })
+      endRunRef.current('won')
     } else if (res.over) {
       setPhase('over')
-      setIsBest((v) => v || beat)
+      setIsBest((v) => v || achievedBest)
       play('lose')
       recordResult(storageKey.replace(/^best:/, ''), { won: false })
+      endRunRef.current('over')
+    } else {
+      updateGuide()
+      drawRef.current()
     }
-    updateGuide()
   }, [play, spawnPops, syncHud, updateGuide, storageKey])
 
-  // ---- 게임 루프 ----
+  // ---- 0-스핀 조건부 애니메이션 루프 ----
+  const hasActiveAnimation = useCallback((): boolean => {
+    if (shotRef.current) return true
+    if (reducedRef.current) return false
+    if (popupsRef.current.length > 0) return true
+    return (
+      particlesRef.current.length > 0 ||
+      popRingsRef.current.length > 0 ||
+      fallingRef.current.length > 0 ||
+      recoilRef.current > 0.01 ||
+      shakeRef.current > 0.01
+    )
+  }, [reducedRef])
+
   const frame = useCallback(() => {
+    rafRef.current = 0
+    if (gatePhaseRef.current === 'paused' || pendingConfirmRef.current) return
     const g = gameRef.current
-    if (g) {
-      // 투사체 전진
-      const shot = shotRef.current
-      if (shot) {
-        shot.i += SHOT_SPEED
-        if (shot.i >= shot.path.length - 1) land()
+    if (!g) return
+
+    const shot = shotRef.current
+    if (shot) {
+      const pos = shot.path[Math.min(shot.index, shot.path.length - 1)]
+      shot.trail.push({ x: pos.x, y: pos.y })
+      if (shot.trail.length > 6) shot.trail.shift()
+      shot.index += SHOT_SPEED_STEPS
+      if (shot.index >= shot.path.length - 1) {
+        land()
       }
-      // 파티클 갱신
-      if (!reducedRef.current) {
-        const ps = particlesRef.current
-        for (const p of ps) {
-          p.x += p.vx
-          p.y += p.vy
-          p.vy += 0.14
-          p.life -= 0.03
-        }
-        particlesRef.current = ps.filter((p) => p.life > 0)
-      }
-      draw()
     }
+
+    if (recoilRef.current > 0) {
+      recoilRef.current = Math.max(0, recoilRef.current - 0.14)
+    }
+    if (shakeRef.current > 0) {
+      shakeRef.current = Math.max(0, shakeRef.current - 0.1)
+    }
+
+    if (!reducedRef.current) {
+      for (const p of particlesRef.current) {
+        p.x += p.vx
+        p.y += p.vy
+        p.vy += 0.15
+        p.life -= 0.036
+      }
+      particlesRef.current = particlesRef.current.filter((p) => p.life > 0)
+
+      for (const r of popRingsRef.current) {
+        r.life -= 0.055
+      }
+      popRingsRef.current = popRingsRef.current.filter((r) => r.life > 0)
+
+      for (const fb of fallingRef.current) {
+        fb.x += fb.vx
+        fb.y += fb.vy
+        fb.vy += 0.48
+        fb.life -= fb.y > GARDEN_FIELD_H - 18 ? 0.14 : 0.018
+      }
+      fallingRef.current = fallingRef.current.filter((fb) => fb.life > 0 && fb.y < GARDEN_FIELD_H + 40)
+    } else {
+      particlesRef.current = []
+      popRingsRef.current = []
+      fallingRef.current = []
+      popupsRef.current = []
+      recoilRef.current = 0
+      shakeRef.current = 0
+    }
+
+    if (!reducedRef.current) {
+      for (const pop of popupsRef.current) {
+        pop.y += pop.vy
+        pop.life -= 0.028
+      }
+      popupsRef.current = popupsRef.current.filter((p) => p.life > 0)
+    }
+
+    draw()
+
+    if (phaseRef.current === 'playing' && hasActiveAnimation()) {
+      rafRef.current = requestAnimationFrame(frame)
+    }
+  }, [draw, hasActiveAnimation, land, reducedRef])
+
+  const ensureLoop = useCallback(() => {
+    if (rafRef.current !== 0) return
+    if (gatePhaseRef.current === 'paused' || pendingConfirmRef.current) return
+    if (phaseRef.current !== 'playing') return
+    if (!hasActiveAnimation()) return
     rafRef.current = requestAnimationFrame(frame)
-  }, [draw, land, reducedRef])
+  }, [frame, hasActiveAnimation])
+
+  ensureLoopRef.current = ensureLoop
 
   // ---- 캔버스 크기(반응형 + DPR) ----
   const resize = useCallback(() => {
     const canvas = canvasRef.current
     const wrap = wrapRef.current
     if (!canvas || !wrap) return
-    const cssW = wrap.clientWidth
-    cssSizeRef.current = cssW
+    const cssW = wrap.clientWidth || GARDEN_FIELD_W
+    const cssH = wrap.clientHeight || Math.round((cssW * GARDEN_FIELD_H) / GARDEN_FIELD_W)
+    cssWidthRef.current = cssW
+    cssHeightRef.current = cssH
     const dpr = Math.min(window.devicePixelRatio || 1, 3)
     canvas.width = Math.round(cssW * dpr)
-    canvas.height = Math.round(cssW * dpr)
-    canvas.style.height = `${cssW}px`
+    canvas.height = Math.round(cssH * dpr)
     draw()
   }, [draw])
 
   // ---- 새 게임 ----
-  const restart = useCallback(() => {
-    gameRef.current = newGame(Math.random)
+  const startFreshGame = useCallback(() => {
+    stopLoop()
+    clearShieldTimer()
+    const fresh = createGardenBubbleGame(Math.random)
+    gameRef.current = fresh
     particlesRef.current = []
+    popRingsRef.current = []
+    fallingRef.current = []
+    popupsRef.current = []
+    recoilRef.current = 0
+    shakeRef.current = 0
     shotRef.current = null
     aimAngleRef.current = 0
-    setHud({ score: 0 })
-    setPhase('playing')
+    aimCancelledRef.current = false
+    draggingPointerIdRef.current = null
+    pendingConfirmRef.current = false
+    phaseRef.current = 'playing'
+    setAimCancelled(false)
+    setPendingConfirm(false)
+    setOverlayGuard(false)
+    setViewingBoard(false)
+    beatDuringRunRef.current = false
     setIsBest(false)
+    setPhase('playing')
+    setGate('ready')
+    setHud(snapshotFromState(fresh))
     updateGuide()
     draw()
-  }, [draw, updateGuide])
+  }, [clearShieldTimer, draw, setGate, stopLoop, updateGuide])
 
-  // ---- 초기화(클라이언트 전용) ----
+  // ---- UX #8 진행 중 New Game 확인 ----
+  const requestNewGame = useCallback(
+    (trigger?: HTMLElement | null) => {
+      const g = gameRef.current
+      const hasProgress = phaseRef.current === 'playing' && Boolean(g && (g.shotsFired > 0 || shotRef.current))
+      if (hasProgress) {
+        confirmTriggerRef.current =
+          trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+        confirmPriorGateRef.current = gatePhaseRef.current
+        draggingPointerIdRef.current = null
+        stopLoop()
+        pendingConfirmRef.current = true
+        setPendingConfirm(true)
+        draw()
+        return
+      }
+      startFreshGame()
+    },
+    [draw, startFreshGame, stopLoop],
+  )
+
+  const cancelConfirm = useCallback(() => {
+    const trigger = confirmTriggerRef.current
+    confirmTriggerRef.current = null
+    pendingConfirmRef.current = false
+    setPendingConfirm(false)
+    if (confirmPriorGateRef.current === 'playing' && phaseRef.current === 'playing') {
+      ensureLoopRef.current()
+    }
+    draw()
+    if (trigger && trigger.isConnected) {
+      window.setTimeout(() => {
+        if (trigger.isConnected) trigger.focus()
+      }, 0)
+    }
+  }, [draw])
+
+  const acceptConfirm = useCallback(() => {
+    confirmTriggerRef.current = null
+    startFreshGame()
+  }, [startFreshGame])
+
+  // ---- 일시정지 / 재개 ----
+  const pauseGame = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    if (gatePhaseRef.current !== 'playing') return
+    if (pendingConfirmRef.current) return
+    draggingPointerIdRef.current = null
+    stopLoop()
+    setGate('paused')
+    draw()
+  }, [draw, setGate, stopLoop])
+
+  const resumeGame = useCallback(() => {
+    if (phaseRef.current !== 'playing' || gatePhaseRef.current !== 'paused') return
+    setGate('playing')
+    updateGuide()
+    draw()
+    ensureLoopRef.current()
+  }, [draw, setGate, updateGuide])
+
+  const togglePause = useCallback(() => {
+    if (gatePhaseRef.current === 'paused') resumeGame()
+    else if (gatePhaseRef.current === 'playing') pauseGame()
+  }, [pauseGame, resumeGame])
+
+  // ---- 버블 스왑 ----
+  const doSwap = useCallback(() => {
+    const g = gameRef.current
+    if (!g || g.over || g.cleared || shotRef.current) return
+    if (gatePhaseRef.current === 'paused' || pendingConfirmRef.current) return
+    if (g.current === g.next) return
+    const nextState = swapGardenBubbles(g)
+    gameRef.current = nextState
+    if (gatePhaseRef.current === 'ready') setGate('playing')
+    setHud(snapshotFromState(nextState))
+    play('flip')
+    updateGuide()
+    draw()
+  }, [draw, play, setGate, updateGuide])
+
+  // ---- 발사 ----
+  const doShoot = useCallback(() => {
+    const g = gameRef.current
+    if (!g || g.over || g.cleared || shotRef.current) return
+    if (gatePhaseRef.current === 'paused' || pendingConfirmRef.current) return
+    if (aimCancelledRef.current) return
+    const trace = traceGardenShot(g, aimAngleRef.current)
+    if (!trace.cell || trace.path.length < 2) return
+    if (gatePhaseRef.current === 'ready') setGate('playing')
+    shotRef.current = {
+      path: trace.path,
+      color: g.current,
+      index: 0,
+      angle: trace.clampedAngle,
+      trail: [],
+    }
+    recoilRef.current = reducedRef.current ? 0 : 1
+    traceRef.current = null
+    play('flip')
+    draw()
+    ensureLoopRef.current()
+  }, [draw, play, reducedRef, setGate])
+
+  // ---- 초기화(클라이언트 전용 · 0-스핀 rAF) ----
   useEffect(() => {
     setReady(true)
-    gameRef.current = newGame(Math.random)
+    const initial = createGardenBubbleGame(Math.random)
+    gameRef.current = initial
+    setHud(snapshotFromState(initial))
     const stored = Number(localStorage.getItem(storageKey))
     const b = Number.isFinite(stored) ? stored : 0
     bestRef.current = b
     setBest(b)
-    resize()
     updateGuide()
-    rafRef.current = requestAnimationFrame(frame)
-    const ro = new ResizeObserver(resize)
-    if (wrapRef.current) ro.observe(wrapRef.current)
+    resize()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize)
+    if (wrapRef.current && ro) ro.observe(wrapRef.current)
     return () => {
-      cancelAnimationFrame(rafRef.current)
-      ro.disconnect()
+      stopLoop()
+      clearShieldTimer()
+      ro?.disconnect()
     }
-    // 마운트 시 1회. frame/resize/updateGuide는 안정적인 useCallback.
+    // 마운트 시 1회.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ---- 조준(포인터) ----
-  const aimTo = useCallback(
+  // ---- 포커스 이동: 일시정지 / 확인 모달 ----
+  useEffect(() => {
+    if (gatePhase === 'paused' && !pendingConfirm) {
+      resumeBtnRef.current?.focus()
+    }
+  }, [gatePhase, pendingConfirm])
+
+  useEffect(() => {
+    if (pendingConfirm) {
+      confirmCancelBtnRef.current?.focus()
+    }
+  }, [pendingConfirm])
+
+  // ---- visibilitychange / window.blur 자동 일시정지 ----
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) pauseGame()
+    }
+    const onBlur = () => {
+      pauseGame()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [pauseGame])
+
+  // ---- 조준(포인터 → 논리 좌표) ----
+  const aimFromClient = useCallback(
     (clientX: number, clientY: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
       const rect = canvas.getBoundingClientRect()
-      const px = ((clientX - rect.left) / rect.width) * FIELD_W
-      const py = ((clientY - rect.top) / rect.height) * FIELD_H
-      const dx = px - SHOOTER.x
-      const dy = py - SHOOTER.y
-      // 수직(위) 기준 각도. 위쪽 방향만 허용.
-      aimAngleRef.current = Math.atan2(dx, -dy)
+      if (rect.width <= 0 || rect.height <= 0) return
+      const px = ((clientX - rect.left) / rect.width) * GARDEN_FIELD_W
+      const py = ((clientY - rect.top) / rect.height) * GARDEN_FIELD_H
+      const res = aimAngleFromPoint(px, py)
+      aimCancelledRef.current = res.cancelled
+      setAimCancelled((prev) => (prev === res.cancelled ? prev : res.cancelled))
+      if (!res.cancelled) {
+        aimAngleRef.current = res.angle
+      }
       updateGuide()
+      draw()
     },
-    [updateGuide],
+    [draw, updateGuide],
   )
 
-  const doShoot = useCallback(() => {
-    const g = gameRef.current
-    if (!g || g.over || g.cleared || shotRef.current) return
-    const trace = traceShot(g, aimAngleRef.current)
-    if (!trace.cell || trace.path.length < 2) return
-    shotRef.current = { path: trace.path, color: g.current, i: 0, angle: aimAngleRef.current }
-    guidePathRef.current = []
-    play('flip')
-  }, [play])
-
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => aimTo(e.clientX, e.clientY),
-    [aimTo],
+  const onZonePointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      if (pendingConfirmRef.current || phaseRef.current !== 'playing' || gatePhaseRef.current === 'paused') return
+      lastBoardPointerAtRef.current = Date.now()
+      draggingPointerIdRef.current = e.pointerId
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      } catch {
+        // Synthetic test events may omit pointer capture
+      }
+      // Drag-aim-release: pointerdown ONLY aims & previews bank-shot ghost (never misfires on touch down!)
+      aimFromClient(e.clientX, e.clientY)
+    },
+    [aimFromClient],
   )
-  const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      aimTo(e.clientX, e.clientY)
+
+  const onZonePointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (pendingConfirmRef.current || phaseRef.current !== 'playing' || gatePhaseRef.current === 'paused') return
+      if (draggingPointerIdRef.current === e.pointerId) {
+        aimFromClient(e.clientX, e.clientY)
+        return
+      }
+      // Desktop hover updates live aim line & landing ghost smoothly
+      if (e.pointerType === 'mouse' && draggingPointerIdRef.current === null) {
+        aimFromClient(e.clientX, e.clientY)
+      }
+    },
+    [aimFromClient],
+  )
+
+  const onZonePointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (draggingPointerIdRef.current !== e.pointerId) return
+      draggingPointerIdRef.current = null
+      lastBoardPointerAtRef.current = Date.now()
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId)
+        }
+      } catch {
+        // Ignore synthetic release errors
+      }
+      if (pendingConfirmRef.current || phaseRef.current !== 'playing' || gatePhaseRef.current === 'paused') return
+      aimFromClient(e.clientX, e.clientY)
+      if (aimCancelledRef.current) {
+        // Cleanly reset cancel flag after release without firing
+        aimCancelledRef.current = false
+        setAimCancelled(false)
+        updateGuide()
+        draw()
+        return
+      }
       doShoot()
     },
-    [aimTo, doShoot],
+    [aimFromClient, doShoot, draw, updateGuide],
   )
 
-  // ---- 키보드(Space 발사) ----
+  const onZonePointerCancel = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (draggingPointerIdRef.current === e.pointerId) {
+        draggingPointerIdRef.current = null
+      }
+      aimCancelledRef.current = false
+      setAimCancelled(false)
+      updateGuide()
+      draw()
+    },
+    [draw, updateGuide],
+  )
+
+  // ---- 키보드 조작 (7/7 가드 완비: Ctrl/Meta/Alt/IME/repeat/typing/state) ----
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return
-      if (e.key === ' ' || e.key === 'Spacebar') {
+      if (e.defaultPrevented || e.isComposing || isTypingTarget(e.target)) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+
+      const k = e.key
+      if (pendingConfirmRef.current) {
+        if (k === 'Escape' && !e.repeat) {
+          e.preventDefault()
+          cancelConfirm()
+        }
+        return
+      }
+
+      if (phaseRef.current !== 'playing') return
+
+      const isPauseKey = e.code === 'KeyP' || k === 'p' || k === 'P' || k === 'Escape'
+      if (isPauseKey) {
+        if (e.repeat) return
+        if (gatePhaseRef.current === 'playing' || gatePhaseRef.current === 'paused') {
+          e.preventDefault()
+          togglePause()
+        }
+        return
+      }
+
+      if (gatePhaseRef.current === 'paused') return
+
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+        e.preventDefault()
+        aimCancelledRef.current = false
+        setAimCancelled(false)
+        aimAngleRef.current = clampAimAngle(aimAngleRef.current - KEY_AIM_STEP)
+        if (gatePhaseRef.current === 'ready') setGate('playing')
+        updateGuide()
+        draw()
+        return
+      }
+
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+        e.preventDefault()
+        aimCancelledRef.current = false
+        setAimCancelled(false)
+        aimAngleRef.current = clampAimAngle(aimAngleRef.current + KEY_AIM_STEP)
+        if (gatePhaseRef.current === 'ready') setGate('playing')
+        updateGuide()
+        draw()
+        return
+      }
+
+      if (k === 's' || k === 'S' || k === 'x' || k === 'X') {
+        if (e.repeat) return
+        e.preventDefault()
+        doSwap()
+        return
+      }
+
+      const isFireKey = k === ' ' || k === 'Spacebar' || k === 'Enter' || k === 'ArrowUp' || k === 'w' || k === 'W'
+      if (isFireKey) {
+        if (e.repeat) return
+        if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+          const onInteractive =
+            e.target instanceof Element && e.target.closest('button, a, [role="button"], summary') !== null
+          if (onInteractive) return
+        }
         e.preventDefault()
         doShoot()
       }
     }
+
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [doShoot])
+  }, [cancelConfirm, doShoot, doSwap, draw, setGate, togglePause, updateGuide])
 
-  const hint =
-    phase === 'over'
-      ? 'The bubbles reached the line. Press New Game to try again.'
-      : phase === 'won'
-        ? 'Board cleared! Press New Game for another round.'
-        : 'Aim with your mouse or finger. Click / tap / Space to shoot. Match 3+ to pop.'
+  // ---- 400ms 오버레이 쉴드 + compat-click 가드 ----
+  const isOverlayClickBlocked = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) return false
+    const now = Date.now()
+    return (
+      now - endedAtRef.current < OVERLAY_SHIELD_MS ||
+      now - lastBoardPointerAtRef.current < POINTER_COMPAT_CLICK_MS
+    )
+  }, [])
+
+  const onOverlayRestart = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (isOverlayClickBlocked(e)) return
+      blurOnPointer(e)
+      startFreshGame()
+    },
+    [isOverlayClickBlocked, startFreshGame],
+  )
+
+  const onOverlayViewBoard = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (isOverlayClickBlocked(e)) return
+      blurOnPointer(e)
+      setViewingBoard(true)
+    },
+    [isOverlayClickBlocked],
+  )
+
+  const over = phase === 'won' || phase === 'over'
+  const uiPhase: BubbleUiPhase = over ? phase : gatePhase
+  const modalOpen = gatePhase === 'paused' || pendingConfirm || (over && !viewingBoard)
+  const hint = statusHintCopy(uiPhase, aimCancelled)
+  const currentSpec = DEWDROP_PALETTE[hud.current] ?? DEWDROP_PALETTE[0]
+  const nextSpec = DEWDROP_PALETTE[hud.next] ?? DEWDROP_PALETTE[1]
+  const canSwap = ready && !over && gatePhase !== 'paused' && !pendingConfirm && hud.current !== hud.next
+
+  const endTitle =
+    phase === 'won'
+      ? isBest
+        ? 'Cleared · New best!'
+        : 'Board cleared!'
+      : isBest
+        ? 'New best!'
+        : 'Game over'
 
   return (
-    <GameShell
-      stats={[
-        { label: 'Score', value: hud.score, testId: 'score', float: true },
-        { label: 'Best', value: best },
-      ]}
-      onNewGame={restart}
-      newGameDisabled={!ready}
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
+    <div
+      data-bubble-root
+      data-phase={uiPhase}
+      data-overlay-guard={overlayGuard ? 'true' : undefined}
+      className="mx-auto w-full select-none"
     >
-      <div
-        ref={wrapRef}
-        className="anim-board-in relative aspect-square w-full overflow-hidden rounded-xl bg-surface"
-      >
-        <canvas
-          ref={canvasRef}
-          data-testid="bubble-board"
-          className="block h-full w-full cursor-crosshair"
-          style={{ touchAction: 'pan-y' }}
-          aria-label="Bubble Shooter game board"
-        />
-        {/* 조작 구역: 위·아래 12%는 페이지 스크롤 띠(탭 입력 무시). 조준 좌표는 canvasRef rect로 계산한다. */}
-        <PlayZone className="cursor-crosshair" onPointerMove={onPointerMove} onPointerDown={onPointerDown} />
-        <GameOverlay show={phase === 'won'} variant="win" title="Board cleared!" testId="game-over">
-          <p className="text-fg-muted">Score: {hud.score}</p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            Play again
-          </GameButton>
-        </GameOverlay>
-        <GameOverlay show={phase === 'over'} variant={isBest ? 'win' : 'lose'} title={isBest ? 'New best!' : 'Game over'} testId="game-over">
-          <p className="text-fg-muted">Score: {hud.score}</p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-        </GameOverlay>
-      </div>
-    </GameShell>
-  )
-}
+      <style>{BUBBLE_STYLE}</style>
 
-function drawBubble(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  color: string,
-  glow: string,
-  reduced: boolean,
-  alpha = 1,
-) {
-  ctx.save()
-  ctx.globalAlpha = alpha
-  if (!reduced) {
-    ctx.shadowColor = glow
-    ctx.shadowBlur = 12
-  }
-  const grad = ctx.createRadialGradient(x - BUBBLE_R * 0.3, y - BUBBLE_R * 0.35, BUBBLE_R * 0.2, x, y, BUBBLE_R)
-  grad.addColorStop(0, 'rgba(255,255,255,0.85)')
-  grad.addColorStop(0.35, color)
-  grad.addColorStop(1, color)
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.arc(x, y, BUBBLE_R - 1.5, 0, Math.PI * 2)
-  ctx.fill()
-  // 테두리
-  ctx.shadowBlur = 0
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)'
-  ctx.lineWidth = 1
-  ctx.stroke()
-  // 하이라이트
-  ctx.globalAlpha = alpha * 0.5
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'
-  ctx.beginPath()
-  ctx.arc(x - BUBBLE_R * 0.32, y - BUBBLE_R * 0.35, BUBBLE_R * 0.22, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
+      {/* 1-Row 44px Fixed HUD (Score · Best · Mute SVG · Pause SVG · New) — 0px jump at 5-digit scores */}
+      <div
+        data-testid="game-shell-header"
+        className="mb-2 flex h-11 flex-nowrap items-center justify-between gap-1.5 sm:gap-2"
+        onMouseDown={preventPointerFocus}
+        onClick={blurAfterPointerClick}
+      >
+        <div
+          data-testid="game-shell-stats"
+          className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2"
+        >
+          <div className="bs-hud-pill bs-pill-score flex shrink-0 flex-col items-center justify-center rounded-lg px-1 leading-none">
+            <span className="bs-hud-label font-extrabold uppercase">Score</span>
+            {' '}
+            <span data-testid="score" className="bs-hud-val font-extrabold">
+              {hud.score}
+            </span>
+          </div>
+          <div className="bs-hud-pill bs-pill-best flex shrink-0 flex-col items-center justify-center rounded-lg px-1 leading-none">
+            <span className="bs-hud-label font-extrabold uppercase">Best</span>
+            {' '}
+            <span data-testid="best" className="bs-hud-val font-extrabold">
+              {best}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            data-testid="bubble-mute-btn"
+            onClick={toggleMuted}
+            aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+            aria-pressed={muted}
+            title={muted ? 'Unmute' : 'Mute'}
+            className="btn-press bs-hud-btn bs-focus inline-flex items-center justify-center rounded-lg transition-colors"
+          >
+            {muted ? <SoundOffIcon /> : <SoundOnIcon />}
+          </button>
+
+          <button
+            type="button"
+            data-testid="gate-pause"
+            onClick={togglePause}
+            disabled={!ready || gatePhase === 'ready' || over || pendingConfirm}
+            aria-label={gatePhase === 'paused' ? 'Resume game' : 'Pause game'}
+            aria-pressed={gatePhase === 'paused'}
+            title={gatePhase === 'paused' ? 'Resume (P)' : 'Pause (P)'}
+            className="btn-press bs-hud-btn bs-focus inline-flex items-center justify-center rounded-lg transition-colors"
+          >
+            {gatePhase === 'paused' ? <PlayIcon /> : <PauseIcon />}
+          </button>
+
+          <button
+            type="button"
+            data-testid="bubble-new-btn"
+            onClick={(e) => requestNewGame(e.currentTarget)}
+            disabled={!ready}
+            aria-label="New Game"
+            className="btn-press bs-hud-btn bs-btn-new bs-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold transition-colors"
+          >
+            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">New Game</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Responsive Stage: 1-Col Mobile + Balanced 2-Col Greenhouse Desk on Desktop (>= 1024px) */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-4">
+        <div className="flex flex-col">
+          {/* Warm Cedar Greenhouse Frame */}
+          <div className="bs-board-frame anim-board-in w-full rounded-2xl p-1.5 sm:p-2">
+            <div
+              ref={wrapRef}
+              className="bs-board-stage relative aspect-[480/524] w-full overflow-hidden rounded-xl"
+              style={{ backgroundColor: BUBBLE_COLORS.canvasBgTop }}
+            >
+              <canvas
+                ref={canvasRef}
+                data-testid="bubble-board"
+                tabIndex={modalOpen ? -1 : 0}
+                className="bs-canvas-focus block h-full w-full cursor-crosshair"
+                style={{ touchAction: 'none' }}
+                aria-label="Garden Dewdrop Bubble Shooter board — drag or use arrow keys to aim, release or press Space to shoot"
+              />
+              {/* Inset dual focus ring inside overflow-hidden stage (0px clipping) */}
+              <div
+                data-testid="bubble-canvas-focus-ring"
+                aria-hidden="true"
+                className="bs-canvas-focus-ring pointer-events-none absolute inset-0 z-[15] rounded-xl"
+              />
+
+              {/* Full-board pointer-capture drag-aim-release PlayZone */}
+              <PlayZone
+                top={0}
+                bottom={0}
+                left={0}
+                right={0}
+                axis="none"
+                className={modalOpen ? 'pointer-events-none' : 'cursor-crosshair'}
+                onPointerDown={onZonePointerDown}
+                onPointerMove={onZonePointerMove}
+                onPointerUp={onZonePointerUp}
+                onPointerCancel={onZonePointerCancel}
+              />
+
+              {/* In-Stage Accessible Swap / Next Bubble Button (bottom-right of turret bay, 44px+ hit target) */}
+              {!modalOpen && !over && (
+                <button
+                  type="button"
+                  data-testid="bubble-swap-btn"
+                  disabled={!canSwap}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    blurOnPointer(e)
+                    doSwap()
+                  }}
+                  aria-label={`Swap bubble — next is ${nextSpec.name} (${nextSpec.symbol})`}
+                  title="Swap current and next bubble (S)"
+                  className="btn-press bs-swap-tray bs-focus absolute bottom-2 right-5 z-10 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 transition-colors"
+                >
+                  <div className="flex flex-col items-start leading-none">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: BUBBLE_COLORS.baySubInk }}>
+                      Next
+                    </span>
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold">
+                      <SwapIcon />
+                      <span>Swap</span>
+                    </span>
+                  </div>
+                  <DewdropBadge colorIndex={hud.next} size={26} />
+                </button>
+              )}
+
+              {/* Paused Dialog (0-spin rAF · Resume auto-focused) */}
+              {gatePhase === 'paused' && !over && !pendingConfirm && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Game paused"
+                  data-testid="gate-paused"
+                  className="absolute inset-0 z-20 flex items-center justify-center rounded-xl p-3"
+                  style={{ backgroundColor: BUBBLE_COLORS.overlayBackdrop }}
+                >
+                  <div
+                    className="flex w-full max-w-[264px] flex-col items-center gap-2 rounded-2xl border-[3px] px-5 py-4 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.modalBg,
+                      borderColor: BUBBLE_COLORS.modalBorder,
+                      boxShadow: `0 4px 0 ${BUBBLE_COLORS.modalShadow}`,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <p className="text-xl font-extrabold tracking-tight">Paused</p>
+                    <p className="text-xs font-bold tabular-nums sm:text-sm" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Score {hud.score} · {hud.bubblesLeft} bubbles left
+                    </p>
+                    <div className="mt-1 flex w-full items-center justify-center gap-2">
+                      <button
+                        ref={resumeBtnRef}
+                        type="button"
+                        data-testid="gate-resume"
+                        onClick={resumeGame}
+                        className="btn-press bs-primary-btn bs-focus min-h-11 flex-1 rounded-xl px-4 text-sm font-extrabold transition-colors"
+                      >
+                        Resume
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="bubble-pause-new-btn"
+                        onClick={(e) => requestNewGame(e.currentTarget)}
+                        className="btn-press bs-secondary-btn bs-focus min-h-11 rounded-xl px-3.5 text-sm font-bold transition-colors"
+                      >
+                        New
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* UX #8 Mid-Run New Game Confirmation Dialog */}
+              {pendingConfirm && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Confirm new board"
+                  data-testid="bubble-confirm-dialog"
+                  className="absolute inset-0 z-30 flex items-center justify-center rounded-xl p-3"
+                  style={{ backgroundColor: BUBBLE_COLORS.overlayBackdrop }}
+                >
+                  <div
+                    className="flex w-full max-w-[280px] flex-col items-center gap-2.5 rounded-2xl border-[3px] px-4 py-4 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.modalBg,
+                      borderColor: BUBBLE_COLORS.modalBorder,
+                      boxShadow: `0 4px 0 ${BUBBLE_COLORS.modalShadow}`,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <p className="text-base font-extrabold tracking-tight">Start a new board?</p>
+                    <p className="text-xs font-semibold leading-snug" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Current score ({hud.score}) and combo progress will reset.
+                    </p>
+                    <div className="mt-1 flex w-full items-center justify-center gap-2">
+                      <button
+                        ref={confirmCancelBtnRef}
+                        type="button"
+                        data-testid="bubble-confirm-cancel"
+                        onClick={cancelConfirm}
+                        className="btn-press bs-secondary-btn bs-focus min-h-11 flex-1 rounded-xl px-3 text-xs font-extrabold transition-colors"
+                      >
+                        Keep playing
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="bubble-confirm-accept"
+                        onClick={acceptConfirm}
+                        className="btn-press bs-primary-btn bs-focus min-h-11 flex-1 rounded-xl px-3 text-xs font-extrabold transition-colors"
+                      >
+                        Confirm
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* End-of-Run Overlay (400ms shield · Win/Lose · Stats · View board toggle) */}
+              <GameOverlay
+                show={over && !viewingBoard}
+                variant={phase === 'won' || isBest ? 'win' : 'lose'}
+                title={endTitle}
+                testId="game-over"
+                tone="cozy"
+                compact
+                keepSeat
+                quietNext
+              >
+                <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-4" data-testid="bubble-end-stats">
+                  <div
+                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.statBoxBg,
+                      borderColor: BUBBLE_COLORS.statBoxBorder,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Score
+                    </span>
+                    <span data-testid="bubble-end-score" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                      {hud.score}
+                    </span>
+                  </div>
+                  <div
+                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.statBoxBg,
+                      borderColor: BUBBLE_COLORS.statBoxBorder,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Popped
+                    </span>
+                    <span data-testid="bubble-end-popped" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                      {hud.poppedTotal}
+                    </span>
+                  </div>
+                  <div
+                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.statBoxBg,
+                      borderColor: BUBBLE_COLORS.statBoxBorder,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Dropped
+                    </span>
+                    <span data-testid="bubble-end-dropped" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                      {hud.droppedTotal}
+                    </span>
+                  </div>
+                  <div
+                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.statBoxBg,
+                      borderColor: BUBBLE_COLORS.statBoxBorder,
+                      color: BUBBLE_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                      Combo
+                    </span>
+                    <span data-testid="bubble-end-combo" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                      ×{Math.max(1, Math.min(MAX_COMBO_MULT, hud.bestCombo || 1))}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex w-full items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="bubble-play-again-btn"
+                    onClick={onOverlayRestart}
+                    className="btn-press bs-primary-btn bs-focus inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-3 text-xs font-extrabold transition-colors sm:text-sm"
+                  >
+                    {phase === 'won' ? 'Play again' : 'Try again'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="bubble-view-board-btn"
+                    onClick={onOverlayViewBoard}
+                    className="btn-press bs-secondary-btn bs-focus inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors"
+                  >
+                    <EyeIcon />
+                    <span>View board</span>
+                  </button>
+                </div>
+              </GameOverlay>
+
+              {/* View Board Floating Bar */}
+              {over && viewingBoard && (
+                <div
+                  data-testid="bubble-review-bar"
+                  className="absolute inset-x-0 bottom-3 z-20 flex items-center justify-center gap-2 px-3"
+                >
+                  <button
+                    type="button"
+                    data-testid="bubble-show-result-btn"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      setViewingBoard(false)
+                    }}
+                    className="btn-press bs-secondary-btn bs-focus inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 text-xs font-extrabold transition-colors"
+                  >
+                    Show result
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="bubble-review-restart-btn"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      startFreshGame()
+                    }}
+                    className="btn-press bs-primary-btn bs-focus inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-extrabold transition-colors"
+                  >
+                    {phase === 'won' ? 'Play again' : 'Try again'}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Platform-split 1-line hint (0 desktop keys on mobile · 0 touch copy on desktop) */}
+          <p
+            data-testid="bubble-hint"
+            className="mt-2 text-center text-xs font-semibold leading-4 sm:text-sm sm:leading-5"
+            style={{ color: BUBBLE_COLORS.inkSoft }}
+          >
+            <span className="sm:hidden">{hint.mobile}</span>
+            <span className="hidden sm:inline">{hint.desktop}</span>
+          </p>
+        </div>
+
+        {/* Desktop Greenhouse Side Panel (>= 1024px) — eliminates 1440 empty whitespace */}
+        <aside
+          aria-label="Greenhouse shooter panel"
+          data-testid="bubble-side-panel"
+          className="hidden flex-col gap-2.5 rounded-2xl border-2 p-3 lg:flex"
+          style={{
+            backgroundColor: BUBBLE_COLORS.panelBg,
+            borderColor: BUBBLE_COLORS.panelBorder,
+            color: BUBBLE_COLORS.inkDeep,
+          }}
+        >
+          {/* Active & Next Dewdrop Launcher + Swap Action */}
+          <div
+            className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
+            style={{
+              backgroundColor: BUBBLE_COLORS.statBoxBg,
+              borderColor: BUBBLE_COLORS.panelRule,
+            }}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-extrabold uppercase" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                  Now
+                </span>
+                <DewdropBadge colorIndex={hud.current} size={28} />
+                <span className="text-[10px] font-bold">{currentSpec.shortName}</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-extrabold uppercase" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                  Next
+                </span>
+                <DewdropBadge colorIndex={hud.next} size={24} />
+                <span className="text-[10px] font-bold">{nextSpec.shortName}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-testid="bubble-panel-swap-btn"
+              disabled={!canSwap}
+              onClick={(e) => {
+                blurOnPointer(e)
+                doSwap()
+              }}
+              className="btn-press bs-secondary-btn bs-focus inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition-colors"
+            >
+              <SwapIcon />
+              <span>Swap (S)</span>
+            </button>
+          </div>
+
+          {/* Ceiling Drop Miss Counter + Danger Status */}
+          <div
+            className="rounded-xl border px-3 py-2"
+            style={{
+              backgroundColor: hud.danger ? BUBBLE_COLORS.dangerPillBg : BUBBLE_COLORS.statBoxBg,
+              borderColor: hud.danger ? BUBBLE_COLORS.dangerPillBorder : BUBBLE_COLORS.panelRule,
+              color: hud.danger ? BUBBLE_COLORS.dangerPillInk : BUBBLE_COLORS.inkDeep,
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                {hud.danger ? 'Danger · Near Line!' : 'Ceiling Drop Gauge'}
+              </span>
+              <span data-testid="bubble-panel-misses" className="text-xs font-extrabold tabular-nums">
+                {hud.missesLeft}/{MISSES_PER_DROP}
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] font-semibold leading-snug" style={{ color: hud.danger ? BUBBLE_COLORS.dangerPillInk : BUBBLE_COLORS.inkSoft }}>
+              {hud.missesLeft <= 1
+                ? 'Next non-matching shot lowers the greenhouse ceiling by 1 row.'
+                : `${hud.missesLeft} non-matching shots before a new top row descends.`}
+            </p>
+          </div>
+
+          {/* Live Run Telemetry */}
+          <div
+            className="grid grid-cols-3 gap-1.5 rounded-xl border p-2 text-center"
+            style={{
+              backgroundColor: BUBBLE_COLORS.statBoxBg,
+              borderColor: BUBBLE_COLORS.panelRule,
+            }}
+          >
+            <div>
+              <div className="text-[10px] font-bold uppercase" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                Combo
+              </div>
+              <div data-testid="bubble-panel-combo" className="text-sm font-extrabold tabular-nums">
+                ×{Math.max(1, Math.min(MAX_COMBO_MULT, hud.combo || 1))}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                Popped
+              </div>
+              <div data-testid="bubble-panel-popped" className="text-sm font-extrabold tabular-nums">
+                {hud.poppedTotal}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                Dropped
+              </div>
+              <div data-testid="bubble-panel-dropped" className="text-sm font-extrabold tabular-nums">
+                {hud.droppedTotal}
+              </div>
+            </div>
+          </div>
+
+          {/* 5-Color CVD Dual-Encoded Dewdrop Key */}
+          <div
+            className="rounded-xl border px-3 py-2"
+            style={{
+              backgroundColor: BUBBLE_COLORS.statBoxBg,
+              borderColor: BUBBLE_COLORS.panelRule,
+            }}
+          >
+            <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: BUBBLE_COLORS.inkSoft }}>
+              Dewdrop Symbols (CVD-Safe)
+            </div>
+            <div className="grid grid-cols-5 gap-1 text-center">
+              {DEWDROP_PALETTE.map((spec) => (
+                <div key={spec.id} className="flex flex-col items-center gap-0.5">
+                  <DewdropBadge colorIndex={spec.id} size={22} />
+                  <span className="text-[10px] font-bold leading-none">{spec.shortName}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Concise Controls & Scoring Guide */}
+          <div
+            className="rounded-xl border px-3 py-2 text-[11px] leading-snug"
+            style={{
+              backgroundColor: BUBBLE_COLORS.statBoxBg,
+              borderColor: BUBBLE_COLORS.panelRule,
+              color: BUBBLE_COLORS.inkSoft,
+            }}
+          >
+            <p className="font-bold" style={{ color: BUBBLE_COLORS.inkDeep }}>
+              Aim: Mouse or ← / → · Fire: Click or Space · Swap: S · Pause: P
+            </p>
+            <p className="mt-1 font-medium">
+              Chain matches boost ×2–×4 · Detaching floating clusters scores 2× Drop bonus.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
 }
