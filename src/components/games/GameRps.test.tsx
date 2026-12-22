@@ -1,0 +1,393 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GameRps } from './GameRps'
+import {
+  MATCH_REVEAL_DELAY_MS,
+  OVERLAY_SHIELD_MS,
+  REDUCED_MATCH_REVEAL_MS,
+  SHOOT_BEAT_MS,
+} from '@/lib/games/rps/garden'
+import * as hitMod from '@/lib/hit'
+
+vi.mock('@/components/GameNav', () => ({
+  useGameNav: () => ({
+    slug: 'rock-paper-scissors',
+    nextSlug: 'tic-tac-toe',
+    nextTitle: 'Tic-Tac-Toe',
+    runCount: 1,
+  }),
+}))
+
+function mockReducedMotion(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? matches : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
+// Helper: 0.1 -> rock, 0.45 -> paper, 0.8 -> scissors
+const AI_ROCK = 0.1
+const AI_PAPER = 0.45
+const AI_SCISSORS = 0.8
+
+describe('GameRps (Botanical Duel Table Remaster)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    mockReducedMotion(false)
+    vi.spyOn(hitMod, 'sendHit').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('defaults to First to 3, Fair AI, custom SVGs (0 raw emojis), and plural Draws HUD', () => {
+    const { container } = render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    expect(screen.getByTestId('rps-board')).toBeTruthy()
+    expect(screen.getByTestId('rps-mode-btn-3').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByTestId('rps-mode-btn-5').getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByTestId('rps-mode-btn-0').getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByTestId('rps-ai-btn-fair').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByTestId('rps-mute-btn').querySelector('svg')).toBeTruthy()
+    expect(screen.getByTestId('rps-gardener-avatar').getAttribute('data-mood')).toBe('idle')
+
+    const statsText = screen.getByTestId('game-shell-stats').textContent ?? ''
+    expect(statsText).toContain('Wins')
+    expect(statsText).toContain('Losses')
+    expect(statsText).toContain('Draws')
+
+    // Zero raw OS emojis inside the remastered board
+    const boardText = container.querySelector('[data-rps-root]')?.textContent ?? ''
+    for (const emoji of ['✊', '✋', '✌️', '☝️', '🔥', '📅', '🪧', '❔']) {
+      expect(boardText).not.toContain(emoji)
+    }
+  })
+
+  it('fixes draw beacon bug: draws record neutral outcome:"draw" (never "lose") and preserve best/stats contracts', () => {
+    const sendHitSpy = vi.spyOn(hitMod, 'sendHit')
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Round 1: Player Rock vs AI Rock -> Draw
+    rngSpy.mockReturnValue(AI_ROCK)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+
+    expect(screen.getByTestId('rps-result').textContent).toBe('Draw — Both picked Rock')
+    expect(sendHitSpy).toHaveBeenCalledWith('rock-paper-scissors', 'draw')
+    expect(sendHitSpy).not.toHaveBeenCalledWith('rock-paper-scissors', 'lose')
+
+    // Verify localStorage contract compatibility
+    const best = JSON.parse(localStorage.getItem('best:rock-paper-scissors') || '{}')
+    expect(best).toEqual({ wins: 0, losses: 0, draws: 1 })
+    const stats = JSON.parse(localStorage.getItem('stats:rock-paper-scissors') || '{}')
+    expect(stats).toEqual({ plays: 1, wins: 0 })
+
+    // Round 2: Player Paper vs AI Rock -> Win
+    rngSpy.mockReturnValue(AI_ROCK)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[1])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-result').textContent).toBe('You Win! Paper beats Rock')
+    expect(sendHitSpy).toHaveBeenCalledWith('rock-paper-scissors', 'win')
+
+    // Round 3: Player Rock vs AI Paper -> Lose
+    rngSpy.mockReturnValue(AI_PAPER)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-result').textContent).toBe('You Lose — Paper beats Rock')
+    expect(sendHitSpy).toHaveBeenCalledWith('rock-paper-scissors', 'lose')
+  })
+
+  it('hides player throw & previous streak during 1-2-3 shoot countdown, reveals simultaneously, and keeps streak intact on draw', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Win 2 rounds in a row (First to 3 -> 2-0, Match Point, 2 Win Streak)
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0]) // Rock beats Scissors
+    expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('ready')
+    expect(screen.getByTestId('rps-computer-hand').getAttribute('data-move')).toBe('ready')
+    expect(screen.getByTestId('rps-countdown-text').textContent).toBe('Rock…')
+
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('rock')
+    expect(screen.getByTestId('rps-computer-hand').getAttribute('data-move')).toBe('scissors')
+
+    // Win 2nd round
+    rngSpy.mockReturnValue(AI_ROCK)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[1]) // Paper beats Rock
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-streak').textContent).toContain('2 Win Streak')
+    expect(screen.getByTestId('rps-match-point')).toBeTruthy()
+
+    // Round 3: Start a throw -> during suspense, hand is hidden AND previous streak badge is hidden
+    rngSpy.mockReturnValue(AI_PAPER)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[1]) // Paper vs Paper -> Draw
+    expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('ready')
+    expect(screen.queryByTestId('rps-streak')).toBeNull()
+
+    // Reveal draw -> streak stays intact at 2
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-streak').textContent).toContain('2 Win Streak')
+    expect(screen.getByTestId('rps-streak').textContent).toContain('Streak intact')
+  })
+
+  it('supports keyboard shortcuts 1/2/3, R/P/S, M, N and ignores modified shortcuts', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Modified shortcut must be ignored
+    fireEvent.keyDown(window, { key: 'm', ctrlKey: true })
+    expect(screen.getByTestId('rps-mute-btn').getAttribute('aria-pressed')).toBe('false')
+
+    // M toggles mute
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getByTestId('rps-mute-btn').getAttribute('aria-pressed')).toBe('true')
+
+    // 1 triggers Rock
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    fireEvent.keyDown(window, { key: '1' })
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-result').textContent).toBe('You Win! Rock beats Scissors')
+
+    // P triggers Paper
+    rngSpy.mockReturnValue(AI_ROCK)
+    fireEvent.keyDown(window, { key: 'p' })
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-result').textContent).toBe('You Win! Paper beats Rock')
+
+    // N mid-match opens UX #8 confirm dialog
+    fireEvent.keyDown(window, { key: 'n' })
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+  })
+
+  it('enforces 400ms overlay shield on match-over modal, disables HUD New button, and shows accurate Daily Three copy', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Win 3 straight rounds (First to 3)
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    for (let i = 0; i < 3; i++) {
+      fireEvent.keyDown(window, { key: 'r' })
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+
+    // Modal waits for 650ms decisive-hit beat before opening
+    expect(screen.queryByTestId('match-win')).toBeNull()
+    act(() => {
+      vi.advanceTimersByTime(MATCH_REVEAL_DELAY_MS + 10)
+    })
+
+    expect(screen.getByTestId('match-win')).toBeTruthy()
+    expect(screen.getByTestId('rps-best-streak-badge').textContent).toContain('Best Streak 3')
+    expect(screen.getByTestId('rps-daily-progress').textContent).not.toContain('one more?')
+
+    // HUD New button is disabled when match is over
+    expect(screen.getByRole('button', { name: 'New' }).hasAttribute('disabled')).toBe(true)
+
+    // Within 400ms shield, Play Again click and Enter/Space/R are blocked
+    fireEvent.click(screen.getByTestId('rps-play-again-btn'))
+    fireEvent.keyDown(window, { key: 'Enter' })
+    fireEvent.keyDown(window, { key: ' ' })
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.getByTestId('match-win')).toBeTruthy()
+
+    // After 400ms shield expires, Play Again resets cleanly
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-play-again-btn'))
+    expect(screen.queryByTestId('match-win')).toBeNull()
+    expect(screen.getByTestId('rps-match').textContent).toContain('0 – 0')
+  })
+
+  it('guards mid-match mode switching with UX #8 confirm modal and resets streak & match state on confirm', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Win 2 rounds to build progress & streak
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    for (let i = 0; i < 2; i++) {
+      fireEvent.keyDown(window, { key: '1' })
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    expect(screen.getByTestId('rps-streak').textContent).toContain('2 Win Streak')
+
+    // Click First to 5 mid-match -> UX #8 confirm modal opens
+    fireEvent.click(screen.getByTestId('rps-mode-btn-5'))
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+
+    // Shield blocks immediate click
+    fireEvent.click(screen.getByTestId('rps-confirm-accept'))
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+
+    // After shield expires, accepting resets streak & switches to First to 5
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-accept'))
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+    expect(screen.getByTestId('rps-mode-btn-5').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByTestId('rps-streak')).toBeNull()
+    expect(screen.getAllByTestId('rps-player-pip')).toHaveLength(5)
+  })
+
+  it('cancels in-flight shoot countdown cleanly on window blur or visibilitychange without firing ghost rounds', () => {
+    const rngSpy = vi.spyOn(Math, 'random').mockReturnValue(AI_SCISSORS)
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Start countdown
+    fireEvent.keyDown(window, { key: '1' })
+    expect(screen.getByTestId('rps-countdown-text')).toBeTruthy()
+
+    // Window blur interrupts mid-countdown
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS)
+      window.dispatchEvent(new Event('blur'))
+    })
+
+    // Advance past full shoot duration -> zero ghost round resolved
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 4)
+    })
+    expect(screen.queryByTestId('rps-result')).toBeNull()
+    expect(screen.getByTestId('wins').textContent).toBe('0')
+
+    // Also verify visibilitychange hidden interrupts cleanly
+    fireEvent.keyDown(window, { key: '2' })
+    expect(screen.getByTestId('rps-countdown-text')).toBeTruthy()
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 4)
+    })
+    expect(screen.queryByTestId('rps-result')).toBeNull()
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+    expect(rngSpy).not.toHaveBeenCalled()
+  })
+
+  it('mounts zero Confetti canvases and disables shake animations under prefers-reduced-motion: reduce', () => {
+    mockReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(AI_SCISSORS)
+    const { container } = render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Start throw: verify no pump animation class under reduced-motion
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(container.querySelector('.rps-pump-left')).toBeNull()
+    expect(container.querySelector('.rps-pump-right')).toBeNull()
+
+    // Win 3 straight rounds
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    for (let i = 0; i < 2; i++) {
+      fireEvent.keyDown(window, { key: 'r' })
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+
+    act(() => {
+      vi.advanceTimersByTime(REDUCED_MATCH_REVEAL_MS + 10)
+    })
+    expect(screen.getByTestId('match-win')).toBeTruthy()
+    // Confetti must NOT mount any <canvas> under prefers-reduced-motion: reduce
+    expect(container.querySelectorAll('canvas')).toHaveLength(0)
+  })
+
+  it('uses opaque dimmed tokens (opacity: 1) on losing arena cards and blurs focused root buttons on modal open and reset', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Round 1: Player Rock vs AI Paper -> Player loses, player card dimmed with opacity 1 (not 0.72)
+    rngSpy.mockReturnValue(AI_PAPER)
+    const rockBtn = screen.getAllByTestId('rps-choice')[0]
+    rockBtn.focus()
+    expect(document.activeElement).toBe(rockBtn)
+    fireEvent.click(rockBtn)
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+
+    const playerCard = screen.getByTestId('rps-player-hand')
+    const aiCard = screen.getByTestId('rps-computer-hand')
+    expect(playerCard.style.opacity).toBe('1')
+    expect(aiCard.style.opacity).toBe('1')
+
+    // Opening UX #8 confirm modal blurs active focused button inside root
+    const mode5Btn = screen.getByTestId('rps-mode-btn-5')
+    mode5Btn.focus()
+    expect(document.activeElement).toBe(mode5Btn)
+    fireEvent.click(mode5Btn)
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(mode5Btn)
+
+    // Cancel confirm modal after shield
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-cancel'))
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+
+    // Lose 2 more rounds to trigger match-over modal -> focused choice button is blurred
+    for (let i = 0; i < 2; i++) {
+      rockBtn.focus()
+      fireEvent.click(rockBtn)
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    const muteBtn = screen.getByTestId('rps-mute-btn')
+    muteBtn.focus()
+    expect(document.activeElement).toBe(muteBtn)
+
+    act(() => {
+      vi.advanceTimersByTime(MATCH_REVEAL_DELAY_MS + 10)
+    })
+    expect(screen.getByTestId('match-lose')).toBeTruthy()
+    expect(document.activeElement).not.toBe(muteBtn)
+
+    // Focusing Play Again and resetting via executeReset also blurs active root button
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    const playAgainBtn = screen.getByTestId('rps-play-again-btn')
+    playAgainBtn.focus()
+    expect(document.activeElement).toBe(playAgainBtn)
+    fireEvent.click(playAgainBtn)
+    expect(screen.queryByTestId('match-lose')).toBeNull()
+    expect(document.activeElement).not.toBe(playAgainBtn)
+  })
+})
