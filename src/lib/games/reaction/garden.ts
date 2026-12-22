@@ -41,7 +41,9 @@ export const REACTION_COLORS = {
   /** 상단 헤더 스탯·버튼·확인 바·포커스 링 */
   headerPillBg: '#fffdf7',
   headerPillBorder: '#6b4423',
-  disabledBg: '#eedbb9',
+  newGameDisabledBg: '#f7ecd8',
+  newGameDisabledBorder: '#8c7253',
+  newGameDisabledInk: '#5c3d22',
   confirmBg: '#fff3dc',
   secondaryBtnBg: '#fffdf7',
   focusRing: '#b3431f',
@@ -133,18 +135,27 @@ export function contrast(a: string, b: string): number {
 
 /**
  * 상단 HUD 고정폭 ms 포맷터.
- * 미시도(null)는 '—'로 표시하고, 유효 기록은 '182ms'처럼 단위를 포함해 0→3자리 전환 CLS를 없앤다.
+ * 미시도(null)는 '—'로 표시하고, 유효 기록은 본문과 동일하게 '182 ms' 포맷으로 통일한다.
  */
 export function formatStatMs(ms: number | null): string {
   if (ms === null || !Number.isFinite(ms)) return '—'
-  return `${Math.max(0, Math.round(ms))}ms`
+  return `${Math.max(0, Math.round(ms))} ms`
 }
 
 /**
- * 반응 속도 티어 판정 (gameIntros·registry 기준: <150 pro/lightning, <200 fast, ≤250 steady/average, >250 warmup).
+ * 속도 티어 컷오프 단일 진실 공급원 (gameIntros·registry 기준: <150 lightning, <200 fast, ≤250 steady, >250 warmup).
+ */
+export const SPEED_TIER_CUTOFFS = {
+  lightning: 150,
+  fast: 200,
+  steady: 250,
+} as const
+
+/**
+ * 반응 속도 티어 판정 (SPEED_TIER_CUTOFFS 기준).
  */
 export function speedTier(ms: number): SpeedTierSpec {
-  if (ms < 150) {
+  if (ms < SPEED_TIER_CUTOFFS.lightning) {
     return {
       id: 'lightning',
       label: 'Lightning',
@@ -152,7 +163,7 @@ export function speedTier(ms: number): SpeedTierSpec {
       ink: REACTION_COLORS.tierLightningInk,
     }
   }
-  if (ms < 200) {
+  if (ms < SPEED_TIER_CUTOFFS.fast) {
     return {
       id: 'fast',
       label: 'Fast',
@@ -160,7 +171,7 @@ export function speedTier(ms: number): SpeedTierSpec {
       ink: REACTION_COLORS.tierFastInk,
     }
   }
-  if (ms <= 250) {
+  if (ms <= SPEED_TIER_CUTOFFS.steady) {
     return {
       id: 'steady',
       label: 'Steady',
@@ -174,6 +185,26 @@ export function speedTier(ms: number): SpeedTierSpec {
     bg: REACTION_COLORS.tierWarmupBg,
     ink: REACTION_COLORS.tierWarmupInk,
   }
+}
+
+/** 다음 상위 속도 티어 목표 안내 (SPEED_TIER_CUTOFFS 단일 진실 공급원). */
+export function nextTierHint(ms: number): string {
+  if (ms < SPEED_TIER_CUTOFFS.lightning) return 'Top tier reached'
+  if (ms < SPEED_TIER_CUTOFFS.fast) {
+    return `Next: LIGHTNING < ${SPEED_TIER_CUTOFFS.lightning} ms`
+  }
+  if (ms <= SPEED_TIER_CUTOFFS.steady) {
+    return `Next: FAST < ${SPEED_TIER_CUTOFFS.fast} ms`
+  }
+  return `Next: STEADY ≤ ${SPEED_TIER_CUTOFFS.steady} ms`
+}
+
+/** 신기록 모달용 이전 최고 대비 단축폭 요약. */
+export function bestImprovementText(lastMs: number, prevBestMs: number | null): string {
+  if (prevBestMs !== null && prevBestMs > 0 && lastMs < prevBestMs) {
+    return `-${prevBestMs - lastMs} ms vs prev best`
+  }
+  return 'First record'
 }
 
 /** 직전 시도·개인 최고 대비 비교 1줄 요약 */
@@ -208,7 +239,7 @@ export function resultDeltaText({
   if (avgMs !== null) {
     return `5-try avg ${avgMs} ms`
   }
-  return 'Tap again to build your 5-try average'
+  return 'Try again to build your 5-try average'
 }
 
 /** 현재 5회 연습 블록 내 완료 횟수 (0~5). 5회 완료 후 다음 라운드부터 1/5로 순환 표시. */
@@ -243,8 +274,8 @@ export interface PhaseBadgeSpec {
   ink: string
 }
 
-/** 상단 스트립 상태 배지 */
-export function phaseBadge(phase: Phase, lastMs: number | null): PhaseBadgeSpec {
+/** 상단 스트립 상태 배지 (result는 RESULT 고정 — 중앙 티어 배지 중복 방지) */
+export function phaseBadge(phase: Phase): PhaseBadgeSpec {
   switch (phase) {
     case 'waiting':
       return {
@@ -264,17 +295,12 @@ export function phaseBadge(phase: Phase, lastMs: number | null): PhaseBadgeSpec 
         bg: REACTION_COLORS.earlyBadgeBg,
         ink: REACTION_COLORS.earlyBadgeInk,
       }
-    case 'result': {
-      if (lastMs !== null) {
-        const tier = speedTier(lastMs)
-        return { label: tier.label.toUpperCase(), bg: tier.bg, ink: tier.ink }
-      }
+    case 'result':
       return {
         label: 'RESULT',
         bg: REACTION_COLORS.idleBadgeBg,
         ink: REACTION_COLORS.idleBadgeInk,
       }
-    }
     default:
       return {
         label: 'READY',
@@ -285,51 +311,51 @@ export function phaseBadge(phase: Phase, lastMs: number | null): PhaseBadgeSpec 
 }
 
 export interface HintCopy {
-  /** 모바일/전 뷰포트 공통 1줄 터치 문구 (360px 고아 줄바꿈 0, Click/Space 문구 0) */
+  /** 모바일(<sm) 전용 1줄 터치 문구 (360px 1줄, Click/Space 문구 0) */
   touch: string
-  /** 데스크톱(sm:) 전용 키보드 안내 */
-  desktopExtra: string
+  /** 데스크톱(sm:) 전용 마우스+키보드 문구 (Tap 문구 0) */
+  desktop: string
 }
 
-/** 전 상태 동기화 하단 힌트 (모달 노출 중 stale 문구 0, 모바일 Click/Space 문구 0) */
+/** 전 상태 동기화 하단 힌트 (모달 노출 중 stale 문구 0, 모바일 Click/Space 0, 데스크톱 Tap 0) */
 export function statusHintCopy(phase: Phase, showNewBest: boolean, tabPaused: boolean): HintCopy {
   if (showNewBest && phase === 'result') {
     return {
       touch: 'New best! Tap Play again.',
-      desktopExtra: ' Or press Space.',
+      desktop: 'New best! Click Play again or press Space.',
     }
   }
   switch (phase) {
     case 'waiting':
       return {
         touch: 'Wait for green — don’t tap yet.',
-        desktopExtra: ' Stay steady.',
+        desktop: 'Wait for green — don’t click yet.',
       }
     case 'ready':
       return {
         touch: 'Green signal — tap now!',
-        desktopExtra: ' Or press Space!',
+        desktop: 'Green signal — click now or press Space!',
       }
     case 'early':
       return {
         touch: 'Too soon — tap to retry.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Too soon — click to retry or press Space.',
       }
     case 'result':
       return {
         touch: 'Tap the pad for another try.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Click the pad or press Space for another try.',
       }
     default:
       if (tabPaused) {
         return {
           touch: 'Wait paused — tap to start.',
-          desktopExtra: ' Or press Space.',
+          desktop: 'Wait paused — click to start or press Space.',
         }
       }
       return {
         touch: 'Tap the pad to start a round.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Click the pad or press Space to start.',
       }
   }
 }

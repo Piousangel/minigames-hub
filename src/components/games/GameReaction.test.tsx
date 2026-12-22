@@ -265,7 +265,7 @@ describe('GameReaction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
     expect(screen.getByTestId('reaction-reset-confirm')).toBeInTheDocument()
     expect(pad).toHaveAttribute('data-phase', 'idle')
-    expect(statValue('Last')).toBe('175ms')
+    expect(statValue('Last')).toBe('175 ms')
 
     // Advancing past MAX_DELAY must NOT fire green behind the confirmation bar
     act(() => {
@@ -362,23 +362,23 @@ describe('GameReaction', () => {
     expect(restartBtn).toBeDisabled()
     expect(statValue('Last')).toBe('—')
     expect(statValue('Avg')).toBe('—')
-    expect(statValue('Best')).toBe('150ms')
+    expect(statValue('Best')).toBe('150 ms')
 
     playOneRound(210)
-    expect(statValue('Last')).toBe('210ms')
-    expect(statValue('Avg')).toBe('210ms')
+    expect(statValue('Last')).toBe('210 ms')
+    expect(statValue('Avg')).toBe('210 ms')
     expect(restartBtn).toBeEnabled()
 
     // First tap opens confirmation WITHOUT wiping stats
     fireEvent.click(restartBtn)
     expect(screen.getByTestId('reaction-reset-confirm')).toBeInTheDocument()
-    expect(statValue('Last')).toBe('210ms')
-    expect(statValue('Avg')).toBe('210ms')
+    expect(statValue('Last')).toBe('210 ms')
+    expect(statValue('Avg')).toBe('210 ms')
 
     // Escape closes confirmation preserving stats
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByTestId('reaction-reset-confirm')).not.toBeInTheDocument()
-    expect(statValue('Last')).toBe('210ms')
+    expect(statValue('Last')).toBe('210 ms')
 
     // Re-open and click Confirm -> resets session attempts while preserving Best
     fireEvent.click(restartBtn)
@@ -386,14 +386,14 @@ describe('GameReaction', () => {
     expect(screen.queryByTestId('reaction-reset-confirm')).not.toBeInTheDocument()
     expect(statValue('Last')).toBe('—')
     expect(statValue('Avg')).toBe('—')
-    expect(statValue('Best')).toBe('150ms')
+    expect(statValue('Best')).toBe('150 ms')
   })
 
   it('cancels armed waiting timer safely on document visibilitychange hidden without losing attempts', () => {
     localStorage.setItem(STORAGE_KEY, '140')
     render(<GameReaction storageKey={STORAGE_KEY} />)
     playOneRound(205)
-    expect(statValue('Last')).toBe('205ms')
+    expect(statValue('Last')).toBe('205 ms')
 
     const pad = screen.getByTestId('reaction-pad')
     fireEvent.click(pad)
@@ -409,7 +409,7 @@ describe('GameReaction', () => {
       vi.advanceTimersByTime(MAX_DELAY + 1000)
     })
     expect(pad).toHaveAttribute('data-phase', 'idle')
-    expect(statValue('Last')).toBe('205ms')
+    expect(statValue('Last')).toBe('205 ms')
   })
 
   it('tracks 5-try block progress, recent 5 slots, and comparison delta cleanly', () => {
@@ -448,5 +448,147 @@ describe('GameReaction', () => {
     act(() => {
       vi.advanceTimersByTime(MAX_DELAY + 1000)
     })
+  })
+
+  it('blocks mobile center-tap compat click (<500ms) on Play again after New best mounts, while allowing click after 500ms and AT/keyboard immediately', () => {
+    render(<GameReaction storageKey={STORAGE_KEY} />)
+    const pad = screen.getByTestId('reaction-pad')
+
+    // Start round -> arm green
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    let now = 4000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    expect(pad).toHaveAttribute('data-phase', 'ready')
+
+    // Center tap on mobile: pointerDown triggers New best! synchronously, mounting Play again under the finger
+    now = 4185
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'result')
+
+    // touchend/pointerUp + delayed compat click (detail: 1) lands on Play again within 500ms -> MUST be ignored!
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    act(() => {
+      vi.advanceTimersByTime(35)
+    })
+    const playAgain = screen.getByRole('button', { name: 'Play again' })
+    fireEvent.click(playAgain, { detail: 1 })
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'result')
+
+    // Another premature pointer click at 300ms still blocked
+    act(() => {
+      vi.advanceTimersByTime(265)
+    })
+    fireEvent.click(playAgain, { detail: 1 })
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'result')
+
+    // After 500ms window elapses, normal pointer click starts the next round cleanly
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    fireEvent.pointerDown(playAgain, { button: 0, isPrimary: true })
+    fireEvent.click(playAgain, { detail: 1 })
+    expect(screen.queryByTestId('new-best')).not.toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+
+    // Arm green again and beat best (165ms) -> AT/keyboard click (detail: 0) works immediately even <500ms
+    now = 7000
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    now = 7165
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }), { detail: 0 })
+    expect(screen.queryByTestId('new-best')).not.toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+  })
+
+  it('renders SET summary, avg, improvement delta, Last 5 chips, and next tier cutoff inside New best modal', () => {
+    render(<GameReaction storageKey={STORAGE_KEY} />)
+
+    // First record (220ms -> Steady, First record, Next: FAST < 200 ms)
+    playOneRound(220)
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    expect(screen.getByTestId('new-best-set-summary')).toHaveTextContent(
+      'SET 1/5 · Avg 220 ms · First record',
+    )
+    expect(screen.getByTestId('new-best-next-tier')).toHaveTextContent('Next: FAST < 200 ms')
+    const firstSlots = screen.getAllByTestId('new-best-slot')
+    expect(firstSlots).toHaveLength(5)
+    expect(firstSlots.map((s) => s.textContent)).toEqual(['220', '—', '—', '—', '—'])
+
+    // Beat previous best (190ms -> Fast, -30 ms vs prev best, Avg 205 ms, Next: LIGHTNING < 150 ms)
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    let now = 9000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    now = 9190
+    fireEvent.click(screen.getByTestId('reaction-pad'))
+    expect(screen.getByTestId('new-best-set-summary')).toHaveTextContent(
+      'SET 2/5 · Avg 205 ms · -30 ms vs prev best',
+    )
+    expect(screen.getByTestId('new-best-next-tier')).toHaveTextContent('Next: LIGHTNING < 150 ms')
+    expect(screen.getAllByTestId('new-best-slot').map((s) => s.textContent)).toEqual([
+      '220',
+      '190',
+      '—',
+      '—',
+      '—',
+    ])
+
+    // Top tier (<150ms -> Lightning -> Top tier reached)
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    now = 12000
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    now = 12135
+    fireEvent.click(screen.getByTestId('reaction-pad'))
+    expect(screen.getByTestId('new-best-set-summary')).toHaveTextContent(
+      'SET 3/5 · Avg 182 ms · -55 ms vs prev best',
+    )
+    expect(screen.getByTestId('new-best-next-tier')).toHaveTextContent('Top tier reached')
+  })
+
+  it('deduplicates result phase badge (RESULT + single tier badge + next tier hint), splits mobile Tap / desktop Click copy, and disables Restart in idle', () => {
+    localStorage.setItem(STORAGE_KEY, '150')
+    render(<GameReaction storageKey={STORAGE_KEY} />)
+
+    // Initial idle: Restart disabled, mobile/desktop hints cleanly split
+    const restartBtn = screen.getByRole('button', { name: 'Restart' })
+    expect(restartBtn).toBeDisabled()
+    expect(screen.getByTestId('reaction-hint-mobile')).toHaveTextContent(/Tap/i)
+    expect(screen.getByTestId('reaction-hint-mobile')).not.toHaveTextContent(/Click|Space/i)
+    expect(screen.getByTestId('reaction-hint-desktop')).toHaveTextContent(/Click/i)
+    expect(screen.getByTestId('reaction-hint-desktop')).not.toHaveTextContent(/\bTap\b/i)
+
+    // Starting a round immediately enables Restart
+    const pad = screen.getByTestId('reaction-pad')
+    fireEvent.click(pad)
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+    expect(restartBtn).toBeEnabled()
+
+    // Non-best Steady result (220ms): top-right badge is RESULT, center tier badge is Steady (once), next tier hint shown
+    let now = 2000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    now = 2220
+    fireEvent.click(pad)
+    expect(screen.getByTestId('reaction-phase-badge')).toHaveTextContent('RESULT')
+    expect(screen.getByTestId('reaction-tier')).toHaveTextContent('Steady')
+    expect(screen.getByTestId('reaction-next-tier')).toHaveTextContent('Next: FAST < 200 ms')
+    expect(screen.getAllByText(/^Steady$/i)).toHaveLength(1)
   })
 })

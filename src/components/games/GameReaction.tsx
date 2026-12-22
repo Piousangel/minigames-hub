@@ -15,8 +15,10 @@ import {
 import {
   BLOCK_SIZE,
   REACTION_COLORS,
+  bestImprovementText,
   blockProgress,
   formatStatMs,
+  nextTierHint,
   padAriaLabel,
   phaseBadge,
   recentAttemptSlots,
@@ -42,16 +44,17 @@ const REACTION_SCOPED_CSS = `
 [data-reaction-root] [data-testid="game-shell-stats"] > div {
   width: 60px;
   min-width: 60px;
-  padding-inline: 4px;
+  padding-inline: 2px;
 }
 [data-reaction-root] [data-testid="game-shell-stats"] > div > span:last-child {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
+  white-space: nowrap;
 }
 @media (min-width: 640px) {
   [data-reaction-root] [data-testid="game-shell-stats"] > div {
-    width: 82px;
-    min-width: 82px;
+    width: 86px;
+    min-width: 86px;
     padding-inline: 8px;
   }
   [data-reaction-root] [data-testid="game-shell-stats"] > div > span:last-child {
@@ -60,9 +63,13 @@ const REACTION_SCOPED_CSS = `
 }
 [data-reaction-root] [data-testid="game-shell-header"] button:disabled {
   opacity: 1;
-  background-color: ${REACTION_COLORS.disabledBg};
-  border-color: ${REACTION_COLORS.headerPillBorder};
-  color: ${REACTION_COLORS.inkDeep};
+  background-color: ${REACTION_COLORS.newGameDisabledBg};
+  border-color: ${REACTION_COLORS.newGameDisabledBorder};
+  border-style: dashed;
+  color: ${REACTION_COLORS.newGameDisabledInk};
+  font-weight: 500;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 [data-reaction-root] [data-testid="reaction-pad"] {
   transition: none;
@@ -73,15 +80,20 @@ const REACTION_SCOPED_CSS = `
 }
 [data-reaction-root] [data-testid="new-best"] {
   background-color: ${REACTION_COLORS.overlayBackdrop};
+  padding: 0.375rem;
 }
 [data-reaction-root] [data-overlay-panel] {
-  gap: 0.35rem;
-  padding-block: 0.65rem;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
   max-height: 100%;
   overflow-y: auto;
 }
 [data-reaction-root] [data-overlay-panel] > div {
-  gap: 0.35rem;
+  width: 100%;
+  gap: 0.3rem;
 }
 [data-reaction-root] [data-testid="overlay-goal-hint"] {
   color: ${REACTION_COLORS.overlayGoalInk};
@@ -107,6 +119,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
   const [state, setState] = useState<ReactionState | null>(null)
   const [best, setBest] = useState(0) // fastest ms (lower is better); 0 = none yet
+  const [prevBest, setPrevBest] = useState<number | null>(null)
   const [newBest, setNewBest] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [tabPaused, setTabPaused] = useState(false)
@@ -123,6 +136,9 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
   const confirmResetRef = useRef(false)
   const pendingPointerRef = useRef(false)
   const pointerResetTimerRef = useRef<number | null>(null)
+  const winOpenedAtRef = useRef(0)
+  const winGuardActiveRef = useRef(false)
+  const winGuardTimerRef = useRef<number | null>(null)
 
   confirmResetRef.current = confirmReset
 
@@ -139,6 +155,28 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
     pendingPointerRef.current = false
   }, [])
 
+  const clearWinGuard = useCallback(() => {
+    if (winGuardTimerRef.current !== null) {
+      window.clearTimeout(winGuardTimerRef.current)
+      winGuardTimerRef.current = null
+    }
+    winGuardActiveRef.current = false
+  }, [])
+
+  const isWinClickGuarded = useCallback((e: MouseEvent<HTMLElement>) => {
+    const isPointerClick =
+      e.detail > 0 ||
+      ('pointerType' in e.nativeEvent &&
+        Boolean((e.nativeEvent as unknown as PointerEvent).pointerType))
+    if (!isPointerClick) return false
+    const sinceOpen = Date.now() - winOpenedAtRef.current
+    return (
+      pendingPointerRef.current ||
+      winGuardActiveRef.current ||
+      (sinceOpen >= 0 && sinceOpen < POINTER_CLICK_GUARD_MS)
+    )
+  }, [])
+
   const clearPending = useCallback(() => {
     if (timeoutRef.current !== null) {
       window.clearTimeout(timeoutRef.current)
@@ -149,11 +187,13 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
   const restart = useCallback(() => {
     clearPending()
     clearPointerPending()
+    clearWinGuard()
     setNewBest(false)
+    setPrevBest(null)
     setConfirmReset(false)
     setTabPaused(false)
     commit(resetGame())
-  }, [clearPending, clearPointerPending, commit])
+  }, [clearPending, clearPointerPending, clearWinGuard, commit])
 
   useEffect(() => {
     restart()
@@ -168,8 +208,9 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
     () => () => {
       clearPending()
       clearPointerPending()
+      clearWinGuard()
     },
-    [clearPending, clearPointerPending],
+    [clearPending, clearPointerPending, clearWinGuard],
   )
 
   // 백그라운드 탭 전환 시 대기 타이머 안전 취소 (숨김 탭 오발화·기록 왜곡 차단)
@@ -207,6 +248,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
 
   // idle / result / early → waiting (crimson), then arm green after a random delay.
   const beginWait = useCallback(() => {
+    clearWinGuard()
     setNewBest(false)
     setConfirmReset(false)
     setTabPaused(false)
@@ -221,7 +263,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
       commit(arm(cur))
       play('tick', { pitch: 1.35 })
     }, s.delayMs)
-  }, [clearPending, commit, play])
+  }, [clearPending, clearWinGuard, commit, play])
 
   // ready → result: measure elapsed time and fold in best/celebration.
   const doReact = useCallback(() => {
@@ -232,9 +274,18 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
     commit(next)
     const ms = next.lastMs
     if (ms !== null && (bestRef.current === 0 || ms < bestRef.current)) {
+      const priorBest = bestRef.current > 0 ? bestRef.current : null
+      setPrevBest(priorBest)
       bestRef.current = ms
       setBest(ms)
       localStorage.setItem(storageKey, String(ms))
+      winOpenedAtRef.current = Date.now()
+      winGuardActiveRef.current = true
+      if (winGuardTimerRef.current !== null) window.clearTimeout(winGuardTimerRef.current)
+      winGuardTimerRef.current = window.setTimeout(() => {
+        winGuardActiveRef.current = false
+        winGuardTimerRef.current = null
+      }, POINTER_CLICK_GUARD_MS)
       setNewBest(true)
       play('win')
     } else {
@@ -290,8 +341,44 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
     [activate, clearPointerPending],
   )
 
+  const handlePlayAgainPointerDown = useCallback(() => {
+    const sinceOpen = Date.now() - winOpenedAtRef.current
+    if (!winGuardActiveRef.current && sinceOpen >= POINTER_CLICK_GUARD_MS) {
+      clearPointerPending()
+    }
+  }, [clearPointerPending])
+
+  const handlePlayAgain = useCallback(
+    (e: MouseEvent<HTMLButtonElement>) => {
+      if (isWinClickGuarded(e)) {
+        clearPointerPending()
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      clearPointerPending()
+      beginWait()
+    },
+    [beginWait, clearPointerPending, isWinClickGuarded],
+  )
+
   const phase: Phase = state?.phase ?? 'idle'
   const showNewBest = newBest && phase === 'result'
+
+  // 모바일 중앙 탭으로 New best 모달이 마운트된 직후(500ms) 오버레이 버튼/링크로 전달되는 합성 compat click 차단
+  const handleCardClickCapture = useCallback(
+    (e: MouseEvent<HTMLDivElement>) => {
+      if (!showNewBest) return
+      const target = e.target instanceof Element ? e.target : null
+      if (!target?.closest('[data-testid="new-best"]')) return
+      if (isWinClickGuarded(e)) {
+        clearPointerPending()
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },
+    [clearPointerPending, isWinClickGuarded, showNewBest],
+  )
 
   // 신기록 모달 표시 시 뒤편 반응 패드 포커스 자동 해제 → Space 재시도 100% 보장
   useEffect(() => {
@@ -368,7 +455,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
 
   const progress = blockProgress(attemptCount)
   const slots = recentAttemptSlots(attempts)
-  const badge = phaseBadge(phase, lastMs)
+  const badge = phaseBadge(phase)
   const tier = lastMs !== null ? speedTier(lastMs) : null
   const deltaSummary =
     lastMs !== null
@@ -383,10 +470,14 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
 
   const hintCopy = statusHintCopy(phase, showNewBest, tabPaused)
   const hint = (
-    <>
-      <span>{hintCopy.touch}</span>
-      <span className="hidden sm:inline">{hintCopy.desktopExtra}</span>
-    </>
+    <span data-testid="reaction-hint">
+      <span data-testid="reaction-hint-mobile" className="sm:hidden">
+        {hintCopy.touch}
+      </span>
+      <span data-testid="reaction-hint-desktop" className="hidden sm:inline">
+        {hintCopy.desktop}
+      </span>
+    </span>
   )
 
   const padStyle: CSSProperties = (() => {
@@ -445,7 +536,8 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
                 className="mt-1 text-sm font-semibold"
                 style={{ color: REACTION_COLORS.waitSubInk }}
               >
-                Don’t tap yet
+                <span className="sm:hidden">Don’t tap yet</span>
+                <span className="hidden sm:inline">Don’t click yet</span>
               </span>
             </div>
           </>
@@ -461,7 +553,8 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
             <div className="relative z-[1] flex flex-col items-center px-4 text-center">
               <ReadyBoltSvg />
               <span className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">
-                Tap now!
+                <span className="sm:hidden">Tap now!</span>
+                <span className="hidden sm:inline">Click now!</span>
               </span>
               <span
                 className="mt-1 hidden text-sm font-bold sm:inline"
@@ -476,14 +569,25 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
         return (
           <div className="relative z-[1] flex flex-col items-center px-4 text-center">
             {tier && (
-              <span
-                data-testid="reaction-tier"
-                className="mb-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider"
-                style={{ backgroundColor: tier.bg, color: tier.ink }}
-              >
-                <ResultSparkSvg />
-                <span>{tier.label}</span>
-              </span>
+              <div className="mb-1 flex flex-wrap items-center justify-center gap-1.5">
+                <span
+                  data-testid="reaction-tier"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider"
+                  style={{ backgroundColor: tier.bg, color: tier.ink }}
+                >
+                  <ResultSparkSvg />
+                  <span>{tier.label}</span>
+                </span>
+                {lastMs !== null && (
+                  <span
+                    data-testid="reaction-next-tier"
+                    className="text-xs font-bold tabular-nums"
+                    style={{ color: REACTION_COLORS.resultSubInk }}
+                  >
+                    {nextTierHint(lastMs)}
+                  </span>
+                )}
+              </div>
             )}
             <span
               key={attemptCount}
@@ -496,17 +600,17 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
             </span>
             <span
               data-testid="reaction-delta"
-              className="mt-1.5 text-sm font-bold tabular-nums"
+              className="mt-1 text-sm font-bold tabular-nums"
               style={{ color: REACTION_COLORS.resultSubInk }}
             >
               {deltaSummary}
             </span>
             <span
-              className="mt-2 text-sm font-semibold"
+              className="mt-1.5 text-sm font-semibold"
               style={{ color: REACTION_COLORS.resultSubInk }}
             >
-              <span>Tap to try again</span>
-              <span className="hidden sm:inline"> · or press Space</span>
+              <span className="sm:hidden">Tap to try again</span>
+              <span className="hidden sm:inline">Click to try again · or press Space</span>
             </span>
           </div>
         )
@@ -523,8 +627,8 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
                 className="mt-1 text-sm font-bold"
                 style={{ color: REACTION_COLORS.earlySubInk }}
               >
-                <span>Tap to retry</span>
-                <span className="hidden sm:inline"> · or press Space</span>
+                <span className="sm:hidden">Tap to retry</span>
+                <span className="hidden sm:inline">Click to retry · or press Space</span>
               </span>
             </div>
           </>
@@ -540,8 +644,14 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
               className="mt-1.5 text-sm font-semibold"
               style={{ color: REACTION_COLORS.idleSubInk }}
             >
-              <span>{tabPaused ? 'Tab switched — tap to start' : 'Tap to start'}</span>
-              <span className="hidden sm:inline"> · or press Space</span>
+              <span className="sm:hidden">
+                {tabPaused ? 'Tab switched — tap to start' : 'Tap to start'}
+              </span>
+              <span className="hidden sm:inline">
+                {tabPaused
+                  ? 'Tab switched — click to start · or press Space'
+                  : 'Click to start · or press Space'}
+              </span>
             </span>
           </div>
         )
@@ -598,6 +708,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
         <div
           data-testid="reaction-card"
           data-phase={phase}
+          onClickCapture={handleCardClickCapture}
           className="anim-board-in relative overflow-hidden rounded-2xl p-2.5 sm:p-3.5"
           style={cardStyle}
         >
@@ -720,7 +831,7 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
             keepSeat
             quietNext
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               <p
                 className="text-2xl font-black tabular-nums leading-none"
                 style={{ color: REACTION_COLORS.inkDeep }}
@@ -736,7 +847,76 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
                 </span>
               )}
             </div>
-            <GameButton onClick={beginWait} className="min-h-11 px-5 py-2">
+            <div
+              data-testid="new-best-details"
+              className="flex w-full flex-col gap-1 rounded-xl border-2 px-2.5 py-1.5 text-center"
+              style={{
+                backgroundColor: REACTION_COLORS.stripBg,
+                borderColor: REACTION_COLORS.stripBorder,
+              }}
+            >
+              <p
+                data-testid="new-best-set-summary"
+                className="text-[11px] font-extrabold tabular-nums leading-tight"
+                style={{ color: REACTION_COLORS.inkDeep }}
+              >
+                SET {progress}/{BLOCK_SIZE} · Avg {avgMs ?? lastMs ?? 0} ms ·{' '}
+                {bestImprovementText(lastMs ?? 0, prevBest)}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                <div
+                  data-testid="new-best-last5"
+                  className="flex items-center gap-1"
+                  aria-label="Last 5 attempts"
+                >
+                  <span
+                    className="text-[10px] font-extrabold uppercase tracking-wider"
+                    style={{ color: REACTION_COLORS.inkSoft }}
+                  >
+                    Last 5
+                  </span>
+                  {slots.map((slot) => (
+                    <span
+                      key={slot.index}
+                      data-testid="new-best-slot"
+                      className="inline-flex h-[18px] min-w-[26px] items-center justify-center rounded border px-1 text-[10px] font-extrabold tabular-nums leading-none"
+                      style={
+                        slot.isFastest
+                          ? {
+                              backgroundColor: REACTION_COLORS.slotBestBg,
+                              borderColor: REACTION_COLORS.slotBestBg,
+                              color: REACTION_COLORS.slotBestInk,
+                            }
+                          : {
+                              backgroundColor: REACTION_COLORS.slotBg,
+                              borderColor: REACTION_COLORS.slotBorder,
+                              color:
+                                slot.ms !== null
+                                  ? REACTION_COLORS.inkDeep
+                                  : REACTION_COLORS.inkSoft,
+                            }
+                      }
+                    >
+                      {slot.ms !== null ? `${slot.ms}` : '—'}
+                    </span>
+                  ))}
+                </div>
+                {lastMs !== null && (
+                  <span
+                    data-testid="new-best-next-tier"
+                    className="text-[11px] font-bold tabular-nums leading-tight"
+                    style={{ color: REACTION_COLORS.inkSoft }}
+                  >
+                    {nextTierHint(lastMs)}
+                  </span>
+                )}
+              </div>
+            </div>
+            <GameButton
+              onPointerDown={handlePlayAgainPointerDown}
+              onClick={handlePlayAgain}
+              className="min-h-11 px-5 py-2"
+            >
               Play again
             </GameButton>
           </GameOverlay>
