@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { GameSudoku } from './GameSudoku'
 import * as sudokuEngine from '@/lib/games/sudoku/engine'
-import { CONFIRM_TIMEOUT_MS, POINTER_COMPAT_CLICK_MS } from '@/lib/games/sudoku/garden'
+import { CONFIRM_TIMEOUT_MS, POINTER_COMPAT_CLICK_MS, SUDOKU_COLORS } from '@/lib/games/sudoku/garden'
 import { statsKey } from '@/lib/gameStats'
 
 const STORAGE_KEY = 'best:sudoku'
@@ -133,7 +133,7 @@ describe('GameSudoku — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가드 
     expect(getCell(0, 0)).toHaveAttribute('data-error', 'true')
     // Selection ring MUST remain on selected error cell
     expect(getCell(0, 0)).toHaveAttribute('aria-selected', 'true')
-    expect(getCell(0, 0).style.boxShadow).toContain('inset 0 0 0 3px')
+    expect(getCell(0, 0).style.boxShadow).toContain('inset 0 0 0 2px')
     // Remaining count for 3 must still be 2 (wrong entry must NOT count as placed!)
     expect(screen.getByTestId('numpad-rem-3')).toHaveTextContent('2')
 
@@ -147,7 +147,7 @@ describe('GameSudoku — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가드 
     expect(getCell(0, 2).className).toContain('font-extrabold')
     // Selected cell (0,0) preserves selection ring
     expect(getCell(0, 0)).toHaveAttribute('aria-selected', 'true')
-    expect(getCell(0, 0).style.boxShadow).toContain('inset 0 0 0 3px')
+    expect(getCell(0, 0).style.boxShadow).toContain('inset 0 0 0 2px')
   })
 
   it('동료 셀 메모 자동 소거, 채워진 셀 뒤 메모 변이 차단, Undo 일괄 복원을 정확히 수행한다', () => {
@@ -391,5 +391,65 @@ describe('GameSudoku — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가드 
     })
     expect(screen.queryByTestId('you-win')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('블라인드 폴리시: 데스크톱 중복 단축키 제거·Notes 넉넉한 폭·선택 셀 메모 패딩 분리·비활성 버튼 시각 통일을 검증한다', () => {
+    renderReady(makeOneLeftGame)
+
+    // 1) Bottom hint is mobile-only (sm:hidden, zero Click/Space); desktop shortcuts live in single card (hidden sm:block, zero Tap)
+    const mobileHint = screen.getByTestId('sudoku-mobile-hint')
+    expect(mobileHint.className).toContain('sm:hidden')
+    expect(mobileHint.textContent ?? '').not.toMatch(/click|space/i)
+    const shortcutsCard = screen.getByTestId('sudoku-shortcuts-card')
+    expect(shortcutsCard.className).toContain('hidden')
+    expect(shortcutsCard.className).toContain('sm:block')
+    expect(shortcutsCard.textContent ?? '').not.toMatch(/\btap\b/i)
+
+    // 2) Action toolbar allocates wider column to Notes and prevents wrapping
+    const toolbar = screen.getByRole('group', { name: 'Board tools' })
+    expect(toolbar.className).toContain('minmax(0,1.5fr)')
+    const notesBtn = screen.getByTestId('sudoku-notes-btn')
+    expect(notesBtn.className).toContain('whitespace-nowrap')
+    expect(notesBtn.className).toContain('px-2.5')
+
+    // 3) Selected cell candidate notes have generous inset padding separated from 2px inset ring
+    fireEvent.click(notesBtn)
+    expect(shortcutsCard.textContent ?? '').toContain('Notes ON')
+    expect(shortcutsCard.textContent ?? '').not.toMatch(/\btap\b/i)
+    fireEvent.click(getCell(0, 0))
+    fireEvent.keyDown(window, { key: '1' })
+    fireEvent.keyDown(window, { key: '2' })
+    fireEvent.keyDown(window, { key: '3' })
+    fireEvent.click(screen.getByTestId('numpad-5'))
+    const notesGrid = getCell(0, 0).querySelector('[data-testid="cell-notes"]')
+    expect(notesGrid).not.toBeNull()
+    expect(notesGrid?.className).toContain('box-border')
+    expect(notesGrid?.className).toContain('p-[4px]')
+    expect(notesGrid?.className).toContain('sm:p-[5px]')
+    expect(notesGrid?.className).toContain('leading-none')
+    expect(getCell(0, 0).style.boxShadow).toContain('inset 0 0 0 2px')
+    expect(getCell(0, 0).style.boxShadow).toContain('0 0 0 1px')
+
+    // 4) Solved state disables Pause, New, Undo, Notes, Hint, Erase with unified disabled tokens (including Notes badge)
+    fireEvent.click(notesBtn) // exit notes
+    fireEvent.click(screen.getByTestId('sudoku-hint-btn')) // solves puzzle
+    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+    expect(screen.getByTestId('sudoku-pause-btn')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'New' })).toBeDisabled()
+    expect(screen.getByTestId('sudoku-undo-btn')).toBeDisabled()
+    expect(screen.getByTestId('sudoku-notes-btn')).toBeDisabled()
+    expect(screen.getByTestId('sudoku-hint-btn')).toBeDisabled()
+    expect(screen.getByTestId('sudoku-erase-btn')).toBeDisabled()
+
+    // Check unified disabled badge & button inline color tokens
+    const badgeStyle = screen.getByTestId('notes-state-badge').style
+    expect(badgeStyle.backgroundColor).toBeTruthy()
+    expect(screen.getByTestId('sudoku-undo-btn').style.backgroundColor).toBe(
+      screen.getByTestId('sudoku-notes-btn').style.backgroundColor,
+    )
+    expect(screen.getByTestId('sudoku-hint-btn').style.backgroundColor).toBe(
+      screen.getByTestId('sudoku-erase-btn').style.backgroundColor,
+    )
+    expect(SUDOKU_COLORS.btnDisabledBg).toBe('#efe6d4')
   })
 })
