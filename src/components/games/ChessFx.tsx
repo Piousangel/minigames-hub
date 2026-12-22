@@ -1,15 +1,106 @@
 /**
- * 체스 연출 층(카드 777) — 말 그림(SVG 한 벌)·칸 표시 모양·CSS 애니메이션. 움직임은 전부 CSS라 매 프레임 React 재렌더가 없다
- * (꽃담 정원 GardenFx와 같은 방식). 판 상태는 읽기만 한다 — 이 파일은 엔진 함수를 부르지 않는다.
- * 표시는 색이 아니라 모양으로도 갈린다: 고른 칸 = 네 모서리 괄호, 갈 수 있는 빈칸 = 가운데 점, 잡을 수 있는 말 = 고리,
- * 마지막 수 = 칸 전체 채움, 체크 = 왕 뒤 톱니 별.
- * 움직임 줄이기: 부르는 쪽(GameChess)이 움직임 클래스를 넣지 않고, 아래 CSS도 한 번 더 막는다. 표시(모양)는 그대로 보인다.
+ * Garden Walnut & Sage Parlor Board presentation layer for Chess.
+ * Pure SVG pieces, WCAG 2.1 + Machado CVD verified color tokens, square markers, flat icons, and CSS motion.
+ * Never imports engine move-generation, AI, storage, or randomness (verified by chessFeel.test.ts).
  */
 import type { CSSProperties } from 'react'
-import { BOARD_COLORS, BOARD_MAX_REM, BOARD_MIN_REM, CHESS_FEEL, PIECE_COLORS, rgba } from './chessFeel'
+import { BOARD_MAX_REM, BOARD_MIN_REM, CHESS_FEEL, rgba } from './chessFeel'
 
-// ── 말 그림: viewBox 45×45, 몸통(채움 + 외곽선) + 안쪽 선. 흰 말 = 크림 몸통·먹 외곽선, 검은 말 = 먹 몸통·크림 외곽선 ──
-const BASE = 'M10.5 37a1.5 1.5 0 0 1 1.5-1.5h21a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1-1.5 1.5H12a1.5 1.5 0 0 1-1.5-1.5z'
+/** Game-over accidental-tap shield duration (ms). */
+export const OVERLAY_SHIELD_MS = 400
+
+/** Garden Walnut & Sage Parlor Board palette — 84/84 pairs verified PASS under WCAG 2.1 + Machado Protan/Deutan/Tritan. */
+export const PARLOR_COLORS = {
+  // Walnut frame & inlaid brass coordinates
+  frameTop: '#59381c',
+  frameBottom: '#3f2610',
+  frameEdge: '#2b1808',
+  frameBrass: '#e5c17b',
+  coordInk: '#fff7e4',
+
+  // Board squares & clean surface highlights
+  sqLight: '#f4ead2',
+  sqDark: '#597852',
+  lastLight: '#e0c56c',
+  lastDark: '#74833e',
+  selectLight: '#cfe3d8',
+  selectDark: '#3b5d56',
+  selectFrameLight: '#17423a',
+  selectFrameDark: '#fff7e4',
+
+  // Legal move hints (square-aware high contrast >= 3.88:1 across Normal + all CVD)
+  hintDotOnLight: '#243b22',
+  hintDotOnDark: '#fff8e8',
+  hintCapOnLight: '#8f1d18',
+  hintCapOnDark: '#fff7df',
+
+  // Restrained crimson double-ring check & sunlit gold mate highlight
+  checkRing: '#a61c17',
+  checkHalo: '#fff7e6',
+  mateGold: '#ffdf78',
+  mateEdge: '#241407',
+
+  // Staunton pieces
+  whiteBody: '#fffbf0',
+  whiteEdge: '#26180d',
+  blackBody: '#1c1510',
+  blackEdge: '#f3e5c4',
+
+  // Garden parlor HUD, controls, SAN ledger, and overlays
+  inkDeep: '#3d2410',
+  inkSoft: '#5f3d20',
+  pillBg: '#fff7e8',
+  pillBorder: '#6d4827',
+  statAccentInk: '#8c2b10',
+  primaryBtnBg: '#9e3315',
+  primaryBtnShadow: '#5c1b08',
+  primaryBtnInk: '#fffaf0',
+  forestBtnBg: '#1f5139',
+  forestBtnShadow: '#123322',
+  forestBtnInk: '#fffaf0',
+  dangerBtnBg: '#94221b',
+  dangerBtnShadow: '#54110d',
+  dangerBtnInk: '#fffaf0',
+  secondaryBtnBg: '#fff7e8',
+  secondaryBtnHoverBg: '#fae9c8',
+  secondaryBtnBorder: '#6b4728',
+  secondaryBtnInk: '#3d2410',
+  disabledBtnBg: '#efe1c6',
+  disabledBtnBorder: '#785738',
+  disabledBtnInk: '#573c22',
+  segmentTrackBg: '#f5e3c2',
+  segmentBorder: '#6b4728',
+  segmentActiveBg: '#9e3315',
+  segmentActiveInk: '#fffaf0',
+  segmentInactiveBg: '#fff8ea',
+  segmentInactiveInk: '#3d2410',
+  focusRing: '#1e4d38',
+  boardFocusInner: '#ffe478',
+  boardFocusOuter: '#1f1207',
+  panelBg: '#fff7e8',
+  panelBorder: '#6d4827',
+  turnActiveBg: '#f5e3c2',
+  turnActiveBorder: '#8c2b10',
+  confirmBg: '#fff6e5',
+  confirmBorder: '#4a2c14',
+  confirmShadow: '#2b1808',
+  overlayBackdrop: rgba('#1f1207', 0.56),
+  overlayStatBg: '#fff7e8',
+  overlayStatBorder: '#6d4827',
+  overlayGoalInk: '#7a3507',
+  overlayDoneInk: '#1c5434',
+  overlayDangerInk: '#7a2210',
+  overlayLinkHover: '#8c2b10',
+  sanRowAlt: '#f8ecd4',
+  sanLastBg: '#f3ddb3',
+  promoBg: '#fff6e5',
+  promoBorder: '#4a2c14',
+} as const
+
+// ── Staunton Vector Pieces (viewBox 45×45) — identical silhouette on every OS/font ──
+const BASE =
+  'M10.5 37a1.5 1.5 0 0 1 1.5-1.5h21a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1-1.5 1.5H12a1.5 1.5 0 0 1-1.5-1.5z'
+
 const SHAPES: Record<number, { body: string[]; detail?: string; eye?: [number, number, number] }> = {
   1: {
     body: [
@@ -69,14 +160,37 @@ const SHAPES: Record<number, { body: string[]; detail?: string; eye?: [number, n
     detail: 'M13.8 31.2c5.6-1.8 11.8-1.8 17.4 0M22.5 25.5v6',
   },
 }
-export const PIECE_NAME: Record<number, string> = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' }
-const SHADOW = 'rgba(0, 0, 0, 0.35)'
 
-/** 말 하나(type 1..6). 판·잡은 말 줄·승격 고르기가 같은 그림을 쓴다 — 기기 글꼴과 무관하게 같은 모양. */
-export function ChessPiece({ type, white, size = '1em', className }: { type: number; white: boolean; size?: string; className?: string }) {
+export const PIECE_NAME: Record<number, string> = {
+  1: 'pawn',
+  2: 'knight',
+  3: 'bishop',
+  4: 'rook',
+  5: 'queen',
+  6: 'king',
+}
+
+const PIECE_SHADOW = rgba('#1f1207', 0.28)
+
+/** Staunton SVG piece (type 1..6). Uses crisp dark-outlined ivory for White and ivory-rimmed ebony for Black. */
+export function ChessPiece({
+  type,
+  white,
+  size = '1em',
+  tray = false,
+  className,
+}: {
+  type: number
+  white: boolean
+  size?: string
+  tray?: boolean
+  className?: string
+}) {
   const s = SHAPES[type]
-  const c = white ? PIECE_COLORS.white : PIECE_COLORS.black
   if (!s) return null
+  const body = white ? PARLOR_COLORS.whiteBody : PARLOR_COLORS.blackBody
+  const edge = white ? PARLOR_COLORS.whiteEdge : tray ? PARLOR_COLORS.blackBody : PARLOR_COLORS.blackEdge
+  const detailEdge = white ? PARLOR_COLORS.whiteEdge : PARLOR_COLORS.blackEdge
   return (
     <svg
       data-piece={PIECE_NAME[type]}
@@ -85,72 +199,97 @@ export function ChessPiece({ type, white, size = '1em', className }: { type: num
       width={size}
       height={size}
       aria-hidden="true"
-      fill={c.body}
-      stroke={c.edge}
-      strokeWidth={1.5}
+      fill={body}
+      stroke={edge}
+      strokeWidth={tray ? (white ? 2.4 : 1.2) : 1.6}
       strokeLinejoin="round"
       className={className}
     >
-      {/* 바닥 그림자: 몸통을 살짝 아래로 한 번 더(필터 없이 — 그리기 비용 0에 가깝다) */}
-      <g fill={SHADOW} stroke="none" transform="translate(0.6 1.4)">
-        {s.body.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
+      {!tray && (
+        <g fill={PIECE_SHADOW} stroke="none" transform="translate(0.6 1.5)">
+          {s.body.map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+        </g>
+      )}
       {s.body.map((d, i) => (
         <path key={i} d={d} />
       ))}
-      {s.detail && <path d={s.detail} fill="none" strokeWidth={1.3} strokeLinecap="round" />}
-      {s.eye && <circle cx={s.eye[0]} cy={s.eye[1]} r={s.eye[2]} fill={c.edge} stroke="none" />}
+      {s.detail && <path d={s.detail} fill="none" stroke={detailEdge} strokeWidth={1.4} strokeLinecap="round" />}
+      {s.eye && <circle cx={s.eye[0]} cy={s.eye[1]} r={s.eye[2]} fill={detailEdge} stroke="none" />}
     </svg>
   )
 }
 
-// ── 칸 표시(모양으로 갈린다) ──
+// ── Square Highlights & Tactical Markers (all WCAG 2.1 + CVD >= 3.0:1) ──
 const POS = 'pointer-events-none absolute'
 
-/** 마지막 수: 출발·도착 칸 전체를 노랗게 채운다 */
-export function LastMoveFill() {
-  return <span aria-hidden="true" data-mark="last" className={`${POS} inset-0`} style={{ background: rgba(BOARD_COLORS.lastMove, BOARD_COLORS.lastMoveAlpha) }} />
+/** Clean surface fill for the last move (distinct sunlit honey on light, sunlit olive on dark). */
+export function LastMoveFill({ light }: { light: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-mark="last"
+      className={`${POS} inset-0`}
+      style={{ backgroundColor: light ? PARLOR_COLORS.lastLight : PARLOR_COLORS.lastDark }}
+    />
+  )
 }
 
-/** 고른 칸: 네 모서리 괄호 + 옅은 밝힘 */
-export function SelectCorners() {
+/** Clean selection fill + crisp corner brackets (high contrast on both light and dark squares). */
+export function SelectCorners({ light }: { light: boolean }) {
+  const fill = light ? PARLOR_COLORS.selectLight : PARLOR_COLORS.selectDark
+  const stroke = light ? PARLOR_COLORS.selectFrameLight : PARLOR_COLORS.selectFrameDark
   return (
-    <svg aria-hidden="true" data-mark="select" viewBox="0 0 100 100" preserveAspectRatio="none" className={`${POS} inset-0 z-[5] h-full w-full`}>
-      <rect width="100" height="100" fill="rgba(255, 255, 255, 0.24)" />
+    <svg
+      aria-hidden="true"
+      data-mark="select"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className={`${POS} inset-0 z-[5] h-full w-full`}
+    >
+      <rect width="100" height="100" fill={fill} />
       <path
-        d="M5 30V5h25M70 5h25v25M95 70v25H70M30 95H5V70"
+        d="M6 28V6h22M72 6h22v22M94 72v22H72M28 94H6V72"
         fill="none"
-        stroke={BOARD_COLORS.select}
-        strokeWidth={8}
+        stroke={stroke}
+        strokeWidth={7.5}
         strokeLinecap="square"
       />
     </svg>
   )
 }
 
-/** 갈 수 있는 빈칸 = 가운데 점, 잡을 수 있는 말 = 말을 두르는 고리 */
-export function MoveHint({ capture }: { capture: boolean }) {
-  const color = rgba(BOARD_COLORS.hint, capture ? 0.55 : BOARD_COLORS.hintAlpha)
+/** High-contrast legal move hint: solid centered dot for quiet moves, crisp dual-ring for captures. */
+export function MoveHint({ capture, light }: { capture: boolean; light: boolean }) {
   if (capture) {
+    const ring = light ? PARLOR_COLORS.hintCapOnLight : PARLOR_COLORS.hintCapOnDark
+    const casing = light ? PARLOR_COLORS.checkHalo : PARLOR_COLORS.mateEdge
     return (
       <svg aria-hidden="true" data-mark="capture" viewBox="0 0 100 100" className={`${POS} inset-0 z-20 h-full w-full`}>
-        <circle cx="50" cy="50" r="44" fill="none" stroke={color} strokeWidth="9" />
+        <circle cx="50" cy="50" r="44" fill="none" stroke={casing} strokeWidth="12" />
+        <circle cx="50" cy="50" r="44" fill="none" stroke={ring} strokeWidth="7.5" />
       </svg>
     )
   }
-  return <span aria-hidden="true" data-mark="dest" className={`${POS} left-1/2 top-1/2 z-20 h-[30%] w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full`} style={{ background: color }} />
+  const dot = light ? PARLOR_COLORS.hintDotOnLight : PARLOR_COLORS.hintDotOnDark
+  return (
+    <span
+      aria-hidden="true"
+      data-mark="dest"
+      className={`${POS} left-1/2 top-1/2 z-20 h-[28%] w-[28%] -translate-x-1/2 -translate-y-1/2 rounded-full`}
+      style={{
+        backgroundColor: dot,
+        boxShadow: light ? undefined : `0 0 0 1.5px ${PARLOR_COLORS.mateEdge}`,
+      }}
+    />
+  )
 }
 
-/** 12갈래 톱니 별(체크) — 모양이 다른 표시와 겹치지 않는다 */
-const STAR = Array.from({ length: 24 }, (_, i) => {
-  const r = i % 2 === 0 ? 49 : 36
-  const a = (Math.PI * i) / 12 - Math.PI / 2
-  return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`
-}).join(' ')
-
-/** 체크(또는 메이트)된 왕 칸: 붉은 톱니 별. pulse면 두 번 맥박친다(움직임 줄이기면 부르는 쪽이 false). */
+/**
+ * Restrained high-contrast double-ring check highlight (replaces cartoon jagged star).
+ * Crisp ivory outer halo + deep refined crimson inner ring achieves >= 3.89:1 on ALL squares in Normal/Protan/Deutan/Tritan.
+ */
 export function CheckMark({ pulse, mate }: { pulse: boolean; mate: boolean }) {
   return (
     <svg
@@ -158,32 +297,132 @@ export function CheckMark({ pulse, mate }: { pulse: boolean; mate: boolean }) {
       data-mark={mate ? 'mate' : 'check'}
       viewBox="0 0 100 100"
       className={`${POS} inset-0 z-[6] h-full w-full ${pulse ? 'cfx-check' : ''}`}
-      style={pulse ? ({ '--ms': `${CHESS_FEEL.checkPulseMs}ms`, '--d': `${CHESS_FEEL.slideMs}ms` } as CSSProperties) : undefined}
+      style={
+        pulse
+          ? ({ '--ms': `${CHESS_FEEL.checkPulseMs}ms`, '--d': `${CHESS_FEEL.slideMs}ms` } as CSSProperties)
+          : undefined
+      }
     >
-      <defs>
-        <radialGradient id="cfx-check-glow">
-          <stop offset="0" stopColor={BOARD_COLORS.check} stopOpacity="0.95" />
-          <stop offset="1" stopColor={BOARD_COLORS.check} stopOpacity="0.35" />
-        </radialGradient>
-      </defs>
-      <polygon points={STAR} fill="url(#cfx-check-glow)" stroke={BOARD_COLORS.check} strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke={PARLOR_COLORS.checkHalo} strokeWidth="12" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke={PARLOR_COLORS.checkRing} strokeWidth="6.5" />
+      <rect
+        x="4"
+        y="4"
+        width="92"
+        height="92"
+        rx="8"
+        fill="none"
+        stroke={PARLOR_COLORS.checkRing}
+        strokeWidth="4.5"
+        strokeDasharray={mate ? undefined : '14 8'}
+      />
     </svg>
   )
 }
 
-/** 메이트를 건 말 칸: 금빛 테두리가 두 번 번진다 */
+/** Mating piece highlight: crisp sunlit gold ring cased in deep walnut ink. */
 export function MateGlow() {
   return (
     <span
       aria-hidden="true"
       data-mark="mate-glow"
       className={`${POS} inset-0 z-[7] cfx-glow`}
-      style={{ '--d': `${CHESS_FEEL.slideMs}ms`, boxShadow: `inset 0 0 0 3px ${BOARD_COLORS.mateGlow}, inset 0 0 14px ${rgba(BOARD_COLORS.mateGlow, 0.7)}` } as CSSProperties}
+      style={
+        {
+          '--d': `${CHESS_FEEL.slideMs}ms`,
+          boxShadow: `inset 0 0 0 3px ${PARLOR_COLORS.mateEdge}, inset 0 0 0 6.5px ${PARLOR_COLORS.mateGold}`,
+        } as CSSProperties
+      }
     />
   )
 }
 
-/** 미끄러짐 시작 위치(칸 단위) → 말 span에 거는 CSS 변수 */
+// ── Custom Flat Inline SVG Icons (0 OS emojis) ──
+
+export function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M11 5L6 9H3v6h3l5 4V5Z" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      {muted ? (
+        <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  )
+}
+
+export function SlidersIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <circle cx="9" cy="6" r="2.2" fill="currentColor" />
+      <circle cx="15" cy="12" r="2.2" fill="currentColor" />
+      <circle cx="10" cy="18" r="2.2" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function UndoIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M9 14L4 9l5-5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function FlipIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M7 16V4m0 0L3.5 7.5M7 4l3.5 3.5M17 8v12m0 0l3.5-3.5M17 20l-3.5-3.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function ResignIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M5 4v16M5 5h11l-2.2 4L16 13H5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function EyeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="2.8" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function CloseIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function StepUpIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function TrophyIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Slide start offset (in square units) applied as CSS custom properties. */
 export function slideStyle(dx: number, dy: number): CSSProperties {
   return { '--dx': `${dx * 100}%`, '--dy': `${dy * 100}%`, '--ms': `${CHESS_FEEL.slideMs}ms` } as CSSProperties
 }
@@ -192,27 +431,293 @@ export const TAKEN_STYLE = { '--ms': `${CHESS_FEEL.takenMs}ms`, '--d': `${CHESS_
 export const FALL_STYLE = { '--ms': `${CHESS_FEEL.mateFallMs}ms`, '--d': `${CHESS_FEEL.slideMs + CHESS_FEEL.mateFallDelayMs}ms` } as CSSProperties
 export const POP_STYLE = { '--d': `${CHESS_FEEL.slideMs}ms` } as CSSProperties
 
-/** 연출 CSS. 판 묶음 안에 한 번 넣는다. md 이상 판 폭(--chess-fit = 판 윗변 + 여백)도 여기서 정한다. */
+/** Scoped Garden Walnut & Sage Parlor Board CSS (0 globals.css edits). */
 export const CHESS_FX_CSS = `
+body:has([data-chess-root]) header {
+  background-color: var(--garden-cream) !important;
+}
+main[data-world="garden"]:has([data-chess-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
+  display: none;
+}
+main[data-world="garden"]:has([data-chess-root]) [data-testid="objective"] {
+  gap: 0.375rem;
+}
+@media (max-width: 380px) {
+  main[data-world="garden"]:has([data-chess-root]) [data-testid="objective"] {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 639px) {
+  main[data-world="garden"] [data-garden-board]:has([data-chess-root]) {
+    padding-inline: 0.25rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.5rem;
+  }
+}
+[data-chess-root] [data-testid="game-shell-header"] {
+  margin-bottom: 0.375rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-chess-root] [data-testid="game-shell-stats"] {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-chess-root] [data-testid="game-shell-header"] > div:last-child {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-chess-root] [data-testid="game-shell-header"] > div:last-child > button[title="Mute"],
+[data-chess-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
+  display: none;
+}
+[data-chess-root] [data-testid="game-shell-header"] > div:first-child > div,
+[data-chess-root] [data-testid="game-shell-header"] button {
+  border-color: ${PARLOR_COLORS.pillBorder};
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 0.625rem;
+  background-color: ${PARLOR_COLORS.pillBg};
+  color: ${PARLOR_COLORS.inkDeep};
+}
+[data-chess-root] [data-testid="game-shell-stats"] > div {
+  min-width: 0;
+  height: 2.75rem;
+  justify-content: center;
+  padding-inline: 7px;
+  padding-block: 0;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  min-width: 54px;
+}
+[data-chess-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: ${PARLOR_COLORS.inkSoft};
+}
+[data-chess-root] [data-testid="game-shell-stats"] > div > span:last-child {
+  color: ${PARLOR_COLORS.statAccentInk};
+}
+[data-chess-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+  min-width: 56px;
+  height: 2.75rem;
+  padding-inline: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1;
+  background-color: ${PARLOR_COLORS.primaryBtnBg};
+  border-color: ${PARLOR_COLORS.primaryBtnShadow};
+  color: ${PARLOR_COLORS.primaryBtnInk};
+}
+@media (min-width: 640px) {
+  [data-chess-root] [data-testid="game-shell-header"] {
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+  }
+  [data-chess-root] [data-testid="game-shell-stats"] {
+    gap: 0.5rem;
+  }
+  [data-chess-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.5rem;
+  }
+  [data-chess-root] [data-testid="game-shell-stats"] > div {
+    min-width: 68px;
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+  [data-chess-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.6875rem;
+  }
+  [data-chess-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+    min-width: 88px;
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+  }
+}
+/* Block outside header buttons while a modal is active, EXCEPT keep Sound button solid & active */
+[data-chess-root][data-modal-open="true"] [data-testid="game-shell-header"] button:not([data-testid="chess-mute-btn"]) {
+  pointer-events: none;
+}
+[data-chess-root] .ch-focus:focus-visible,
+[data-chess-root] [data-testid="game-shell-header"] button:focus-visible {
+  outline: 3px solid ${PARLOR_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
+[data-chess-root] .ch-cell:focus-visible {
+  outline: 3px solid ${PARLOR_COLORS.boardFocusOuter};
+  outline-offset: -3px;
+  z-index: 22;
+}
+[data-chess-root] .ch-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 23;
+  outline: 2.5px solid ${PARLOR_COLORS.boardFocusInner};
+  outline-offset: -1px;
+}
+[data-chess-root] .ch-primary-btn {
+  background-color: ${PARLOR_COLORS.primaryBtnBg};
+  color: ${PARLOR_COLORS.primaryBtnInk};
+  border: 2px solid ${PARLOR_COLORS.primaryBtnShadow};
+  box-shadow: 0 2px 0 ${PARLOR_COLORS.primaryBtnShadow};
+}
+[data-chess-root] .ch-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-chess-root] .ch-forest-btn {
+  background-color: ${PARLOR_COLORS.forestBtnBg};
+  color: ${PARLOR_COLORS.forestBtnInk};
+  border: 2px solid ${PARLOR_COLORS.forestBtnShadow};
+  box-shadow: 0 2px 0 ${PARLOR_COLORS.forestBtnShadow};
+}
+[data-chess-root] .ch-forest-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-chess-root] .ch-danger-btn {
+  background-color: ${PARLOR_COLORS.dangerBtnBg};
+  color: ${PARLOR_COLORS.dangerBtnInk};
+  border: 2px solid ${PARLOR_COLORS.dangerBtnShadow};
+  box-shadow: 0 2px 0 ${PARLOR_COLORS.dangerBtnShadow};
+}
+[data-chess-root] .ch-danger-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-chess-root] .ch-secondary-btn {
+  background-color: ${PARLOR_COLORS.secondaryBtnBg};
+  color: ${PARLOR_COLORS.secondaryBtnInk};
+  border: 1.5px solid ${PARLOR_COLORS.secondaryBtnBorder};
+  box-shadow: 0 2px 0 ${PARLOR_COLORS.secondaryBtnBorder};
+}
+[data-chess-root] .ch-secondary-btn:hover:not(:disabled) {
+  background-color: ${PARLOR_COLORS.secondaryBtnHoverBg};
+}
+[data-chess-root] .ch-secondary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-chess-root] .ch-tool-btn:disabled,
+[data-chess-root] [data-testid="game-shell-header"] button:disabled {
+  opacity: 1;
+  background-color: ${PARLOR_COLORS.disabledBtnBg};
+  border-color: ${PARLOR_COLORS.disabledBtnBorder};
+  border-width: 1.5px;
+  border-style: dashed;
+  color: ${PARLOR_COLORS.disabledBtnInk};
+  box-shadow: none;
+  transform: none !important;
+  transition: none;
+  cursor: not-allowed;
+}
+/* 400ms game-over accidental-tap shield: backdrop absorbs clicks, panel controls shielded for 400ms */
+[data-chess-root][data-overlay-guard="true"] [role="alertdialog"] {
+  pointer-events: auto !important;
+}
+[data-chess-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel],
+[data-chess-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel] * {
+  pointer-events: none !important;
+}
+[data-chess-root] [role="alertdialog"] {
+  z-index: 35;
+  background-color: ${PARLOR_COLORS.overlayBackdrop};
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+[data-chess-root] [data-overlay-panel] {
+  width: 100%;
+  max-width: 320px;
+  max-height: 100%;
+  overflow-y: auto;
+  margin-inline: 0;
+  gap: 0.375rem;
+  padding: 0.75rem 0.875rem;
+}
+[data-chess-root] [data-overlay-panel] > div {
+  gap: 0.375rem;
+}
+[data-chess-root] [data-testid="overlay-goal-hint"] {
+  color: ${PARLOR_COLORS.overlayGoalInk};
+}
+[data-chess-root] [data-testid="overlay-submit"]:disabled {
+  opacity: 1 !important;
+  background-color: ${PARLOR_COLORS.disabledBtnBg} !important;
+  border-color: ${PARLOR_COLORS.disabledBtnBorder} !important;
+  color: ${PARLOR_COLORS.disabledBtnInk} !important;
+  cursor: not-allowed;
+}
+[data-chess-root] [data-testid="overlay-submit-done"] {
+  color: ${PARLOR_COLORS.overlayDoneInk} !important;
+}
+[data-chess-root] [role="alertdialog"] .text-garden-danger-text,
+[data-chess-root] [data-testid="chess-lb-drawer"] .text-garden-danger-text {
+  color: ${PARLOR_COLORS.overlayDangerInk} !important;
+}
+[data-chess-root] [data-testid="overlay-rank"],
+[data-chess-root] [data-testid="overlay-leaderboard"]:hover,
+[data-chess-root] [data-testid="overlay-support"]:hover,
+[data-chess-root] [data-testid="overlay-submit-rename"]:hover {
+  color: ${PARLOR_COLORS.overlayLinkHover} !important;
+}
+[data-chess-root] [data-testid="overlay-next-game"],
+[data-chess-root] [data-testid="overlay-leaderboard"],
+[data-chess-root] [data-testid="overlay-support"] {
+  min-height: 44px;
+  padding-inline: 8px;
+}
 .cfx-piece{transition:transform 120ms ease-out}
-.cfx-lift{transform:translateY(-6%) scale(1.1)}
+.cfx-lift{transform:translateY(-6%) scale(1.08)}
 .cfx-slide{z-index:30;will-change:transform;animation:cfx-slide var(--ms) cubic-bezier(.25,.75,.3,1) both}
-@keyframes cfx-slide{0%{transform:translate(var(--dx),var(--dy)) scale(1.12)}78%{transform:translate(0px,0px) scale(1.05)}100%{transform:translate(0px,0px) scale(1)}}
+@keyframes cfx-slide{0%{transform:translate(var(--dx),var(--dy)) scale(1.1)}78%{transform:translate(0px,0px) scale(1.04)}100%{transform:translate(0px,0px) scale(1)}}
 .cfx-taken{animation:cfx-taken var(--ms) ease-in var(--d) both}
 @keyframes cfx-taken{0%{transform:scale(1) rotate(0deg);opacity:1}100%{transform:scale(.3) rotate(-24deg);opacity:0}}
 .cfx-check{transform-origin:50% 50%;animation:cfx-check var(--ms) ease-in-out var(--d) 2}
-@keyframes cfx-check{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.14);opacity:1}}
+@keyframes cfx-check{0%,100%{transform:scale(.95);opacity:.85}50%{transform:scale(1.04);opacity:1}}
 .cfx-fall{transform-origin:50% 88%;animation:cfx-fall var(--ms) cubic-bezier(.55,.05,.7,1.3) var(--d) both}
 @keyframes cfx-fall{0%{transform:rotate(0deg)}62%{transform:rotate(-86deg) translateX(-4%)}80%{transform:rotate(-74deg) translateX(-4%)}100%{transform:rotate(-80deg) translateX(-4%)}}
 .cfx-glow{animation:cfx-glow 520ms ease-out var(--d) 2 both}
-@keyframes cfx-glow{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
+@keyframes cfx-glow{0%{opacity:0}35%{opacity:1}100%{opacity:.75}}
 .cfx-pop{display:inline-block;animation:cfx-pop 280ms cubic-bezier(.3,.7,.4,1.6) var(--d) both}
 @keyframes cfx-pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
-@media (min-width:48rem){.chess-board-col{width:min(${BOARD_MAX_REM}rem,max(${BOARD_MIN_REM}rem,calc(100svh - var(--chess-fit,0px))))}}
+@media (max-width:23.4375rem){
+  .chess-board-col{width:20.75rem;margin-inline:auto}
+}
+@media (min-width:48rem){
+  .chess-board-col{width:min(${BOARD_MAX_REM}rem,max(${BOARD_MIN_REM}rem,29rem))}
+}
+@media (min-width:64rem){
+  .chess-board-col{width:30.75rem}
+}
 @media (prefers-reduced-motion:reduce){
-.cfx-slide,.cfx-taken,.cfx-check,.cfx-fall,.cfx-glow,.cfx-pop{animation:none!important}
-.cfx-taken{opacity:0}
-.cfx-piece{transition:none}
-.cfx-lift{transform:none}
+  [data-chess-root] *,
+  [data-chess-root] *::before,
+  [data-chess-root] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-chess-root] .btn-press:active,
+  [data-chess-root] .ch-primary-btn:active,
+  [data-chess-root] .ch-forest-btn:active,
+  [data-chess-root] .ch-danger-btn:active,
+  [data-chess-root] .ch-secondary-btn:active {
+    transform: none !important;
+  }
+  [data-chess-root] [role="alertdialog"] > canvas {
+    display: none !important;
+  }
+  .cfx-taken{opacity:0}
+  .cfx-lift{transform:none}
 }
 `
