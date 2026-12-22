@@ -163,6 +163,52 @@ export function moveDetail(state: GameState, pit: number): MoveDetail | null {
   return { path, last, extraTurn, capture, ended, state: { pits, turn } }
 }
 
+/** Lightweight tactical preview of sowing from `from` (landing, extra turn, capture). */
+export interface MovePreview {
+  from: number
+  path: number[]
+  last: number
+  extraTurn: boolean
+  capture: MoveDetail['capture']
+  ended: boolean
+}
+
+/** Pure snapshot stored for 1-move undo history. */
+export interface UndoSnapshot {
+  state: GameState
+  captures: number
+  extraTurns: number
+  moveCount: number
+}
+
+/** Deep-clone a GameState so undo history cannot be mutated by reference. */
+export function cloneState(state: GameState): GameState {
+  return { pits: [...state.pits], turn: state.turn }
+}
+
+/** Compute landing/extra-turn/capture preview for a pit without mutating state. */
+export function previewMove(state: GameState, pit: number): MovePreview | null {
+  const detail = moveDetail(state, pit)
+  if (!detail) return null
+  return {
+    from: pit,
+    path: detail.path,
+    last: detail.last,
+    extraTurn: detail.extraTurn,
+    capture: detail.capture,
+    ended: detail.ended,
+  }
+}
+
+/** Undo is strictly disabled once the game ends (prevents post-game stat farming) or while busy. */
+export function canUndoSnapshot(
+  history: readonly UndoSnapshot[],
+  over: boolean,
+  busy: boolean,
+): boolean {
+  return !over && !busy && history.length > 0
+}
+
 /**
  * Play a move for the side to move. Returns the SAME state reference (=== no-op)
  * when the move is illegal — empty pit, not your side, or the game is over.
@@ -202,7 +248,7 @@ const WIN_SCORE = 1_000_000
 const W_STORE = 12 // store lead dominates
 const W_SIDE = 1 // material held on your own side
 const W_EXTRA = 3 // pits set up to land exactly in your store (free move)
-const W_VULN = 2 // penalty for capturable empty pits facing a loaded opponent pit
+const W_CAPTURE_READY = 2 // bonus for an empty own pit facing a loaded opponent pit (capture opportunity)
 
 /** Distance from small pit `i` to that player's store (1..6). */
 const distToStore = (p: Player, i: number): number => storeOf(p) - i
@@ -219,10 +265,10 @@ function evaluate(state: GameState, me: Player): number {
   for (const i of ownPits(me)) if (p[i] === distToStore(me, i)) score += W_EXTRA
   for (const i of ownPits(foe)) if (p[i] === distToStore(foe, i)) score -= W_EXTRA
 
-  // Capture vulnerability: an empty own pit whose opposite (opponent) pit is
-  // loaded is a standing capture threat against whoever owns the empty pit.
-  for (const i of ownPits(me)) if (p[i] === 0 && p[oppositePit(i)] > 0) score -= W_VULN
-  for (const i of ownPits(foe)) if (p[i] === 0 && p[oppositePit(i)] > 0) score += W_VULN
+  // Capture opportunity: an empty own pit facing a loaded opponent pit lets its
+  // owner land a final stone there to capture the opposite pile. Reward mine, penalize the foe's.
+  for (const i of ownPits(me)) if (p[i] === 0 && p[oppositePit(i)] > 0) score += W_CAPTURE_READY
+  for (const i of ownPits(foe)) if (p[i] === 0 && p[oppositePit(i)] > 0) score -= W_CAPTURE_READY
 
   return score
 }

@@ -216,6 +216,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Tower Stack): 크림 종이 판(#fffaf0) 위 정원 석탑(Garden Sky Pagoda)·2.5D 세라믹/목재/테라코타/옥빛 블록·석재 기단·4구간 고도 스카이·컬러 회전 절단 조각·전체 타워 줌아웃 리캡·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
 // 12-23(FreeCell): 크림 종이 판(#fffaf0) 위 정원 보태니컬 카드 테이블(포레스트 펠트·호두나무/황동 테두리)·아이보리 리넨 카드·4색 덱 토글·4+4 1:1 8열 정렬·합법 타깃 하이라이트·힌트·안전 자동마무리·자동 교착 감지·1행 44px HUD로 리마스터해 종이 판으로.
 // 12-23(Chess): 크림 종이 판(#fffaf0) 위 정원 월넛·세이지 응접실 체스판(호두나무 프레임·크림/세이지 8×8·외곽 좌표·커스텀 Staunton SVG·이중 링 체크·인라인 승진·SAN 기보·1행 44px HUD)으로 리마스터해 종이 판으로.
+// 12-23(Mancala): 크림 종이 판(#fffaf0) 위 정원 티크 원목·강자갈 응접실 보드(세로 2×6 포트레이트/가로 6×2 랜드스케이프 반응형·전 피트 상시 숫자 배지·착지/포획 프리뷰·직전 수 궤적·Undo·규칙 모달·1행 44px HUD)로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -267,6 +268,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'tower-stack',
   'freecell',
   'chess',
+  'mancala',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
