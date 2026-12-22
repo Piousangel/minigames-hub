@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import { GameSpaceShooter } from './GameSpaceShooter'
+import { GameNavProvider } from '@/components/GameNav'
 import { OVERLAY_SHIELD_MS } from '@/lib/games/spaceshooter/garden'
 import { statsKey } from '@/lib/gameStats'
 
@@ -246,7 +247,85 @@ describe('GameSpaceShooter Star Garden Observatory', () => {
     expect(style).toContain('transition: none !important')
     expect(style).toContain('transform: none !important')
     expect(style).toContain('[data-testid="controls-glyph"]')
+    expect(style).toContain('[role="alertdialog"] > canvas')
+    expect(style).toContain('border-style: solid;')
+    expect(style).not.toContain('border-style: dashed;')
     expect(style).not.toContain('.controls-glyph')
     expect(style).not.toContain('.anim-float')
+  })
+
+  it('exposes mobile in-canvas combo/power-up telemetry during play and deduplicates desktop panel Wave with Max Combo', () => {
+    render(<GameSpaceShooter storageKey="best:space-shooter" />)
+
+    // Desktop right panel shows Combo + Max Combo + Kills (no duplicate Wave stat)
+    const sidePanel = screen.getByTestId('space-side-panel')
+    expect(screen.getByTestId('space-panel-combo')).toHaveTextContent('×1')
+    expect(screen.getByTestId('space-panel-max-combo')).toHaveTextContent('×1')
+    expect(sidePanel.textContent).toContain('Max Combo')
+    expect(sidePanel.textContent).not.toMatch(/\bWave\b/i)
+
+    // Ready phase hides mobile in-canvas telemetry strip to keep start screen clean
+    expect(screen.queryByTestId('space-mobile-telemetry')).not.toBeInTheDocument()
+
+    // Playing phase shows mobile telemetry strip with Combo ×N, Spread (S), and Shield (+)
+    fireEvent.pointerDown(screen.getByTestId('space-play-btn'), { clientX: 160, pointerId: 1 })
+    const mobTel = screen.getByTestId('space-mobile-telemetry')
+    expect(mobTel).toBeInTheDocument()
+    expect(screen.getByTestId('space-mobile-combo')).toHaveTextContent('COMBO×1')
+    expect(screen.getByTestId('space-mobile-spread')).toHaveTextContent('S—')
+    expect(screen.getByTestId('space-mobile-shield')).toHaveTextContent('+—')
+
+    // Playing phase locks touch-action on frame/stage via data-phase="playing"
+    const root = document.querySelector('[data-space-root]')
+    expect(root).toHaveAttribute('data-phase', 'playing')
+  })
+
+  it('labels Game Over combo as Max Combo and collapses leaderboard form on non-new-best finish with toggle', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
+    // Pre-seed a high best score so this run finishes as a non-new-best
+    localStorage.setItem('best:space-shooter', '9999')
+
+    render(
+      <GameNavProvider slug="space-shooter">
+        <GameSpaceShooter storageKey="best:space-shooter" />
+      </GameNavProvider>,
+    )
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    let guard = 0
+    while (!screen.queryByTestId('game-over') && guard < 3600) {
+      runFrames(10)
+      guard += 10
+    }
+
+    const overDialog = screen.getByTestId('game-over')
+    expect(overDialog).toBeInTheDocument()
+    expect(overDialog.textContent).toContain('Max Combo')
+    expect(screen.getByTestId('space-end-combo')).toHaveTextContent(/^×[1-5]$/)
+
+    // Wait for OverlayScoreSubmit + probe effect to mount
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+
+    // Non-new-best starts collapsed so Play Again stays hero CTA
+    const root = document.querySelector('[data-space-root]')
+    expect(root).toHaveAttribute('data-lb-submit-open', 'false')
+
+    const toggleBtn = screen.getByTestId('space-lb-toggle')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(toggleBtn.textContent).toContain('9,999')
+
+    // Expanding reveals leaderboard submit form
+    fireEvent.click(toggleBtn)
+    expect(root).toHaveAttribute('data-lb-submit-open', 'true')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleBtn.textContent).toBe('Hide leaderboard form')
+
+    // Collapsing hides it again
+    fireEvent.click(toggleBtn)
+    expect(root).toHaveAttribute('data-lb-submit-open', 'false')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
   })
 })

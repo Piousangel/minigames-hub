@@ -3,6 +3,7 @@ import {
   ENEMY_TIER_SPECS,
   GARDEN_FIELD_H,
   GARDEN_FIELD_W,
+  MAX_CANVAS_POPUPS,
   PLAYER_CY,
   SPACE_COLORS,
   SPREAD_DURATION_FRAMES,
@@ -12,6 +13,7 @@ import {
   createGardenSpaceGame,
   enemyTierForRow,
   overReasonCopy,
+  seedStarField,
   snapPlayerToward,
   statusHintCopy,
   stepGardenSpace,
@@ -48,6 +50,32 @@ function relLum([r, g, b]: [number, number, number]): number {
 function contrastRatio(fgHex: string, bgHex: string): number {
   const l1 = relLum(hexToRgb(fgHex))
   const l2 = relLum(hexToRgb(bgHex))
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+function linToSrgb(v: number): number {
+  const c = Math.max(0, Math.min(1, v))
+  return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+}
+
+const MACHADO_PROTAN: readonly (readonly [number, number, number])[] = [
+  [0.152286, 1.052583, -0.204868],
+  [0.114503, 0.786281, 0.099216],
+  [-0.003882, -0.048116, 1.051998],
+]
+
+function simProtanRgb(rgb: [number, number, number]): [number, number, number] {
+  const lin = rgb.map(toLinear)
+  return MACHADO_PROTAN.map((row) => linToSrgb(row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2])) as [
+    number,
+    number,
+    number,
+  ]
+}
+
+function protanContrastRatio(fgHex: string, bgHex: string): number {
+  const l1 = relLum(simProtanRgb(hexToRgb(fgHex)))
+  const l2 = relLum(simProtanRgb(hexToRgb(bgHex)))
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
 }
 
@@ -260,17 +288,35 @@ describe('Star Garden Space Shooter engine', () => {
     expect(statusHintCopy('over').desktop).not.toMatch(/New Game/i)
   })
 
-  it('meets WCAG 2.1 AA contrast across UI and canvas tokens', () => {
+  it('meets WCAG 2.1 AA contrast across UI and canvas tokens including Protan ready-border', () => {
     expect(contrastRatio(SPACE_COLORS.inkDeep, SPACE_COLORS.pillBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.inkSoft, SPACE_COLORS.pillBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.primaryBtnInk, SPACE_COLORS.primaryBtnBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(SPACE_COLORS.btnActiveInk, SPACE_COLORS.btnActiveBg)).toBeGreaterThanOrEqual(4.5)
+    expect(SPACE_COLORS.btnActiveBg).toBe(SPACE_COLORS.primaryBtnBg)
     expect(contrastRatio(SPACE_COLORS.btnDisabledInk, SPACE_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(SPACE_COLORS.btnDisabledBorder, SPACE_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.livesLowInk, SPACE_COLORS.livesLowBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.panelRule, SPACE_COLORS.statBoxBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.popupText, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.playerBeam, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.enemyShotOuter, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
+    expect(contrastRatio(SPACE_COLORS.defenseDanger, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
+    expect(protanContrastRatio(SPACE_COLORS.defenseDanger, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.enemyTier0, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.shipHull, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
+
+    // Stage 1 Protan regression guard: ready-border vs skyMid & skyHorizon >= 3.30:1 and vs readyBg >= 3.0:1
+    expect(protanContrastRatio(SPACE_COLORS.readyBorder, SPACE_COLORS.skyMid)).toBeGreaterThanOrEqual(3.3)
+    expect(protanContrastRatio(SPACE_COLORS.readyBorder, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.3)
+    expect(protanContrastRatio(SPACE_COLORS.readyBorder, SPACE_COLORS.readyBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrastRatio(SPACE_COLORS.telemetryBorder, SPACE_COLORS.skyTop)).toBeGreaterThanOrEqual(3.0)
+  })
+
+  it('seeds multi-layer parallax starfield and caps floating score popups', () => {
+    const stars = seedStarField(makeRng(42))
+    expect(stars.length).toBeGreaterThanOrEqual(64)
+    expect(new Set(stars.map((s) => s.layer)).size).toBe(3)
+    expect(MAX_CANVAS_POPUPS).toBeLessThanOrEqual(5)
   })
 })
