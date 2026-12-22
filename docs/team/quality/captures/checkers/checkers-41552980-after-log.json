@@ -1,0 +1,2436 @@
+{
+  "meta": {
+    "slug": "checkers",
+    "shaShort": "41552980",
+    "shaFull": "415529805eb1328f66e4f0a1a18864605f3eb1fc",
+    "measuredAt": "2026-12-22T08:27:29.387Z",
+    "baseUrl": "static-out-bundle",
+    "vitest": {
+      "files": [
+        "src/lib/games/checkers/engine.test.ts (21)",
+        "src/lib/games/checkers/garden.test.ts (12)",
+        "src/components/games/GameCheckers.test.tsx (8)"
+      ],
+      "passed": 41,
+      "failed": 0
+    },
+    "worktreeHeadSha": "a1e4f0fc93d937acac758733a0d4fd4f327a3eab",
+    "beforeShaShort": "47812084",
+    "beforeShaFull": "47812084aac4b5ba361035458d3730ad97a66e07"
+  },
+  "viewports": {
+    "360x740": {
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "paper",
+      "hud": {
+        "headerHeight": 44,
+        "statsHeight": 44,
+        "rowCount": 1,
+        "isSingleRow44": true,
+        "newGameWrapped": false,
+        "items": [
+          {
+            "text": "Red 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "Blk 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "W-L 0-0",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          },
+          {
+            "text": "Mute sound",
+            "top": 127,
+            "bottom": 171,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "id": "checkers-diff-easy",
+          "text": "EasyCasual",
+          "w": 109,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "id": "checkers-diff-normal",
+          "text": "NormalTactical",
+          "w": 109,
+          "h": 44,
+          "pressed": "true"
+        },
+        {
+          "id": "checkers-diff-hard",
+          "text": "HardMaster",
+          "w": 109,
+          "h": 44,
+          "pressed": "false"
+        }
+      ],
+      "board": {
+        "top": 281,
+        "bottom": 557,
+        "width": 280,
+        "height": 276,
+        "squarePx": 32.5
+      },
+      "statusBar": {
+        "text": "Your turn — tap a red piece to move",
+        "top": 235,
+        "bottom": 267,
+        "height": 32
+      },
+      "actionBar": {
+        "top": 571,
+        "bottom": 615,
+        "height": 44
+      },
+      "gardenFrame": {
+        "top": 118,
+        "bottom": 626,
+        "height": 508
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "actionBarClipPx": 0,
+        "gardenFrameClipPx": 0,
+        "maxFoldClipPx": 0
+      },
+      "firstReadyMs": 606,
+      "boardVerticalJump12To9": {
+        "boardTopAt12": 281,
+        "boardTopAtSingleDigit": 281,
+        "sampledRedCount": 9,
+        "headerHeightAt12": 44,
+        "headerHeightAtSingleDigit": 44,
+        "verticalJumpPx": 0
+      },
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 276,
+        "boardHeightAfter": 276,
+        "boardStretchPx": 0,
+        "headerHeightAfter": 44,
+        "stageRect": {
+          "top": 273,
+          "bottom": 565,
+          "height": 292
+        },
+        "overlayRect": {
+          "top": 273,
+          "bottom": 565,
+          "height": 292
+        },
+        "panelRect": {
+          "top": 289,
+          "bottom": 548,
+          "width": 332,
+          "height": 259
+        },
+        "panelScrollHeight": 251,
+        "panelClientHeight": 251,
+        "overlayPanelOverflowPx": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "360x780": {
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "paper",
+      "hud": {
+        "headerHeight": 44,
+        "statsHeight": 44,
+        "rowCount": 1,
+        "isSingleRow44": true,
+        "newGameWrapped": false,
+        "items": [
+          {
+            "text": "Red 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "Blk 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "W-L 0-0",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          },
+          {
+            "text": "Mute sound",
+            "top": 127,
+            "bottom": 171,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "id": "checkers-diff-easy",
+          "text": "EasyCasual",
+          "w": 109,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "id": "checkers-diff-normal",
+          "text": "NormalTactical",
+          "w": 109,
+          "h": 44,
+          "pressed": "true"
+        },
+        {
+          "id": "checkers-diff-hard",
+          "text": "HardMaster",
+          "w": 109,
+          "h": 44,
+          "pressed": "false"
+        }
+      ],
+      "board": {
+        "top": 281,
+        "bottom": 557,
+        "width": 280,
+        "height": 276,
+        "squarePx": 32.5
+      },
+      "statusBar": {
+        "text": "Your turn — tap a red piece to move",
+        "top": 235,
+        "bottom": 267,
+        "height": 32
+      },
+      "actionBar": {
+        "top": 571,
+        "bottom": 615,
+        "height": 44
+      },
+      "gardenFrame": {
+        "top": 118,
+        "bottom": 626,
+        "height": 508
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "actionBarClipPx": 0,
+        "gardenFrameClipPx": 0,
+        "maxFoldClipPx": 0
+      },
+      "firstReadyMs": 598,
+      "boardVerticalJump12To9": {
+        "boardTopAt12": 281,
+        "boardTopAtSingleDigit": 281,
+        "sampledRedCount": 9,
+        "headerHeightAt12": 44,
+        "headerHeightAtSingleDigit": 44,
+        "verticalJumpPx": 0
+      },
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 276,
+        "boardHeightAfter": 276,
+        "boardStretchPx": 0,
+        "headerHeightAfter": 44,
+        "stageRect": {
+          "top": 273,
+          "bottom": 565,
+          "height": 292
+        },
+        "overlayRect": {
+          "top": 273,
+          "bottom": 565,
+          "height": 292
+        },
+        "panelRect": {
+          "top": 289,
+          "bottom": 548,
+          "width": 332,
+          "height": 259
+        },
+        "panelScrollHeight": 251,
+        "panelClientHeight": 251,
+        "overlayPanelOverflowPx": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "paper",
+      "hud": {
+        "headerHeight": 44,
+        "statsHeight": 44,
+        "rowCount": 1,
+        "isSingleRow44": true,
+        "newGameWrapped": false,
+        "items": [
+          {
+            "text": "Red 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "Blk 12",
+            "top": 127,
+            "bottom": 171,
+            "width": 50,
+            "height": 44
+          },
+          {
+            "text": "W-L 0-0",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          },
+          {
+            "text": "Mute sound",
+            "top": 127,
+            "bottom": 171,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New",
+            "top": 127,
+            "bottom": 171,
+            "width": 56,
+            "height": 44
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "id": "checkers-diff-easy",
+          "text": "EasyCasual",
+          "w": 119,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "id": "checkers-diff-normal",
+          "text": "NormalTactical",
+          "w": 119,
+          "h": 44,
+          "pressed": "true"
+        },
+        {
+          "id": "checkers-diff-hard",
+          "text": "HardMaster",
+          "w": 119,
+          "h": 44,
+          "pressed": "false"
+        }
+      ],
+      "board": {
+        "top": 281,
+        "bottom": 593,
+        "width": 316,
+        "height": 312,
+        "squarePx": 37
+      },
+      "statusBar": {
+        "text": "Your turn — tap a red piece to move",
+        "top": 235,
+        "bottom": 267,
+        "height": 32
+      },
+      "actionBar": {
+        "top": 607,
+        "bottom": 651,
+        "height": 44
+      },
+      "gardenFrame": {
+        "top": 118,
+        "bottom": 662,
+        "height": 544
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "actionBarClipPx": 0,
+        "gardenFrameClipPx": 0,
+        "maxFoldClipPx": 0
+      },
+      "firstReadyMs": 604,
+      "boardVerticalJump12To9": {
+        "boardTopAt12": 281,
+        "boardTopAtSingleDigit": 281,
+        "sampledRedCount": 9,
+        "headerHeightAt12": 44,
+        "headerHeightAtSingleDigit": 44,
+        "verticalJumpPx": 0
+      },
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 312,
+        "boardHeightAfter": 312,
+        "boardStretchPx": 0,
+        "headerHeightAfter": 44,
+        "stageRect": {
+          "top": 273,
+          "bottom": 601,
+          "height": 328
+        },
+        "overlayRect": {
+          "top": 273,
+          "bottom": 601,
+          "height": 328
+        },
+        "panelRect": {
+          "top": 307,
+          "bottom": 566,
+          "width": 336,
+          "height": 259
+        },
+        "panelScrollHeight": 251,
+        "panelClientHeight": 251,
+        "overlayPanelOverflowPx": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "cls": 0.0218,
+      "clsEntries": [
+        {
+          "value": 0.002768,
+          "t": 86
+        },
+        {
+          "value": 0.018675,
+          "t": 320
+        },
+        {
+          "value": 0.000361,
+          "t": 911
+        }
+      ],
+      "gardenBoardAttr": "paper",
+      "hud": {
+        "headerHeight": 44,
+        "statsHeight": 44,
+        "rowCount": 1,
+        "isSingleRow44": true,
+        "newGameWrapped": false,
+        "items": [
+          {
+            "text": "Red 12",
+            "top": 181,
+            "bottom": 225,
+            "width": 68,
+            "height": 44
+          },
+          {
+            "text": "Blk 12",
+            "top": 181,
+            "bottom": 225,
+            "width": 68,
+            "height": 44
+          },
+          {
+            "text": "W-L 0-0",
+            "top": 181,
+            "bottom": 225,
+            "width": 76,
+            "height": 44
+          },
+          {
+            "text": "Mute sound",
+            "top": 181,
+            "bottom": 225,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New",
+            "top": 181,
+            "bottom": 225,
+            "width": 84,
+            "height": 44
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "id": "checkers-diff-easy",
+          "text": "EasyCasual",
+          "w": 105,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "id": "checkers-diff-normal",
+          "text": "NormalTactical",
+          "w": 105,
+          "h": 44,
+          "pressed": "true"
+        },
+        {
+          "id": "checkers-diff-hard",
+          "text": "HardMaster",
+          "w": 105,
+          "h": 44,
+          "pressed": "false"
+        }
+      ],
+      "board": {
+        "top": 245,
+        "bottom": 674,
+        "width": 432,
+        "height": 429,
+        "squarePx": 51.5
+      },
+      "statusBar": {
+        "text": "Your turn — tap a red piece to move",
+        "top": 233,
+        "bottom": 277,
+        "height": 44
+      },
+      "actionBar": {
+        "top": 446,
+        "bottom": 490,
+        "height": 44
+      },
+      "gardenFrame": {
+        "top": 165,
+        "bottom": 807,
+        "height": 643
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "actionBarClipPx": 0,
+        "gardenFrameClipPx": 0,
+        "maxFoldClipPx": 0
+      },
+      "firstReadyMs": 596,
+      "boardVerticalJump12To9": {
+        "boardTopAt12": 245,
+        "boardTopAtSingleDigit": 245,
+        "sampledRedCount": 9,
+        "headerHeightAt12": 44,
+        "headerHeightAtSingleDigit": 44,
+        "verticalJumpPx": 0
+      },
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 429,
+        "boardHeightAfter": 429,
+        "boardStretchPx": 0,
+        "headerHeightAfter": 44,
+        "stageRect": {
+          "top": 233,
+          "bottom": 686,
+          "height": 453
+        },
+        "overlayRect": {
+          "top": 233,
+          "bottom": 686,
+          "height": 453
+        },
+        "panelRect": {
+          "top": 330,
+          "bottom": 589,
+          "width": 336,
+          "height": 259
+        },
+        "panelScrollHeight": 251,
+        "panelClientHeight": 251,
+        "overlayPanelOverflowPx": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    }
+  },
+  "coldLoadCls": {
+    "360x740": {
+      "samples": [
+        {
+          "cls": 0,
+          "firstReadyMs": 606
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 605
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 605
+        }
+      ],
+      "medianCls": 0,
+      "maxCls": 0
+    },
+    "360x780": {
+      "samples": [
+        {
+          "cls": 0,
+          "firstReadyMs": 598
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 603
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 605
+        }
+      ],
+      "medianCls": 0,
+      "maxCls": 0
+    },
+    "390x844": {
+      "samples": [
+        {
+          "cls": 0,
+          "firstReadyMs": 604
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 602
+        },
+        {
+          "cls": 0,
+          "firstReadyMs": 604
+        }
+      ],
+      "medianCls": 0,
+      "maxCls": 0
+    },
+    "1440x900": {
+      "samples": [
+        {
+          "cls": 0.0218,
+          "firstReadyMs": 596
+        },
+        {
+          "cls": 0.02249,
+          "firstReadyMs": 596
+        },
+        {
+          "cls": 0.02249,
+          "firstReadyMs": 600
+        }
+      ],
+      "medianCls": 0.02249,
+      "maxCls": 0.02249
+    }
+  },
+  "uxAudit390": {
+    "/checkers": {
+      "small": [
+        {
+          "l": "A8, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B8, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C8, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D8, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E8, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F8, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G8, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H8, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A7, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B7, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C7, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D7, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E7, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F7, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G7, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H7, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A6, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B6, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C6, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D6, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E6, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F6, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G6, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H6, computer piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A5, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B5, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C5, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D5, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E5, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F5, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G5, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H5, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A4, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B4, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C4, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D4, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E4, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F4, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G4, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H4, empty square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A3, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B3, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C3, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D3, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E3, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F3, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G3, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H3, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A2, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B2, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C2, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D2, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E2, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F2, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G2, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H2, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "A1, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "B1, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "C1, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "D1, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "E1, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "F1, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "G1, your piece",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        },
+        {
+          "l": "H1, light square",
+          "w": 37,
+          "h": 37,
+          "at": "board",
+          "cls": "chk-cell relative flex aspect-square w-full items-center jus"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "summary": {
+      "smallTotal": 64,
+      "smallBoardCells": 64,
+      "smallNonBoardCount": 0,
+      "smallNonBoard": [],
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "noFeedbackCount": 0
+    }
+  },
+  "wcagContrastAndCvd": {
+    "liveComputedSquares": {
+      "lightBg": "rgb(250, 242, 225)",
+      "darkBg": "rgb(69, 53, 39)"
+    },
+    "text": {
+      "total": 658,
+      "passed": 658,
+      "failed": 0,
+      "minRatio": 5.01,
+      "byState": [
+        {
+          "state": "390-initial",
+          "total": 129,
+          "passed": 129,
+          "failed": 0,
+          "minRatio": 5.01,
+          "minText": "📖",
+          "failures": []
+        },
+        {
+          "state": "390-hint",
+          "total": 129,
+          "passed": 129,
+          "failed": 0,
+          "minRatio": 5.01,
+          "minText": "📖",
+          "failures": []
+        },
+        {
+          "state": "390-confirm",
+          "total": 133,
+          "passed": 133,
+          "failed": 0,
+          "minRatio": 5.01,
+          "minText": "📖",
+          "failures": []
+        },
+        {
+          "state": "1440-initial",
+          "total": 128,
+          "passed": 128,
+          "failed": 0,
+          "minRatio": 5.01,
+          "minText": "📖",
+          "failures": []
+        },
+        {
+          "state": "1440-overlay",
+          "total": 139,
+          "passed": 139,
+          "failed": 0,
+          "minRatio": 5.01,
+          "minText": "📖",
+          "failures": []
+        }
+      ]
+    },
+    "nonText": {
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "minRatio": 3.13,
+      "items": [
+        {
+          "name": "squareLight vs squareDark",
+          "c1Hex": "#faf2e1",
+          "c2Hex": "#453527",
+          "ratio": 10.52,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "blackPieceRim vs squareDark",
+          "c1Hex": "#fff6e0",
+          "c2Hex": "#453527",
+          "ratio": 10.89,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "blackPieceRim vs blackPieceBody",
+          "c1Hex": "#fff6e0",
+          "c2Hex": "#1b1817",
+          "ratio": 16.4,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redPieceBody vs squareDark",
+          "c1Hex": "#e35533",
+          "c2Hex": "#453527",
+          "ratio": 3.13,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redPieceRim vs squareDark",
+          "c1Hex": "#fff7e8",
+          "c2Hex": "#453527",
+          "ratio": 11.01,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redPieceBody vs blackPieceBody",
+          "c1Hex": "#e35533",
+          "c2Hex": "#1b1817",
+          "ratio": 4.72,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redPieceEmblem vs redPieceBody",
+          "c1Hex": "#fff9eb",
+          "c2Hex": "#e35533",
+          "ratio": 3.56,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "blackPieceEmblem vs blackPieceBody",
+          "c1Hex": "#f5e4c3",
+          "c2Hex": "#1b1817",
+          "ratio": 14.1,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redKingCrown vs redPieceBody",
+          "c1Hex": "#fff9eb",
+          "c2Hex": "#e35533",
+          "ratio": 3.56,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "redKingStroke vs redKingCrown",
+          "c1Hex": "#38130a",
+          "c2Hex": "#fff9eb",
+          "ratio": 15.8,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "blackKingCrown vs blackPieceBody",
+          "c1Hex": "#ffd966",
+          "c2Hex": "#1b1817",
+          "ratio": 12.92,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "boardFrameBorder vs gardenPaper",
+          "c1Hex": "#4a2e16",
+          "c2Hex": "#fffaf0",
+          "ratio": 11.92,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "gridBorder vs boardFrameBg",
+          "c1Hex": "#2b1e14",
+          "c2Hex": "#f3e5c8",
+          "ratio": 12.98,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "squareLastMoveBorder vs squareLastMove",
+          "c1Hex": "#ffd452",
+          "c2Hex": "#5e4722",
+          "ratio": 6.16,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "squareDestSimpleDot vs squareDestSimple",
+          "c1Hex": "#9cf0a6",
+          "c2Hex": "#264a32",
+          "ratio": 7.32,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "squareDestCaptureDot vs squareDestCapture",
+          "c1Hex": "#ffd966",
+          "c2Hex": "#5c3618",
+          "ratio": 7.7,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "squareHintBorder vs squareHintBg",
+          "c1Hex": "#86f2e4",
+          "c2Hex": "#224c48",
+          "ratio": 7.21,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "selectedRing vs squareDark",
+          "c1Hex": "#ffffff",
+          "c2Hex": "#453527",
+          "ratio": 11.72,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "forcedJumpRing vs squareDark",
+          "c1Hex": "#ffd452",
+          "c2Hex": "#453527",
+          "ratio": 8.26,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "captureTargetRing vs squareDark",
+          "c1Hex": "#ff9478",
+          "c2Hex": "#453527",
+          "ratio": 5.45,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "captureTargetRing vs squareLastMove",
+          "c1Hex": "#ff9478",
+          "c2Hex": "#5e4722",
+          "ratio": 4.07,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "hintRing vs squareDark",
+          "c1Hex": "#86f2e4",
+          "c2Hex": "#453527",
+          "ratio": 8.84,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "movableRing vs squareDark",
+          "c1Hex": "#e6d6b5",
+          "c2Hex": "#453527",
+          "ratio": 8.18,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "focusRing vs gardenPaper",
+          "c1Hex": "#b3431f",
+          "c2Hex": "#fffaf0",
+          "ratio": 5.4,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "boardFocusRing vs squareDark",
+          "c1Hex": "#ffd966",
+          "c2Hex": "#453527",
+          "ratio": 8.58,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "boardFocusOuter vs squareLight",
+          "c1Hex": "#1e130b",
+          "c2Hex": "#faf2e1",
+          "ratio": 16.35,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "boardFocusRing vs boardFocusOuter",
+          "c1Hex": "#ffd966",
+          "c2Hex": "#1e130b",
+          "ratio": 13.33,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "btnBorder vs gardenPaper",
+          "c1Hex": "#5b3a1e",
+          "c2Hex": "#fffaf0",
+          "ratio": 9.76,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "btnDisabledBorder vs btnDisabledBg",
+          "c1Hex": "#6e5640",
+          "c2Hex": "#efe6d4",
+          "ratio": 5.52,
+          "threshold": 3,
+          "pass": true
+        }
+      ]
+    },
+    "machadoCvd": {
+      "totalChecks": 36,
+      "failed": 0,
+      "minCvdRatio": 3.09,
+      "pairs": [
+        {
+          "pair": "redPieceBody vs blackPieceBody",
+          "normal": {
+            "c1": "#e35533",
+            "c2": "#1b1817",
+            "contrast": 4.72,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#7d702e",
+            "c2": "#191817",
+            "contrast": 3.58,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#a0902e",
+            "c2": "#191917",
+            "contrast": 5.46,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#f9304e",
+            "c2": "#1c1818",
+            "contrast": 4.69,
+            "pass": true
+          }
+        },
+        {
+          "pair": "squareLight vs squareDark",
+          "normal": {
+            "c1": "#faf2e1",
+            "c2": "#453527",
+            "contrast": 10.52,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#f7f1e0",
+            "c2": "#3a3626",
+            "contrast": 10.74,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#f9f4e1",
+            "c2": "#3e3927",
+            "contrast": 10.39,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ffefed",
+            "c2": "#4a3231",
+            "contrast": 10.53,
+            "pass": true
+          }
+        },
+        {
+          "pair": "blackPieceRim vs squareDark",
+          "normal": {
+            "c1": "#fff6e0",
+            "c2": "#453527",
+            "contrast": 10.89,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#fcf5df",
+            "c2": "#3a3626",
+            "contrast": 11.09,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#fef8e1",
+            "c2": "#3e3927",
+            "contrast": 10.76,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#fff2f0",
+            "c2": "#4a3231",
+            "contrast": 10.77,
+            "pass": true
+          }
+        },
+        {
+          "pair": "redPieceRim vs squareDark",
+          "normal": {
+            "c1": "#fff7e8",
+            "c2": "#453527",
+            "contrast": 11.01,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#fbf7e7",
+            "c2": "#3a3626",
+            "contrast": 11.24,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#fdf9e8",
+            "c2": "#3e3927",
+            "contrast": 10.86,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#fff4f3",
+            "c2": "#4a3231",
+            "contrast": 10.92,
+            "pass": true
+          }
+        },
+        {
+          "pair": "redKingCrown vs redPieceBody",
+          "normal": {
+            "c1": "#fff9eb",
+            "c2": "#e35533",
+            "contrast": 3.56,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#fdf8ea",
+            "c2": "#7d702e",
+            "contrast": 4.67,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#fefaeb",
+            "c2": "#a0902e",
+            "contrast": 3.09,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#fff7f5",
+            "c2": "#f9304e",
+            "contrast": 3.55,
+            "pass": true
+          }
+        },
+        {
+          "pair": "blackKingCrown vs blackPieceBody",
+          "normal": {
+            "c1": "#ffd966",
+            "c2": "#1b1817",
+            "contrast": 12.92,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#eed65a",
+            "c2": "#191817",
+            "contrast": 12.16,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#f7e16b",
+            "c2": "#191917",
+            "contrast": 13.38,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ffc9c0",
+            "c2": "#1c1818",
+            "contrast": 12.11,
+            "pass": true
+          }
+        },
+        {
+          "pair": "forcedJumpRing vs squareDark",
+          "normal": {
+            "c1": "#ffd452",
+            "c2": "#453527",
+            "contrast": 8.26,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#ebd141",
+            "c2": "#3a3626",
+            "contrast": 7.93,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#f5de58",
+            "c2": "#3e3927",
+            "contrast": 8.44,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ffc3b9",
+            "c2": "#4a3231",
+            "contrast": 7.71,
+            "pass": true
+          }
+        },
+        {
+          "pair": "captureTargetRing vs squareDark",
+          "normal": {
+            "c1": "#ff9478",
+            "c2": "#453527",
+            "contrast": 5.45,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#aea375",
+            "c2": "#3a3626",
+            "contrast": 4.79,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#c8ba77",
+            "c2": "#3e3927",
+            "contrast": 5.86,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ff828d",
+            "c2": "#4a3231",
+            "contrast": 4.96,
+            "pass": true
+          }
+        },
+        {
+          "pair": "captureTargetRing vs squareLastMove",
+          "normal": {
+            "c1": "#ff9478",
+            "c2": "#5e4722",
+            "contrast": 4.07,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#aea375",
+            "c2": "#50481f",
+            "contrast": 3.65,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#c8ba77",
+            "c2": "#554d23",
+            "contrast": 4.32,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ff828d",
+            "c2": "#66413f",
+            "contrast": 3.72,
+            "pass": true
+          }
+        },
+        {
+          "pair": "boardFocusRing vs squareDark",
+          "normal": {
+            "c1": "#ffd966",
+            "c2": "#453527",
+            "contrast": 8.58,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#eed65a",
+            "c2": "#3a3626",
+            "contrast": 8.31,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#f7e16b",
+            "c2": "#3e3927",
+            "contrast": 8.73,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ffc9c0",
+            "c2": "#4a3231",
+            "contrast": 8.07,
+            "pass": true
+          }
+        },
+        {
+          "pair": "boardFocusRing vs boardFocusOuter",
+          "normal": {
+            "c1": "#ffd966",
+            "c2": "#1e130b",
+            "contrast": 13.33,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#eed65a",
+            "c2": "#16140a",
+            "contrast": 12.66,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#f7e16b",
+            "c2": "#19160b",
+            "contrast": 13.72,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#ffc9c0",
+            "c2": "#211111",
+            "contrast": 12.51,
+            "pass": true
+          }
+        },
+        {
+          "pair": "bannerJumpInk vs bannerJumpBg",
+          "normal": {
+            "c1": "#5c3000",
+            "c2": "#fff0c7",
+            "contrast": 9.87,
+            "pass": true
+          },
+          "protanopia": {
+            "c1": "#3d3500",
+            "c2": "#faeec4",
+            "contrast": 10.59,
+            "pass": true
+          },
+          "deuteranopia": {
+            "c1": "#483f00",
+            "c2": "#fef3c8",
+            "contrast": 9.46,
+            "pass": true
+          },
+          "tritanopia": {
+            "c1": "#662628",
+            "c2": "#ffe9e5",
+            "contrast": 9.68,
+            "pass": true
+          }
+        }
+      ]
+    }
+  },
+  "interactionAndA11yProbes": {
+    "audioContext": {
+      "createdBeforeGesture": 1,
+      "createdAfterFirstMove": 1,
+      "muteToggle": {
+        "ariaPressed": "true",
+        "stored": "1"
+      },
+      "useIdleWarmActive": true,
+      "singletonNoLeak": true
+    },
+    "ariaAndKeyboard": {
+      "gridRole": "grid",
+      "rowgroupsCount": 2,
+      "rowsCount": 9,
+      "colHeaders": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "gridcellsCount": 64,
+      "allCellsInsideRow": true,
+      "rovingTabZeroCount": 1,
+      "friendlyLabel": "A3, your piece",
+      "friendlyHasMoveHere": false,
+      "hasAriaLive": true,
+      "ariaLiveValue": "polite",
+      "muteHasSvg": true,
+      "usesOsEmojiInMute": false,
+      "defaultDifficulty": "normal",
+      "difficultyButtons": [
+        {
+          "id": "checkers-diff-easy",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "id": "checkers-diff-normal",
+          "pressed": "true",
+          "h": 44
+        },
+        {
+          "id": "checkers-diff-hard",
+          "pressed": "false",
+          "h": 44
+        }
+      ],
+      "arrowRightFocus": {
+        "cell": "5,2",
+        "focusVisibleMatches": true,
+        "afterBoxShadow": "rgb(255, 217, 102) 0px 0px 0px 3px inset, rgb(30, 19, 11) 0px 0px 0px 5px inset, rgb(30, 19, 11) 0px 0px 0px 2px",
+        "afterZIndex": "15"
+      },
+      "arrowUpCell": "4,2",
+      "arrowDownCell": "5,2",
+      "arrowLeftCell": "5,1",
+      "destLabelAfterSelect": "B4, valid move",
+      "modifierShortcuts": {
+        "Ctrl+R": {
+          "defaultPrevented": false
+        },
+        "Meta+R": {
+          "defaultPrevented": false
+        },
+        "Ctrl+Z": {
+          "defaultPrevented": false
+        }
+      },
+      "focusDuringCpuTurn": {
+        "status": "Computer is thinking...",
+        "tag": "BUTTON",
+        "role": "gridcell",
+        "cell": "4,1",
+        "ariaDisabled": "true",
+        "focusPreservedOnBoard": true
+      }
+    },
+    "hintAndUndo": {
+      "afterCpuReply": {
+        "aiLastMoveFrom": "2,1",
+        "aiLastMoveTo": "3,2",
+        "undoEnabled": true,
+        "hintEnabled": true
+      },
+      "hintProbe": {
+        "status": "Hint: Move E3 → D4",
+        "hintFrom": "5,4",
+        "hintTo": "4,3"
+      },
+      "undoProbe": {
+        "undoDisabledAfterRollback": true,
+        "pieceAt52Restored": true,
+        "pieceAt41Empty": true
+      }
+    },
+    "forcedJumpProbe": {
+      "bannerText": "Jump required — capture with a glowing piece!",
+      "forcedPiecesCount": 2,
+      "jumpTargetsCount": 1,
+      "captureDestsCount": 1
+    },
+    "ux8ConfirmModal": {
+      "ux8ConfirmOpened": {
+        "dialogVisible": true,
+        "title": "Start a new game?",
+        "focusedTestId": "checkers-confirm-cancel"
+      },
+      "cpuPausedDuringConfirm": true,
+      "confirmClosedOnEsc": true,
+      "diffConfirmOpened": {
+        "dialogVisible": true,
+        "title": "Switch to Hard (4-ply minimax)?"
+      },
+      "afterDiffConfirm": {
+        "difficulty": "hard",
+        "pieceAt52Restored": true
+      }
+    },
+    "overlayShield400ms": {
+      "shieldAttrAt50ms": "true",
+      "btnPointerEventsAt50ms": "none",
+      "blockedEarlyClick": true,
+      "shieldAttrAfter450ms": null,
+      "btnPointerEventsAfter450ms": "auto",
+      "postShieldPlayAgainWorked": true
+    },
+    "viewBoardReview": {
+      "reviewBarVisible": true,
+      "overlayHidden": true,
+      "showResultRestoredOverlay": true
+    },
+    "reducedMotion": {
+      "cpuReplyMs": 293,
+      "cssAnimationName": "none",
+      "suppressed": true
+    }
+  },
+  "naturalRuns": [
+    {
+      "run": 1,
+      "label": "1440x900-vs-easy",
+      "viewport": "1440x900",
+      "difficulty": "easy",
+      "firstReadyMs": 596,
+      "elapsedMs": 13627,
+      "playerTurns": 20,
+      "finished": true,
+      "result": "win",
+      "storageBestCheckers": "{\"w\":1,\"l\":0}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":1}",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 2,
+      "label": "390x844-vs-normal",
+      "viewport": "390x844",
+      "difficulty": "normal",
+      "firstReadyMs": 605,
+      "elapsedMs": 58577,
+      "playerTurns": 84,
+      "finished": true,
+      "result": "win",
+      "storageBestCheckers": "{\"w\":1,\"l\":0}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":1}",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 3,
+      "label": "390x844-vs-hard",
+      "viewport": "390x844",
+      "difficulty": "hard",
+      "firstReadyMs": 602,
+      "elapsedMs": 14700,
+      "playerTurns": 21,
+      "finished": true,
+      "result": "lose",
+      "storageBestCheckers": "{\"w\":0,\"l\":1}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":0}",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "captures12": [
+    {
+      "file": "after-01.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 197080,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "98352d0d6119e9cdb59703f72e943250dd10ccfbf6b0108ea02cd4ddf3b3296a",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Your turn — tap a red piece to move",
+      "description": "Mobile 390x844 initial screen (scrollY=0, 1-row 44px HUD, Normal default)"
+    },
+    {
+      "file": "after-02.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 202687,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "3322a22712e7c3dc4f4c1367f157d17b28c859e98f45943c9c63867faa5f4271",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Hint: Move A3 → B4",
+      "description": "Mobile 390x844 opening board with tactical Hint active (scrollY=0, teal Hint banner & destination ring, full HUD/controls/Play Next)"
+    },
+    {
+      "file": "after-03.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 206749,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "dfc5405d22b625331726715ca2e2cda39c90eab032ddc24c206eca00c9c9fe87",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Selected C3 — choose a highlighted square",
+      "description": "Mobile 390x844 piece selected at (5,2) C3 with valid destinations"
+    },
+    {
+      "file": "after-04.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 208462,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "421b3c1ff3ccd29212ddaef9be891206f0b9f21ad08b243a98e27982d7fb8815",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Jump required — capture with a glowing piece!",
+      "description": "Mobile 390x844 right after first move and CPU reply (forced jump banner, glowing amber ring & AI last-move highlight)"
+    },
+    {
+      "file": "after-05.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 205304,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "8f1f1fd3c357466015d83a10cc02c2ceb1aa4c85c37688522ccfd6d2d9b53e63",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Multi-jump! Continue capturing",
+      "description": "Mobile 390x844 mid multi-jump chain (2 captures, Multi-jump banner, gold capture dot & coral jump-target ring)"
+    },
+    {
+      "file": "after-06.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 206409,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "96d14bf2102c9938d858f0caf3a246f7bb402ea79a2c79c7bf59dca1fa1e4f7c",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Jump required — capture with a glowing piece!",
+      "description": "Mobile 390x844 midgame with crowned Red King (Red 8 vs Blk 7, 2-tier Crown SVG, Undo enabled, 0px HUD jump)"
+    },
+    {
+      "file": "after-07.png",
+      "viewport": "360x740",
+      "validPng": true,
+      "width": 720,
+      "height": 1480,
+      "bytes": 161456,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "4d20321a824b6945468536d4488e5e6c059cf110e3283b77684891693318b4cb",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Your turn — tap a red piece to move",
+      "description": "Mobile 360x740 small viewport initial screen (1-row 44px HUD, 0px fold clip)"
+    },
+    {
+      "file": "after-08.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 225276,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "40ae6d42a774db359d8591ec3c98623a28665a803e1a05570cf2904325222385",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "You win! All enemy pieces defeated",
+      "description": "Mobile 390x844 game-over Victory modal (cozy GameOverlay, Moves/Captured/Kings, Play again + Try Normal + View board)"
+    },
+    {
+      "file": "after-09.png",
+      "viewport": "390x844",
+      "validPng": true,
+      "width": 780,
+      "height": 1688,
+      "bytes": 195100,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "9a9e70d05e25e9c91588b77c6a160040eaa8e88ae1d23fee4004acde2134c765",
+      "headerH": 44,
+      "boardTop": 281,
+      "overflowX": 0,
+      "status": "Your turn — tap a red piece to move",
+      "description": "Mobile 390x844 post-game-over Play again reset (W-L 1-0, 12v12, 0px HUD jump)"
+    },
+    {
+      "file": "after-10.png",
+      "viewport": "1440x900",
+      "validPng": true,
+      "width": 1440,
+      "height": 900,
+      "bytes": 135030,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "cbfb9fe98ef6e3f138c1446c8d04f493cd49f7bcf46c3f6279119a6fb37966df",
+      "headerH": 44,
+      "boardTop": 245,
+      "overflowX": 0,
+      "status": "Your turn — tap a red piece to move",
+      "description": "Desktop 1440x900 initial screen (2-column layout, 1-row 44px HUD, Normal default)"
+    },
+    {
+      "file": "after-11.png",
+      "viewport": "1440x900",
+      "validPng": true,
+      "width": 1440,
+      "height": 900,
+      "bytes": 135585,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "5e88b3c4c7495465c28aa093b6efa62801cfdcf8e5f1bae0bc69aec77e6b89a0",
+      "headerH": 44,
+      "boardTop": 245,
+      "overflowX": 0,
+      "status": "Jump required — capture with a glowing piece!",
+      "description": "Desktop 1440x900 midgame Red King selected with keyboard :focus-visible dual halo (Red 7 vs Blk 4)"
+    },
+    {
+      "file": "after-12.png",
+      "viewport": "1440x900",
+      "validPng": true,
+      "width": 1440,
+      "height": 900,
+      "bytes": 162165,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "4bc8c918c1c485449e5b54490f910451dda9954b715b0e54b35663bae80f2a2e",
+      "headerH": 44,
+      "boardTop": 245,
+      "overflowX": 0,
+      "status": "You win! All enemy pieces defeated",
+      "description": "Desktop 1440x900 game-over Victory modal (cozy GameOverlay, Moves/Captured/Kings, Play again + Try Normal + View board)"
+    }
+  ],
+  "uxObservations": [
+    {
+      "severity": "low",
+      "category": "cold-load-cls",
+      "viewport": "1440x900",
+      "detail": "Cold load CLS median 0.02249 (max 0.02249); loadingBox.ts checkers formula was not modified in PR #950 and client-mounted CHK_STYLE adjusts main padding/width."
+    },
+    {
+      "severity": "info",
+      "category": "mobile-board-cell-size",
+      "viewport": "390x844",
+      "detail": "Official ux-audit reports 0 non-board small controls (smallNonBoardCount=0, zoomInputs=0, overflowX=0, noFeedback=0), while 8x8 board cells measure 37x37px (trade-off for 14px A-H/1-8 coordinate gutter + 0px fold clip on 360x740/390x844)."
+    }
+  ],
+  "blindBundleVerification": {
+    "bundleDir": "isolated-reverse-blind-xy-bundle",
+    "abXEqualsBaYEqualsBefore": "12/12",
+    "abYEqualsBaXEqualsAfter": "12/12",
+    "beforeNotEqualAfter": "12/12",
+    "resolutionMatch": "12/12",
+    "pngChunksCleanOnlyIhdrIdatIend": "12/12",
+    "uniformMtimeUtc": "2026-12-22T00:00:00.000Z"
+  },
+  "blindReviewXY": {
+    "protocol": "D-1210-07 reverse-blind X/Y 3-reviewer independent evaluation",
+    "unanimousStreak": 20,
+    "reviewers": [
+      {
+        "id": "ck-xy-1-1222",
+        "bundle": "ab",
+        "mapping": "X=Before(47812084), Y=After(41552980)",
+        "winner": "Y (After)",
+        "afterScore10": 7.3,
+        "beforeScore10": 4.2,
+        "pairDelta10": 3.1,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "afterAxesSum24": 16,
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesSum24": 8,
+        "axesDelta": 8
+      },
+      {
+        "id": "ck-xy-2-1222",
+        "bundle": "ba",
+        "mapping": "X=After(41552980), Y=Before(47812084) [reversed]",
+        "winner": "X (After)",
+        "afterScore10": 7.4,
+        "beforeScore10": 3.8,
+        "pairDelta10": 3.6,
+        "afterVerdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "afterAxesSum24": 18,
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesSum24": 8,
+        "axesDelta": 10
+      },
+      {
+        "id": "ck-xy-3-1222",
+        "bundle": "ab",
+        "mapping": "X=Before(47812084), Y=After(41552980)",
+        "winner": "Y (After)",
+        "afterScore10": 7.6,
+        "beforeScore10": 4.7,
+        "pairDelta10": 2.9,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "afterAxesSum24": 18,
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesSum24": 8,
+        "axesDelta": 10
+      }
+    ],
+    "aggregate": {
+      "afterWins": "3/3",
+      "unanimous": true,
+      "afterMean10": 7.43,
+      "afterSpread10": 0.3,
+      "beforePairMean10": 4.23,
+      "beforePairSpread10": 0.9,
+      "pairDeltaMean10": 3.2,
+      "baselineSoloBeforeMean10": 4.83,
+      "vsBaselineSoloDelta10": 2.6,
+      "afterAxesMedian8": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2
+      ],
+      "afterAxesMedianSum24": 18,
+      "beforePairAxesMedian8": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "beforePairAxesMedianSum24": 8,
+      "pairAxesDelta": 10,
+      "baselineLedgerSum24": 9,
+      "afterLedgerSum24": 18,
+      "ledgerDelta": 9,
+      "falsifiedAxesCount": 0
+    },
+    "unanimousWeaknessesTop3": [
+      {
+        "rank": 1,
+        "title": "Desktop Controls & Rules card bottom micro-clipping, inaccurate stalemate victory copy, and Kings count mismatch",
+        "captures": [
+          "after-08.png",
+          "after-10.png",
+          "after-12.png"
+        ],
+        "detail": "On 1440x900 initial screen (after-10.png), the bottom-right CONTROLS & RULES card border and 'hint · R new game.' line show slight micro-clipping; on block/stalemate victory with BLK 1 remaining (after-08.png), the status banner inaccurately says 'All enemy pieces defeated'; on desktop victory (after-12.png), modal KINGS 2 (cumulative crowned) conflicts with right-panel Kings: 1R · 0B (surviving)."
+      },
+      {
+        "rank": 2,
+        "title": "Gold-hue collision between last-move origin ring and capture landing dot, plus flat 2D celebration depth",
+        "captures": [
+          "after-05.png",
+          "after-11.png"
+        ],
+        "detail": "The vacated last-move origin ring (hollow amber circle) and forced-jump capture destination dot (filled gold circle) share the same gold hue family (after-05.png, after-11.png), and compared with commercial 8.5-9.5 board games the flat 2D surfaces and static victory modal lack richer celebration feedback."
+      },
+      {
+        "rank": 3,
+        "title": "Unlabeled mobile captured pill, low-contrast disabled Undo, missing mobile rules guide & commercial mode depth",
+        "captures": [
+          "after-06.png",
+          "after-08.png"
+        ],
+        "detail": "The mobile bottom captured pill (+5 / +4 with piece dots) lacks explicit owner labels so it can be misread in reverse (after-06.png, after-08.png); disabled Undo contrast feels muted; mobile lacks a compact rules reference and commercial depth (2P local pass-and-play, rule variants, notation/replay)."
+      }
+    ],
+    "playerUxObservations": [
+      {
+        "id": 1,
+        "topic": "Forced-jump beginner discovery gap",
+        "captures": [
+          "before-04.png",
+          "after-04.png"
+        ],
+        "detail": "Before (before-04.png) gave zero explanation when non-jumping pieces locked; After (after-04.png) adds an assertive amber banner and dashed glowing ring so mandatory capture is immediately understandable."
+      },
+      {
+        "id": 2,
+        "topic": "Last-move origin vs capture destination color collision",
+        "captures": [
+          "after-05.png",
+          "after-11.png"
+        ],
+        "detail": "Both vacated last-move origin markers and forced-capture landing indicators use warm amber/gold hues, creating momentary scanning overlap during complex multi-jump or king-capture turns."
+      },
+      {
+        "id": 3,
+        "topic": "Mobile captured pill reverse-read ambiguity & muted disabled Undo",
+        "captures": [
+          "after-06.png",
+          "after-08.png"
+        ],
+        "detail": "Compact mobile pill shows '+5 / +4' with mini black/red discs without 'You / CPU' text labels, which can be misread at a glance, while disabled Undo reads softly next to active Hint."
+      },
+      {
+        "id": 4,
+        "topic": "Zero-jump midgame HUD stability & large 2-tier King Crown legibility",
+        "captures": [
+          "before-06.png",
+          "before-08.png",
+          "after-06.png",
+          "after-08.png",
+          "after-10.png"
+        ],
+        "detail": "Before jumped 40px when counts dropped from 12 to single digits (before-08.png) and rendered a tiny low-contrast unicode crown (before-06.png); After locks 44px 1-row HUD with 0px vertical jump across all 4 viewports and bold 2-tier SVG King crowns."
+      }
+    ]
+  }
+}
