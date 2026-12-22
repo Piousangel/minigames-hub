@@ -1,0 +1,1387 @@
+{
+  "game": "gem-match",
+  "route": "/gem-match",
+  "commitSha": "f46007c4664443a3e24106401ad2af2113af039b",
+  "shortSha": "f46007c4",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T12:35:57.468Z",
+  "engineProbe": {
+    "seeds": 200,
+    "size": 8,
+    "colors": 6,
+    "minMatch": 3,
+    "movesStart": 30,
+    "gemScore": 10,
+    "hasSpecialGems": false,
+    "hasFourOrFiveBonusMultiplier": false,
+    "hasIdleHintSystem": false,
+    "boardsWithZeroInitialMatches": 200,
+    "initValidMoves": {
+      "avg": 13.83,
+      "min": 6,
+      "max": 24
+    },
+    "initialMovesTouchingRow0Or7": {
+      "boardsWithTouch": 187,
+      "moveSharePct": 21.6
+    },
+    "simulated30MoveRuns": {
+      "totalMovesPlayed": 6000,
+      "scoreMin": 1180,
+      "scoreMedian": 1950,
+      "scoreAvg": 1961.5,
+      "scoreMax": 3600,
+      "avgCascadeStepsPerMove": 1.354,
+      "maxCascadeChain": 7,
+      "cascadeChainHistogram": {
+        "1": 4431,
+        "2": 1153,
+        "3": 314,
+        "4+": 102
+      },
+      "runLengthHistogram": {
+        "3": 8366,
+        "4": 990,
+        "5+": 54
+      },
+      "ltIntersectionSteps": 598,
+      "gamesWithDeadlockShuffle": 1,
+      "totalShufflesTriggered": 1,
+      "shuffleFallbackToNewBoard": 0
+    }
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 381,
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 298.5,
+        "right": 344
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 223,
+          "height": 34,
+          "width": 77
+        },
+        {
+          "text": "Moves 30",
+          "top": 223,
+          "height": 34,
+          "width": 91
+        },
+        {
+          "text": "Best 0",
+          "top": 265,
+          "height": 34,
+          "width": 68
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 277.2,
+        "y": 234.5,
+        "w": 66.8,
+        "h": 52,
+        "bottom": 286.5,
+        "right": 344
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 638.5,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 318.5,
+        "w": 33.8,
+        "h": 33.8,
+        "bottom": 352.3,
+        "right": 57.8
+      },
+      "glyphFontSizePx": 18.9,
+      "hintRect": {
+        "x": 16,
+        "y": 650.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 690.5,
+        "right": 344
+      },
+      "foldClipPx": {
+        "board": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x740",
+      "hudHeightLoadedPx": 76,
+      "boardAfterHeight": 430,
+      "boardStretchPx": 102,
+      "overlayPanelRect": {
+        "x": 16,
+        "y": 322.5,
+        "w": 328,
+        "h": 406,
+        "bottom": 728.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 377,
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 298.5,
+        "right": 344
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 223,
+          "height": 34,
+          "width": 77
+        },
+        {
+          "text": "Moves 30",
+          "top": 223,
+          "height": 34,
+          "width": 91
+        },
+        {
+          "text": "Best 0",
+          "top": 265,
+          "height": 34,
+          "width": 68
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 277.2,
+        "y": 234.5,
+        "w": 66.8,
+        "h": 52,
+        "bottom": 286.5,
+        "right": 344
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 638.5,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 318.5,
+        "w": 33.8,
+        "h": 33.8,
+        "bottom": 352.3,
+        "right": 57.8
+      },
+      "glyphFontSizePx": 18.9,
+      "hintRect": {
+        "x": 16,
+        "y": 650.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 690.5,
+        "right": 344
+      },
+      "foldClipPx": {
+        "board": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x780",
+      "hudHeightLoadedPx": 76,
+      "boardAfterHeight": 430,
+      "boardStretchPx": 102,
+      "overlayPanelRect": {
+        "x": 16,
+        "y": 322.5,
+        "w": 328,
+        "h": 406,
+        "bottom": 728.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 373,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 298.5,
+        "right": 374
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 223,
+          "height": 34,
+          "width": 77
+        },
+        {
+          "text": "Moves 30",
+          "top": 223,
+          "height": 34,
+          "width": 91
+        },
+        {
+          "text": "Best 0",
+          "top": 265,
+          "height": 34,
+          "width": 68
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 296,
+        "y": 234.5,
+        "w": 78,
+        "h": 52,
+        "bottom": 286.5,
+        "right": 374
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 318.5,
+        "w": 37.5,
+        "h": 37.5,
+        "bottom": 356,
+        "right": 61.5
+      },
+      "glyphFontSizePx": 21,
+      "hintRect": {
+        "x": 16,
+        "y": 680.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 720.5,
+        "right": 374
+      },
+      "foldClipPx": {
+        "board": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "390x844",
+      "hudHeightLoadedPx": 76,
+      "boardAfterHeight": 430,
+      "boardStretchPx": 72,
+      "overlayPanelRect": {
+        "x": 16,
+        "y": 322.5,
+        "w": 358,
+        "h": 406,
+        "bottom": 728.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 375,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 237.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 313.4,
+        "right": 920
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 237,
+          "height": 34,
+          "width": 77
+        },
+        {
+          "text": "Moves 30",
+          "top": 237,
+          "height": 34,
+          "width": 91
+        },
+        {
+          "text": "Best 0",
+          "top": 279,
+          "height": 34,
+          "width": 68
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 826.4,
+        "y": 249.4,
+        "w": 93.6,
+        "h": 52,
+        "bottom": 301.4,
+        "right": 920
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 2,
+      "boardRect": {
+        "x": 520,
+        "y": 325.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 725.4,
+        "right": 920
+      },
+      "cellRect": {
+        "x": 528,
+        "y": 333.4,
+        "w": 42.8,
+        "h": 42.8,
+        "bottom": 376.1,
+        "right": 570.8
+      },
+      "glyphFontSizePx": 23.9,
+      "hintRect": {
+        "x": 520,
+        "y": 737.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 777.4,
+        "right": 920
+      },
+      "foldClipPx": {
+        "board": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "1440x900",
+      "hudHeightLoadedPx": 76,
+      "boardAfterHeight": 400,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 531.9,
+        "y": 332.4,
+        "w": 376.2,
+        "h": 386,
+        "bottom": 718.4
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "smallCount": 64,
+    "smallSample": [
+      {
+        "l": "red heart at row 1, column 1",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "cyan diamond at row 1, column 2",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "yellow triangle at row 1, column 3",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "purple hexagon at row 1, column 4",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "purple hexagon at row 1, column 5",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "yellow triangle at row 1, column 6",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "purple hexagon at row 1, column 7",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      },
+      {
+        "l": "pink circle at row 1, column 8",
+        "w": 38,
+        "h": 38,
+        "at": "board",
+        "cls": "relative flex items-center justify-center rounded-md focus:o"
+      }
+    ],
+    "smallByLocation": {
+      "board": 64
+    },
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNoneCount": 48,
+    "touchNoneSample": [
+      "button#gem 38x38",
+      "button#gem 38x38",
+      "button#gem 38x38",
+      "button#gem 38x38",
+      "button#gem 38x38",
+      "button#gem 38x38"
+    ],
+    "noFeedbackCount": 12,
+    "noFeedback": [
+      "red heart at row 1, column 1",
+      "cyan diamond at row 1, column 2",
+      "yellow triangle at row 1, column 3",
+      "purple hexagon at row 1, column 4",
+      "purple hexagon at row 1, column 5",
+      "yellow triangle at row 1, column 6",
+      "purple hexagon at row 1, column 7",
+      "pink circle at row 1, column 8",
+      "cyan diamond at row 2, column 1",
+      "purple hexagon at row 2, column 2",
+      "cyan diamond at row 2, column 3",
+      "red heart at row 2, column 4"
+    ]
+  },
+  "wcagAndMachadoCvd": {
+    "liveComputedColors": {
+      "bodyBg": "rgba(255, 250, 240, 1)",
+      "slabBg": "rgba(0, 0, 0, 0)",
+      "slabBgImg": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+      "boardSurfaceBg": "rgba(46, 35, 66, 1)",
+      "statPillBg": "rgba(46, 35, 66, 0.8)",
+      "statLabelColor": "rgba(205, 189, 232, 1)",
+      "statValueColor": "rgba(255, 158, 203, 1)",
+      "newGameBg": "rgba(255, 158, 203, 1)",
+      "newGameColor": "rgba(28, 25, 23, 1)",
+      "hintColor": "rgba(205, 189, 232, 1)",
+      "panelBg": "rgba(42, 33, 80, 0.851)",
+      "titleColor": "rgba(143, 217, 138, 1)",
+      "subColor": "rgba(205, 189, 232, 1)",
+      "playAgainBg": "rgba(255, 158, 203, 1)",
+      "playAgainColor": "rgba(28, 25, 23, 1)"
+    },
+    "worldGapSlabVsCream": {
+      "name": "slab-top vs cream-portal-bg (world gap)",
+      "kind": "info-world",
+      "minReq": 3,
+      "fgHex": "#2e2342",
+      "bgHex": "#fffaf0",
+      "normal": 14.06,
+      "protan": 13.91,
+      "deutan": 14.16,
+      "tritan": 13.88,
+      "passNormal": true,
+      "passAllCvd": true
+    },
+    "pairs": [
+      {
+        "name": "board-surface vs slab-top",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "normal": 1,
+        "protan": 1,
+        "deutan": 1,
+        "tritan": 1,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "hud-stat-label vs stat-pill-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "normal": 8.39,
+        "protan": 8.34,
+        "deutan": 8.44,
+        "tritan": 8.42,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "hud-stat-value vs stat-pill-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ff9ecb",
+        "bgHex": "#2e2342",
+        "normal": 7.67,
+        "protan": 6.86,
+        "deutan": 8.24,
+        "tritan": 7.31,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "new-game-btn-text vs new-game-btn-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#ff9ecb",
+        "normal": 9.16,
+        "protan": 8.29,
+        "deutan": 9.78,
+        "tritan": 8.82,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "hint-text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "normal": 8.99,
+        "protan": 8.86,
+        "deutan": 9.1,
+        "tritan": 8.95,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-title vs overlay-panel-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#8fd98a",
+        "bgHex": "#2b214e",
+        "normal": 8.7,
+        "protan": 9.01,
+        "deutan": 8.53,
+        "tritan": 8.41,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-score-sub vs overlay-panel-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2b214e",
+        "normal": 8.41,
+        "protan": 8.32,
+        "deutan": 8.53,
+        "tritan": 8.32,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-play-again-text vs btn-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#ff9ecb",
+        "normal": 9.16,
+        "protan": 8.29,
+        "deutan": 9.78,
+        "tritan": 8.82,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[0] cyan diamond cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#2d3857",
+        "bgHex": "#2e2342",
+        "normal": 1.27,
+        "protan": 1.3,
+        "deutan": 1.24,
+        "tritan": 1.28,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[0] cyan diamond cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#296c89",
+        "bgHex": "#2e2342",
+        "normal": 2.51,
+        "protan": 2.7,
+        "deutan": 2.38,
+        "tritan": 2.61,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[0] cyan diamond glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#22d3ee",
+        "bgHex": "#2d3857",
+        "normal": 6.38,
+        "protan": 6.92,
+        "deutan": 6.06,
+        "tritan": 6.76,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[1] pink circle cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#462d50",
+        "bgHex": "#2e2342",
+        "normal": 1.22,
+        "protan": 1.19,
+        "deutan": 1.24,
+        "tritan": 1.22,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[1] pink circle cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#804472",
+        "bgHex": "#2e2342",
+        "normal": 2.08,
+        "protan": 1.9,
+        "deutan": 2.2,
+        "tritan": 2.09,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[1] pink circle glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#f472b6",
+        "bgHex": "#462d50",
+        "normal": 4.54,
+        "protan": 3.89,
+        "deutan": 4.94,
+        "tritan": 4.46,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[2] yellow triangle cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#47383d",
+        "bgHex": "#2e2342",
+        "normal": 1.32,
+        "protan": 1.28,
+        "deutan": 1.33,
+        "tritan": 1.31,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[2] yellow triangle cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#83692f",
+        "bgHex": "#2e2342",
+        "normal": 2.8,
+        "protan": 2.61,
+        "deutan": 2.91,
+        "tritan": 2.74,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[2] yellow triangle glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#facc15",
+        "bgHex": "#47383d",
+        "normal": 7.26,
+        "protan": 6.85,
+        "deutan": 7.52,
+        "tritan": 6.82,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[3] green star cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#313a4a",
+        "bgHex": "#2e2342",
+        "normal": 1.28,
+        "protan": 1.3,
+        "deutan": 1.26,
+        "tritan": 1.28,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[3] green star cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#3a705c",
+        "bgHex": "#2e2342",
+        "normal": 2.56,
+        "protan": 2.68,
+        "deutan": 2.48,
+        "tritan": 2.54,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[3] green star glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#4ade80",
+        "bgHex": "#313a4a",
+        "normal": 6.59,
+        "protan": 6.96,
+        "deutan": 6.32,
+        "tritan": 6.49,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[4] purple hexagon cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#3d3058",
+        "bgHex": "#2e2342",
+        "normal": 1.22,
+        "protan": 1.22,
+        "deutan": 1.22,
+        "tritan": 1.23,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[4] purple hexagon cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#604e8e",
+        "bgHex": "#2e2342",
+        "normal": 2.08,
+        "protan": 2.09,
+        "deutan": 2.08,
+        "tritan": 2.12,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[4] purple hexagon glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#a78bfa",
+        "bgHex": "#3d3058",
+        "normal": 4.4,
+        "protan": 4.46,
+        "deutan": 4.38,
+        "tritan": 4.48,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[5] red heart cell-bg vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#472c4a",
+        "bgHex": "#2e2342",
+        "normal": 1.21,
+        "protan": 1.17,
+        "deutan": 1.23,
+        "tritan": 1.22,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[5] red heart cell-border vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#83435e",
+        "bgHex": "#2e2342",
+        "normal": 2.05,
+        "protan": 1.83,
+        "deutan": 2.19,
+        "tritan": 2.05,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "gem[5] red heart glyph vs cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#fb7185",
+        "bgHex": "#472c4a",
+        "normal": 4.5,
+        "protan": 3.71,
+        "deutan": 4.99,
+        "tritan": 4.06,
+        "passNormal": true,
+        "passAllCvd": true
+      }
+    ],
+    "summary": {
+      "totalChecked": 26,
+      "normalFailures": 13,
+      "cvdAnyModeFailures": 13
+    },
+    "gemPairwiseCollisionsDeltaELt15": {
+      "normal": [],
+      "protan": [],
+      "deutan": [
+        {
+          "pair": [
+            "green star",
+            "red heart"
+          ],
+          "hexes": [
+            "#4ade80",
+            "#fb7185"
+          ],
+          "deltaE": 12.7
+        }
+      ],
+      "tritan": [
+        {
+          "pair": [
+            "cyan diamond",
+            "green star"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#4ade80"
+          ],
+          "deltaE": 9.7
+        },
+        {
+          "pair": [
+            "pink circle",
+            "red heart"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#fb7185"
+          ],
+          "deltaE": 9
+        }
+      ]
+    },
+    "gemPairwiseCollisionsDeltaELt25": {
+      "normal": [],
+      "protan": [
+        {
+          "pair": [
+            "cyan diamond",
+            "pink circle"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#f472b6"
+          ],
+          "deltaE": 21.7
+        }
+      ],
+      "deutan": [
+        {
+          "pair": [
+            "cyan diamond",
+            "pink circle"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#f472b6"
+          ],
+          "deltaE": 23.4
+        },
+        {
+          "pair": [
+            "green star",
+            "red heart"
+          ],
+          "hexes": [
+            "#4ade80",
+            "#fb7185"
+          ],
+          "deltaE": 12.7
+        }
+      ],
+      "tritan": [
+        {
+          "pair": [
+            "cyan diamond",
+            "green star"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#4ade80"
+          ],
+          "deltaE": 9.7
+        },
+        {
+          "pair": [
+            "pink circle",
+            "red heart"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#fb7185"
+          ],
+          "deltaE": 9
+        }
+      ]
+    },
+    "gemPairwiseClosest3": {
+      "normal": [
+        {
+          "pair": [
+            "pink circle",
+            "red heart"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#fb7185"
+          ],
+          "deltaE": 27.4
+        },
+        {
+          "pair": [
+            "pink circle",
+            "purple hexagon"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#a78bfa"
+          ],
+          "deltaE": 45.9
+        },
+        {
+          "pair": [
+            "cyan diamond",
+            "green star"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#4ade80"
+          ],
+          "deltaE": 65.9
+        }
+      ],
+      "protan": [
+        {
+          "pair": [
+            "cyan diamond",
+            "pink circle"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#f472b6"
+          ],
+          "deltaE": 21.7
+        },
+        {
+          "pair": [
+            "pink circle",
+            "red heart"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#fb7185"
+          ],
+          "deltaE": 26.6
+        },
+        {
+          "pair": [
+            "pink circle",
+            "purple hexagon"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#a78bfa"
+          ],
+          "deltaE": 32.1
+        }
+      ],
+      "deutan": [
+        {
+          "pair": [
+            "green star",
+            "red heart"
+          ],
+          "hexes": [
+            "#4ade80",
+            "#fb7185"
+          ],
+          "deltaE": 12.7
+        },
+        {
+          "pair": [
+            "cyan diamond",
+            "pink circle"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#f472b6"
+          ],
+          "deltaE": 23.4
+        },
+        {
+          "pair": [
+            "cyan diamond",
+            "purple hexagon"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#a78bfa"
+          ],
+          "deltaE": 25.3
+        }
+      ],
+      "tritan": [
+        {
+          "pair": [
+            "pink circle",
+            "red heart"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#fb7185"
+          ],
+          "deltaE": 9
+        },
+        {
+          "pair": [
+            "cyan diamond",
+            "green star"
+          ],
+          "hexes": [
+            "#22d3ee",
+            "#4ade80"
+          ],
+          "deltaE": 9.7
+        },
+        {
+          "pair": [
+            "pink circle",
+            "yellow triangle"
+          ],
+          "hexes": [
+            "#f472b6",
+            "#facc15"
+          ],
+          "deltaE": 38.3
+        }
+      ]
+    }
+  },
+  "probes": {
+    "touchActionByRow": {
+      "row0": "pan-y",
+      "row3": "none",
+      "row7": "pan-y"
+    },
+    "rafIdleSpin": {
+      "sampleWindowMs": 2000,
+      "rafCallsDuringIdle": 0,
+      "idleFps": 0
+    },
+    "keyboardAndFocusVisible": {
+      "totalGemTabStops": 64,
+      "focusedTestId": "gem",
+      "focusedAria": "pink circle at row 1, column 1",
+      "matchesFocusVisible": true,
+      "outlineStyle": "none",
+      "outlineWidth": "1px",
+      "boxShadow": "rgba(244, 114, 182, 0.333) 0px 0px 0px 1px inset",
+      "className": "relative flex items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan",
+      "arrowRightMovedFocus": false,
+      "afterArrowRightAria": "pink circle at row 1, column 1",
+      "enterToggledPressedOnNativeButton": true,
+      "hasKeydownListenerInComponent": false,
+      "hasKeydownModifierGuard": false
+    },
+    "dropKeyAllCellsRemount": {
+      "maxCellsWithGmDropOnSingleMove": 64,
+      "scoreAfterMove": 30,
+      "movesAfterMove": 29
+    },
+    "visibilityAndBlurPause": {
+      "hasTimer": false,
+      "hasVisibilityOrBlurListenerInComponent": false,
+      "scoreBeforeHide": "30",
+      "movesBeforeHide": "29",
+      "pauseUiVisibleOnHiddenOrBlur": false
+    },
+    "ux8ConfirmModal": {
+      "scoreBeforeNewGame": 30,
+      "movesBeforeNewGame": 29,
+      "confirmDialogVisibleCount": 0,
+      "scoreAfter1ClickNewGame": 0,
+      "movesAfter1ClickNewGame": 30,
+      "immediateResetWithoutConfirm": true
+    },
+    "restartMidCascadeRace": {
+      "movesRightAfterRestart": 30,
+      "movesAfterOldCascadeResumes": 29,
+      "scoreAfterOldCascadeResumes": 90,
+      "oldCascadeOverwroteNewGame": true
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 14,
+      "buttonDisabledImmediately": false,
+      "clickPassedThroughImmediately": true,
+      "overlayStillVisibleAfterEarlyClick": false,
+      "movesAfterEarlyClick": 30
+    },
+    "reducedMotion": {
+      "midGame": {
+        "gmDropClassCount": 0,
+        "gmComboClassCount": 0,
+        "hudScoreFloatSpansRenderedDueToBooleanFloatProp": 49
+      },
+      "onWin": {
+        "overlayTitle": "New best!",
+        "confettiCanvasCount": 1
+      }
+    },
+    "naturalPlayCompletions": [
+      {
+        "runId": "nat-1-390-touch",
+        "viewport": "390x844",
+        "firstReadyMs": 372,
+        "movesExecuted": 30,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "score": 1760,
+        "movesLeft": 0,
+        "bestGemMatch": "1760",
+        "statsGemMatch": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "New best!",
+        "overlaySummary": "Final score: 1760"
+      },
+      {
+        "runId": "nat-2-390-touch",
+        "viewport": "390x844",
+        "firstReadyMs": 0,
+        "movesExecuted": 30,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "score": 1630,
+        "movesLeft": 0,
+        "bestGemMatch": "1760",
+        "statsGemMatch": "{\"plays\":2,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "Out of moves",
+        "overlaySummary": "Final score: 1630"
+      },
+      {
+        "runId": "nat-3-1440-desktop",
+        "viewport": "1440x900",
+        "firstReadyMs": 369,
+        "movesExecuted": 30,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "score": 2680,
+        "movesLeft": 0,
+        "bestGemMatch": "2680",
+        "statsGemMatch": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "New best!",
+        "overlaySummary": "Final score: 2680"
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Small mobile initial screen (Score 0, Moves 30, Best 0, HUD wrap & fold check)",
+      "bytes": 296752,
+      "sha256": "691af506ce11f576bc91fe59760e9f81b53cd64707ceb2ebec02e67b531837e2"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Small mobile active selection (Score 100, Moves 27, selected gem glow ring)",
+      "bytes": 301494,
+      "sha256": "da22e4428636abb45e1389f86fb923aba37c5bf0302b6d141ca394e24c69c8c1"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 180,
+      "state": "Small mobile scrolled view (scrollY=180, hint text & below-fold layout)",
+      "bytes": 345709,
+      "sha256": "dd7e87661a61124c40393cfbb198b3cfd52b05c4c0731817dfc2cd46683ade8e"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile initial screen (Score 0, Moves 30, 8x8 6-gem dark board in cream garden shell)",
+      "bytes": 308964,
+      "sha256": "cfc88f42b89783a36a5d9848ab717e33946dec6dbc2859e993fae156018901ce"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile gem selected (1st tap active scale + outer glow ring, no valid-swap preview)",
+      "bytes": 319838,
+      "sha256": "23761e804cbf18396fb9b09843b4acb11858646be0507e024a59300e60301779"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile live cascade feedback (Combo ×2 banner + pop/drop transition)",
+      "bytes": 334243,
+      "sha256": "018ad2df1f333045fd9aabdb2e094977a77107e5b1dcb1cd51faf3828847e49a"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile late-game progress (Score 1140, Moves 8, Best updated live)",
+      "bytes": 324447,
+      "sha256": "b6d31df236f4340d27a228ed6d714019e292785eaa6825ba4128fffa1452d93e"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile game-over overlay (New best!, Final score 1480, neon modal over dark slab)",
+      "bytes": 259352,
+      "sha256": "fe2b202e4400cb2ed84ec9f3d72a31975b62d4b5c5b6242f738fad3c8ed0605d"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop initial screen (cream garden frame vs dark purple slab, 8x8 gem grid, HUD & hint)",
+      "bytes": 186841,
+      "sha256": "e5035acab48374ddfe99992a26114f16bdbe96f5a9163735a72f48c29d665b8e"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop mid-game active selection (Score 250, Moves 24, selected gem highlight)",
+      "bytes": 190091,
+      "sha256": "a29872a0ae77b80ab88965cbd4bd2755376acc521cf7166cb7ecfd33b041e08b"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop live cascade combo (Combo ×2, Score 440, Moves 18)",
+      "bytes": 194687,
+      "sha256": "53ed4e7cb086bbebace6c054e86f755ceb56d5faeba392bdfdeb09c905fa6074"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop game-over overlay (New best!, Final score 1230, neon modal + leaderboard submit/Next)",
+      "bytes": 158869,
+      "sha256": "18ab81ae65abcf6f8be4ae28d72c44205d7e71bda73bd86086be41d3fdaac304"
+    }
+  ]
+}
