@@ -1,0 +1,3872 @@
+{
+  "meta": {
+    "slug": "sokoban",
+    "sha7": "0e0cf56",
+    "branchHead": "docs/sokoban-after-blind",
+    "measuredAt": "2026-12-22T00:00:00.000Z",
+    "levelCount": 18,
+    "vitest": {
+      "files": [
+        "src/lib/games/sokoban/engine.test.ts",
+        "src/lib/games/sokoban/garden.test.ts",
+        "src/components/games/GameSokoban.test.tsx"
+      ],
+      "passed": 76,
+      "failed": 0
+    },
+    "consistencyStrict": {
+      "games": 118,
+      "contradictions": 0,
+      "unlinked": 0,
+      "passed": true
+    }
+  },
+  "parAndOptimal": {
+    "hasParInEngine": true,
+    "hasParInUI": true,
+    "hasStarRating": false,
+    "hasAtParBadge": true,
+    "hasPushCounter": true,
+    "hasDeadlockDetection": true,
+    "bestShowsDashWhenUnplayed": true,
+    "levelCount": 18,
+    "parRange": "3 -> 47",
+    "difficultyMonotonic": true,
+    "allLv3To18HaveInternalWalls": true,
+    "minInternalWallsLv3To18": 2,
+    "falseDeadlockCountOnOptimal": 0,
+    "engineDeadlockChecks": {
+      "cornerDetected": true,
+      "wallLineDetected": true,
+      "block2x2Detected": true
+    },
+    "levels": [
+      {
+        "level": 1,
+        "name": "Garden Gate",
+        "width": 7,
+        "height": 5,
+        "boxes": 1,
+        "internalWalls": 2,
+        "expectedPar": 3,
+        "optMoves": 3,
+        "parExactMatch": true,
+        "expectedParPushes": 3,
+        "optPushes": 3,
+        "statesExplored": 12
+      },
+      {
+        "level": 2,
+        "name": "Seed Bench",
+        "width": 7,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 1,
+        "expectedPar": 5,
+        "optMoves": 5,
+        "parExactMatch": true,
+        "expectedParPushes": 4,
+        "optPushes": 4,
+        "statesExplored": 81
+      },
+      {
+        "level": 3,
+        "name": "Stone Alley",
+        "width": 7,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 8,
+        "optMoves": 8,
+        "parExactMatch": true,
+        "expectedParPushes": 5,
+        "optPushes": 5,
+        "statesExplored": 73
+      },
+      {
+        "level": 4,
+        "name": "Watering Loop",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 4,
+        "expectedPar": 11,
+        "optMoves": 11,
+        "parExactMatch": true,
+        "expectedParPushes": 4,
+        "optPushes": 4,
+        "statesExplored": 452
+      },
+      {
+        "level": 5,
+        "name": "Moss Path",
+        "width": 8,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 13,
+        "optMoves": 13,
+        "parExactMatch": true,
+        "expectedParPushes": 5,
+        "optPushes": 5,
+        "statesExplored": 211
+      },
+      {
+        "level": 6,
+        "name": "Lantern Hall",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 4,
+        "expectedPar": 16,
+        "optMoves": 16,
+        "parExactMatch": true,
+        "expectedParPushes": 5,
+        "optPushes": 5,
+        "statesExplored": 1461
+      },
+      {
+        "level": 7,
+        "name": "Tool Alcove",
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "internalWalls": 4,
+        "expectedPar": 17,
+        "optMoves": 17,
+        "parExactMatch": true,
+        "expectedParPushes": 4,
+        "optPushes": 4,
+        "statesExplored": 403
+      },
+      {
+        "level": 8,
+        "name": "Potting Shed",
+        "width": 7,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 2,
+        "expectedPar": 21,
+        "optMoves": 21,
+        "parExactMatch": true,
+        "expectedParPushes": 7,
+        "optPushes": 7,
+        "statesExplored": 1503
+      },
+      {
+        "level": 9,
+        "name": "Compost Yard",
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 24,
+        "optMoves": 24,
+        "parExactMatch": true,
+        "expectedParPushes": 7,
+        "optPushes": 7,
+        "statesExplored": 1679
+      },
+      {
+        "level": 10,
+        "name": "Orchard Vault",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 4,
+        "expectedPar": 25,
+        "optMoves": 25,
+        "parExactMatch": true,
+        "expectedParPushes": 8,
+        "optPushes": 8,
+        "statesExplored": 3756
+      },
+      {
+        "level": 11,
+        "name": "Herb Corner",
+        "width": 7,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 27,
+        "optMoves": 27,
+        "parExactMatch": true,
+        "expectedParPushes": 6,
+        "optPushes": 6,
+        "statesExplored": 751
+      },
+      {
+        "level": 12,
+        "name": "Trellis Bend",
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 29,
+        "optMoves": 29,
+        "parExactMatch": true,
+        "expectedParPushes": 6,
+        "optPushes": 6,
+        "statesExplored": 3295
+      },
+      {
+        "level": 13,
+        "name": "Cider Cellar",
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "internalWalls": 4,
+        "expectedPar": 30,
+        "optMoves": 30,
+        "parExactMatch": true,
+        "expectedParPushes": 6,
+        "optPushes": 6,
+        "statesExplored": 1984
+      },
+      {
+        "level": 14,
+        "name": "Brick Passage",
+        "width": 7,
+        "height": 6,
+        "boxes": 2,
+        "internalWalls": 3,
+        "expectedPar": 32,
+        "optMoves": 32,
+        "parExactMatch": true,
+        "expectedParPushes": 6,
+        "optPushes": 6,
+        "statesExplored": 933
+      },
+      {
+        "level": 15,
+        "name": "Greenhouse Bend",
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "internalWalls": 5,
+        "expectedPar": 35,
+        "optMoves": 35,
+        "parExactMatch": true,
+        "expectedParPushes": 7,
+        "optPushes": 7,
+        "statesExplored": 1133
+      },
+      {
+        "level": 16,
+        "name": "Conservatory",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 4,
+        "expectedPar": 36,
+        "optMoves": 36,
+        "parExactMatch": true,
+        "expectedParPushes": 17,
+        "optPushes": 17,
+        "statesExplored": 30603
+      },
+      {
+        "level": 17,
+        "name": "Bramble Lock",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 5,
+        "expectedPar": 44,
+        "optMoves": 44,
+        "parExactMatch": true,
+        "expectedParPushes": 10,
+        "optPushes": 10,
+        "statesExplored": 35234
+      },
+      {
+        "level": 18,
+        "name": "Master Granary",
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "internalWalls": 4,
+        "expectedPar": 47,
+        "optMoves": 47,
+        "parExactMatch": true,
+        "expectedParPushes": 14,
+        "optPushes": 14,
+        "statesExplored": 35259
+      }
+    ]
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 345,
+      "level1": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0.0038,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 1 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 275,
+            "left": 27,
+            "width": 306,
+            "height": 219,
+            "bottom": 494
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 494,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level6": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0.0038,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 6 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 250,
+            "left": 27,
+            "width": 306,
+            "height": 268,
+            "bottom": 518
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 518,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level18": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0.0038,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 190,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 18 of 18",
+              "width": 62,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 250,
+            "left": 27,
+            "width": 306,
+            "height": 268,
+            "bottom": 518
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 518,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "levelPickerMetrics": {
+        "pickerH": 272,
+        "gridClientH": 194,
+        "gridScrollH": 294,
+        "gridScrolls": true,
+        "gridOverflowPx": 100,
+        "minBtnH": 44
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 219,
+          "afterBoardH": 219,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 3 moves · 3 pushes (Par 3)"
+        },
+        "level4": {
+          "level": 4,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 268,
+          "afterBoardH": 268,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 11 moves · 4 pushes (Par 11)"
+        },
+        "level18": {
+          "level": 18,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 268,
+          "afterBoardH": 268,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 47 moves · 14 pushes (Par 47)"
+        }
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 345,
+      "level1": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0.0053,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 1 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 275,
+            "left": 27,
+            "width": 306,
+            "height": 219,
+            "bottom": 494
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 494,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level6": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0.0053,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 6 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 250,
+            "left": 27,
+            "width": 306,
+            "height": 268,
+            "bottom": 518
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 518,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level18": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0.0053,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 344,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 190,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 18 of 18",
+              "width": 62,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 328,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 328,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 360,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 344,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 326,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 250,
+            "left": 27,
+            "width": 306,
+            "height": 268,
+            "bottom": 518
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 344,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 196,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 344,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 518,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "levelPickerMetrics": {
+        "pickerH": 272,
+        "gridClientH": 194,
+        "gridScrollH": 294,
+        "gridScrolls": true,
+        "gridOverflowPx": 100,
+        "minBtnH": 44
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 219,
+          "afterBoardH": 219,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 3 moves · 3 pushes (Par 3)"
+        },
+        "level4": {
+          "level": 4,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 268,
+          "afterBoardH": 268,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 11 moves · 4 pushes (Par 11)"
+        },
+        "level18": {
+          "level": 18,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 268,
+          "afterBoardH": 268,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 239,
+          "panelScrollH": 230,
+          "panelClientH": 230,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 47 moves · 14 pushes (Par 47)"
+        }
+      }
+    },
+    "390x844": {
+      "firstReadyMs": 357,
+      "level1": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0.0049,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 374,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 1 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 358,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 358,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 390,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 374,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 356,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 264,
+            "left": 27,
+            "width": 336,
+            "height": 240,
+            "bottom": 504
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 374,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 226,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 374,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 504,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level6": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0.0049,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 374,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 186,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 6 of 18",
+              "width": 58,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 358,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 358,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 390,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 374,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 356,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 246,
+            "left": 37,
+            "width": 315,
+            "height": 276,
+            "bottom": 522
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 374,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 226,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 374,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 522,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level18": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0.0049,
+        "clsEntriesCount": 1,
+        "header": {
+          "rect": {
+            "top": 141,
+            "left": 8,
+            "width": 374,
+            "height": 44,
+            "bottom": 185
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 141,
+            "left": 8,
+            "width": 190,
+            "height": 44,
+            "bottom": 185
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 18 of 18",
+              "width": 62,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            },
+            {
+              "label": "Restart",
+              "width": 54,
+              "height": 44,
+              "top": 141,
+              "bottom": 185
+            }
+          ]
+        },
+        "dpadVisible": true,
+        "rects": {
+          "h1": {
+            "top": 60,
+            "left": 16,
+            "width": 358,
+            "height": 25,
+            "bottom": 85
+          },
+          "objective": {
+            "top": 88,
+            "left": 16,
+            "width": 358,
+            "height": 40,
+            "bottom": 128
+          },
+          "gardenBoard": {
+            "top": 132,
+            "left": 0,
+            "width": 390,
+            "height": 541,
+            "bottom": 673
+          },
+          "statusBar": {
+            "top": 191,
+            "left": 8,
+            "width": 374,
+            "height": 30,
+            "bottom": 221
+          },
+          "stage": {
+            "top": 236,
+            "left": 17,
+            "width": 356,
+            "height": 296,
+            "bottom": 532
+          },
+          "board": {
+            "top": 246,
+            "left": 37,
+            "width": 315,
+            "height": 276,
+            "bottom": 522
+          },
+          "controlsRow": {
+            "top": 549,
+            "left": 8,
+            "width": 374,
+            "height": 94,
+            "bottom": 643
+          },
+          "dpad": {
+            "top": 549,
+            "left": 226,
+            "width": 156,
+            "height": 94,
+            "bottom": 643
+          },
+          "undoMobile": {
+            "top": 563,
+            "left": 8,
+            "width": 96,
+            "height": 44,
+            "bottom": 607
+          },
+          "hint": {
+            "top": 647,
+            "left": 8,
+            "width": 374,
+            "height": 15,
+            "bottom": 662
+          },
+          "desktopLevels": null,
+          "desktopShortcuts": null
+        },
+        "foldClipping": {
+          "stageBottomY": 532,
+          "stageClippedPx": 0,
+          "boardBottomY": 522,
+          "boardClippedPx": 0,
+          "controlsBottomY": 643,
+          "controlsClippedPx": 0,
+          "hintBottomY": 662,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": null,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "levelPickerMetrics": {
+        "pickerH": 272,
+        "gridClientH": 194,
+        "gridScrollH": 294,
+        "gridScrolls": true,
+        "gridOverflowPx": 100,
+        "minBtnH": 44
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 240,
+          "afterBoardH": 240,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 219,
+          "panelScrollH": 210,
+          "panelClientH": 210,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 3 moves · 3 pushes (Par 3)"
+        },
+        "level4": {
+          "level": 4,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 276,
+          "afterBoardH": 276,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 219,
+          "panelScrollH": 210,
+          "panelClientH": 210,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 11 moves · 4 pushes (Par 11)"
+        },
+        "level18": {
+          "level": 18,
+          "beforeStageH": 296,
+          "afterStageH": 296,
+          "stageStretchPx": 0,
+          "beforeBoardH": 276,
+          "afterBoardH": 276,
+          "boardStretchPx": 0,
+          "overlayH": 292,
+          "panelH": 219,
+          "panelScrollH": 210,
+          "panelClientH": 210,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 47 moves · 14 pushes (Par 47)"
+        }
+      }
+    },
+    "1440x900": {
+      "firstReadyMs": 345,
+      "level1": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0078,
+        "clsEntriesCount": 4,
+        "header": {
+          "rect": {
+            "top": 217,
+            "left": 352,
+            "width": 736,
+            "height": 44,
+            "bottom": 261
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 217,
+            "left": 352,
+            "width": 288,
+            "height": 44,
+            "bottom": 261
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 1 of 18",
+              "width": 84,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Restart",
+              "width": 74,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            }
+          ]
+        },
+        "dpadVisible": false,
+        "rects": {
+          "h1": {
+            "top": 88,
+            "left": 352,
+            "width": 736,
+            "height": 41,
+            "bottom": 129
+          },
+          "objective": {
+            "top": 145,
+            "left": 496,
+            "width": 448,
+            "height": 40,
+            "bottom": 185
+          },
+          "gardenBoard": {
+            "top": 201,
+            "left": 336,
+            "width": 768,
+            "height": 578,
+            "bottom": 779
+          },
+          "statusBar": {
+            "top": 269,
+            "left": 352,
+            "width": 448,
+            "height": 30,
+            "bottom": 299
+          },
+          "stage": {
+            "top": 318,
+            "left": 365,
+            "width": 422,
+            "height": 432,
+            "bottom": 750
+          },
+          "board": {
+            "top": 391,
+            "left": 375,
+            "width": 402,
+            "height": 287,
+            "bottom": 678
+          },
+          "controlsRow": null,
+          "dpad": null,
+          "undoMobile": null,
+          "hint": null,
+          "desktopLevels": {
+            "top": 421,
+            "left": 820,
+            "width": 268,
+            "height": 184,
+            "bottom": 605
+          },
+          "desktopShortcuts": {
+            "top": 617,
+            "left": 820,
+            "width": 268,
+            "height": 85,
+            "bottom": 702
+          }
+        },
+        "foldClipping": {
+          "stageBottomY": 750,
+          "stageClippedPx": 0,
+          "boardBottomY": 678,
+          "boardClippedPx": 0,
+          "controlsBottomY": null,
+          "controlsClippedPx": 0,
+          "hintBottomY": null,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": 702,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level6": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0078,
+        "clsEntriesCount": 4,
+        "header": {
+          "rect": {
+            "top": 217,
+            "left": 352,
+            "width": 736,
+            "height": 44,
+            "bottom": 261
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 217,
+            "left": 352,
+            "width": 288,
+            "height": 44,
+            "bottom": 261
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 6 of 18",
+              "width": 84,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Restart",
+              "width": 74,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            }
+          ]
+        },
+        "dpadVisible": false,
+        "rects": {
+          "h1": {
+            "top": 88,
+            "left": 352,
+            "width": 736,
+            "height": 41,
+            "bottom": 129
+          },
+          "objective": {
+            "top": 145,
+            "left": 496,
+            "width": 448,
+            "height": 40,
+            "bottom": 185
+          },
+          "gardenBoard": {
+            "top": 201,
+            "left": 336,
+            "width": 768,
+            "height": 578,
+            "bottom": 779
+          },
+          "statusBar": {
+            "top": 269,
+            "left": 352,
+            "width": 448,
+            "height": 30,
+            "bottom": 299
+          },
+          "stage": {
+            "top": 318,
+            "left": 365,
+            "width": 422,
+            "height": 432,
+            "bottom": 750
+          },
+          "board": {
+            "top": 359,
+            "left": 375,
+            "width": 402,
+            "height": 352,
+            "bottom": 710
+          },
+          "controlsRow": null,
+          "dpad": null,
+          "undoMobile": null,
+          "hint": null,
+          "desktopLevels": {
+            "top": 421,
+            "left": 820,
+            "width": 268,
+            "height": 184,
+            "bottom": 605
+          },
+          "desktopShortcuts": {
+            "top": 617,
+            "left": 820,
+            "width": 268,
+            "height": 85,
+            "bottom": 702
+          }
+        },
+        "foldClipping": {
+          "stageBottomY": 750,
+          "stageClippedPx": 0,
+          "boardBottomY": 710,
+          "boardClippedPx": 0,
+          "controlsBottomY": null,
+          "controlsClippedPx": 0,
+          "hintBottomY": null,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": 702,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "level18": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0078,
+        "clsEntriesCount": 4,
+        "header": {
+          "rect": {
+            "top": 217,
+            "left": 352,
+            "width": 736,
+            "height": 44,
+            "bottom": 261
+          },
+          "heightPx": 44,
+          "singleRowLe44": true,
+          "statsRect": {
+            "top": 217,
+            "left": 352,
+            "width": 288,
+            "height": 44,
+            "bottom": 261
+          },
+          "statChildRows": 1,
+          "headerTopRows": 1,
+          "hudWrapped": false,
+          "buttons": [
+            {
+              "label": "Select level, currently level 18 of 18",
+              "width": 84,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Mute sound",
+              "width": 44,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            },
+            {
+              "label": "Restart",
+              "width": 74,
+              "height": 44,
+              "top": 217,
+              "bottom": 261
+            }
+          ]
+        },
+        "dpadVisible": false,
+        "rects": {
+          "h1": {
+            "top": 88,
+            "left": 352,
+            "width": 736,
+            "height": 41,
+            "bottom": 129
+          },
+          "objective": {
+            "top": 145,
+            "left": 496,
+            "width": 448,
+            "height": 40,
+            "bottom": 185
+          },
+          "gardenBoard": {
+            "top": 201,
+            "left": 336,
+            "width": 768,
+            "height": 578,
+            "bottom": 779
+          },
+          "statusBar": {
+            "top": 269,
+            "left": 352,
+            "width": 448,
+            "height": 30,
+            "bottom": 299
+          },
+          "stage": {
+            "top": 318,
+            "left": 365,
+            "width": 422,
+            "height": 432,
+            "bottom": 750
+          },
+          "board": {
+            "top": 359,
+            "left": 375,
+            "width": 402,
+            "height": 352,
+            "bottom": 710
+          },
+          "controlsRow": null,
+          "dpad": null,
+          "undoMobile": null,
+          "hint": null,
+          "desktopLevels": {
+            "top": 421,
+            "left": 820,
+            "width": 268,
+            "height": 184,
+            "bottom": 605
+          },
+          "desktopShortcuts": {
+            "top": 617,
+            "left": 820,
+            "width": 268,
+            "height": 85,
+            "bottom": 702
+          }
+        },
+        "foldClipping": {
+          "stageBottomY": 750,
+          "stageClippedPx": 0,
+          "boardBottomY": 710,
+          "boardClippedPx": 0,
+          "controlsBottomY": null,
+          "controlsClippedPx": 0,
+          "hintBottomY": null,
+          "hintClippedPx": 0,
+          "desktopRightBottomY": 702,
+          "desktopRightClippedPx": 0,
+          "foldClipPx": 0
+        }
+      },
+      "levelPickerMetrics": null,
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeStageH": 432,
+          "afterStageH": 432,
+          "stageStretchPx": 0,
+          "beforeBoardH": 287,
+          "afterBoardH": 287,
+          "boardStretchPx": 0,
+          "overlayH": 428,
+          "panelH": 223,
+          "panelScrollH": 214,
+          "panelClientH": 214,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 3 moves · 3 pushes (Par 3)"
+        },
+        "level4": {
+          "level": 4,
+          "beforeStageH": 432,
+          "afterStageH": 432,
+          "stageStretchPx": 0,
+          "beforeBoardH": 352,
+          "afterBoardH": 352,
+          "boardStretchPx": 0,
+          "overlayH": 428,
+          "panelH": 222,
+          "panelScrollH": 214,
+          "panelClientH": 214,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 11 moves · 4 pushes (Par 11)"
+        },
+        "level18": {
+          "level": 18,
+          "beforeStageH": 432,
+          "afterStageH": 432,
+          "stageStretchPx": 0,
+          "beforeBoardH": 352,
+          "afterBoardH": 352,
+          "boardStretchPx": 0,
+          "overlayH": 428,
+          "panelH": 223,
+          "panelScrollH": 214,
+          "panelClientH": 214,
+          "overlayPanelScrollOverflowPx": 0,
+          "scrolls": false,
+          "outsideStagePx": 0,
+          "minHeightStyle": null,
+          "solvedText": "Solved in 47 moves · 14 pushes (Par 47)"
+        }
+      }
+    }
+  },
+  "coldLoadCls": {
+    "360x740": {
+      "firstReadyMs": 401,
+      "unthrottledCls": 0.0038,
+      "ssrPaintedCls": 0.2451,
+      "ssrGardenBoardH": 504,
+      "ssrLoaderH": 466,
+      "mountedGardenBoardH": 541,
+      "mountedRootH": 521,
+      "heightDeltaPx": 37,
+      "ssrShiftEntries": [
+        {
+          "value": 0.11283,
+          "startTime": 618,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 207,
+              "currTop": 132,
+              "deltaY": -74
+            },
+            {
+              "node": "P[data-testid=objective]",
+              "prevTop": 131,
+              "currTop": 88,
+              "deltaY": -42
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 735,
+              "currTop": 642,
+              "deltaY": -92
+            },
+            {
+              "node": "H1",
+              "prevTop": 78,
+              "currTop": 58,
+              "deltaY": -20
+            }
+          ]
+        },
+        {
+          "value": 0.12846,
+          "startTime": 628,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 200,
+              "currTop": 191,
+              "deltaY": -9
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 642,
+              "currTop": 666,
+              "deltaY": 24
+            },
+            {
+              "node": "P",
+              "prevTop": 509,
+              "currTop": 0,
+              "deltaY": -509
+            }
+          ]
+        },
+        {
+          "value": 0.0038,
+          "startTime": 1220,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 666,
+              "currTop": 697,
+              "deltaY": 31
+            }
+          ]
+        }
+      ]
+    },
+    "360x780": {
+      "firstReadyMs": 358,
+      "unthrottledCls": 0.0053,
+      "ssrPaintedCls": 0.2362,
+      "ssrGardenBoardH": 504,
+      "ssrLoaderH": 466,
+      "mountedGardenBoardH": 541,
+      "mountedRootH": 521,
+      "heightDeltaPx": 37,
+      "ssrShiftEntries": [
+        {
+          "value": 0.10708,
+          "startTime": 612,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 207,
+              "currTop": 132,
+              "deltaY": -74
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 735,
+              "currTop": 642,
+              "deltaY": -92
+            },
+            {
+              "node": "P[data-testid=objective]",
+              "prevTop": 131,
+              "currTop": 88,
+              "deltaY": -42
+            },
+            {
+              "node": "H1",
+              "prevTop": 78,
+              "currTop": 58,
+              "deltaY": -20
+            }
+          ]
+        },
+        {
+          "value": 0.12389,
+          "startTime": 623,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 200,
+              "currTop": 191,
+              "deltaY": -9
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 642,
+              "currTop": 666,
+              "deltaY": 24
+            },
+            {
+              "node": "P",
+              "prevTop": 509,
+              "currTop": 0,
+              "deltaY": -509
+            }
+          ]
+        },
+        {
+          "value": 0.00526,
+          "startTime": 1214,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 666,
+              "currTop": 697,
+              "deltaY": 31
+            }
+          ]
+        }
+      ]
+    },
+    "390x844": {
+      "firstReadyMs": 344,
+      "unthrottledCls": 0.0049,
+      "ssrPaintedCls": 0.2219,
+      "ssrGardenBoardH": 513,
+      "ssrLoaderH": 475,
+      "mountedGardenBoardH": 541,
+      "mountedRootH": 521,
+      "heightDeltaPx": 28,
+      "ssrShiftEntries": [
+        {
+          "value": 0.09927,
+          "startTime": 591,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 207,
+              "currTop": 132,
+              "deltaY": -74
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 743,
+              "currTop": 651,
+              "deltaY": -92
+            },
+            {
+              "node": "P[data-testid=objective]",
+              "prevTop": 131,
+              "currTop": 88,
+              "deltaY": -42
+            },
+            {
+              "node": "H1",
+              "prevTop": 78,
+              "currTop": 58,
+              "deltaY": -20
+            },
+            {
+              "node": "svg",
+              "prevTop": 0,
+              "currTop": 799,
+              "deltaY": 799
+            }
+          ]
+        },
+        {
+          "value": 0.11774,
+          "startTime": 600,
+          "sources": [
+            {
+              "node": "DIV",
+              "prevTop": 200,
+              "currTop": 191,
+              "deltaY": -9
+            },
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 651,
+              "currTop": 675,
+              "deltaY": 24
+            },
+            {
+              "node": "P",
+              "prevTop": 509,
+              "currTop": 0,
+              "deltaY": -509
+            }
+          ]
+        },
+        {
+          "value": 0.0049,
+          "startTime": 1190,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 675,
+              "currTop": 697,
+              "deltaY": 22
+            },
+            {
+              "node": "svg",
+              "prevTop": 823,
+              "currTop": 0,
+              "deltaY": -823
+            },
+            {
+              "node": "svg",
+              "prevTop": 838,
+              "currTop": 0,
+              "deltaY": -838
+            }
+          ]
+        }
+      ]
+    },
+    "1440x900": {
+      "firstReadyMs": 358,
+      "unthrottledCls": 0.0078,
+      "ssrPaintedCls": 0.0055,
+      "ssrGardenBoardH": 515,
+      "ssrLoaderH": 483,
+      "mountedGardenBoardH": 578,
+      "mountedRootH": 546,
+      "heightDeltaPx": 63,
+      "ssrShiftEntries": [
+        {
+          "value": 0.00194,
+          "startTime": 330,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=share-buttons]",
+              "prevTop": 868,
+              "currTop": 0,
+              "deltaY": -868
+            }
+          ]
+        },
+        {
+          "value": 0.00148,
+          "startTime": 597,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 740,
+              "currTop": 764,
+              "deltaY": 24
+            },
+            {
+              "node": "SECTION[data-testid=daily-dock]",
+              "prevTop": 892,
+              "currTop": 0,
+              "deltaY": -892
+            }
+          ]
+        },
+        {
+          "value": 0.00209,
+          "startTime": 1195,
+          "sources": [
+            {
+              "node": "SECTION[data-testid=next-rail]",
+              "prevTop": 764,
+              "currTop": 803,
+              "deltaY": 39
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uxAudit390": {
+    "smallCount": 0,
+    "small": [],
+    "zoomInputsCount": 0,
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "div[data-play-zone] 332x179"
+    ],
+    "noFeedbackCount": 0,
+    "noFeedback": [],
+    "levelPickerOpen": {
+      "smallCount": 0,
+      "small": [],
+      "zoomInputsCount": 0,
+      "overflowX": 0
+    },
+    "desktopLevelButtonDim": {
+      "w": 35,
+      "h": 40
+    }
+  },
+  "wcagContrast": {
+    "mainText": {
+      "checked": 103,
+      "failsCount": 0,
+      "minRatio": 5.11,
+      "minItem": {
+        "text": "Mahjong Solitaire",
+        "tag": "h3",
+        "fg": "#b3431f",
+        "bg": "#fff3dc",
+        "fontSizePx": 16,
+        "fontWeight": 700,
+        "ratio": 5.11,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Mahjong Solitaire",
+          "tag": "h3",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "fontSizePx": 16,
+          "fontWeight": 700,
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "📖",
+          "tag": "a",
+          "fg": "#b3431f",
+          "bg": "#fffaf0",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "ratio": 5.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Moss Isle Guide and Tips",
+          "tag": "a",
+          "fg": "#b3431f",
+          "bg": "#fffaf0",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "ratio": 5.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "📖",
+          "tag": "a",
+          "fg": "#b3431f",
+          "bg": "#fffaf0",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "ratio": 5.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Slime Slide Strategy: All Six Stages",
+          "tag": "a",
+          "fg": "#b3431f",
+          "bg": "#fffaf0",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "ratio": 5.4,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "boardText": {
+      "checked": 22,
+      "failsCount": 0,
+      "minRatio": 5.52,
+      "minItem": {
+        "text": "0",
+        "tag": "span",
+        "fg": "#b3431f",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "ratio": 5.52,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "0",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 12,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "3",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 12,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "—",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 12,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "LV",
+          "tag": "span",
+          "fg": "#613e1f",
+          "bg": "#f6e7c8",
+          "fontSizePx": 10,
+          "fontWeight": 600,
+          "ratio": 7.75,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0 pushes",
+          "tag": "span",
+          "fg": "#613e1f",
+          "bg": "#ffe6cc",
+          "fontSizePx": 12,
+          "fontWeight": 700,
+          "ratio": 7.87,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "desktopBoardText": {
+      "checked": 55,
+      "failsCount": 0,
+      "minRatio": 5.52,
+      "minItem": {
+        "text": "0",
+        "tag": "span",
+        "fg": "#b3431f",
+        "bg": "#fffdf7",
+        "fontSizePx": 14,
+        "fontWeight": 700,
+        "ratio": 5.52,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "0",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "3",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "—",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "LV",
+          "tag": "span",
+          "fg": "#613e1f",
+          "bg": "#f6e7c8",
+          "fontSizePx": 12,
+          "fontWeight": 600,
+          "ratio": 7.75,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "overlayText": {
+      "checked": 16,
+      "failsCount": 0,
+      "minRatio": 4.77,
+      "minItem": {
+        "text": "Next:",
+        "tag": "span",
+        "fg": "#7a5636",
+        "bg": "#f3d9aa",
+        "fontSizePx": 12,
+        "fontWeight": 400,
+        "ratio": 4.77,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Next:",
+          "tag": "span",
+          "fg": "#7a5636",
+          "bg": "#f3d9aa",
+          "fontSizePx": 12,
+          "fontWeight": 400,
+          "ratio": 4.77,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Today’s Fence Garden",
+          "tag": "span",
+          "fg": "#7a5636",
+          "bg": "#f3d9aa",
+          "fontSizePx": 12,
+          "fontWeight": 400,
+          "ratio": 4.77,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Next Level",
+          "tag": "button",
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "fontSizePx": 12,
+          "fontWeight": 600,
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three",
+          "tag": "span",
+          "fg": "#7c3b0c",
+          "bg": "#f3d9aa",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "ratio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "— one more?",
+          "tag": "span",
+          "fg": "#7c3b0c",
+          "bg": "#f3d9aa",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "ratio": 6.16,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "confirmText": {
+      "checked": 8,
+      "failsCount": 0,
+      "minRatio": 5.52,
+      "minItem": {
+        "text": "Restart",
+        "tag": "button",
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 5.52,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Restart",
+          "tag": "button",
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your",
+          "tag": "p",
+          "fg": "#613e1f",
+          "bg": "#fff8ea",
+          "fontSizePx": 12,
+          "fontWeight": 600,
+          "ratio": 8.96,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "6 moves",
+          "tag": "p",
+          "fg": "#613e1f",
+          "bg": "#fff8ea",
+          "fontSizePx": 12,
+          "fontWeight": 600,
+          "ratio": 8.96,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "on this level will be reset.",
+          "tag": "p",
+          "fg": "#613e1f",
+          "bg": "#fff8ea",
+          "fontSizePx": 12,
+          "fontWeight": 600,
+          "ratio": 8.96,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Restart Level",
+          "tag": "p",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "fontSizePx": 14,
+          "fontWeight": 800,
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "pickerText": {
+      "checked": 60,
+      "failsCount": 0,
+      "minRatio": 5.52,
+      "minItem": {
+        "text": "3",
+        "tag": "span",
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 5.52,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "3",
+          "tag": "span",
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "P",
+          "tag": "span",
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "fontSizePx": 10,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "8",
+          "tag": "span",
+          "fg": "#fffdf7",
+          "bg": "#b3431f",
+          "fontSizePx": 10,
+          "fontWeight": 700,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Garden Levels (",
+          "tag": "p",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "fontSizePx": 14,
+          "fontWeight": 800,
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "p",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "fontSizePx": 14,
+          "fontWeight": 800,
+          "ratio": 13.8,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "deadlockText": {
+      "checked": 4,
+      "failsCount": 0,
+      "minRatio": 9.19,
+      "minItem": {
+        "text": "Box stuck — tap Undo",
+        "tag": "span",
+        "fg": "#7a150f",
+        "bg": "#fde8e4",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 9.19,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Box stuck — tap Undo",
+          "tag": "span",
+          "fg": "#7a150f",
+          "bg": "#fde8e4",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 9.19,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "fg": "#7a150f",
+          "bg": "#fde8e4",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 9.19,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "/",
+          "tag": "span",
+          "fg": "#7a150f",
+          "bg": "#fde8e4",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 9.19,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2",
+          "tag": "span",
+          "fg": "#7a150f",
+          "bg": "#fde8e4",
+          "fontSizePx": 12,
+          "fontWeight": 800,
+          "ratio": 9.19,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "totalTextFails": 0,
+    "nonText": {
+      "checked": 26,
+      "failsCount": 0,
+      "minRatio": 4.51,
+      "minItem": {
+        "id": "focus-ring-vs-board-frame",
+        "fg": "#b3431f",
+        "bg": "#f3e5c8",
+        "ratio": 4.51,
+        "need": 3,
+        "note": "focus-visible ring vs board frame",
+        "pass": true
+      },
+      "fails": [],
+      "items": [
+        {
+          "id": "wall-body-vs-floor-light",
+          "fg": "#573d28",
+          "bg": "#faf1dd",
+          "ratio": 8.89,
+          "need": 3,
+          "note": "continuous stone wall body vs light floor",
+          "pass": true
+        },
+        {
+          "id": "wall-body-vs-floor-alt",
+          "fg": "#573d28",
+          "bg": "#f2e4c6",
+          "ratio": 7.93,
+          "need": 3,
+          "note": "continuous stone wall body vs alt floor",
+          "pass": true
+        },
+        {
+          "id": "wall-highlight-vs-floor-light",
+          "fg": "#7a593d",
+          "bg": "#faf1dd",
+          "ratio": 5.62,
+          "need": 3,
+          "note": "wall top bevel highlight vs light floor",
+          "pass": true
+        },
+        {
+          "id": "target-ring-vs-floor-light",
+          "fg": "#9e3b17",
+          "bg": "#faf1dd",
+          "ratio": 6.05,
+          "need": 3,
+          "note": "diamond target outline vs light floor",
+          "pass": true
+        },
+        {
+          "id": "target-ring-vs-floor-alt",
+          "fg": "#9e3b17",
+          "bg": "#f2e4c6",
+          "ratio": 5.4,
+          "need": 3,
+          "note": "diamond target outline vs alt floor",
+          "pass": true
+        },
+        {
+          "id": "box-body-vs-floor-light",
+          "fg": "#9c5214",
+          "bg": "#faf1dd",
+          "ratio": 5.15,
+          "need": 3,
+          "note": "wooden crate body vs light floor",
+          "pass": true
+        },
+        {
+          "id": "box-body-vs-floor-alt",
+          "fg": "#9c5214",
+          "bg": "#f2e4c6",
+          "ratio": 4.6,
+          "need": 3,
+          "note": "wooden crate body vs alt floor",
+          "pass": true
+        },
+        {
+          "id": "box-frame-vs-floor-light",
+          "fg": "#4a2408",
+          "bg": "#faf1dd",
+          "ratio": 12.08,
+          "need": 3,
+          "note": "wooden crate frame/X vs light floor",
+          "pass": true
+        },
+        {
+          "id": "box-settled-body-vs-floor-light",
+          "fg": "#1e693c",
+          "bg": "#faf1dd",
+          "ratio": 5.95,
+          "need": 3,
+          "note": "settled crate body vs light floor",
+          "pass": true
+        },
+        {
+          "id": "box-settled-body-vs-floor-alt",
+          "fg": "#1e693c",
+          "bg": "#f2e4c6",
+          "ratio": 5.31,
+          "need": 3,
+          "note": "settled crate body vs alt floor",
+          "pass": true
+        },
+        {
+          "id": "box-settled-check-vs-inner",
+          "fg": "#fffdf7",
+          "bg": "#267d49",
+          "ratio": 5.02,
+          "need": 3,
+          "note": "settled white checkmark vs green inner",
+          "pass": true
+        },
+        {
+          "id": "box-settled-check-vs-body",
+          "fg": "#fffdf7",
+          "bg": "#1e693c",
+          "ratio": 6.57,
+          "need": 3,
+          "note": "settled white checkmark vs green body",
+          "pass": true
+        },
+        {
+          "id": "box-deadlock-body-vs-floor-light",
+          "fg": "#a3221a",
+          "bg": "#faf1dd",
+          "ratio": 6.67,
+          "need": 3,
+          "note": "deadlocked crimson crate vs light floor",
+          "pass": true
+        },
+        {
+          "id": "box-deadlock-frame-vs-floor-light",
+          "fg": "#5e110c",
+          "bg": "#faf1dd",
+          "ratio": 11.97,
+          "need": 3,
+          "note": "deadlocked crate frame vs light floor",
+          "pass": true
+        },
+        {
+          "id": "deadlock-banner-border-vs-bg",
+          "fg": "#a3221a",
+          "bg": "#fde8e4",
+          "ratio": 6.37,
+          "need": 3,
+          "note": "deadlock banner border vs banner bg",
+          "pass": true
+        },
+        {
+          "id": "player-tunic-vs-floor-light",
+          "fg": "#235978",
+          "bg": "#faf1dd",
+          "ratio": 6.74,
+          "need": 3,
+          "note": "gardener tunic vs light floor",
+          "pass": true
+        },
+        {
+          "id": "player-outline-vs-floor-light",
+          "fg": "#1e1610",
+          "bg": "#faf1dd",
+          "ratio": 15.87,
+          "need": 3,
+          "note": "gardener outline vs light floor",
+          "pass": true
+        },
+        {
+          "id": "focus-ring-vs-paper-bg",
+          "fg": "#b3431f",
+          "bg": "#fffaf0",
+          "ratio": 5.4,
+          "need": 3,
+          "note": "focus-visible ring vs paper bg",
+          "pass": true
+        },
+        {
+          "id": "focus-ring-vs-board-frame",
+          "fg": "#b3431f",
+          "bg": "#f3e5c8",
+          "ratio": 4.51,
+          "need": 3,
+          "note": "focus-visible ring vs board frame",
+          "pass": true
+        },
+        {
+          "id": "dpad-border-vs-paper-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "note": "D-pad border vs paper bg",
+          "pass": true
+        },
+        {
+          "id": "dpad-arrow-vs-dpad-bg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "ratio": 13.8,
+          "need": 3,
+          "note": "D-pad arrow icon vs D-pad fill",
+          "pass": true
+        },
+        {
+          "id": "button-border-vs-paper-bg",
+          "fg": "#5b3a1e",
+          "bg": "#fffaf0",
+          "ratio": 9.76,
+          "need": 3,
+          "note": "Undo/action button border vs paper bg",
+          "pass": true
+        },
+        {
+          "id": "pill-border-vs-paper-bg",
+          "fg": "#6b4423",
+          "bg": "#fffaf0",
+          "ratio": 8.15,
+          "need": 3,
+          "note": "HUD stat pill border vs paper bg",
+          "pass": true
+        },
+        {
+          "id": "board-outer-border-vs-paper-bg",
+          "fg": "#4a2e16",
+          "bg": "#fffaf0",
+          "ratio": 11.92,
+          "need": 3,
+          "note": "board frame outer border vs paper bg",
+          "pass": true
+        },
+        {
+          "id": "progress-fill-vs-track",
+          "fg": "#1e693c",
+          "bg": "#e8d8b8",
+          "ratio": 4.76,
+          "need": 3,
+          "note": "desktop progress fill vs track",
+          "pass": true
+        },
+        {
+          "id": "disabled-btn-border-vs-bg",
+          "fg": "#735c46",
+          "bg": "#efe6d4",
+          "ratio": 5.06,
+          "need": 3,
+          "note": "disabled Undo button border vs disabled bg",
+          "pass": true
+        }
+      ],
+      "decorativeNoteOnly": [
+        {
+          "id": "floor-grid-line-vs-floor-light",
+          "fg": "#d7c29b",
+          "bg": "#faf1dd",
+          "ratio": 1.55,
+          "note": "subtle 0.5px floor tile gridline (decorative)"
+        },
+        {
+          "id": "player-hat-vs-floor-light",
+          "fg": "#c9882c",
+          "bg": "#faf1dd",
+          "ratio": 2.65,
+          "note": "gardener straw hat fill (surrounded by 2px #1e1610 outline)"
+        },
+        {
+          "id": "board-stage-vs-frame",
+          "fg": "#e5d4b1",
+          "bg": "#f3e5c8",
+          "ratio": 1.17,
+          "note": "stage recess vs outer frame (separated by 2px #4a2e16 border)"
+        }
+      ]
+    }
+  },
+  "colorAndShape": {
+    "hasInnerGlyphInBox": true,
+    "hasInnerGlyphInBoxOnTarget": true,
+    "boxSilhouette": "wooden crate with diagonal X-brace planks",
+    "boxOnTargetSilhouette": "emerald crate with bold white checkmark SVG (dual color + icon encoding)",
+    "deadlockedBoxSilhouette": "crimson crate with ! corner badge + top status banner",
+    "playerSilhouette": "directional gardener with straw hat & directional eyes; diamond target stays visible underneath via inset-[4%]",
+    "continuousWallConnectivity": true,
+    "pairwiseCVD": [
+      {
+        "pair": "box-body vs box-settled-body",
+        "normalHex": [
+          "#9c5214",
+          "#1e693c"
+        ],
+        "normalLuminanceRatio": 1.16,
+        "normalRgbDist": 134.2,
+        "protanopiaRgbDist": 93.2,
+        "deuteranopiaRgbDist": 112.9,
+        "tritanopiaRgbDist": 127,
+        "deuteranopiaLuminanceRatio": 3.01
+      },
+      {
+        "pair": "box-frame vs box-settled-frame",
+        "normalHex": [
+          "#4a2408",
+          "#114023"
+        ],
+        "normalLuminanceRatio": 1.15,
+        "normalRgbDist": 69,
+        "protanopiaRgbDist": 39.1,
+        "deuteranopiaRgbDist": 48.7,
+        "tritanopiaRgbDist": 65.5,
+        "deuteranopiaLuminanceRatio": 1.46
+      },
+      {
+        "pair": "box-settled-check vs box-settled-inner",
+        "normalHex": [
+          "#fffdf7",
+          "#267d49"
+        ],
+        "normalLuminanceRatio": 5.02,
+        "normalRgbDist": 306.2,
+        "protanopiaRgbDist": 299.9,
+        "deuteranopiaRgbDist": 309.2,
+        "tritanopiaRgbDist": 303.4,
+        "deuteranopiaLuminanceRatio": 9.71
+      },
+      {
+        "pair": "target-ring vs floor-light",
+        "normalHex": [
+          "#9e3b17",
+          "#faf1dd"
+        ],
+        "normalLuminanceRatio": 6.05,
+        "normalRgbDist": 284.2,
+        "protanopiaRgbDist": 268.7,
+        "deuteranopiaRgbDist": 259.4,
+        "tritanopiaRgbDist": 286.5,
+        "deuteranopiaLuminanceRatio": 3.93
+      },
+      {
+        "pair": "player-tunic vs box-settled-body",
+        "normalHex": [
+          "#235978",
+          "#1e693c"
+        ],
+        "normalLuminanceRatio": 1.13,
+        "normalRgbDist": 62.3,
+        "protanopiaRgbDist": 42,
+        "deuteranopiaRgbDist": 37.3,
+        "tritanopiaRgbDist": 36.3,
+        "deuteranopiaLuminanceRatio": 1.05
+      }
+    ]
+  },
+  "interactionsAndGuardrails": {
+    "mobile": {
+      "playZoneInfo": {
+        "touchAction": "none",
+        "boardRect": {
+          "w": 336,
+          "h": 240
+        },
+        "playZoneRect": {
+          "w": 332,
+          "h": 179
+        },
+        "heightCoveragePct": 75
+      },
+      "tapToWalkBfs": {
+        "targetCell": "3,2",
+        "moves": 3,
+        "playerRow": 3,
+        "playerCol": 2,
+        "revertedToZeroOnSingleUndo": true
+      },
+      "tapToPushAdjacent": {
+        "moves": 1,
+        "pushesText": "1 push",
+        "boxAt13": "box"
+      },
+      "dpadDims": [
+        {
+          "dir": "up",
+          "w": 48,
+          "h": 44,
+          "meets44": true
+        },
+        {
+          "dir": "left",
+          "w": 48,
+          "h": 44,
+          "meets44": true
+        },
+        {
+          "dir": "down",
+          "w": 48,
+          "h": 44,
+          "meets44": true
+        },
+        {
+          "dir": "right",
+          "w": 48,
+          "h": 44,
+          "meets44": true
+        }
+      ],
+      "dpadAllAtLeast44": true,
+      "dpadMovedAndBlurred": true,
+      "dpadAfterClick": {
+        "moves": 2,
+        "activeTag": "BODY",
+        "activeAria": null
+      },
+      "cdpSwipe": {
+        "movesBeforeSwipe": 0,
+        "shortSwipeIgnored": true,
+        "edgeSwipeIgnored": true,
+        "validCenterSwipeMoved": true
+      }
+    },
+    "desktop": {
+      "initialBestText": "—",
+      "initialUndoDisabled": true,
+      "modifierKeysNotHijacked": true,
+      "modifierCheck": {
+        "ctrlWPrevented": false,
+        "metaAPrevented": false,
+        "altArrowRightPrevented": false
+      },
+      "movesAfterModifiers": 0,
+      "wasdMoved": true,
+      "keyZUndoWorked": true,
+      "ux8RestartConfirm": {
+        "confirmShownAt0": false,
+        "confirmShownAt1": true,
+        "movesPreservedOnCancel": true,
+        "movesResetOnConfirm": true
+      },
+      "deadlockLive": {
+        "level": 3,
+        "triggerMoves": [
+          "right",
+          "right",
+          "up",
+          "right",
+          "down",
+          "down"
+        ],
+        "bannerVisible": true,
+        "bannerText": "Box stuck — tap UndoBox stuck — press Undo0/2",
+        "badgeCount": 1,
+        "deadlockedCellCount": 1,
+        "deadlockClearedAfterUndo": true
+      },
+      "overlayShield400ms": {
+        "shieldAttrAtOpen": 1,
+        "pointerEventsAtEarly": "none",
+        "elapsedAtEarlyClickMs": 50,
+        "blockedAt45ms": true,
+        "shieldAttrAfter455": 0,
+        "pointerEventsAfter455": "auto",
+        "elapsedAtPassClickMs": 459,
+        "passedAt455ms": true
+      },
+      "postClearKeyZBlocked": true,
+      "levelPickAutoBlursAndAllowsArrow": true,
+      "persistenceCheck": {
+        "bestLv0Saved": "3",
+        "clearedCounterTextAfterReload": "0/18 cleared",
+        "clearedBadgesHydratedFromLocalStorage": false
+      }
+    }
+  },
+  "reducedMotion": {
+    "stepAnimationName": "none",
+    "stepClassApplied": false,
+    "confettiCanvasPresentUnderReduced": true
+  },
+  "audioContext": {
+    "createdBeforeGesture": 0,
+    "blockedBumpVisualApplied": true,
+    "blockedBumpPlaysAudio": false,
+    "createdAfterFirstValidMove": 1,
+    "oscillatorsPerWalkMove": 1,
+    "oscillatorsOnWinTotalDelta": 5,
+    "mutePersisted": true,
+    "mutedSilencesAudio": true
+  },
+  "naturalRuns": [
+    {
+      "round": 1,
+      "level": 1,
+      "levelName": "Garden Gate",
+      "method": "keyboard-arrows",
+      "viewport": "1440x900",
+      "firstReadyMs": 346,
+      "elapsedMs": 162,
+      "moves": 3,
+      "par": 3,
+      "solved": true,
+      "bestSaved": 3,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    },
+    {
+      "round": 2,
+      "level": 2,
+      "levelName": "Seed Bench",
+      "method": "dpad-taps-with-undo",
+      "viewport": "390x844",
+      "firstReadyMs": 357,
+      "elapsedMs": 781,
+      "moves": 5,
+      "par": 5,
+      "solved": true,
+      "bestSaved": 5,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    },
+    {
+      "round": 3,
+      "level": 3,
+      "levelName": "Stone Alley",
+      "method": "keyboard-with-undo-and-solve",
+      "viewport": "390x844",
+      "firstReadyMs": 345,
+      "elapsedMs": 716,
+      "moves": 8,
+      "par": 8,
+      "solved": true,
+      "bestSaved": 8,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "state": "mobile 360x740 initial (Level 1 — Garden Gate)"
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 initial (Level 1 — Garden Gate)"
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 mid-game move & box push (Level 3 — Stone Alley, Moves=3, Undo active)"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 box settled checkmark on target (Level 6 — Lantern Hall, 1/3 placed, Moves=1)"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Undo active & 18-level picker modal (Level 5 — Moss Path, Lv1 cleared checkmark)"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 deadlocked box warning banner + ! badge + alert Undo (Level 3, Moves=6)"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 18 — Master Granary (8x7 3-box internal-wall finale & controls above fold)"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 1 cleared overlay (At Par + New best, 0px board stretch)"
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 18 final win overlay (All 18 levels cleared!)"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 initial (Level 1 — Garden Gate, 1-row HUD, 18-level grid, D-pad hidden)"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 mid-play (Level 6 — Lantern Hall, 1/3 settled) + keyboard focus-visible ring on Undo (Z)"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 Level 4 cleared win overlay (Watering Loop, At Par + New best)"
+    }
+  ],
+  "afterPngs": [
+    {
+      "file": "01.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 117288,
+      "width": 720,
+      "height": 1480
+    },
+    {
+      "file": "02.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 179230,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "03.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 184403,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "04.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 184006,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "05.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 206454,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "06.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 181426,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "07.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 187879,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "08.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 229651,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "09.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 235923,
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "file": "10.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 118229,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "11.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 122381,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "12.png",
+      "keptTypes": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedTypes": [],
+      "bytes": 145450,
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "uxObservations": [
+    {
+      "severity": "medium",
+      "area": "cold-load-cls",
+      "viewport": "360x740",
+      "detail": "loadingBox.ts (m:{a:375,b:0.278}, d:483) was not updated in PR #940: SSR loader 466px vs mountedRootH 521px (delta 55px, exceeds useHoldSlot 24px tolerance causing a 600ms transient overflow:clip on bottom D-pad/frame before releasing); SSR garden-board 504px vs mounted 541px; unthrottled CLS=0.0038, SSR-painted CLS=0.2451 (amplified by mobile SCOPED_CSS :has([data-sokoban-root]) shrinking H1/objective post-hydration)."
+    },
+    {
+      "severity": "medium",
+      "area": "cold-load-cls",
+      "viewport": "360x780",
+      "detail": "loadingBox.ts (m:{a:375,b:0.278}, d:483) was not updated in PR #940: SSR loader 466px vs mountedRootH 521px (delta 55px, exceeds useHoldSlot 24px tolerance causing a 600ms transient overflow:clip on bottom D-pad/frame before releasing); SSR garden-board 504px vs mounted 541px; unthrottled CLS=0.0053, SSR-painted CLS=0.2362 (amplified by mobile SCOPED_CSS :has([data-sokoban-root]) shrinking H1/objective post-hydration)."
+    },
+    {
+      "severity": "medium",
+      "area": "cold-load-cls",
+      "viewport": "390x844",
+      "detail": "loadingBox.ts (m:{a:375,b:0.278}, d:483) was not updated in PR #940: SSR loader 475px vs mountedRootH 521px (delta 46px, exceeds useHoldSlot 24px tolerance causing a 600ms transient overflow:clip on bottom D-pad/frame before releasing); SSR garden-board 513px vs mounted 541px; unthrottled CLS=0.0049, SSR-painted CLS=0.2219 (amplified by mobile SCOPED_CSS :has([data-sokoban-root]) shrinking H1/objective post-hydration)."
+    },
+    {
+      "severity": "low",
+      "area": "cold-load-cls",
+      "viewport": "1440x900",
+      "detail": "loadingBox.ts (m:{a:375,b:0.278}, d:483) was not updated in PR #940: SSR loader 483px vs mountedRootH 546px (delta 63px, exceeds useHoldSlot 24px tolerance causing a 600ms transient overflow:clip on bottom D-pad/frame before releasing); SSR garden-board 515px vs mounted 578px; unthrottled CLS=0.0078, SSR-painted CLS=0.0055."
+    },
+    {
+      "severity": "low",
+      "area": "level-picker-scroll",
+      "viewport": "360x740",
+      "detail": "Mobile 18-level picker grid inside 296px fixed stage scrolls vertically by 100px (294px vs 194px) to show all 18 levels (6 rows x 3 cols of 44px buttons)."
+    },
+    {
+      "severity": "low",
+      "area": "level-picker-scroll",
+      "viewport": "360x780",
+      "detail": "Mobile 18-level picker grid inside 296px fixed stage scrolls vertically by 100px (294px vs 194px) to show all 18 levels (6 rows x 3 cols of 44px buttons)."
+    },
+    {
+      "severity": "low",
+      "area": "level-picker-scroll",
+      "viewport": "390x844",
+      "detail": "Mobile 18-level picker grid inside 296px fixed stage scrolls vertically by 100px (294px vs 194px) to show all 18 levels (6 rows x 3 cols of 44px buttons)."
+    },
+    {
+      "severity": "info",
+      "area": "desktop-target-size",
+      "viewport": "1440x900",
+      "detail": "Desktop right-column 18-level grid buttons use h-10 (35x40px); fine for desktop pointer and mobile uses 44px+ modal buttons, so 390px ux-audit smallCount=0."
+    },
+    {
+      "severity": "medium",
+      "area": "persistence",
+      "viewport": "all",
+      "detail": "Level picker cleared checkmarks & \"X/18 cleared\" counter initialize as an empty Set on mount instead of hydrating from existing localStorage best:sokoban:lvl{i} keys (bestLv0Saved=3, after reload=\"0/18 cleared\")."
+    },
+    {
+      "severity": "low",
+      "area": "audio-feedback",
+      "viewport": "all",
+      "detail": "Blocked wall/box push triggers directional visual bump animation (.sok-bump-*) cleanly, but does not play a bump sound effect (oscillator delta = 0)."
+    },
+    {
+      "severity": "info",
+      "area": "reduced-motion",
+      "viewport": "390x844",
+      "detail": "Component CSS animations (.sok-step-*, .sok-bump-*, .sok-pop) are fully suppressed under prefers-reduced-motion: reduce, while shared GameOverlay still mounts its confetti canvas."
+    }
+  ]
+}
