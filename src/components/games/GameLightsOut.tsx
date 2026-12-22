@@ -19,19 +19,23 @@ import {
   type Grid,
 } from '@/lib/games/lightsout/engine'
 import {
-  CONFIRM_TIMEOUT_MS,
   DIFFICULTIES,
   DIFFICULTY_CONFIGS,
   LIGHTSOUT_COLORS,
   LOW_LIT_THRESHOLD,
   NEXT_DIFFICULTY,
+  OVERLAY_SHIELD_MS,
   POINTER_COMPAT_CLICK_MS,
   countLit,
+  createInitialBestByDifficulty,
   evaluateParRating,
   generateLightsOutPuzzle,
+  getBestForDifficulty,
   getHintCell,
   nextDifficultyCta,
+  recordDifficultyBest,
   statusHintCopy,
+  type BestByDifficulty,
   type LightsOutDifficulty,
 } from '@/lib/games/lightsout/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
@@ -62,36 +66,69 @@ const LIGHTSOUT_STYLE = `
   45% { transform: scale(0.88); }
   100% { transform: scale(1); }
 }
+@media (max-width: 639px) {
+  main[data-world="garden"]:has([data-lightsout-root]) {
+    padding-top: 0.375rem;
+  }
+  main[data-world="garden"]:has([data-lightsout-root]) > h1.garden-page-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  main[data-world="garden"]:has([data-lightsout-root]) [data-testid="objective"] {
+    margin-bottom: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world="garden"] [data-garden-board]:has([data-lightsout-root]) {
+    padding: 0.5rem 0.75rem 0.625rem;
+  }
+}
 [data-lightsout-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.375rem;
   gap: 0.25rem;
+  align-items: center;
 }
 [data-lightsout-root] [data-testid="game-shell-stats"] {
   gap: 0.25rem;
+  align-items: center;
 }
 [data-lightsout-root] [data-testid="game-shell-header"] > div:last-child {
   gap: 0.25rem;
+  align-items: center;
+}
+[data-lightsout-root] [data-testid="game-shell-header"] > div:last-child > button[title="Mute"],
+[data-lightsout-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
+  display: none;
 }
 [data-lightsout-root] [data-testid="game-shell-header"] > div:first-child > div,
 [data-lightsout-root] [data-testid="game-shell-header"] button {
   border-color: ${LIGHTSOUT_COLORS.pillBorder};
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 0.625rem;
   background-color: ${LIGHTSOUT_COLORS.pillBg};
   color: ${LIGHTSOUT_COLORS.inkDeep};
 }
 [data-lightsout-root] [data-testid="game-shell-stats"] > div {
   min-width: 0;
-  padding-inline: 5px;
-  font-size: 0.75rem;
+  height: 2.75rem;
+  justify-content: center;
+  padding-inline: 6px;
+  padding-block: 0;
+  font-size: 0.8125rem;
+  line-height: 1.1;
 }
 [data-lightsout-root] [data-testid="game-shell-stats"] > div > span:first-child {
   font-size: 0.625rem;
   line-height: 1.1;
   color: ${LIGHTSOUT_COLORS.inkSoft};
 }
-[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 44px; }
-[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 50px; }
-[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 44px; }
-[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(4) { min-width: 46px; }
+[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 46px; }
+[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 54px; }
+[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 46px; }
+[data-lightsout-root] [data-testid="game-shell-stats"] > div:nth-child(4) { min-width: 48px; }
 [data-lightsout-root][data-low-lit="true"] [data-testid="game-shell-stats"] > div:nth-child(1) {
   background-color: ${LIGHTSOUT_COLORS.litLowBg};
   border-color: ${LIGHTSOUT_COLORS.litLowBorder};
@@ -101,9 +138,10 @@ const LIGHTSOUT_STYLE = `
   color: ${LIGHTSOUT_COLORS.litLowInk};
 }
 [data-lightsout-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
-  min-width: 46px;
-  padding-inline: 8px;
-  font-size: 0.75rem;
+  min-width: 50px;
+  height: 2.75rem;
+  padding-inline: 10px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 @media (min-width: 640px) {
@@ -134,11 +172,13 @@ const LIGHTSOUT_STYLE = `
     font-size: 0.875rem;
   }
 }
-[data-lightsout-root] [data-testid="game-shell-header"] button:disabled {
+[data-lightsout-root] [data-testid="game-shell-header"] button:disabled,
+[data-lightsout-root] .lo-tool-btn:disabled {
   opacity: 1;
   background-color: ${LIGHTSOUT_COLORS.btnDisabledBg};
   border-color: ${LIGHTSOUT_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-width: 1.5px;
+  border-style: solid;
   color: ${LIGHTSOUT_COLORS.btnDisabledInk};
   font-weight: 600;
   box-shadow: none;
@@ -167,10 +207,9 @@ const LIGHTSOUT_STYLE = `
   background-color: ${LIGHTSOUT_COLORS.btnBg};
   color: ${LIGHTSOUT_COLORS.btnInk};
 }
-[data-lightsout-root] .lo-tool-btn:disabled {
-  opacity: 1;
-  border-style: dashed;
-  cursor: not-allowed;
+[data-lightsout-root] [data-overlay-shield="true"],
+[data-lightsout-root] [data-overlay-shield="true"] * {
+  pointer-events: none !important;
 }
 [data-lightsout-root] [role="alertdialog"] {
   z-index: 20;
@@ -195,15 +234,14 @@ const LIGHTSOUT_STYLE = `
   color: ${LIGHTSOUT_COLORS.overlayGoalInk};
 }
 [data-lightsout-root] > div > p {
-  margin-top: 0.375rem;
+  margin-top: 0.25rem;
   font-size: 0.75rem;
   line-height: 1.25;
   color: ${LIGHTSOUT_COLORS.inkSoft};
 }
 @media (min-width: 640px) {
   [data-lightsout-root] > div > p {
-    margin-top: 0.625rem;
-    font-size: 0.875rem;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -216,51 +254,146 @@ const LIGHTSOUT_STYLE = `
 }
 `
 
-/** Lit garden lantern flat SVG — high-contrast shape + warm glow core (colorblind accessible). */
+/** Lit garden lantern flat SVG — warm radiant glow + lantern silhouette + sunburst rays (colorblind accessible). */
 function LanternOnIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-[66%] w-[66%]">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-[72%] w-[72%]">
+      {/* Warm outer glow halo */}
+      <circle cx="18" cy="19.5" r="12.5" fill={LIGHTSOUT_COLORS.tileOnGlow} />
       {/* Sunburst rays */}
       <path
-        d="M18 3.2V6.2M18 29.8V32.8M4.5 18H7.5M28.5 18H31.5M8.2 8.2L10.3 10.3M25.7 25.7L27.8 27.8M27.8 8.2L25.7 10.3M10.3 25.7L8.2 27.8"
+        d="M18 2.6V5.2M5.2 19.5H7.8M28.2 19.5H30.8M8.4 9.8L10.3 11.7M27.6 9.8L25.7 11.7M8.8 28.4L10.6 26.6M27.2 28.4L25.4 26.6"
         stroke={LIGHTSOUT_COLORS.tileOnIcon}
-        strokeWidth="2.4"
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
-      {/* Lantern body */}
-      <circle
-        cx="18"
-        cy="18"
-        r="7.4"
+      {/* Lantern handle ring */}
+      <path
+        d="M15.6 9.2a2.4 2.4 0 0 1 4.8 0"
+        stroke={LIGHTSOUT_COLORS.tileOnIcon}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Lantern cap */}
+      <path
+        d="M12.2 11.6h11.6"
+        stroke={LIGHTSOUT_COLORS.tileOnIcon}
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      {/* Glowing glass cage */}
+      <rect
+        x="11.6"
+        y="11.6"
+        width="12.8"
+        height="15.2"
+        rx="3.4"
         fill={LIGHTSOUT_COLORS.tileOnIconCore}
         stroke={LIGHTSOUT_COLORS.tileOnIcon}
-        strokeWidth="2.5"
+        strokeWidth="2.3"
       />
       {/* Warm star flame core */}
       <path
-        d="M18 13.4L19.5 16.5L22.6 18L19.5 19.5L18 22.6L16.5 19.5L13.4 18L16.5 16.5Z"
+        d="M18 14.6L19.4 17.8L22.6 19.2L19.4 20.6L18 23.8L16.6 20.6L13.4 19.2L16.6 17.8Z"
         fill={LIGHTSOUT_COLORS.tileOnIcon}
+      />
+      {/* Lantern pedestal base */}
+      <path
+        d="M12.6 29.2h10.8"
+        stroke={LIGHTSOUT_COLORS.tileOnIcon}
+        strokeWidth="2.3"
+        strokeLinecap="round"
       />
     </svg>
   )
 }
 
-/** Unlit garden lantern recessed socket SVG — quiet hollow ring + rest bar. */
+/** Unlit garden lantern outline SVG — quiet dark lantern silhouette matching the lit lantern shape. */
 function LanternOffIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-[46%] w-[46%]">
-      <circle
-        cx="18"
-        cy="18"
-        r="8.4"
-        stroke={LIGHTSOUT_COLORS.tileOffIcon}
-        strokeWidth="2.4"
-      />
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-[62%] w-[62%]">
+      {/* Lantern handle ring */}
       <path
-        d="M13.5 18H22.5"
+        d="M15.6 9.2a2.4 2.4 0 0 1 4.8 0"
         stroke={LIGHTSOUT_COLORS.tileOffIcon}
-        strokeWidth="2.4"
+        strokeWidth="2.1"
         strokeLinecap="round"
+      />
+      {/* Lantern cap */}
+      <path
+        d="M12.2 11.6h11.6"
+        stroke={LIGHTSOUT_COLORS.tileOffIcon}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      {/* Hollow unlit glass body */}
+      <rect
+        x="11.8"
+        y="11.6"
+        width="12.4"
+        height="15.2"
+        rx="3.4"
+        stroke={LIGHTSOUT_COLORS.tileOffIcon}
+        strokeWidth="2.2"
+      />
+      {/* Quiet unlit wick stub */}
+      <path
+        d="M18 22.8v-3.2"
+        stroke={LIGHTSOUT_COLORS.tileOffIcon}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Lantern pedestal base */}
+      <path
+        d="M12.8 29.2h10.4"
+        stroke={LIGHTSOUT_COLORS.tileOffIcon}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3v6h3l5 4V5Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path
+          d="M16 9l5 6M21 9l-5 6"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  )
+}
+
+function StreakIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M12 2.8c.7 3.2 4.8 5.2 4.8 9.6a4.8 4.8 0 1 1-9.6 0c0-2 .9-3.7 2-5.1.1 1.6 1 2.6 1.8 2.9-.3-2.6.2-5 1-7.4Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   )
@@ -325,7 +458,10 @@ function HintIcon() {
 export function GameLightsOut({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 보드는 클라이언트에서만 생성
   const [state, setState] = useState<GameState | null>(null)
-  const [best, setBest] = useState(0)
+  const [, setBest] = useState(0)
+  const [bestByDiff, setBestByDiff] = useState<BestByDifficulty>(() =>
+    createInitialBestByDifficulty(null),
+  )
   const [difficulty, setDifficulty] = useState<LightsOutDifficulty>('easy')
   const [par, setPar] = useState(0)
   const [streak, setStreak] = useState(0)
@@ -336,6 +472,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
   const [hoverCell, setHoverCell] = useState<CellPos | null>(null)
   const [keyboardFocusActive, setKeyboardFocusActive] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
+  const [overlayShielded, setOverlayShielded] = useState(false)
   // Increments each press so the toggled cells' inner span remounts and re-runs
   // its cross-ripple animation exactly once per press.
   const [pressKey, setPressKey] = useState(0)
@@ -354,37 +491,34 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
   const originRef = useRef<CellPos | null>(null)
   const activeCellRef = useRef<CellPos>({ row: 0, col: 0 })
   const bestRef = useRef(0)
+  const bestByDiffRef = useRef<BestByDifficulty>(createInitialBestByDifficulty(null))
   const solvedAtRef = useRef<number>(-Infinity)
   const lastCellPointerAtRef = useRef<number>(-Infinity)
-  const confirmTimerRef = useRef<number | null>(null)
+  const overlayShieldTimerRef = useRef<number | null>(null)
+  const overlayShieldedRef = useRef(false)
+  const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
   const pendingConfirmRef = useRef<PendingConfirm>(null)
 
   pendingConfirmRef.current = pendingConfirm
   activeCellRef.current = activeCell
 
-  const clearConfirmTimer = useCallback(() => {
-    if (confirmTimerRef.current !== null) {
-      window.clearTimeout(confirmTimerRef.current)
-      confirmTimerRef.current = null
+  const clearOverlayShield = useCallback(() => {
+    if (overlayShieldTimerRef.current !== null) {
+      window.clearTimeout(overlayShieldTimerRef.current)
+      overlayShieldTimerRef.current = null
     }
+    overlayShieldedRef.current = false
+    setOverlayShielded(false)
   }, [])
 
   const dismissConfirm = useCallback(() => {
-    clearConfirmTimer()
     setPendingConfirm(null)
-  }, [clearConfirmTimer])
+  }, [])
 
-  const openConfirm = useCallback(
-    (next: Exclude<PendingConfirm, null>) => {
-      clearConfirmTimer()
-      setPendingConfirm(next)
-      confirmTimerRef.current = window.setTimeout(() => {
-        confirmTimerRef.current = null
-        setPendingConfirm(null)
-      }, CONFIRM_TIMEOUT_MS)
-    },
-    [clearConfirmTimer],
-  )
+  const openConfirm = useCallback((next: Exclude<PendingConfirm, null>) => {
+    setHoverCell(null)
+    setPendingConfirm(next)
+  }, [])
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
@@ -393,10 +527,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
 
   const startBoard = useCallback(
     (diff: LightsOutDifficulty) => {
-      if (confirmTimerRef.current !== null) {
-        window.clearTimeout(confirmTimerRef.current)
-        confirmTimerRef.current = null
-      }
+      clearOverlayShield()
       difficultyRef.current = diff
       const puzzle = generateLightsOutPuzzle(diff, Math.random)
       initialGridRef.current = cloneGrid(puzzle.grid)
@@ -413,7 +544,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
       setPressKey(0)
       commit({ grid: puzzle.grid, moves: 0, solved: false })
     },
-    [commit],
+    [clearOverlayShield, commit],
   )
 
   const restart = useCallback(() => {
@@ -426,17 +557,15 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
     const value = Number.isFinite(stored) && stored > 0 ? stored : 0
     bestRef.current = value
     setBest(value)
+    const initialBestByDiff = createInitialBestByDifficulty(value > 0 ? value : null)
+    bestByDiffRef.current = initialBestByDiff
+    setBestByDiff(initialBestByDiff)
   }, [restart, storageKey])
 
   const handlePress = useCallback(
     (row: number, col: number) => {
       const s = stateRef.current
-      if (!s || s.solved) return
-      if (confirmTimerRef.current !== null) {
-        window.clearTimeout(confirmTimerRef.current)
-        confirmTimerRef.current = null
-      }
-      setPendingConfirm(null)
+      if (!s || s.solved || pendingConfirmRef.current) return
       setHintCell(null)
       undoStackRef.current.push({
         grid: cloneGrid(s.grid),
@@ -452,19 +581,34 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
 
       if (next.solved) {
         solvedAtRef.current = Date.now()
+        if (overlayShieldTimerRef.current !== null) {
+          window.clearTimeout(overlayShieldTimerRef.current)
+        }
+        overlayShieldedRef.current = true
+        setOverlayShielded(true)
+        overlayShieldTimerRef.current = window.setTimeout(() => {
+          overlayShieldTimerRef.current = null
+          overlayShieldedRef.current = false
+          setOverlayShielded(false)
+        }, OVERLAY_SHIELD_MS)
         setHoverCell(null)
         setKeyboardFocusActive(false)
         setStreak((n) => n + 1)
         play('win')
         const prevBest = bestRef.current
         if (prevBest === 0 || next.moves < prevBest) {
-          setIsNewBest(true)
           bestRef.current = next.moves
           setBest(next.moves)
           localStorage.setItem(storageKey, String(next.moves))
-        } else {
-          setIsNewBest(false)
         }
+        const diffBest = recordDifficultyBest(
+          bestByDiffRef.current,
+          difficultyRef.current,
+          next.moves,
+        )
+        bestByDiffRef.current = diffBest.next
+        setBestByDiff(diffBest.next)
+        setIsNewBest(diffBest.isNewBest)
         // 개인 기록: 완료 판수 누적(라이츠아웃은 패배 없음 → 항상 승) + 사용 이동 수 분포.
         recordResult(storageKey.replace(/^best:/, ''), { won: true, bucket: next.moves })
       } else {
@@ -475,8 +619,14 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
     [commit, play, storageKey],
   )
 
-  // Clear pending confirm timer on unmount.
-  useEffect(() => () => clearConfirmTimer(), [clearConfirmTimer])
+  // Clear overlay shield timer on unmount (zero timer/memory leak).
+  useEffect(() => () => clearOverlayShield(), [clearOverlayShield])
+
+  // Move focus cleanly to the confirm dialog when opened so board cells are never trapped.
+  useEffect(() => {
+    if (!pendingConfirm) return
+    confirmCancelBtnRef.current?.focus()
+  }, [pendingConfirm])
 
   // Blur any internal control when solved so keyboard focus never stays trapped behind overlay.
   useEffect(() => {
@@ -490,6 +640,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
   const resetSamePuzzleNow = useCallback(() => {
     const init = initialGridRef.current
     if (!init) return
+    clearOverlayShield()
     dismissConfirm()
     undoStackRef.current = []
     originRef.current = null
@@ -499,7 +650,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
     setIsNewBest(false)
     commit({ grid: cloneGrid(init), moves: 0, solved: false })
     play('flip')
-  }, [commit, dismissConfirm, play])
+  }, [clearOverlayShield, commit, dismissConfirm, play])
 
   const undo = useCallback(() => {
     const s = stateRef.current
@@ -534,22 +685,14 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
       startBoard(difficultyRef.current)
       return
     }
-    if (pendingConfirmRef.current?.kind === 'new') {
-      startBoard(difficultyRef.current)
-      return
-    }
     openConfirm({ kind: 'new' })
   }, [openConfirm, startBoard])
 
   const requestReset = useCallback(() => {
     const s = stateRef.current
     if (!s || s.solved || s.moves === 0) return
-    if (pendingConfirmRef.current?.kind === 'reset') {
-      resetSamePuzzleNow()
-      return
-    }
     openConfirm({ kind: 'reset' })
-  }, [openConfirm, resetSamePuzzleNow])
+  }, [openConfirm])
 
   const requestDifficulty = useCallback(
     (d: LightsOutDifficulty) => {
@@ -559,10 +702,6 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
       }
       const s = stateRef.current
       if (!s || s.solved || s.moves === 0) {
-        startBoard(d)
-        return
-      }
-      if (pendingConfirmRef.current?.kind === 'difficulty' && pendingConfirmRef.current.difficulty === d) {
         startBoard(d)
         return
       }
@@ -610,7 +749,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
         return
       }
 
-      if (stateRef.current.solved) return
+      if (stateRef.current.solved || pendingConfirmRef.current) return
 
       const inBoard =
         e.target instanceof Element && e.target.closest('[data-testid="lightsout-board"]') !== null
@@ -735,19 +874,32 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
   const hintMode = state?.solved ? 'solved' : hintCell ? 'hint' : 'playing'
   const hintCopy = statusHintCopy(hintMode)
   const hint = (
-    <>
-      <span className="sm:hidden">{hintCopy.mobile}</span>
-      <span className="hidden sm:inline">{hintCopy.desktop}</span>
-    </>
+    <span className="sm:hidden" data-testid="lightsout-mobile-hint">
+      {hintCopy.mobile}
+    </span>
   )
 
-  const bestDisplay = best > 0 ? best : '—'
+  const currentDiffBest = getBestForDifficulty(bestByDiff, difficulty)
+  const bestDisplay = currentDiffBest !== null ? currentDiffBest : '—'
   const stats = [
     { label: 'Lit', value: litCount, testId: 'lit' },
     { label: 'Moves', value: state?.moves ?? 0, testId: 'moves' },
     { label: 'Par', value: par > 0 ? par : '—', testId: 'par' },
     { label: 'Best', value: bestDisplay, testId: 'best' },
   ]
+
+  const soundButton = (
+    <button
+      type="button"
+      data-testid="lightsout-mute-btn"
+      onClick={toggleMuted}
+      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={muted}
+      className="btn-press lo-focus inline-flex h-11 w-11 items-center justify-center rounded-[10px]"
+    >
+      <SoundIcon muted={muted} />
+    </button>
+  )
 
   const boardFrameStyle: CSSProperties = {
     backgroundColor: LIGHTSOUT_COLORS.boardFrameBg,
@@ -768,7 +920,6 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
       {DIFFICULTIES.map((d) => {
         const cfg = DIFFICULTY_CONFIGS[d]
         const active = difficulty === d
-        const isPending = pendingConfirm?.kind === 'difficulty' && pendingConfirm.difficulty === d
         return (
           <button
             key={d}
@@ -779,23 +930,17 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
               requestDifficulty(d)
             }}
             aria-pressed={active}
-            className="btn-press lo-focus h-11 rounded-lg px-2 text-xs font-extrabold tracking-wide sm:text-sm"
+            className="btn-press lo-focus h-11 rounded-lg px-1.5 text-xs font-extrabold tracking-wide sm:px-2 sm:text-sm"
             style={{
               backgroundColor: active
                 ? LIGHTSOUT_COLORS.segmentActiveBg
-                : isPending
-                  ? LIGHTSOUT_COLORS.confirmBg
-                  : LIGHTSOUT_COLORS.segmentInactiveBg,
+                : LIGHTSOUT_COLORS.segmentInactiveBg,
               color: active
                 ? LIGHTSOUT_COLORS.segmentActiveInk
-                : isPending
-                  ? LIGHTSOUT_COLORS.confirmInk
-                  : LIGHTSOUT_COLORS.segmentInactiveInk,
+                : LIGHTSOUT_COLORS.segmentInactiveInk,
               border: active
                 ? `2px solid ${LIGHTSOUT_COLORS.segmentActiveBg}`
-                : isPending
-                  ? `2px solid ${LIGHTSOUT_COLORS.confirmBorder}`
-                  : `1px solid ${LIGHTSOUT_COLORS.segmentBorder}`,
+                : `1px solid ${LIGHTSOUT_COLORS.segmentBorder}`,
             }}
           >
             {cfg.label}
@@ -814,6 +959,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
           readableLabels
           maxWidthClassName="max-w-[736px]"
           stats={stats}
+          headerActions={soundButton}
           onNewGame={requestNewGame}
           newGameLabel="New"
           newGameVariant="ghost"
@@ -844,15 +990,25 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
   const rippleActive = pressKey > 0 && !reducedRef.current
   const rating = evaluateParRating(state.moves, par)
   const nextDiffLabel = nextDifficultyCta(difficulty)
+  const activeDiffCfg = DIFFICULTY_CONFIGS[difficulty]
 
-  const confirmText =
+  const confirmTitle =
     pendingConfirm?.kind === 'new'
       ? 'Start a fresh puzzle?'
       : pendingConfirm?.kind === 'reset'
-        ? 'Reset this board to 0 moves?'
+        ? 'Reset this board?'
         : pendingConfirm?.kind === 'difficulty'
           ? `Switch to ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}?`
           : ''
+
+  const confirmActionLabel =
+    pendingConfirm?.kind === 'new'
+      ? 'New puzzle'
+      : pendingConfirm?.kind === 'reset'
+        ? 'Reset board'
+        : pendingConfirm?.kind === 'difficulty'
+          ? `Play ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}`
+          : 'Confirm'
 
   return (
     <div
@@ -867,8 +1023,9 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
         readableLabels
         maxWidthClassName="max-w-[736px]"
         stats={stats}
+        headerActions={soundButton}
         onNewGame={requestNewGame}
-        newGameLabel={pendingConfirm?.kind === 'new' ? 'Confirm?' : 'New'}
+        newGameLabel="New"
         newGameVariant="ghost"
         newGameDisabled={state.solved}
         muted={muted}
@@ -876,54 +1033,93 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
         hint={hint}
       >
         <div className="grid grid-cols-1 gap-1.5 sm:gap-2.5 md:grid-cols-[minmax(0,432px)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto_1fr] md:items-start md:gap-x-5 md:gap-y-3">
-          {/* Difficulty 3-tier selector: top on mobile, top of right column on desktop */}
-          <div className="md:col-start-2 md:row-start-1">{difficultyBar}</div>
+          {/* Difficulty 3-tier selector (+ compact mobile STREAK badge when streak > 0) */}
+          <div className="flex items-center gap-1.5 md:col-start-2 md:row-start-1 md:block">
+            <div className="min-w-0 flex-1">{difficultyBar}</div>
+            {streak > 0 && (
+              <div
+                data-testid="lightsout-mobile-streak"
+                aria-label={`Streak ${streak}`}
+                className="flex h-11 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-extrabold tabular-nums md:hidden"
+                style={{
+                  backgroundColor: LIGHTSOUT_COLORS.streakBg,
+                  borderColor: LIGHTSOUT_COLORS.streakBorder,
+                  color: LIGHTSOUT_COLORS.streakInk,
+                }}
+              >
+                <StreakIcon />
+                <span className="sr-only">Streak </span>
+                <span>×{streak}</span>
+              </div>
+            )}
+          </div>
 
           {/* 5×5 Garden Lantern Board: centered on mobile, full left column on desktop */}
           <div
             className="anim-board-in relative mx-auto w-[min(100%,300px)] min-[380px]:w-[min(100%,332px)] rounded-2xl p-2 sm:p-2.5 md:col-start-1 md:row-span-4 md:row-start-1 md:w-full md:p-3"
             style={boardFrameStyle}
           >
-            {/* UX #8 inline confirm banner overlaid on board — 0px CLS */}
+            {/* Board-centered garden paper confirm modal — dims full 5×5 board without cropping row 1 */}
             {pendingConfirm && !state.solved && (
               <div
-                role="alert"
-                data-testid="lightsout-confirm-bar"
-                className="absolute inset-x-2 top-2 z-30 flex items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-1.5 shadow-md"
-                style={{
-                  backgroundColor: LIGHTSOUT_COLORS.confirmBg,
-                  borderColor: LIGHTSOUT_COLORS.confirmBorder,
-                  color: LIGHTSOUT_COLORS.confirmInk,
+                data-testid="lightsout-confirm-backdrop"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) dismissConfirm()
                 }}
+                className="absolute inset-0 z-30 flex items-center justify-center rounded-xl p-3"
+                style={{ backgroundColor: LIGHTSOUT_COLORS.confirmScrim }}
               >
-                <span className="text-xs font-extrabold sm:text-sm">{confirmText}</span>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    data-testid="lightsout-confirm-cancel"
-                    onClick={(e) => {
-                      blurOnPointer(e)
-                      dismissConfirm()
-                    }}
-                    className="btn-press lo-focus lo-secondary-btn min-h-11 rounded-lg px-2.5 text-xs font-bold"
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="lightsout-confirm-title"
+                  data-testid="lightsout-confirm-dialog"
+                  className="w-full max-w-[272px] rounded-2xl border-[3px] px-4 py-3.5 text-center sm:max-w-[296px]"
+                  style={{
+                    backgroundColor: LIGHTSOUT_COLORS.confirmBg,
+                    borderColor: LIGHTSOUT_COLORS.confirmBorder,
+                    color: LIGHTSOUT_COLORS.confirmInk,
+                    boxShadow: `0 5px 0 ${LIGHTSOUT_COLORS.boardShadow}`,
+                  }}
+                >
+                  <p
+                    id="lightsout-confirm-title"
+                    className="text-sm font-extrabold tracking-tight sm:text-base"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="lightsout-confirm-yes"
-                    onClick={(e) => {
-                      blurOnPointer(e)
-                      confirmPendingAction()
-                    }}
-                    className="btn-press lo-focus min-h-11 rounded-lg px-3 text-xs font-extrabold transition-colors"
-                    style={{
-                      backgroundColor: LIGHTSOUT_COLORS.confirmActionBg,
-                      color: LIGHTSOUT_COLORS.confirmActionInk,
-                    }}
+                    {confirmTitle}
+                  </p>
+                  <p
+                    className="mt-1 text-xs font-semibold"
+                    style={{ color: LIGHTSOUT_COLORS.inkSoft }}
                   >
-                    Confirm
-                  </button>
+                    Current progress ({state.moves} {state.moves === 1 ? 'move' : 'moves'}) will be
+                    cleared.
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-2">
+                    <button
+                      ref={confirmCancelBtnRef}
+                      type="button"
+                      data-testid="lightsout-confirm-cancel"
+                      onClick={(e) => {
+                        blurOnPointer(e)
+                        dismissConfirm()
+                      }}
+                      className="btn-press lo-focus lo-secondary-btn min-h-11 whitespace-nowrap rounded-xl px-3 text-xs font-bold sm:text-sm"
+                    >
+                      Keep playing
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="lightsout-confirm-yes"
+                      onClick={(e) => {
+                        blurOnPointer(e)
+                        confirmPendingAction()
+                      }}
+                      className="btn-press lo-focus lo-primary-btn min-h-11 whitespace-nowrap rounded-xl px-3.5 text-xs font-extrabold sm:text-sm"
+                    >
+                      {confirmActionLabel}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -952,7 +1148,10 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
                     const isPreviewOrigin =
                       previewOrigin !== null && previewOrigin.row === r && previewOrigin.col === c
                     const isTabTarget =
-                      !state.solved && activeCell.row === r && activeCell.col === c
+                      !state.solved &&
+                      !pendingConfirm &&
+                      activeCell.row === r &&
+                      activeCell.col === c
 
                     const tileStyle: CSSProperties = {
                       backgroundColor: on ? LIGHTSOUT_COLORS.tileOnBg : LIGHTSOUT_COLORS.tileOffBg,
@@ -964,7 +1163,7 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
                             : LIGHTSOUT_COLORS.tileOffBorder
                       }`,
                       boxShadow: on
-                        ? `0 3px 0 ${LIGHTSOUT_COLORS.tileOnShadow}`
+                        ? `inset 0 0 0 2px ${LIGHTSOUT_COLORS.tileOnGlow}, 0 3px 0 ${LIGHTSOUT_COLORS.tileOnShadow}`
                         : `inset 0 2px 0 ${LIGHTSOUT_COLORS.boardFrameBg}`,
                     }
 
@@ -1062,123 +1261,142 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
                 </div>
               ))}
 
-              {/* Garden Paper Cozy Solved Overlay — GameOverlay.tsx untouched */}
-              <GameOverlay
-                show={state.solved}
-                variant="win"
-                title="Lights out!"
-                testId="game-over"
-                tone="cozy"
-                compact
-                keepSeat
-                quietNext
+              {/* Garden Paper Cozy Solved Overlay with 400ms pointer-events-none shield — GameOverlay.tsx untouched */}
+              <div
+                data-testid="lightsout-overlay-shield"
+                data-overlay-shield={overlayShielded ? 'true' : 'false'}
+                onClickCapture={(e) => {
+                  if (overlayShieldedRef.current && e.detail > 0) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                  }
+                }}
+                className={`absolute inset-0 z-20 ${
+                  !state.solved || overlayShielded ? 'pointer-events-none' : 'pointer-events-auto'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  <span
-                    data-testid="lightsout-par-rating"
-                    className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                    style={
-                      rating.tier === 'perfect'
-                        ? {
-                            backgroundColor: LIGHTSOUT_COLORS.badgePerfectBg,
-                            color: LIGHTSOUT_COLORS.badgePerfectInk,
-                          }
-                        : rating.tier === 'great'
-                          ? {
-                              backgroundColor: LIGHTSOUT_COLORS.badgeGreatBg,
-                              color: LIGHTSOUT_COLORS.badgeGreatInk,
-                            }
-                          : {
-                              backgroundColor: LIGHTSOUT_COLORS.badgeClearedBg,
-                              color: LIGHTSOUT_COLORS.badgeClearedInk,
-                              border: `1px solid ${LIGHTSOUT_COLORS.badgeClearedBorder}`,
-                            }
-                    }
-                  >
-                    {rating.label}
-                  </span>
-                  {isNewBest && (
-                    <span
-                      data-testid="lightsout-new-best-badge"
-                      className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                      style={{
-                        backgroundColor: LIGHTSOUT_COLORS.badgeBestBg,
-                        color: LIGHTSOUT_COLORS.badgeBestInk,
-                      }}
-                    >
-                      New best!
-                    </span>
-                  )}
-                </div>
-                <p
-                  data-testid="lightsout-solved-summary"
-                  className="text-sm font-bold tabular-nums sm:text-base"
-                  style={{ color: LIGHTSOUT_COLORS.inkDeep }}
+                <GameOverlay
+                  show={state.solved}
+                  variant="win"
+                  title="Lights out!"
+                  testId="game-over"
+                  tone="cozy"
+                  compact
+                  keepSeat
+                  quietNext
                 >
-                  {DIFFICULTY_CONFIGS[difficulty].label} · {state.moves}{' '}
-                  {state.moves === 1 ? 'move' : 'moves'} · Par {par}
-                  {streak > 0 ? ` · Streak ×${streak}` : ''}
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <GameButton
-                    onClick={onSolvedPlayAgain}
-                    data-testid="lightsout-play-again-btn"
-                    className="lo-primary-btn lo-focus min-h-11 px-4 py-2 text-sm font-extrabold"
-                  >
-                    Play again
-                  </GameButton>
-                  {nextDiffLabel && (
-                    <GameButton
-                      variant="ghost"
-                      onClick={onSolvedNextDifficulty}
-                      data-testid="lightsout-next-difficulty-btn"
-                      className="lo-secondary-btn lo-focus min-h-11 px-3.5 py-2 text-sm font-bold"
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <span
+                      data-testid="lightsout-par-rating"
+                      className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                      style={
+                        rating.tier === 'perfect'
+                          ? {
+                              backgroundColor: LIGHTSOUT_COLORS.badgePerfectBg,
+                              color: LIGHTSOUT_COLORS.badgePerfectInk,
+                            }
+                          : rating.tier === 'great'
+                            ? {
+                                backgroundColor: LIGHTSOUT_COLORS.badgeGreatBg,
+                                color: LIGHTSOUT_COLORS.badgeGreatInk,
+                              }
+                            : {
+                                backgroundColor: LIGHTSOUT_COLORS.badgeClearedBg,
+                                color: LIGHTSOUT_COLORS.badgeClearedInk,
+                                border: `1px solid ${LIGHTSOUT_COLORS.badgeClearedBorder}`,
+                              }
+                      }
                     >
-                      {nextDiffLabel}
+                      {rating.label}
+                    </span>
+                    {isNewBest && (
+                      <span
+                        data-testid="lightsout-new-best-badge"
+                        className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                        style={{
+                          backgroundColor: LIGHTSOUT_COLORS.badgeBestBg,
+                          color: LIGHTSOUT_COLORS.badgeBestInk,
+                        }}
+                      >
+                        New best!
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    data-testid="lightsout-solved-summary"
+                    className="text-sm font-bold tabular-nums sm:text-base"
+                    style={{ color: LIGHTSOUT_COLORS.inkDeep }}
+                  >
+                    {DIFFICULTY_CONFIGS[difficulty].label} · {state.moves}{' '}
+                    {state.moves === 1 ? 'move' : 'moves'} · Par {par}
+                    {streak > 0 ? ` · Streak ×${streak}` : ''}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <GameButton
+                      onClick={onSolvedPlayAgain}
+                      data-testid="lightsout-play-again-btn"
+                      className="lo-primary-btn lo-focus min-h-11 px-4 py-2 text-sm font-extrabold"
+                    >
+                      Play again
                     </GameButton>
-                  )}
-                </div>
-              </GameOverlay>
+                    {nextDiffLabel && (
+                      <GameButton
+                        variant="ghost"
+                        onClick={onSolvedNextDifficulty}
+                        data-testid="lightsout-next-difficulty-btn"
+                        className="lo-secondary-btn lo-focus min-h-11 px-3.5 py-2 text-sm font-bold"
+                      >
+                        {nextDiffLabel}
+                      </GameButton>
+                    )}
+                  </div>
+                </GameOverlay>
+              </div>
             </div>
           </div>
 
-          {/* Desktop-only Status Card: Par · Lit · Streak (fills right column cleanly on 1440x900) */}
+          {/* Desktop-only Streak & Tier Card (no duplicate Par/Lit — top HUD owns Lit/Moves/Par/Best) */}
           <div
             data-testid="lightsout-desktop-status"
-            className="hidden rounded-xl border-2 p-3 md:col-start-2 md:row-start-2 md:grid md:grid-cols-3 md:gap-2"
+            className="hidden items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 md:col-start-2 md:row-start-2 md:flex"
             style={{
               backgroundColor: LIGHTSOUT_COLORS.panelBg,
               borderColor: LIGHTSOUT_COLORS.panelBorder,
               color: LIGHTSOUT_COLORS.inkDeep,
             }}
           >
-            <div className="flex flex-col items-center rounded-lg px-2 py-1.5" style={{ backgroundColor: LIGHTSOUT_COLORS.paperBg }}>
-              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: LIGHTSOUT_COLORS.inkSoft }}>
-                Par
-              </span>
-              <span className="text-lg font-extrabold tabular-nums">{par}</span>
-            </div>
-            <div
-              className="flex flex-col items-center rounded-lg px-2 py-1.5"
-              style={{
-                backgroundColor: isLowLit ? LIGHTSOUT_COLORS.litLowBg : LIGHTSOUT_COLORS.paperBg,
-                color: isLowLit ? LIGHTSOUT_COLORS.litLowInk : LIGHTSOUT_COLORS.inkDeep,
-              }}
-            >
+            <div className="flex items-center gap-2">
               <span
-                className="text-xs font-bold uppercase tracking-wide"
-                style={{ color: isLowLit ? LIGHTSOUT_COLORS.litLowInk : LIGHTSOUT_COLORS.inkSoft }}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border"
+                style={{
+                  backgroundColor: LIGHTSOUT_COLORS.streakBg,
+                  borderColor: LIGHTSOUT_COLORS.streakBorder,
+                  color: LIGHTSOUT_COLORS.streakInk,
+                }}
               >
-                Lit
+                <StreakIcon />
               </span>
-              <span className="text-lg font-extrabold tabular-nums">{litCount}</span>
+              <div className="flex flex-col leading-tight">
+                <span
+                  className="text-[11px] font-bold uppercase tracking-wide"
+                  style={{ color: LIGHTSOUT_COLORS.inkSoft }}
+                >
+                  Streak
+                </span>
+                <span data-testid="lightsout-streak" className="text-lg font-extrabold tabular-nums">
+                  {streak}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col items-center rounded-lg px-2 py-1.5" style={{ backgroundColor: LIGHTSOUT_COLORS.paperBg }}>
-              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: LIGHTSOUT_COLORS.inkSoft }}>
-                Streak
+            <div className="text-right leading-tight">
+              <span
+                className="block text-[11px] font-bold uppercase tracking-wide"
+                style={{ color: LIGHTSOUT_COLORS.inkSoft }}
+              >
+                {activeDiffCfg.label} tier
               </span>
-              <span data-testid="lightsout-streak" className="text-lg font-extrabold tabular-nums">
-                {streak}
+              <span className="text-xs font-bold tabular-nums">
+                {activeDiffCfg.minPar}–{activeDiffCfg.maxPar} optimal moves
               </span>
             </div>
           </div>
@@ -1232,25 +1450,19 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
                 backgroundColor:
                   state.solved || state.moves === 0
                     ? LIGHTSOUT_COLORS.btnDisabledBg
-                    : pendingConfirm?.kind === 'reset'
-                      ? LIGHTSOUT_COLORS.confirmBg
-                      : LIGHTSOUT_COLORS.btnBg,
+                    : LIGHTSOUT_COLORS.btnBg,
                 borderColor:
                   state.solved || state.moves === 0
                     ? LIGHTSOUT_COLORS.btnDisabledBorder
-                    : pendingConfirm?.kind === 'reset'
-                      ? LIGHTSOUT_COLORS.confirmBorder
-                      : LIGHTSOUT_COLORS.btnBorder,
+                    : LIGHTSOUT_COLORS.btnBorder,
                 color:
                   state.solved || state.moves === 0
                     ? LIGHTSOUT_COLORS.btnDisabledInk
-                    : pendingConfirm?.kind === 'reset'
-                      ? LIGHTSOUT_COLORS.confirmInk
-                      : LIGHTSOUT_COLORS.btnInk,
+                    : LIGHTSOUT_COLORS.btnInk,
               }}
             >
               <ResetIcon />
-              <span>{pendingConfirm?.kind === 'reset' ? 'Confirm?' : 'Reset'}</span>
+              <span>Reset</span>
             </button>
 
             <button
@@ -1278,8 +1490,9 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
             </button>
           </div>
 
-          {/* Desktop-only Keyboard Legend (hidden on mobile; zero 'Tap' copy) */}
+          {/* Desktop-only Keyboard Legend (single source on >= sm; hidden on mobile; zero 'Tap' copy) */}
           <div
+            data-testid="lightsout-shortcuts-card"
             className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block md:col-start-2 md:row-start-4"
             style={{
               backgroundColor: LIGHTSOUT_COLORS.panelBg,
@@ -1291,7 +1504,9 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
               Keyboard shortcuts
             </p>
             <p className="mt-0.5">
-              Arrows move · Space/Enter flip · U undo · R reset · H hint · Esc dismiss
+              {hintMode === 'playing'
+                ? 'Arrows move · Space/Enter flip · U undo · R reset · H hint · Esc dismiss'
+                : hintCopy.desktop}
             </p>
           </div>
         </div>

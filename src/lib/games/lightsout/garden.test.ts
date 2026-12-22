@@ -7,14 +7,18 @@ import {
   LIGHTSOUT_COLORS,
   LOW_LIT_THRESHOLD,
   NEXT_DIFFICULTY,
+  OVERLAY_SHIELD_MS,
   POINTER_COMPAT_CLICK_MS,
   contrast,
   countLit,
+  createInitialBestByDifficulty,
   evaluateParRating,
   generateLightsOutPuzzle,
+  getBestForDifficulty,
   getHintCell,
   getOptimalMoveCount,
   nextDifficultyCta,
+  recordDifficultyBest,
   solveMinimumLightsOut,
   statusHintCopy,
 } from './garden'
@@ -40,11 +44,13 @@ describe('Lights Out 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
       ['inkDeep / pillBg', LIGHTSOUT_COLORS.inkDeep, LIGHTSOUT_COLORS.pillBg],
       ['inkSoft / pillBg', LIGHTSOUT_COLORS.inkSoft, LIGHTSOUT_COLORS.pillBg],
       ['litLowInk / litLowBg', LIGHTSOUT_COLORS.litLowInk, LIGHTSOUT_COLORS.litLowBg],
+      ['streakInk / streakBg', LIGHTSOUT_COLORS.streakInk, LIGHTSOUT_COLORS.streakBg],
       ['segmentActiveInk / segmentActiveBg', LIGHTSOUT_COLORS.segmentActiveInk, LIGHTSOUT_COLORS.segmentActiveBg],
       ['segmentInactiveInk / segmentInactiveBg', LIGHTSOUT_COLORS.segmentInactiveInk, LIGHTSOUT_COLORS.segmentInactiveBg],
       ['btnInk / btnBg', LIGHTSOUT_COLORS.btnInk, LIGHTSOUT_COLORS.btnBg],
       ['btnDisabledInk / btnDisabledBg', LIGHTSOUT_COLORS.btnDisabledInk, LIGHTSOUT_COLORS.btnDisabledBg],
       ['confirmInk / confirmBg', LIGHTSOUT_COLORS.confirmInk, LIGHTSOUT_COLORS.confirmBg],
+      ['inkSoft / confirmBg', LIGHTSOUT_COLORS.inkSoft, LIGHTSOUT_COLORS.confirmBg],
       ['confirmActionInk / confirmActionBg', LIGHTSOUT_COLORS.confirmActionInk, LIGHTSOUT_COLORS.confirmActionBg],
       ['primaryBtnInk / primaryBtnBg', LIGHTSOUT_COLORS.primaryBtnInk, LIGHTSOUT_COLORS.primaryBtnBg],
       ['hintBadgeInk / hintBadgeBg', LIGHTSOUT_COLORS.hintBadgeInk, LIGHTSOUT_COLORS.hintBadgeBg],
@@ -71,9 +77,10 @@ describe('Lights Out 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
       ['tileOnBorder / boardFrameBg', LIGHTSOUT_COLORS.tileOnBorder, LIGHTSOUT_COLORS.boardFrameBg],
       ['tileOnBorder / tileOnBg', LIGHTSOUT_COLORS.tileOnBorder, LIGHTSOUT_COLORS.tileOnBg],
       ['tileOnIcon / tileOnBg', LIGHTSOUT_COLORS.tileOnIcon, LIGHTSOUT_COLORS.tileOnBg],
+      ['tileOnIcon / tileOnGlow', LIGHTSOUT_COLORS.tileOnIcon, LIGHTSOUT_COLORS.tileOnGlow],
       ['tileOnIcon / tileOnIconCore', LIGHTSOUT_COLORS.tileOnIcon, LIGHTSOUT_COLORS.tileOnIconCore],
-      ['tileOffBorder / boardFrameBg', LIGHTSOUT_COLORS.tileOffBorder, LIGHTSOUT_COLORS.boardFrameBg],
-      ['tileOffBorder / tileOffBg', LIGHTSOUT_COLORS.tileOffBorder, LIGHTSOUT_COLORS.tileOffBg],
+      ['tileOffBorder / boardFrameBg', LIGHTSOUT_COLORS.tileOffBorder, LIGHTSOUT_COLORS.tileOffBg],
+      ['tileOffBorder / boardFrameBg (frame)', LIGHTSOUT_COLORS.tileOffBorder, LIGHTSOUT_COLORS.boardFrameBg],
       ['tileOffIcon / tileOffBg', LIGHTSOUT_COLORS.tileOffIcon, LIGHTSOUT_COLORS.tileOffBg],
       ['hintRing / tileOnBg', LIGHTSOUT_COLORS.hintRing, LIGHTSOUT_COLORS.tileOnBg],
       ['hintRing / tileOffBg', LIGHTSOUT_COLORS.hintRing, LIGHTSOUT_COLORS.tileOffBg],
@@ -84,8 +91,11 @@ describe('Lights Out 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
       ['pillBorder / paperTop', LIGHTSOUT_COLORS.pillBorder, LIGHTSOUT_COLORS.paperTop],
       ['litLowBorder / paperBg', LIGHTSOUT_COLORS.litLowBorder, LIGHTSOUT_COLORS.paperBg],
       ['litLowBorder / litLowBg', LIGHTSOUT_COLORS.litLowBorder, LIGHTSOUT_COLORS.litLowBg],
+      ['streakBorder / paperBg', LIGHTSOUT_COLORS.streakBorder, LIGHTSOUT_COLORS.paperBg],
+      ['streakBorder / streakBg', LIGHTSOUT_COLORS.streakBorder, LIGHTSOUT_COLORS.streakBg],
       ['btnBorder / paperBg', LIGHTSOUT_COLORS.btnBorder, LIGHTSOUT_COLORS.paperBg],
       ['btnDisabledBorder / btnDisabledBg', LIGHTSOUT_COLORS.btnDisabledBorder, LIGHTSOUT_COLORS.btnDisabledBg],
+      ['btnDisabledBorder / paperBg', LIGHTSOUT_COLORS.btnDisabledBorder, LIGHTSOUT_COLORS.paperBg],
       ['badgeClearedBorder / badgeClearedBg', LIGHTSOUT_COLORS.badgeClearedBorder, LIGHTSOUT_COLORS.badgeClearedBg],
       ['confirmBorder / confirmBg', LIGHTSOUT_COLORS.confirmBorder, LIGHTSOUT_COLORS.confirmBg],
       ['panelBorder / paperBg', LIGHTSOUT_COLORS.panelBorder, LIGHTSOUT_COLORS.paperBg],
@@ -231,13 +241,57 @@ describe('난이도 3단계 퍼즐 생성 · Par 등급 · 카피 · 상수', ()
     expect(nextDifficultyCta('hard')).toBeNull()
 
     expect(POINTER_COMPAT_CLICK_MS).toBe(500)
+    expect(OVERLAY_SHIELD_MS).toBe(400)
     expect(CONFIRM_TIMEOUT_MS).toBeGreaterThanOrEqual(3000)
     expect(LOW_LIT_THRESHOLD).toBe(3)
 
     for (const mode of ['playing', 'hint', 'solved'] as const) {
       const copy = statusHintCopy(mode)
       expect(copy.mobile, `mobile:${mode}`).not.toMatch(/click|space/i)
+      expect(copy.mobile.length, `mobile-1line:${mode}`).toBeLessThanOrEqual(46)
       expect(copy.desktop, `desktop:${mode}`).not.toMatch(/\btap\b/i)
     }
+  })
+
+  it('난이도별 BEST 순수 헬퍼가 Easy→Medium/Hard 누수를 차단하고 각 난이도별 New best!를 정확히 판정한다', () => {
+    // 기존 기록 없음 → 전 난이도 null
+    const empty = createInitialBestByDifficulty(null)
+    expect(empty).toEqual({ easy: null, medium: null, hard: null })
+    expect(getBestForDifficulty(empty, 'easy')).toBeNull()
+    expect(getBestForDifficulty(empty, 'medium')).toBeNull()
+    expect(getBestForDifficulty(empty, 'hard')).toBeNull()
+
+    // 기존 best:lights-out 기록(4)은 Easy 초기값으로만 연결 — Medium/Hard는 null 유지
+    const seeded = createInitialBestByDifficulty(4)
+    expect(seeded).toEqual({ easy: 4, medium: null, hard: null })
+    expect(createInitialBestByDifficulty(0)).toEqual({ easy: null, medium: null, hard: null })
+    expect(createInitialBestByDifficulty(Number.NaN)).toEqual({ easy: null, medium: null, hard: null })
+
+    // Easy 4수 클리어 → Easy best=4, Medium/Hard 여전히 null
+    const afterEasy = recordDifficultyBest(empty, 'easy', 4)
+    expect(afterEasy.isNewBest).toBe(true)
+    expect(afterEasy.next).toEqual({ easy: 4, medium: null, hard: null })
+
+    // Easy 5수(더 나쁨) → isNewBest=false, 값 유지
+    const worseEasy = recordDifficultyBest(afterEasy.next, 'easy', 5)
+    expect(worseEasy.isNewBest).toBe(false)
+    expect(worseEasy.next.easy).toBe(4)
+
+    // Medium 첫 클리어 6수(Easy 4보다 크지만 Medium 첫 기록!) → isNewBest=true, Easy 4 불변
+    const afterMed = recordDifficultyBest(afterEasy.next, 'medium', 6)
+    expect(afterMed.isNewBest).toBe(true)
+    expect(afterMed.next).toEqual({ easy: 4, medium: 6, hard: null })
+
+    // Medium 6수 동점 → isNewBest=false; Medium 5수 갱신 → isNewBest=true
+    expect(recordDifficultyBest(afterMed.next, 'medium', 6).isNewBest).toBe(false)
+    const betterMed = recordDifficultyBest(afterMed.next, 'medium', 5)
+    expect(betterMed.isNewBest).toBe(true)
+    expect(betterMed.next).toEqual({ easy: 4, medium: 5, hard: null })
+
+    // 비정상 이동 수(0/음수/NaN)는 무시
+    expect(recordDifficultyBest(betterMed.next, 'hard', 0)).toEqual({
+      next: betterMed.next,
+      isNewBest: false,
+    })
   })
 })
