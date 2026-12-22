@@ -327,4 +327,65 @@ describe('GameLightsOut — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가�
     expect(screen.queryByTestId('lightsout-next-difficulty-btn')).not.toBeInTheDocument()
     expect(screen.getByTestId('lightsout-play-again-btn')).toHaveTextContent('Play again')
   })
+
+  it('타일 ≥500ms 롱프레스 릴리스 후속 compat click(detail:1)을 차단하고 AT click(detail:0)은 보존한다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-22T12:10:00Z'))
+    renderWithPuzzle(makeTwoMovePuzzle)
+
+    const cell = getCell(0, 0)
+    expect(cell).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+
+    // pointerDown toggles once (moves=1, (0,0) becomes off)
+    fireEvent.pointerDown(cell, { isPrimary: true, pointerType: 'touch' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    expect(cell).toHaveAttribute('aria-pressed', 'false')
+
+    // Hold for 700ms (>= 500ms), release, then browser emits compat click(detail: 1)
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    fireEvent.pointerUp(cell, { isPrimary: true, pointerType: 'touch' })
+    fireEvent.click(cell, { detail: 1 })
+
+    // Must remain toggled exactly once — NO XOR revert, NO +2 moves, NO Undo pollution
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    expect(cell).toHaveAttribute('aria-pressed', 'false')
+
+    // Single Undo returns directly to moves=0 and restores (0,0)=on
+    fireEvent.click(screen.getByTestId('lightsout-undo-btn'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+    expect(cell).toHaveAttribute('aria-pressed', 'true')
+
+    // AT / keyboard synthetic click(detail: 0) passes through even within 500ms of pointerUp
+    fireEvent.pointerDown(cell, { isPrimary: true, pointerType: 'touch' })
+    fireEvent.pointerUp(cell, { isPrimary: true, pointerType: 'touch' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    fireEvent.click(cell, { detail: 0 })
+    expect(screen.getByTestId('moves')).toHaveTextContent('2')
+    expect(cell).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('25셀 .lo-tile:focus-visible 포커스 링이 인라인 box-shadow와 충돌하지 않는 outline으로 정의된다', () => {
+    renderWithPuzzle(makeTwoMovePuzzle)
+
+    const styleEl = document.querySelector('[data-lightsout-root] style')
+    expect(styleEl).not.toBeNull()
+    const css = styleEl!.textContent ?? ''
+    const match = css.match(/\.lo-tile:focus-visible\s*\{([^}]*)\}/)
+    expect(match).not.toBeNull()
+    const ruleBody = match![1]
+    expect(ruleBody).toContain(`outline: 3px solid ${garden.LIGHTSOUT_COLORS.focusRing}`)
+    expect(ruleBody).toContain('outline-offset: 2px')
+    expect(ruleBody).not.toContain('outline: none')
+
+    // Every one of the 25 cells has the .lo-tile class and no inline outline override
+    const cells = screen.getAllByTestId('lightsout-cell')
+    expect(cells).toHaveLength(25)
+    for (const cell of cells) {
+      expect(cell.className).toContain('lo-tile')
+      expect(cell.style.outline).toBe('')
+    }
+  })
 })

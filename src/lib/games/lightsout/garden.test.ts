@@ -90,6 +90,7 @@ describe('Lights Out 정원 종이 판 팔레트 대비 (WCAG 2.1)', () => {
       ['confirmBorder / confirmBg', LIGHTSOUT_COLORS.confirmBorder, LIGHTSOUT_COLORS.confirmBg],
       ['panelBorder / paperBg', LIGHTSOUT_COLORS.panelBorder, LIGHTSOUT_COLORS.paperBg],
       ['focusRing / paperBg', LIGHTSOUT_COLORS.focusRing, LIGHTSOUT_COLORS.paperBg],
+      ['focusRing / boardFrameBg', LIGHTSOUT_COLORS.focusRing, LIGHTSOUT_COLORS.boardFrameBg],
     ]
 
     for (const [label, a, b] of uiPairs) {

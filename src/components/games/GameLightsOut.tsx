@@ -149,8 +149,8 @@ const LIGHTSOUT_STYLE = `
   box-shadow: 0 0 0 2px ${LIGHTSOUT_COLORS.paperBg}, 0 0 0 4px ${LIGHTSOUT_COLORS.focusRing};
 }
 [data-lightsout-root] .lo-tile:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px ${LIGHTSOUT_COLORS.boardFrameBg}, 0 0 0 4px ${LIGHTSOUT_COLORS.focusRing};
+  outline: 3px solid ${LIGHTSOUT_COLORS.focusRing};
+  outline-offset: 2px;
   z-index: 3;
 }
 [data-lightsout-root] .lo-primary-btn {
@@ -664,11 +664,19 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
     [handlePress],
   )
 
+  const onCellPointerEnd = useCallback((e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.isPrimary === false) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    lastCellPointerAtRef.current = Date.now()
+  }, [])
+
   const onCellClick = useCallback(
     (r: number, c: number, e: ReactMouseEvent<HTMLButtonElement>) => {
       if (stateRef.current?.solved) return
-      if (Date.now() - lastCellPointerAtRef.current < POINTER_COMPAT_CLICK_MS) return
-      if (e.detail > 0) e.currentTarget.blur()
+      if (e.detail > 0) {
+        e.currentTarget.blur()
+        if (Date.now() - lastCellPointerAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      }
       setActiveCell({ row: r, col: c })
       handlePress(r, c)
     },
@@ -974,6 +982,8 @@ export function GameLightsOut({ storageKey }: { storageKey: string }) {
                           aria-label={`Light row ${r + 1}, column ${c + 1}: ${on ? 'on' : 'off'}${isHint ? ', hint' : ''}`}
                           aria-pressed={on}
                           onPointerDown={(e) => onCellPointerDown(r, c, e)}
+                          onPointerUp={onCellPointerEnd}
+                          onPointerCancel={onCellPointerEnd}
                           onClick={(e) => onCellClick(r, c, e)}
                           onKeyDown={(e) => onCellKeyDown(r, c, e)}
                           onPointerEnter={(e) => {
