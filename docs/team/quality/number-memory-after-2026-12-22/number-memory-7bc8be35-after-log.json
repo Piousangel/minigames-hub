@@ -1,0 +1,3258 @@
+{
+  "game": "number-memory",
+  "route": "/number-memory?ref=qa",
+  "commitSha": "7bc8be352f0e8a47501ecf5a1d61debfb94d5b07",
+  "pr982Sha": "7bc8be352f0e8a47501ecf5a1d61debfb94d5b07",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T14:36:11.942Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 375,
+      "ssrGardenHeight": 577,
+      "hydratedGardenHeight": 559,
+      "coldCls": 0,
+      "idleStartButtonCount": 1,
+      "maxHudJumpPx": 0,
+      "maxBoardStretchPx": 0,
+      "boardHeights5Phases": {
+        "idle": 468,
+        "show": 468,
+        "correct": 468,
+        "input": 468,
+        "over": 468
+      },
+      "maxOverflowX": 0,
+      "maxFoldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "phases": {
+        "idle": {
+          "viewport": "360x740",
+          "phase": "idle",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 1,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Tap Start to begin",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "360x740",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Group digits in sets of 3–4 to hold longer runs",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": {
+            "x": 31,
+            "y": 409.5,
+            "w": 298,
+            "h": 47.5,
+            "bottom": 457,
+            "right": 329
+          },
+          "numberRows": 1,
+          "numberChunkRows": [
+            [
+              "7"
+            ]
+          ],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "correct": {
+          "viewport": "360x740",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Level 1 Cleared · Next: 2 digits",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00234,
+          "clsEntries": [
+            {
+              "value": 0.00234,
+              "startTime": 2164
+            }
+          ]
+        },
+        "input": {
+          "viewport": "360x740",
+          "phase": "input",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Tap ✓ to submit",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": {
+            "x": 31,
+            "y": 311,
+            "w": 298,
+            "h": 56,
+            "bottom": 367,
+            "right": 329
+          },
+          "inputOverflowX": 0,
+          "inputPadX": {
+            "left": 16,
+            "right": 16
+          },
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00234,
+          "clsEntries": [
+            {
+              "value": 0.00234,
+              "startTime": 2164
+            }
+          ]
+        },
+        "over": {
+          "viewport": "360x740",
+          "phase": "over",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Play Again or press Enter for a fresh run",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 12,
+            "y": 228.1,
+            "w": 336,
+            "h": 394.3,
+            "bottom": 622.5,
+            "right": 348
+          },
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00469,
+          "clsEntries": [
+            {
+              "value": 0.00234,
+              "startTime": 2164
+            },
+            {
+              "value": 0.00234,
+              "startTime": 4129
+            }
+          ]
+        }
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 373,
+      "ssrGardenHeight": 577,
+      "hydratedGardenHeight": 559,
+      "coldCls": 0,
+      "idleStartButtonCount": 1,
+      "maxHudJumpPx": 0,
+      "maxBoardStretchPx": 0,
+      "boardHeights5Phases": {
+        "idle": 468,
+        "show": 468,
+        "correct": 468,
+        "input": 468,
+        "over": 468
+      },
+      "maxOverflowX": 0,
+      "maxFoldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "phases": {
+        "idle": {
+          "viewport": "360x780",
+          "phase": "idle",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 1,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Tap Start to begin",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "360x780",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Group digits in sets of 3–4 to hold longer runs",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": {
+            "x": 31,
+            "y": 409.5,
+            "w": 298,
+            "h": 47.5,
+            "bottom": 457,
+            "right": 329
+          },
+          "numberRows": 1,
+          "numberChunkRows": [
+            [
+              "7"
+            ]
+          ],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "correct": {
+          "viewport": "360x780",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Level 1 Cleared · Next: 2 digits",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00211,
+          "clsEntries": [
+            {
+              "value": 0.00211,
+              "startTime": 2068
+            }
+          ]
+        },
+        "input": {
+          "viewport": "360x780",
+          "phase": "input",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 294,
+            "y": 141.3,
+            "w": 62,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Tap ✓ to submit",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": {
+            "x": 31,
+            "y": 311,
+            "w": 298,
+            "h": 56,
+            "bottom": 367,
+            "right": 329
+          },
+          "inputOverflowX": 0,
+          "inputPadX": {
+            "left": 16,
+            "right": 16
+          },
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00211,
+          "clsEntries": [
+            {
+              "value": 0.00211,
+              "startTime": 2068
+            }
+          ]
+        },
+        "over": {
+          "viewport": "360x780",
+          "phase": "over",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 141.3,
+            "w": 352,
+            "h": 44,
+            "bottom": 185.3,
+            "right": 356
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 191.3,
+            "w": 352,
+            "h": 468,
+            "bottom": 659.3,
+            "right": 356
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 132.3,
+            "w": 360,
+            "h": 559,
+            "bottom": 691.3,
+            "right": 360
+          },
+          "hintText": "Play Again or press Enter for a fresh run",
+          "hintRect": {
+            "x": 4,
+            "y": 665.3,
+            "w": 352,
+            "h": 15,
+            "bottom": 680.3,
+            "right": 356
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 12,
+            "y": 228.1,
+            "w": 336,
+            "h": 394.3,
+            "bottom": 622.5,
+            "right": 348
+          },
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00422,
+          "clsEntries": [
+            {
+              "value": 0.00211,
+              "startTime": 2068
+            },
+            {
+              "value": 0.00211,
+              "startTime": 4045
+            }
+          ]
+        }
+      }
+    },
+    "390x844": {
+      "firstReadyMs": 364,
+      "ssrGardenHeight": 577,
+      "hydratedGardenHeight": 559,
+      "coldCls": 0,
+      "idleStartButtonCount": 1,
+      "maxHudJumpPx": 0,
+      "maxBoardStretchPx": 0,
+      "boardHeights5Phases": {
+        "idle": 468,
+        "show": 468,
+        "correct": 468,
+        "input": 468,
+        "over": 468
+      },
+      "maxOverflowX": 0,
+      "maxFoldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "phases": {
+        "idle": {
+          "viewport": "390x844",
+          "phase": "idle",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 126.9,
+            "w": 382,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 1,
+          "boardRect": {
+            "x": 4,
+            "y": 176.9,
+            "w": 382,
+            "h": 468,
+            "bottom": 644.9,
+            "right": 386
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 117.9,
+            "w": 390,
+            "h": 559,
+            "bottom": 676.9,
+            "right": 390
+          },
+          "hintText": "Tap Start to begin",
+          "hintRect": {
+            "x": 4,
+            "y": 650.9,
+            "w": 382,
+            "h": 15,
+            "bottom": 665.9,
+            "right": 386
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "390x844",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 126.9,
+            "w": 382,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 324,
+            "y": 126.9,
+            "w": 62,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 176.9,
+            "w": 382,
+            "h": 468,
+            "bottom": 644.9,
+            "right": 386
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 117.9,
+            "w": 390,
+            "h": 559,
+            "bottom": 676.9,
+            "right": 390
+          },
+          "hintText": "Group digits in sets of 3–4 to hold longer runs",
+          "hintRect": {
+            "x": 4,
+            "y": 650.9,
+            "w": 382,
+            "h": 15,
+            "bottom": 665.9,
+            "right": 386
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": {
+            "x": 31,
+            "y": 395.1,
+            "w": 328,
+            "h": 47.5,
+            "bottom": 442.6,
+            "right": 359
+          },
+          "numberRows": 1,
+          "numberChunkRows": [
+            [
+              "8"
+            ]
+          ],
+          "cls": 0,
+          "clsEntries": []
+        },
+        "correct": {
+          "viewport": "390x844",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 126.9,
+            "w": 382,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 324,
+            "y": 126.9,
+            "w": 62,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 176.9,
+            "w": 382,
+            "h": 468,
+            "bottom": 644.9,
+            "right": 386
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 117.9,
+            "w": 390,
+            "h": 559,
+            "bottom": 676.9,
+            "right": 390
+          },
+          "hintText": "Level 1 Cleared · Next: 2 digits",
+          "hintRect": {
+            "x": 4,
+            "y": 650.9,
+            "w": 382,
+            "h": 15,
+            "bottom": 665.9,
+            "right": 386
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.0018,
+          "clsEntries": [
+            {
+              "value": 0.0018,
+              "startTime": 2060
+            }
+          ]
+        },
+        "input": {
+          "viewport": "390x844",
+          "phase": "input",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 126.9,
+            "w": 382,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 324,
+            "y": 126.9,
+            "w": 62,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 176.9,
+            "w": 382,
+            "h": 468,
+            "bottom": 644.9,
+            "right": 386
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 117.9,
+            "w": 390,
+            "h": 559,
+            "bottom": 676.9,
+            "right": 390
+          },
+          "hintText": "Tap ✓ to submit",
+          "hintRect": {
+            "x": 4,
+            "y": 650.9,
+            "w": 382,
+            "h": 15,
+            "bottom": 665.9,
+            "right": 386
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": {
+            "x": 31,
+            "y": 296.6,
+            "w": 328,
+            "h": 56,
+            "bottom": 352.6,
+            "right": 359
+          },
+          "inputOverflowX": 0,
+          "inputPadX": {
+            "left": 16,
+            "right": 16
+          },
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.0018,
+          "clsEntries": [
+            {
+              "value": 0.0018,
+              "startTime": 2060
+            }
+          ]
+        },
+        "over": {
+          "viewport": "390x844",
+          "phase": "over",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 4,
+            "y": 126.9,
+            "w": 382,
+            "h": 44,
+            "bottom": 170.9,
+            "right": 386
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 4,
+            "y": 176.9,
+            "w": 382,
+            "h": 468,
+            "bottom": 644.9,
+            "right": 386
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 117.9,
+            "w": 390,
+            "h": 559,
+            "bottom": 676.9,
+            "right": 390
+          },
+          "hintText": "Play Again or press Enter for a fresh run",
+          "hintRect": {
+            "x": 4,
+            "y": 650.9,
+            "w": 382,
+            "h": 15,
+            "bottom": 665.9,
+            "right": 386
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 12,
+            "y": 213.7,
+            "w": 366,
+            "h": 394.3,
+            "bottom": 608,
+            "right": 378
+          },
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00359,
+          "clsEntries": [
+            {
+              "value": 0.0018,
+              "startTime": 2060
+            },
+            {
+              "value": 0.0018,
+              "startTime": 4025
+            }
+          ]
+        }
+      }
+    },
+    "1440x900": {
+      "firstReadyMs": 361,
+      "ssrGardenHeight": 571,
+      "hydratedGardenHeight": 571,
+      "coldCls": 0.00404,
+      "idleStartButtonCount": 1,
+      "maxHudJumpPx": 0,
+      "maxBoardStretchPx": 0,
+      "boardHeights5Phases": {
+        "idle": 468,
+        "show": 468,
+        "correct": 468,
+        "input": 468,
+        "over": 468
+      },
+      "maxOverflowX": 0,
+      "maxFoldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "phases": {
+        "idle": {
+          "viewport": "1440x900",
+          "phase": "idle",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 420,
+            "y": 217.4,
+            "w": 600,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 1,
+          "boardRect": {
+            "x": 420,
+            "y": 267.4,
+            "w": 600,
+            "h": 468,
+            "bottom": 735.4,
+            "right": 1020
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 571,
+            "bottom": 772.4,
+            "right": 1104
+          },
+          "hintText": "Press Start or Enter to begin",
+          "hintRect": {
+            "x": 420,
+            "y": 741.4,
+            "w": 600,
+            "h": 15,
+            "bottom": 756.4,
+            "right": 1020
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00404,
+          "clsEntries": [
+            {
+              "value": 0.00384,
+              "startTime": 88
+            },
+            {
+              "value": 7e-05,
+              "startTime": 310
+            },
+            {
+              "value": 0.00012,
+              "startTime": 314
+            }
+          ]
+        },
+        "show": {
+          "viewport": "1440x900",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 420,
+            "y": 217.4,
+            "w": 600,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 938,
+            "y": 217.4,
+            "w": 82,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 420,
+            "y": 267.4,
+            "w": 600,
+            "h": 468,
+            "bottom": 735.4,
+            "right": 1020
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 571,
+            "bottom": 772.4,
+            "right": 1104
+          },
+          "hintText": "Group digits in sets of 3–4 to hold longer runs",
+          "hintRect": {
+            "x": 420,
+            "y": 741.4,
+            "w": 600,
+            "h": 15,
+            "bottom": 756.4,
+            "right": 1020
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": {
+            "x": 461,
+            "y": 479.2,
+            "w": 518,
+            "h": 60.5,
+            "bottom": 539.6,
+            "right": 979
+          },
+          "numberRows": 1,
+          "numberChunkRows": [
+            [
+              "6"
+            ]
+          ],
+          "cls": 0.00404,
+          "clsEntries": [
+            {
+              "value": 0.00384,
+              "startTime": 88
+            },
+            {
+              "value": 7e-05,
+              "startTime": 310
+            },
+            {
+              "value": 0.00012,
+              "startTime": 314
+            }
+          ]
+        },
+        "correct": {
+          "viewport": "1440x900",
+          "phase": "show",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 420,
+            "y": 217.4,
+            "w": 600,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 938,
+            "y": 217.4,
+            "w": 82,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 420,
+            "y": 267.4,
+            "w": 600,
+            "h": 468,
+            "bottom": 735.4,
+            "right": 1020
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 571,
+            "bottom": 772.4,
+            "right": 1104
+          },
+          "hintText": "Level 1 Cleared · Next: 2 digits",
+          "hintRect": {
+            "x": 420,
+            "y": 741.4,
+            "w": 600,
+            "h": 15,
+            "bottom": 756.4,
+            "right": 1020
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00427,
+          "clsEntries": [
+            {
+              "value": 0.00384,
+              "startTime": 88
+            },
+            {
+              "value": 7e-05,
+              "startTime": 310
+            },
+            {
+              "value": 0.00012,
+              "startTime": 314
+            },
+            {
+              "value": 0.00024,
+              "startTime": 2067
+            }
+          ]
+        },
+        "input": {
+          "viewport": "1440x900",
+          "phase": "input",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 420,
+            "y": 217.4,
+            "w": 600,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "hudRows": 1,
+          "newGameLabel": "New",
+          "newGameRect": {
+            "x": 938,
+            "y": 217.4,
+            "w": 82,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "newGameLines": 1,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 420,
+            "y": 267.4,
+            "w": 600,
+            "h": 468,
+            "bottom": 735.4,
+            "right": 1020
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 571,
+            "bottom": 772.4,
+            "right": 1104
+          },
+          "hintText": "Type digits · Enter to submit",
+          "hintRect": {
+            "x": 420,
+            "y": 741.4,
+            "w": 600,
+            "h": 15,
+            "bottom": 756.4,
+            "right": 1020
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": {
+            "x": 500,
+            "y": 449.1,
+            "w": 440,
+            "h": 68,
+            "bottom": 517.1,
+            "right": 940
+          },
+          "inputOverflowX": 0,
+          "inputPadX": {
+            "left": 20,
+            "right": 20
+          },
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00427,
+          "clsEntries": [
+            {
+              "value": 0.00384,
+              "startTime": 88
+            },
+            {
+              "value": 7e-05,
+              "startTime": 310
+            },
+            {
+              "value": 0.00012,
+              "startTime": 314
+            },
+            {
+              "value": 0.00024,
+              "startTime": 2067
+            }
+          ]
+        },
+        "over": {
+          "viewport": "1440x900",
+          "phase": "over",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 420,
+            "y": 217.4,
+            "w": 600,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 1020
+          },
+          "hudRows": 1,
+          "newGameLabel": null,
+          "newGameRect": null,
+          "newGameLines": 0,
+          "visibleStartCount": 0,
+          "boardRect": {
+            "x": 420,
+            "y": 267.4,
+            "w": 600,
+            "h": 468,
+            "bottom": 735.4,
+            "right": 1020
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 571,
+            "bottom": 772.4,
+            "right": 1104
+          },
+          "hintText": "Play Again or press Enter for a fresh run",
+          "hintRect": {
+            "x": 420,
+            "y": 741.4,
+            "w": 600,
+            "h": 15,
+            "bottom": 756.4,
+            "right": 1020
+          },
+          "foldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 498,
+            "y": 301.2,
+            "w": 444,
+            "h": 400.3,
+            "bottom": 701.5,
+            "right": 942
+          },
+          "overlayPanelOverflowPx": 0,
+          "overlayScrollOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "inputPadX": null,
+          "numberRect": null,
+          "numberRows": 0,
+          "numberChunkRows": [],
+          "cls": 0.00451,
+          "clsEntries": [
+            {
+              "value": 0.00384,
+              "startTime": 88
+            },
+            {
+              "value": 7e-05,
+              "startTime": 310
+            },
+            {
+              "value": 0.00012,
+              "startTime": 314
+            },
+            {
+              "value": 0.00024,
+              "startTime": 2067
+            },
+            {
+              "value": 0.00024,
+              "startTime": 3999
+            }
+          ]
+        }
+      }
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-390-touch",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 353,
+      "passedLevels": "1..3",
+      "failedLevel": 4,
+      "modalTitle": "New Best · 3 Digits",
+      "showsPlayerWrongGuessDiff": true,
+      "storage": {
+        "best": "3",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "played": "[\"number-memory\"]"
+      },
+      "replayLevel": "1"
+    },
+    {
+      "id": "nat-360-touch",
+      "viewport": "360x740",
+      "input": "touch (2 consecutive runs)",
+      "firstReadyMs": 351,
+      "run1Title": "New Best · 2 Digits",
+      "run1DiffVisible": true,
+      "statsAfterRun1": "{\"plays\":1,\"wins\":0}",
+      "run2Title": "Missed at Level 1",
+      "run2DiffVisible": true,
+      "storageAfterRun2": {
+        "best": "2",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "played": "[\"number-memory\"]"
+      }
+    },
+    {
+      "id": "nat-1440-desktop-kbd",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 346,
+      "passedLevels": "1..4",
+      "failedLevel": 5,
+      "modalTitle": "New Best · 4 Digits",
+      "showsPlayerWrongGuessDiff": true,
+      "storage": {
+        "best": "4",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "played": "[\"number-memory\"]"
+      },
+      "enterReplayLevel": "1"
+    }
+  ],
+  "probes": {
+    "keyboardAndFocus": {
+      "idleStartButtonCount": 1,
+      "keypadComputedFontSize": "20px",
+      "ctrl1LeakedDigit": false,
+      "meta2LeakedDigit": false,
+      "alt3LeakedDigit": false,
+      "repeatDigitLeaked": false,
+      "focusRingInfo": {
+        "label": "Digit 1",
+        "matchesFocusVisible": true,
+        "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(16, 52, 140) 0px 0px 0px 4.5px inset"
+      },
+      "enterOnFocusedDigitButtonHijackedAsSubmit": false,
+      "afterEnterOnDigit1": {
+        "phase": "input",
+        "inputAria": "Your answer: 1 (1 of 1 digits)",
+        "gameOverVisible": false
+      },
+      "repeatEnterRestartedOver": false,
+      "passed": true
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 3,
+      "shieldImmediate": {
+        "overlayGuardAttr": "true",
+        "overlayPointerEvents": "none"
+      },
+      "stillOverDuringShield": true,
+      "shieldExpired": {
+        "overlayGuardAttr": "false",
+        "overlayPointerEvents": "auto"
+      },
+      "passed": true
+    },
+    "visibilityAndBlurPause": {
+      "levelBeforeHidden": "3",
+      "showDurationMsAtLevel3": 1900,
+      "waitedWhileHiddenMs": 2300,
+      "phase": "show",
+      "dataPaused": "true",
+      "pausedVeilVisible": true,
+      "inputNowVisibleWhileHidden": false,
+      "level": "3",
+      "resumedToInput": true,
+      "passed": true
+    },
+    "ux8ConfirmModal": {
+      "levelBeforeNewGame": "3",
+      "confirmDialogVisible": true,
+      "levelAfterCancel": "3",
+      "levelAfterAccept": "1",
+      "passed": true
+    },
+    "reducedMotion": {
+      "showMotion": {
+        "fillClass": "h-full rounded-full",
+        "hasNmBarRun": false,
+        "animationName": "none",
+        "runningAnimationsCount": 0
+      },
+      "stuckFloatsAfter2Levels": {
+        "count": 0,
+        "texts": []
+      },
+      "overMotion": {
+        "boardHasShakeClass": false,
+        "totalConfettiCanvases": 1,
+        "visibleConfettiCanvases": 0
+      },
+      "passed": true
+    },
+    "highLevelOverflow": {
+      "level_8_input_390": {
+        "digits": "27565240",
+        "inputOverflowX": 0,
+        "inputPadX": {
+          "left": 16,
+          "right": 16
+        },
+        "docOverflowX": 0
+      },
+      "level_10_input_390": {
+        "digits": "7222066068",
+        "inputOverflowX": 0,
+        "inputPadX": {
+          "left": 16,
+          "right": 16
+        },
+        "docOverflowX": 0
+      },
+      "level_11_input_390": {
+        "digits": "79707563010",
+        "inputOverflowX": 0,
+        "inputPadX": {
+          "left": 16,
+          "right": 16
+        },
+        "docOverflowX": 0
+      },
+      "level_12_show_390": {
+        "digits": "985381355367",
+        "numberRows": 2,
+        "numberChunkRows": [
+          [
+            "985",
+            "381"
+          ],
+          [
+            "355",
+            "367"
+          ]
+        ],
+        "docOverflowX": 0
+      },
+      "level_12_input_390": {
+        "digits": "985381355660",
+        "inputOverflowX": 0,
+        "inputPadX": {
+          "left": 16,
+          "right": 16
+        },
+        "docOverflowX": 0
+      },
+      "level_12_over_390": {
+        "overlayPanelOverflowPx": 0,
+        "overlayScrollOverflowPx": 0,
+        "diffSummary": "998855338811335555366670MatchMiss· 10 of 12 matched · first miss at digit 10"
+      },
+      "level_12_show_1440": {
+        "digits": "273855644143",
+        "numberRows": 1,
+        "numberChunkRows": [
+          [
+            "273",
+            "855",
+            "644",
+            "143"
+          ]
+        ]
+      },
+      "level_12_input_1440": {
+        "digits": "273855644143",
+        "inputOverflowX": 0,
+        "inputPadX": {
+          "left": 20,
+          "right": 20
+        },
+        "docOverflowX": 0
+      }
+    }
+  },
+  "uxAudit390": {
+    "official": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "extended4Phases": {
+      "idle": {
+        "small": [],
+        "zoomInputs": [],
+        "overflowX": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "show": {
+        "small": [],
+        "zoomInputs": [],
+        "overflowX": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "input": {
+        "small": [],
+        "zoomInputs": [],
+        "overflowX": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "over": {
+        "small": [
+          {
+            "l": "Your name for the leaderboard",
+            "w": 232,
+            "h": 38,
+            "at": "main",
+            "cls": "min-w-0 flex-1 rounded-lg border border-border bg-surface/80"
+          },
+          {
+            "l": "Submit Level 1",
+            "w": 118,
+            "h": 38,
+            "at": "main",
+            "cls": "btn-press rounded-lg border border-neon-cyan/60 bg-neon-cyan"
+          },
+          {
+            "l": "📣 Share your level",
+            "w": 131,
+            "h": 30,
+            "at": "main",
+            "cls": "btn-press rounded-lg border border-neon-magenta/50 px-3 py-1"
+          }
+        ],
+        "zoomInputs": [
+          {
+            "l": "Your name for the leaderboard",
+            "fs": "14px"
+          }
+        ],
+        "overflowX": 0,
+        "touchNone": [],
+        "noFeedback": []
+      }
+    },
+    "summaryTuple": {
+      "official": "0/0/0/0",
+      "idle": "0/0/0/0",
+      "show": "0/0/0/0",
+      "input": "0/0/0/0",
+      "over": "3/1/0/0"
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": "352x44",
+      "hudRows": 1,
+      "board": "352x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "360x740 소형 모바일 초기 화면 (idle, Botanical Study Desk, 단일 Start CTA)",
+      "resolution": "720x1480",
+      "bytes": 116895,
+      "sha256": "124a39b4196d3a23bfa7f106cdfad57614839cd2e2fee0117b1a9f44f5c14461",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": "352x44",
+      "hudRows": 1,
+      "board": "352x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "360x740 소형 모바일 Level 3 숫자 노출 (551, 고대비 카운트다운 바)",
+      "resolution": "720x1480",
+      "bytes": 93036,
+      "sha256": "9f0fa062c9f44304810f77ef9f58873602fcbf233bcf9e032c46d63b8d71c6c5",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 190,
+      "hud": "352x44",
+      "hudRows": 1,
+      "board": "352x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "360x740 소형 모바일 하단 스크롤(y=190) Level 3 입력 (55, 자릿수 슬롯·키패드·하단 섹션)",
+      "resolution": "720x1480",
+      "bytes": 159714,
+      "sha256": "b9d79b869b95477b4cbb4981ac032ad88cb45e91b100af6364d5e184fa5134e5",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": "382x44",
+      "hudRows": 1,
+      "board": "382x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "390x844 표준 모바일 초기 화면 (idle, 정원 종이 판, 단일 Start CTA)",
+      "resolution": "780x1688",
+      "bytes": 154079,
+      "sha256": "769261796421554e315ca8b3f4112c53efa20a6b419c5bcf7033f22fc445d045",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": "382x44",
+      "hudRows": 1,
+      "board": "382x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "390x844 표준 모바일 Level 5 입력 (426, 3/5 슬롯·0px 보드 고정·모바일 힌트)",
+      "resolution": "780x1688",
+      "bytes": 152546,
+      "sha256": "b579eeee6e346b77577546d23ba335b4b27a02ed5ca560239905054ea0a1d36e",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": "382x44",
+      "hudRows": 1,
+      "board": "382x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "390x844 표준 모바일 Level 5→6 정답 피드백 플래시 (+1 Level 배지 분리·통일 헤드라인)",
+      "resolution": "780x1688",
+      "bytes": 134187,
+      "sha256": "ab7715cf2a85098349cbc45a744dd7b5faded1b63477abe0093bc75681306311",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": "382x44",
+      "hudRows": 1,
+      "board": "382x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "390x844 표준 모바일 Level 12 노출 (985381355367, 3+3/3+3 균형 2행 청킹·고대비 카운트다운)",
+      "resolution": "780x1688",
+      "bytes": 139906,
+      "sha256": "17186dff2fc96e02b8a62ffecaf4d1e5f4b764e5c6f531f54cbf762e61bb4557",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": "382x44",
+      "hudRows": 1,
+      "board": "382x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "390x844 표준 모바일 신기록 게임오버 (New Best · 11 Digits, 12자리 오답 Diff·인지 구간 배지·0px 보드 고정)",
+      "resolution": "780x1688",
+      "bytes": 212335,
+      "sha256": "06409374e8c6fb20bc545b54fb715014b86018c63f508e3b81b5f72e238f0a5e",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": "600x44",
+      "hudRows": 1,
+      "board": "600x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "1440x900 데스크톱 초기 화면 (idle, 정원 종이 판 조화, 단일 Start CTA)",
+      "resolution": "1440x900",
+      "bytes": 81645,
+      "sha256": "eab85b119caee90486252aaab9be0faf81085913aa69f455334e22b67c249f78",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": "600x44",
+      "hudRows": 1,
+      "board": "600x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "1440x900 데스크톱 Level 7 숫자 노출 (6582393, 3+4 청킹·고대비 카운트다운 바)",
+      "resolution": "1440x900",
+      "bytes": 74068,
+      "sha256": "4026464a27f2286252ea6c1692c292b84308363948d75b48c3fae66aeefaf40e",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": "600x44",
+      "hudRows": 1,
+      "board": "600x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "1440x900 데스크톱 Level 12 입력 (273855644143, 3+3+3+3 청킹·0px 오버플로·키보드 퍼스트 UI)",
+      "resolution": "1440x900",
+      "bytes": 82637,
+      "sha256": "8cb45860899a981431fc1357c308ea1f18da9a1c8a11f331cad92f33ecb9baee",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": "600x44",
+      "hudRows": 1,
+      "board": "600x468",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "overlayScrollOverflowPx": 0,
+      "inputOverflowX": 0,
+      "state": "1440x900 데스크톱 일반 게임오버 모달 (Cleared 5 Digits, cozy lose 변형, 6자리 오답 Diff·고대비 Submit)",
+      "resolution": "1440x900",
+      "bytes": 107330,
+      "sha256": "4dd80d954b5884872b77f568980ee49e394f59bb52325c05103b3fb4f620e6cf",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "wcagAndMachadoCvd": {
+    "totalPairs": 54,
+    "textPairs": 30,
+    "nonTextPairs": 24,
+    "normalFailCount": 0,
+    "anyCvdFailCount": 1,
+    "minTextRatioAllVision": 4.66,
+    "minNonTextRatioAllVision": 2.96,
+    "worldHarmony": {
+      "deskBg_vs_gardenPaper": 1.25,
+      "cardBg_vs_gardenPaper": 1,
+      "beforeSlabDisconnect": "14.06:1 / 15.06:1 (dark purple slab)"
+    },
+    "normalFails": [],
+    "anyCvdFails": [
+      {
+        "name": "slot-empty-border vs panel-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#9b8364",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 3.02,
+          "protan": 3.12,
+          "deutan": 2.96,
+          "tritan": 3.03
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "desc": "Digit progress empty slot inner border vs inner panel fill"
+      }
+    ],
+    "semanticDeltaE": [
+      {
+        "pair": "correctBg vs wrongBg",
+        "c1": "#dcf3ec",
+        "c2": "#a31c24",
+        "deltaE76": {
+          "normal": 90.7,
+          "protan": 69.5,
+          "deutan": 65.2,
+          "tritan": 99.3
+        },
+        "minDeltaE": 65.2,
+        "desc": "Diff match vs mismatch chip fill"
+      },
+      {
+        "pair": "correctInk vs wrongBg",
+        "c1": "#084c40",
+        "c2": "#a31c24",
+        "deltaE76": {
+          "normal": 82.4,
+          "protan": 15.2,
+          "deutan": 39.1,
+          "tritan": 93.5
+        },
+        "minDeltaE": 15.2,
+        "desc": "Diff match vs mismatch legend ink"
+      },
+      {
+        "pair": "missingBg vs wrongBg",
+        "c1": "#efe2c8",
+        "c2": "#a31c24",
+        "deltaE76": {
+          "normal": 78.2,
+          "protan": 62.3,
+          "deutan": 55.6,
+          "tritan": 82.1
+        },
+        "minDeltaE": 55.6,
+        "desc": "Diff missing vs mismatch chip fill"
+      },
+      {
+        "pair": "slotFilledBg vs slotEmptyBg",
+        "c1": "#144930",
+        "c2": "#9b8364",
+        "deltaE76": {
+          "normal": 42.1,
+          "protan": 27.2,
+          "deutan": 33.4,
+          "tritan": 47.5
+        },
+        "minDeltaE": 27.2,
+        "desc": "Filled vs empty progress slot"
+      },
+      {
+        "pair": "primaryBtnBg vs dangerBg",
+        "c1": "#165235",
+        "c2": "#991b1b",
+        "deltaE76": {
+          "normal": 80.3,
+          "protan": 9.9,
+          "deutan": 29.7,
+          "tritan": 91.1
+        },
+        "minDeltaE": 9.9,
+        "desc": "Primary vs danger action fill"
+      },
+      {
+        "pair": "trackFillBg vs trackEmptyBg",
+        "c1": "#123e28",
+        "c2": "#9b8364",
+        "deltaE76": {
+          "normal": 43.6,
+          "protan": 31.9,
+          "deutan": 37.5,
+          "tritan": 48.6
+        },
+        "minDeltaE": 31.9,
+        "desc": "Countdown fill vs empty track"
+      }
+    ],
+    "allPairs": [
+      {
+        "name": "desk-border vs garden-paper",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#634a2d",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 7.92,
+          "protan": 8.32,
+          "deutan": 7.69,
+          "tritan": 7.92
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Outer Botanical desk border vs garden paper"
+      },
+      {
+        "name": "card-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#8c6f4a",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 4.5,
+          "protan": 4.74,
+          "deutan": 4.36,
+          "tritan": 4.5
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Inner archival card border vs card surface"
+      },
+      {
+        "name": "pill-border vs garden-paper",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#8c6f4a",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 4.5,
+          "protan": 4.74,
+          "deutan": 4.36,
+          "tritan": 4.5
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "HUD pill border vs garden paper"
+      },
+      {
+        "name": "btn-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#7a5d3b",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 5.84,
+          "protan": 6.17,
+          "deutan": 5.65,
+          "tritan": 5.84
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Keypad/control button border vs archival card"
+      },
+      {
+        "name": "btn-disabled-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#8a7357",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 4.32,
+          "protan": 4.49,
+          "deutan": 4.22,
+          "tritan": 4.32
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Disabled button border vs card"
+      },
+      {
+        "name": "submit-subtle-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#6e5435",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 6.77,
+          "protan": 7.12,
+          "deutan": 6.56,
+          "tritan": 6.77
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Partial submit button border vs card"
+      },
+      {
+        "name": "primary-btn-bg vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#165235",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 8.8,
+          "protan": 8.31,
+          "deutan": 9.17,
+          "tritan": 8.75
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Primary forest CTA fill vs archival card"
+      },
+      {
+        "name": "input-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#634a2d",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 7.92,
+          "protan": 8.32,
+          "deutan": 7.69,
+          "tritan": 7.92
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Mobile input well border vs archival card"
+      },
+      {
+        "name": "input-focus-ring vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#10348c",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 10.67,
+          "protan": 9.27,
+          "deutan": 10.68,
+          "tritan": 9.3
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Desktop active input border / focus ring vs card"
+      },
+      {
+        "name": "focus-ring-dark vs focus-ring-light",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#10348c",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 10.67,
+          "protan": 9.27,
+          "deutan": 10.68,
+          "tritan": 9.3
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Double focus-visible ring inner dark vs light"
+      },
+      {
+        "name": "countdown-track-empty vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#9b8364",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 3.47,
+          "protan": 3.6,
+          "deutan": 3.38,
+          "tritan": 3.46
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Countdown empty track vs card background"
+      },
+      {
+        "name": "countdown-track-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#594228",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.03,
+          "protan": 9.44,
+          "deutan": 8.79,
+          "tritan": 9.02
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Countdown track border vs card background"
+      },
+      {
+        "name": "countdown-fill vs track-empty",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#123e28",
+        "bg": "#9b8364",
+        "ratios": {
+          "normal": 3.34,
+          "protan": 3.07,
+          "deutan": 3.52,
+          "tritan": 3.33
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Countdown fill vs empty track"
+      },
+      {
+        "name": "slot-empty-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#9b8364",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 3.47,
+          "protan": 3.6,
+          "deutan": 3.38,
+          "tritan": 3.46
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Digit progress empty slot outer border vs card"
+      },
+      {
+        "name": "slot-empty-border vs panel-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#9b8364",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 3.02,
+          "protan": 3.12,
+          "deutan": 2.96,
+          "tritan": 3.03
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "desc": "Digit progress empty slot inner border vs inner panel fill"
+      },
+      {
+        "name": "slot-filled vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#144930",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.97,
+          "protan": 9.46,
+          "deutan": 10.34,
+          "tritan": 9.92
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Digit progress filled slot vs card"
+      },
+      {
+        "name": "diff-correct-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#0c6b58",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 6.19,
+          "protan": 5.71,
+          "deutan": 6.56,
+          "tritan": 5.98
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff match chip border vs card"
+      },
+      {
+        "name": "diff-wrong-bg vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#a31c24",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 7.34,
+          "protan": 9.76,
+          "deutan": 6.32,
+          "tritan": 6.77
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff mismatch chip fill vs card"
+      },
+      {
+        "name": "diff-missing-border vs card-bg",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#6e5232",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 6.92,
+          "protan": 7.31,
+          "deutan": 6.7,
+          "tritan": 6.92
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff missing chip border vs card"
+      },
+      {
+        "name": "badge-border vs garden-cream",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#1b4f8a",
+        "bg": "#fff3dc",
+        "ratios": {
+          "normal": 7.55,
+          "protan": 6.77,
+          "deutan": 8.09,
+          "tritan": 6.82
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cognitive benchmark badge border vs overlay cream"
+      },
+      {
+        "name": "overlay-panel-top vs backdrop",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#fff3dc",
+        "bg": "#62594e",
+        "ratios": {
+          "normal": 6.25,
+          "protan": 6.26,
+          "deutan": 6.24,
+          "tritan": 6.16
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cozy overlay panel top vs alpha-composited backdrop"
+      },
+      {
+        "name": "overlay-panel-bot vs backdrop",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#f3d9aa",
+        "bg": "#62594e",
+        "ratios": {
+          "normal": 5.01,
+          "protan": 4.91,
+          "deutan": 5.07,
+          "tritan": 4.99
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cozy overlay panel bottom vs alpha-composited backdrop"
+      },
+      {
+        "name": "overlay-border vs garden-cream",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "ratios": {
+          "normal": 9.24,
+          "protan": 9.75,
+          "deutan": 8.94,
+          "tritan": 9.14
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cozy overlay 3px border vs cream panel"
+      },
+      {
+        "name": "overlay-lb-input-border vs cream-shade",
+        "kind": "non-text",
+        "threshold": 3,
+        "fg": "#5b3a1e",
+        "bg": "#f3d9aa",
+        "ratios": {
+          "normal": 7.4,
+          "protan": 7.64,
+          "deutan": 7.26,
+          "tritan": 7.39
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Leaderboard input border vs panel"
+      },
+      {
+        "name": "ink-deep vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 17.11,
+          "protan": 17.19,
+          "deutan": 17.06,
+          "tritan": 17.01
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Primary deep ink on archival card"
+      },
+      {
+        "name": "ink-soft vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#57402b",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.29,
+          "protan": 9.68,
+          "deutan": 9.05,
+          "tritan": 9.27
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Secondary soft ink on archival card"
+      },
+      {
+        "name": "ink-muted vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#5c4630",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 8.5,
+          "protan": 8.85,
+          "deutan": 8.29,
+          "tritan": 8.49
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Muted ink on archival card"
+      },
+      {
+        "name": "ink-deep vs panel-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 14.92,
+          "protan": 14.88,
+          "deutan": 14.94,
+          "tritan": 14.89
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Badge/pill text on panel bg"
+      },
+      {
+        "name": "ink-soft vs garden-paper",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#57402b",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.29,
+          "protan": 9.68,
+          "deutan": 9.05,
+          "tritan": 9.27
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Hint caption / HUD label on garden paper"
+      },
+      {
+        "name": "ink-deep vs pill-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 17.11,
+          "protan": 17.19,
+          "deutan": 17.06,
+          "tritan": 17.01
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "HUD value on pill bg"
+      },
+      {
+        "name": "accent-number-ink vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#144930",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.97,
+          "protan": 9.46,
+          "deutan": 10.34,
+          "tritan": 9.92
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Memorize digits on archival card"
+      },
+      {
+        "name": "accent-number-ink vs panel-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#144930",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 8.69,
+          "protan": 8.18,
+          "deutan": 9.05,
+          "tritan": 8.68
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Idle chunk preview digits on panel bg"
+      },
+      {
+        "name": "btn-ink vs btn-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 17.11,
+          "protan": 17.19,
+          "deutan": 17.06,
+          "tritan": 17.01
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Keypad & control button label"
+      },
+      {
+        "name": "btn-ink vs btn-hover-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#f6ecd8",
+        "ratios": {
+          "normal": 15.18,
+          "protan": 15.14,
+          "deutan": 15.21,
+          "tritan": 15.16
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Keypad & control button label on hover"
+      },
+      {
+        "name": "btn-disabled-ink vs btn-disabled-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#4f3b26",
+        "bg": "#e8dec9",
+        "ratios": {
+          "normal": 7.92,
+          "protan": 8.14,
+          "deutan": 7.78,
+          "tritan": 7.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Disabled button / disabled Submit text"
+      },
+      {
+        "name": "primary-btn-ink vs primary-btn-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#ffffff",
+        "bg": "#165235",
+        "ratios": {
+          "normal": 9.16,
+          "protan": 8.7,
+          "deutan": 9.5,
+          "tritan": 9.17
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Primary forest CTA text"
+      },
+      {
+        "name": "submit-subtle-ink vs submit-subtle-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#2e2012",
+        "bg": "#efe4ce",
+        "ratios": {
+          "normal": 12.51,
+          "protan": 12.6,
+          "deutan": 12.45,
+          "tritan": 12.5
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Partial submit button text"
+      },
+      {
+        "name": "ink-deep vs input-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#ffffff",
+        "ratios": {
+          "normal": 17.81,
+          "protan": 18.01,
+          "deutan": 17.68,
+          "tritan": 17.83
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Entered answer digits on white input well"
+      },
+      {
+        "name": "ink-soft vs input-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#57402b",
+        "bg": "#ffffff",
+        "ratios": {
+          "normal": 9.66,
+          "protan": 10.15,
+          "deutan": 9.38,
+          "tritan": 9.71
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Input well placeholder text"
+      },
+      {
+        "name": "correct-ink vs correct-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#084c40",
+        "bg": "#dcf3ec",
+        "ratios": {
+          "normal": 8.53,
+          "protan": 8.2,
+          "deutan": 8.78,
+          "tritan": 8.35
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff match chip text & correct flash icon"
+      },
+      {
+        "name": "wrong-ink vs wrong-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#ffffff",
+        "bg": "#a31c24",
+        "ratios": {
+          "normal": 7.64,
+          "protan": 10.23,
+          "deutan": 6.55,
+          "tritan": 7.09
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff mismatch chip white text on crimson"
+      },
+      {
+        "name": "missing-ink vs missing-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#3a2816",
+        "bg": "#efe2c8",
+        "ratios": {
+          "normal": 10.96,
+          "protan": 11.12,
+          "deutan": 10.86,
+          "tritan": 10.95
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff missing chip text"
+      },
+      {
+        "name": "badge-ink vs badge-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#123966",
+        "bg": "#e8f1fb",
+        "ratios": {
+          "normal": 10.21,
+          "protan": 9.64,
+          "deutan": 10.59,
+          "tritan": 9.61
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cognitive benchmark badge text"
+      },
+      {
+        "name": "toast-ink vs toast-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#ffffff",
+        "bg": "#165235",
+        "ratios": {
+          "normal": 9.16,
+          "protan": 8.7,
+          "deutan": 9.5,
+          "tritan": 9.17
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "+1 Level toast pill text"
+      },
+      {
+        "name": "danger-ink vs danger-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#ffffff",
+        "bg": "#991b1b",
+        "ratios": {
+          "normal": 8.31,
+          "protan": 10.94,
+          "deutan": 7.18,
+          "tritan": 7.76
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "UX #8 Restart confirm danger button text"
+      },
+      {
+        "name": "ink-deep vs pause-veil-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#1f160e",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 14.92,
+          "protan": 14.88,
+          "deutan": 14.94,
+          "tritan": 14.89
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Pause & reset modal heading"
+      },
+      {
+        "name": "ink-soft vs pause-veil-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#57402b",
+        "bg": "#f4ead7",
+        "ratios": {
+          "normal": 8.1,
+          "protan": 8.38,
+          "deutan": 7.93,
+          "tritan": 8.11
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Pause & reset modal description"
+      },
+      {
+        "name": "overlay-title vs garden-cream",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "ratios": {
+          "normal": 9.24,
+          "protan": 9.75,
+          "deutan": 8.94,
+          "tritan": 9.14
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Cozy overlay title on cream top"
+      },
+      {
+        "name": "overlay-goal-ink vs garden-cream-shade",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#6e3b0e",
+        "bg": "#f3d9aa",
+        "ratios": {
+          "normal": 6.67,
+          "protan": 7.19,
+          "deutan": 6.39,
+          "tritan": 6.68
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Overlay goal/run hint on cream bottom"
+      },
+      {
+        "name": "overlay-link vs garden-cream-shade",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#7a5636",
+        "bg": "#f3d9aa",
+        "ratios": {
+          "normal": 4.77,
+          "protan": 4.95,
+          "deutan": 4.66,
+          "tritan": 4.77
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Overlay quietNext & leaderboard link on cream bottom"
+      },
+      {
+        "name": "overlay-lb-input-ink vs cream2",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#5b3a1e",
+        "bg": "#fbeccc",
+        "ratios": {
+          "normal": 8.69,
+          "protan": 9.12,
+          "deutan": 8.43,
+          "tritan": 8.62
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Overlay leaderboard name input text"
+      },
+      {
+        "name": "overlay-lb-placeholder vs cream2",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#7a5636",
+        "bg": "#fbeccc",
+        "ratios": {
+          "normal": 5.6,
+          "protan": 5.91,
+          "deutan": 5.42,
+          "tritan": 5.56
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Overlay leaderboard placeholder text"
+      },
+      {
+        "name": "overlay-diff-legend-miss vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#a31c24",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 7.34,
+          "protan": 9.76,
+          "deutan": 6.32,
+          "tritan": 6.77
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff legend Miss text on archival card"
+      },
+      {
+        "name": "overlay-diff-legend-match vs card-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fg": "#084c40",
+        "bg": "#fffaf0",
+        "ratios": {
+          "normal": 9.53,
+          "protan": 8.94,
+          "deutan": 9.96,
+          "tritan": 9.27
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "desc": "Diff legend Match text on archival card"
+      }
+    ]
+  },
+  "shortSha": "7bc8be35",
+  "measuredHeadSha": "70adfc945a5107b43ac46dafc4914ca0a6fb6831",
+  "beforeCommitSha": "217c3258028be245c82c1f66a6206271cd0843ed",
+  "automatedGates": {
+    "vitest3Files": "41/41 passed (numbermemory/garden.test.ts 17, numbermemory/engine.test.ts 13, GameNumberMemory.test.tsx 11)",
+    "pnpmBuild": "succeeded (325/325 static pages, 0 Number Memory warnings)",
+    "checkRoutes": "OK (118 games + 54 hub routes)",
+    "checkConsistencyStrict": "118 pages, 0 contradictions, 0 unlinked"
+  },
+  "pngIntegrity": {
+    "count": 12,
+    "allCleanChunks": true,
+    "allowedChunks": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "fixedMtimeUtc": "2026-12-22T00:00:00Z",
+    "dimsMatchBefore": true,
+    "metadataLeakCount": 0
+  },
+  "blindReview": {
+    "protocol": "reverse-double-blind-xy-3-reviewers",
+    "cumulativeRecord": "28/28 unanimous After win (new record After mean 7.70/10)",
+    "reviewers": [
+      {
+        "id": "nm-xy-1-1222",
+        "bundle": "r1",
+        "order": "X=After, Y=Before",
+        "winner": "X (After)",
+        "afterScore": 7.7,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "beforeScore": 3.8,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "afterAxesSum": 19,
+        "beforeAxesSum": 6,
+        "deltaScore": 3.9,
+        "deltaAxes": 13
+      },
+      {
+        "id": "nm-xy-2-1222",
+        "bundle": "r2",
+        "order": "X=Before, Y=After (역순)",
+        "winner": "Y (After)",
+        "afterScore": 7.8,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "beforeScore": 4.0,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "afterAxesSum": 19,
+        "beforeAxesSum": 7,
+        "deltaScore": 3.8,
+        "deltaAxes": 12
+      },
+      {
+        "id": "nm-xy-3-1222",
+        "bundle": "r3",
+        "order": "X=After, Y=Before",
+        "winner": "X (After)",
+        "afterScore": 7.6,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "beforeScore": 4.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "afterAxesSum": 18,
+        "beforeAxesSum": 7,
+        "deltaScore": 3.4,
+        "deltaAxes": 11
+      }
+    ],
+    "summary": {
+      "afterMean": 7.7,
+      "afterMedian": 7.7,
+      "afterSpread": 0.2,
+      "afterAxesMedian": [
+        2,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "afterAxesMedianSum": 19,
+      "afterIndividualAxesSums": [
+        19,
+        19,
+        18
+      ],
+      "afterIndividualAxesSumMedian": 19,
+      "beforeMean": 4.0,
+      "beforeMedian": 4.0,
+      "beforeSpread": 0.4,
+      "beforeAxesMedian": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "beforeAxesMedianSum": 7,
+      "beforeIndividualAxesSums": [
+        6,
+        7,
+        7
+      ],
+      "beforeIndividualAxesSumMedian": 7,
+      "pairDeltaMean": 3.7,
+      "pairDeltaMedian": 3.8,
+      "pairDeltaAxesMedian": 12,
+      "baselineScore": 4.1,
+      "baselineAxesSum": 8,
+      "vsBaselineDeltaScore": 3.6,
+      "vsBaselineDeltaAxes": 11,
+      "verdict": "3/3 unanimous 조건부 출시",
+      "followUpPolishPr": "PR #989 (962f5097)"
+    }
+  }
+}
