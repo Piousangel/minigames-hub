@@ -6,6 +6,7 @@ import {
   COL_LABELS,
   computeBoardStats,
   computePlacementPreview,
+  computeVictoryRating,
   contrast,
   coordKey,
   DIFFICULTIES,
@@ -13,11 +14,16 @@ import {
   formatCoord,
   getBattleRoster,
   getPlacementRoster,
+  getShipDeckFeature,
+  getShipsHudLabel,
   hullPartForIndex,
   hullSegmentInset,
   removeShip,
   ROW_LABELS,
+  SHIP_SHORT_NAMES,
   stepCoord,
+  VICTORY_THREE_STAR_SHOTS,
+  VICTORY_TWO_STAR_SHOTS,
 } from './garden'
 
 describe('naval coordinates & keyboard stepping', () => {
@@ -66,12 +72,35 @@ describe('connected hull segments & placement preview', () => {
     expect(hull.get(coordKey(1, 0))?.part).toBe('bow')
     expect(hull.get(coordKey(1, 1))?.part).toBe('stern')
 
-    // Touching ships remain separate vessels with outer margins separating their rows.
-    const topMid = hullSegmentInset('mid', 'H')
+    // Touching ships remain separate vessels with outer 2px water margins while same-ship segments bridge the 2px seam.
+    const topMid = hullSegmentInset('mid', 'H', 'carrier')
     expect(topMid.bottom).toBe('2px')
     expect(topMid.top).toBe('2px')
     expect(topMid.left).toBe('0px')
-    expect(topMid.right).toBe('0px')
+    expect(topMid.right).toBe('-2px')
+
+    // Distinct bow/stern hull silhouettes (flat-top Carrier vs rounded Submarine)
+    expect(hullSegmentInset('bow', 'H', 'carrier').borderRadius).toBe('5px 0 0 5px')
+    expect(hullSegmentInset('stern', 'H', 'submarine').borderRadius).toBe('0 999px 999px 0')
+  })
+
+  it('assigns distinct top-down deck features to each of the 5 ship classes', () => {
+    const classSets = FLEET.map((def) =>
+      new Set(Array.from({ length: def.length }, (_, idx) => getShipDeckFeature(def.id, idx, def.length))),
+    )
+    // Every ship class has disjoint feature signatures (no two classes share a feature id)
+    for (let i = 0; i < classSets.length; i++) {
+      for (let j = i + 1; j < classSets.length; j++) {
+        for (const feat of classSets[i]) {
+          expect(classSets[j].has(feat)).toBe(false)
+        }
+      }
+    }
+    expect(getShipDeckFeature('carrier', 2, 5)).toBe('carrier-island')
+    expect(getShipDeckFeature('battleship', 0, 4)).toBe('battleship-twin-bow')
+    expect(getShipDeckFeature('cruiser', 1, 3)).toBe('cruiser-bridge')
+    expect(getShipDeckFeature('submarine', 1, 3)).toBe('sub-conning-tower')
+    expect(getShipDeckFeature('destroyer', 0, 2)).toBe('destroyer-bow-gun')
   })
 
   it('computes valid, colliding, and partially off-grid placement previews', () => {
@@ -162,12 +191,42 @@ describe('fleet dock, battle roster & accuracy stats', () => {
     expect(roster.find((s) => s.id === 'cruiser')?.sunk).toBe(false)
   })
 
-  it('provides concise AI difficulty labels and explanations for all 3 tiers', () => {
+  it('provides concise AI difficulty labels, mobile hints, and explanations for all 3 tiers', () => {
     for (const d of DIFFICULTIES) {
       expect(DIFFICULTY_CONFIGS[d].label.length).toBeGreaterThan(0)
       expect(DIFFICULTY_CONFIGS[d].aiSummary.length).toBeGreaterThan(0)
       expect(DIFFICULTY_CONFIGS[d].description.length).toBeGreaterThan(10)
+      expect(DIFFICULTY_CONFIGS[d].mobileHint.length).toBeGreaterThan(15)
     }
+  })
+
+  it('unifies canonical ship names across all screens and separates Placed vs Enemy HUD labels', () => {
+    for (const def of FLEET) {
+      expect(SHIP_SHORT_NAMES[def.id]).toBe(def.name)
+    }
+    expect(getShipsHudLabel(null)).toBe('Placed')
+    expect(getShipsHudLabel('place')).toBe('Placed')
+    expect(getShipsHudLabel('play')).toBe('Enemy')
+  })
+
+  it('computes pure 3-star victory efficiency ratings from shot count', () => {
+    expect(computeVictoryRating(17)).toEqual({
+      stars: 3,
+      label: 'Admiral Precision',
+      nextGoalHint: null,
+    })
+    expect(computeVictoryRating(VICTORY_THREE_STAR_SHOTS).stars).toBe(3)
+    expect(computeVictoryRating(VICTORY_THREE_STAR_SHOTS + 1)).toEqual({
+      stars: 2,
+      label: 'Seasoned Captain',
+      nextGoalHint: `≤ ${VICTORY_THREE_STAR_SHOTS} shots for 3 stars`,
+    })
+    expect(computeVictoryRating(VICTORY_TWO_STAR_SHOTS).stars).toBe(2)
+    expect(computeVictoryRating(VICTORY_TWO_STAR_SHOTS + 1)).toEqual({
+      stars: 1,
+      label: 'Fleet Victor',
+      nextGoalHint: `≤ ${VICTORY_TWO_STAR_SHOTS} shots for 2 stars`,
+    })
   })
 })
 
@@ -181,6 +240,8 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
     ['inkSoft on garden paper', C.inkSoft, GARDEN_PAPER_BG],
     ['inkDeep on chartFrameBg', C.inkDeep, C.chartFrameBg],
     ['coordInk on chartFrameBg', C.coordInk, C.chartFrameBg],
+    ['coordInk on chartTextureLine', C.coordInk, C.chartTextureLine],
+    ['inkSoft on chartTextureLine', C.inkSoft, C.chartTextureLine],
     ['inkSoft on panelBg', C.inkSoft, C.panelBg],
     ['inkDeep on pillBg', C.inkDeep, C.pillBg],
     ['inkSoft on pillBg', C.inkSoft, C.pillBg],
@@ -199,12 +260,28 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
     ['inkDeep on rosterActiveBg', C.inkDeep, C.rosterActiveBg],
     ['confirmInk on confirmBg', C.confirmInk, C.confirmBg],
     ['overlayGoalInk on garden paper', C.overlayGoalInk, GARDEN_PAPER_BG],
+    ['inkDeep on starBadgeBg', C.inkDeep, C.starBadgeBg],
+    ['inkSoft on starBadgeBg', C.inkSoft, C.starBadgeBg],
   ]
 
   it('all text pairs meet WCAG AA (>= 4.5:1)', () => {
     for (const [name, fg, bg] of textPairs) {
       const ratio = contrast(fg, bg)
       expect(ratio, `${name} (${fg} on ${bg}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('all status/event banner states meet WCAG AAA (>= 7.0:1) for instant high-contrast legibility', () => {
+    const bannerPairs: ReadonlyArray<[string, string, string]> = [
+      ['flashGoodInk on flashGoodBg', C.flashGoodInk, C.flashGoodBg],
+      ['flashBadInk on flashBadBg', C.flashBadInk, C.flashBadBg],
+      ['turnPlayerInk on turnPlayerBg', C.turnPlayerInk, C.turnPlayerBg],
+      ['turnCpuInk on turnCpuBg', C.turnCpuInk, C.turnCpuBg],
+      ['turnNeutralInk on turnNeutralBg', C.turnNeutralInk, C.turnNeutralBg],
+    ]
+    for (const [name, fg, bg] of bannerPairs) {
+      const ratio = contrast(fg, bg)
+      expect(ratio, `${name} (${fg} on ${bg}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(7.0)
     }
   })
 
@@ -249,6 +326,16 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
     ['seaFocusOuter vs previewOkFill (dual focus on valid preview)', C.seaFocusOuter, C.previewOkFill],
     ['seaFocusOuter vs previewBadFill (dual focus on invalid preview)', C.seaFocusOuter, C.previewBadFill],
     ['lastShotRing vs seaMissBg', C.lastShotRing, C.seaMissBg],
+    ['lastShotRing vs seaHitBg', C.lastShotRing, C.seaHitBg],
+    ['lastShotRing vs seaSunkBg', C.lastShotRing, C.seaSunkBg],
+    ['lastShotRing vs lastShotOuter (dual reticle stroke)', C.lastShotRing, C.lastShotOuter],
+    ['lastShotOuter vs shipHullFill (reticle over oak hull)', C.lastShotOuter, C.shipHullFill],
+    ['shipDetailInk vs shipHullFill (deck gun/bridge ink)', C.shipDetailInk, C.shipHullFill],
+    ['shipDeckAccent vs shipHullFill (deck superstructure)', C.shipDeckAccent, C.shipHullFill],
+    ['shipDeckStripe vs shipDeckAccent (carrier runway stripe)', C.shipDeckStripe, C.shipDeckAccent],
+    ['starFilled vs starBadgeBg (3-star rating fill)', C.starFilled, C.starBadgeBg],
+    ['starEmptyStroke vs starBadgeBg (unfilled star outline)', C.starEmptyStroke, C.starBadgeBg],
+    ['starBadgeBorder vs overlayStatBg', C.starBadgeBorder, C.overlayStatBg],
   ]
 
   it('all non-text UI, grid, hull, marker, minimap, and dual focus ring pairs meet WCAG 1.4.11 (>= 3.0:1)', () => {
@@ -256,5 +343,7 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
       const ratio = contrast(fg, bg)
       expect(ratio, `${name} (${fg} on ${bg}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
     }
+    // Recent shot marker color must be distinct from the keyboard focus ring color
+    expect(C.lastShotRing).not.toBe(C.seaFocusRing)
   })
 })
