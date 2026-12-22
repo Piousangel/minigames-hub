@@ -402,4 +402,69 @@ describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
     expect(screen.getByTestId('gm-target-pill').textContent).toContain('★')
     expect(STAR_THRESHOLDS).toEqual([2500, 5500, 9000])
   })
+
+  it('guards modal focus handoff by input modality: pointer open/close blurs active root button, keyboard restores focus', async () => {
+    mockReducedMotion(true)
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const guideBtn = screen.getByTestId('gm-guide-btn')
+
+    // 1) Pointer open & pointer close: must blur active button inside root and NOT focus gm-guide-btn
+    guideBtn.focus()
+    expect(document.activeElement).toBe(guideBtn)
+    fireEvent.pointerDown(guideBtn)
+    fireEvent.click(guideBtn, { detail: 1 })
+    expect(screen.getByTestId('gm-guide-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(guideBtn)
+    expect(document.activeElement).not.toBe(screen.getByTestId('gm-guide-close'))
+
+    const closeBtn = screen.getByTestId('gm-guide-close')
+    closeBtn.focus()
+    fireEvent.pointerDown(closeBtn)
+    fireEvent.click(closeBtn, { detail: 1 })
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+    expect(document.activeElement).not.toBe(guideBtn)
+    expect(document.activeElement).not.toBe(closeBtn)
+
+    // 2) Keyboard open (?) & keyboard close (Escape): focuses close button on open and restores focus to gm-guide-btn on close
+    fireEvent.keyDown(window, { key: '?' })
+    expect(screen.getByTestId('gm-guide-overlay')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByTestId('gm-guide-close'))
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+    expect(document.activeElement).toBe(guideBtn)
+
+    // 3) UX #8 Confirm Restart opened & closed by pointer blurs active root button
+    const surface = mockSurfaceRect()
+    fireEvent.keyDown(window, { key: 'h' })
+    const hinted = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+    const r1 = Number(hinted[0].getAttribute('data-row'))
+    const c1 = Number(hinted[0].getAttribute('data-col'))
+    const r2 = Number(hinted[1].getAttribute('data-row'))
+    const c2 = Number(hinted[1].getAttribute('data-col'))
+    await act(async () => {
+      fireEvent.pointerDown(surface, { clientX: (c1 + 0.5) * 40, clientY: (r1 + 0.5) * 40, button: 0, pointerId: 30 })
+      fireEvent.pointerMove(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 30 })
+      fireEvent.pointerUp(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 30 })
+      await Promise.resolve()
+    })
+
+    const newBtn = screen.getByRole('button', { name: 'New' })
+    newBtn.focus()
+    fireEvent.pointerDown(newBtn)
+    fireEvent.click(newBtn, { detail: 1 })
+    expect(screen.getByTestId('gm-confirm-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(newBtn)
+    expect(document.activeElement).not.toBe(screen.getByTestId('gm-confirm-cancel'))
+
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    const cancelBtn = screen.getByTestId('gm-confirm-cancel')
+    cancelBtn.focus()
+    fireEvent.pointerDown(cancelBtn)
+    fireEvent.click(cancelBtn, { detail: 1 })
+    expect(screen.queryByTestId('gm-confirm-overlay')).toBeNull()
+    expect(document.activeElement).not.toBe(cancelBtn)
+  })
 })

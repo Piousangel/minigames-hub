@@ -200,7 +200,7 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   color: ${GM_COLORS.lowMovesInk};
 }
 
-@media (min-width: 380px) {
+@media (min-width: 388px) {
   [data-gm-root] [data-testid="game-shell-header"],
   [data-gm-root] [data-testid="game-shell-stats"],
   [data-gm-root] [data-testid="game-shell-header"] > div:last-child {
@@ -213,9 +213,9 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   [data-gm-root] [data-testid="game-shell-stats"] > div > span:last-child {
     font-size: 0.75rem;
   }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 58px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 57px; }
   [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 44px; }
-  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 58px; }
+  [data-gm-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 57px; }
 }
 @media (min-width: 640px) {
   [data-gm-root] [data-testid="game-shell-header"],
@@ -278,7 +278,7 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
 [data-gm-root][data-game-over="true"] [data-testid="gm-guide-btn"] {
   display: none;
 }
-@media (min-width: 380px) {
+@media (min-width: 388px) {
   [data-gm-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
     min-width: 46px;
     padding-inline: 0.375rem;
@@ -439,7 +439,7 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
   background-color: ${GM_COLORS.paper};
 }
 [data-gm-root] [data-testid="overlay-leaderboard"] {
-  min-height: 1.75rem;
+  min-height: 2.75rem;
   padding-inline: 0.5rem;
 }
 [data-gm-root] [data-testid="overlay-submit-form"] {
@@ -468,9 +468,8 @@ main[data-world="garden"]:has([data-gm-root]) [data-testid="objective"] span:has
 
 @media (prefers-reduced-motion: reduce) {
   [data-gm-root] * {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    animation: none !important;
+    transition: none !important;
   }
   [data-gm-root] [role="alertdialog"] canvas {
     display: none !important;
@@ -804,7 +803,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const { play, muted, toggleMuted } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
 
-  const boardRef = useRef<HTMLDivElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const gridSurfaceRef = useRef<HTMLDivElement | null>(null)
   const stateRef = useRef<GardenState | null>(null)
   const bestRef = useRef(0)
@@ -816,6 +815,8 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const hintTimerRef = useRef<number | null>(null)
   const comboTimerRef = useRef<number | null>(null)
   const showGuideRef = useRef(false)
+  const inputModalityRef = useRef<'pointer' | 'keyboard'>('pointer')
+  const guideOpenedByKbRef = useRef(false)
   const overlayOpenedAtRef = useRef(0)
   const comboSeq = useRef(0)
   const popupSeq = useRef(0)
@@ -826,6 +827,14 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
   const confirmCancelRef = useRef<HTMLButtonElement | null>(null)
   const guideCloseRef = useRef<HTMLButtonElement | null>(null)
   const guideBtnRef = useRef<HTMLButtonElement | null>(null)
+
+  const blurActiveRootButton = useCallback(() => {
+    const root = rootRef.current
+    const active = document.activeElement
+    if (root && active instanceof HTMLElement && root.contains(active) && active.closest('button')) {
+      active.blur()
+    }
+  }, [])
 
   const clearManagedTimers = useCallback(() => {
     for (const id of timersRef.current) window.clearTimeout(id)
@@ -931,6 +940,23 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     setReady(true)
   }, [restart, storageKey])
 
+  // Track pointer vs keyboard input modality for accessible modal focus handoff.
+  useEffect(() => {
+    const onPointerDown = () => {
+      inputModalityRef.current = 'pointer'
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'Shift') return
+      inputModalityRef.current = 'keyboard'
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [])
+
   // Unmount cleanup: invalidate all async cascade loops and clear timers.
   useEffect(() => {
     return () => {
@@ -1010,44 +1036,64 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
     }
   }, [confirmRestart, play, showGuide])
 
-  const openGuide = useCallback(() => {
-    if (confirmRestart) setConfirmRestart(false)
-    showGuideRef.current = true
-    setShowGuide(true)
-    if (hintTimerRef.current !== null) {
-      window.clearTimeout(hintTimerRef.current)
-      hintTimerRef.current = null
-    }
-  }, [confirmRestart])
+  const openGuide = useCallback(
+    (via?: 'pointer' | 'keyboard') => {
+      const modality = via ?? inputModalityRef.current
+      guideOpenedByKbRef.current = modality === 'keyboard'
+      if (confirmRestart) setConfirmRestart(false)
+      showGuideRef.current = true
+      setShowGuide(true)
+      if (modality === 'pointer') blurActiveRootButton()
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current)
+        hintTimerRef.current = null
+      }
+    },
+    [blurActiveRootButton, confirmRestart],
+  )
 
-  const closeGuide = useCallback(() => {
-    showGuideRef.current = false
-    setShowGuide(false)
-    resetAutoHintTimer()
-    guideBtnRef.current?.focus()
-  }, [resetAutoHintTimer])
+  const closeGuide = useCallback(
+    (via?: 'pointer' | 'keyboard') => {
+      const modality = via ?? inputModalityRef.current
+      showGuideRef.current = false
+      setShowGuide(false)
+      resetAutoHintTimer()
+      if (modality === 'keyboard') {
+        guideBtnRef.current?.focus()
+      } else {
+        blurActiveRootButton()
+      }
+    },
+    [blurActiveRootButton, resetAutoHintTimer],
+  )
 
-  const toggleGuide = useCallback(() => {
-    if (showGuideRef.current) closeGuide()
-    else openGuide()
-  }, [closeGuide, openGuide])
+  const toggleGuide = useCallback(
+    (via?: 'pointer' | 'keyboard') => {
+      if (showGuideRef.current) closeGuide(via)
+      else openGuide(via)
+    },
+    [closeGuide, openGuide],
+  )
 
   const requestRestart = useCallback(() => {
     const s = stateRef.current
     if (!s || s.over) {
       if (isOverlayShielded()) return
+      if (inputModalityRef.current === 'pointer') blurActiveRootButton()
       restart()
       return
     }
     if (s.movesLeft < MOVES_START) {
       showGuideRef.current = false
       setShowGuide(false)
+      if (inputModalityRef.current === 'pointer') blurActiveRootButton()
       setConfirmRestart(true)
       armOverlayShield()
       return
     }
+    if (inputModalityRef.current === 'pointer') blurActiveRootButton()
     restart()
-  }, [armOverlayShield, isOverlayShielded, restart])
+  }, [armOverlayShield, blurActiveRootButton, isOverlayShielded, restart])
 
   const attemptSwap = useCallback(
     async (a: Cell, b: Cell) => {
@@ -1375,7 +1421,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       if (e.key === 'Escape') {
         if (showGuide) {
           e.preventDefault()
-          closeGuide()
+          closeGuide('keyboard')
         } else if (confirmRestart) {
           e.preventDefault()
           setConfirmRestart(false)
@@ -1389,7 +1435,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
       if (e.key === '?') {
         if (finished !== 'over' && !confirmRestart) {
           e.preventDefault()
-          toggleGuide()
+          toggleGuide('keyboard')
         }
         return
       }
@@ -1415,15 +1461,31 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   useEffect(() => {
     if (confirmRestart) {
-      confirmCancelRef.current?.focus()
+      if (inputModalityRef.current === 'keyboard') {
+        confirmCancelRef.current?.focus()
+      } else {
+        blurActiveRootButton()
+      }
+    } else if (inputModalityRef.current === 'pointer') {
+      blurActiveRootButton()
     }
-  }, [confirmRestart])
+  }, [blurActiveRootButton, confirmRestart])
 
   useEffect(() => {
     if (showGuide) {
-      guideCloseRef.current?.focus()
+      if (guideOpenedByKbRef.current) {
+        guideCloseRef.current?.focus()
+      } else {
+        blurActiveRootButton()
+      }
     }
-  }, [showGuide])
+  }, [blurActiveRootButton, showGuide])
+
+  useEffect(() => {
+    if (finished === 'over' && inputModalityRef.current === 'pointer') {
+      blurActiveRootButton()
+    }
+  }, [blurActiveRootButton, finished])
 
   const movesLeft = state?.movesLeft ?? MOVES_START
   const score = state?.score ?? 0
@@ -1456,7 +1518,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
           aria-pressed={showGuide}
           title="Special gems & star goals (?)"
           disabled={!ready || finished === 'over'}
-          onClick={toggleGuide}
+          onClick={(e) => toggleGuide(e.detail > 0 ? 'pointer' : undefined)}
           className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] lg:w-auto lg:px-3"
         >
           <GuideSvg />
@@ -1500,6 +1562,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
   return (
     <div
+      ref={rootRef}
       data-gm-root=""
       data-low-moves={isLowMoves ? 'true' : 'false'}
       data-game-over={finished === 'over' ? 'true' : 'false'}
@@ -1611,7 +1674,6 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
 
             {/* Square Botanical Jewel Box Frame */}
             <div
-              ref={boardRef}
               tabIndex={0}
               role="grid"
               aria-label="Gem Match 8 by 8 jewel box board"
@@ -1951,7 +2013,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                   aria-label="Special gems and star goals guide"
                   data-testid="gm-guide-overlay"
                   onClick={(e) => {
-                    if (e.target === e.currentTarget) closeGuide()
+                    if (e.target === e.currentTarget) closeGuide('pointer')
                   }}
                   className="absolute inset-0 flex items-center justify-center"
                 >
@@ -1972,7 +2034,7 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                         type="button"
                         data-testid="gm-guide-close"
                         aria-label="Close guide"
-                        onClick={closeGuide}
+                        onClick={(e) => closeGuide(e.detail > 0 ? 'pointer' : undefined)}
                         className="gm-btn btn-press inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-xl"
                       >
                         <CloseSvg />
@@ -2087,8 +2149,9 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                         ref={confirmCancelRef}
                         type="button"
                         data-testid="gm-confirm-cancel"
-                        onClick={() => {
+                        onClick={(e) => {
                           if (isOverlayShielded()) return
+                          if (e.detail > 0 || inputModalityRef.current === 'pointer') blurActiveRootButton()
                           setConfirmRestart(false)
                         }}
                         className="gm-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
@@ -2098,8 +2161,9 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                       <button
                         type="button"
                         data-testid="gm-confirm-accept"
-                        onClick={() => {
+                        onClick={(e) => {
                           if (isOverlayShielded()) return
+                          if (e.detail > 0 || inputModalityRef.current === 'pointer') blurActiveRootButton()
                           restart()
                         }}
                         className="gm-accent-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
@@ -2173,8 +2237,9 @@ export function GameGemMatch({ storageKey }: { storageKey: string }) {
                 <button
                   type="button"
                   data-testid="gm-play-again-btn"
-                  onClick={() => {
+                  onClick={(e) => {
                     if (isOverlayShielded()) return
+                    if (e.detail > 0 || inputModalityRef.current === 'pointer') blurActiveRootButton()
                     restart()
                   }}
                   className="gm-primary-btn btn-press inline-flex min-h-11 w-full max-w-[200px] items-center justify-center rounded-xl px-4 text-sm font-extrabold"

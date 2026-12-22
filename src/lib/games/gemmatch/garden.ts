@@ -4,7 +4,7 @@
 export type Rng = () => number
 
 export const BOARD_SIZE = 8
-export const GEM_COLORS = 6
+const GEM_COLORS = 6
 export const MOVES_START = 30
 export const LOW_MOVES_THRESHOLD = 5
 export const OVERLAY_SHIELD_MS = 400
@@ -13,15 +13,15 @@ export const COMBO_BANNER_MS = 1200
 
 export const STAR_THRESHOLDS = [2500, 5500, 9000] as const
 
-export const BASE_GEM_SCORE = 20
-export const SPECIAL_CREATE_BONUS = {
+const BASE_GEM_SCORE = 20
+const SPECIAL_CREATE_BONUS = {
   'line-h': 40,
   'line-v': 40,
   bomb: 60,
   prism: 100,
 } as const
-export const SPECIAL_TRIGGER_BONUS = 50
-export const SYNERGY_BONUS = 150
+const SPECIAL_TRIGGER_BONUS = 50
+const SYNERGY_BONUS = 150
 
 export type GemSpecial = 'none' | 'line-h' | 'line-v' | 'bomb' | 'prism'
 
@@ -46,7 +46,7 @@ export interface GardenGemSpec {
   id: string
   name: string
   shape: GemShape
-  /** Main facet tone (>= 3.48:1 vs darkest linen tray pocket across Normal/Protan/Deutan/Tritan). */
+  /** Main facet tone (>= 3.41:1 vs darkest linen tray pocket across Normal/Protan/Deutan/Tritan). */
   body: string
   /** Deep bevel outline (>= 7.39:1 vs darkest linen tray pocket across all 4 vision modes). */
   stroke: string
@@ -372,11 +372,11 @@ export function cellKey(c: Cell): string {
   return `${c.row},${c.col}`
 }
 
-export function cloneGardenGrid(grid: GardenGrid): GardenGrid {
+function cloneGardenGrid(grid: GardenGrid): GardenGrid {
   return grid.map((row) => row.map((tile) => (tile ? { ...tile } : null)))
 }
 
-export function swapGardenCells(grid: GardenGrid, a: Cell, b: Cell): GardenGrid {
+function swapGardenCells(grid: GardenGrid, a: Cell, b: Cell): GardenGrid {
   const next = cloneGardenGrid(grid)
   const tmp = next[a.row][a.col]
   next[a.row][a.col] = next[b.row][b.col]
@@ -588,7 +588,7 @@ export function isSwapValid(grid: GardenGrid, a: Cell, b: Cell): boolean {
 
 // ---------- Gravity & Refill with Per-Tile Fall Tracking ----------
 
-export function applyGravityAndRefill(
+function applyGravityAndRefill(
   grid: GardenGrid,
   rng: Rng,
   startNextId: number,
