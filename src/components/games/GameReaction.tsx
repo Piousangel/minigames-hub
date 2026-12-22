@@ -31,6 +31,8 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 
+const POINTER_CLICK_GUARD_MS = 500
+
 const REACTION_SCOPED_CSS = `
 [data-reaction-root] [data-testid="game-shell-header"] > div:first-child > div,
 [data-reaction-root] [data-testid="game-shell-header"] button {
@@ -185,15 +187,15 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [clearPending, commit])
 
-  // 포인터 드래그 이탈(click 미발생) 시에도 pendingPointer 정리 — 롱프레스 중엔 해제되지 않음
+  // 포인터 드래그 이탈(click 미발생) 및 iOS/Android 지연 compat click(10~50ms) 모두 안전 차단
   useEffect(() => {
-    const scheduleClear = () => {
-      if (!pendingPointerRef.current) return
+    const scheduleClear = (e: PointerEvent) => {
+      if (e.isPrimary === false || !pendingPointerRef.current) return
       if (pointerResetTimerRef.current !== null) window.clearTimeout(pointerResetTimerRef.current)
       pointerResetTimerRef.current = window.setTimeout(() => {
         pendingPointerRef.current = false
         pointerResetTimerRef.current = null
-      }, 0)
+      }, POINTER_CLICK_GUARD_MS)
     }
     window.addEventListener('pointerup', scheduleClear)
     window.addEventListener('pointercancel', scheduleClear)
@@ -260,8 +262,8 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
   }, [beginWait, clearPending, commit, doReact, play])
 
   const handlePadPointerDown = useCallback(
-    (button: number) => {
-      if (button !== 0) return
+    (button: number, isPrimary: boolean) => {
+      if (button !== 0 || isPrimary === false) return
       if (pointerResetTimerRef.current !== null) {
         window.clearTimeout(pointerResetTimerRef.current)
         pointerResetTimerRef.current = null
@@ -274,12 +276,15 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
 
   const handlePadClick = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (e.detail > 0) e.currentTarget.blur()
-      if (pendingPointerRef.current) {
+      if (e.detail > 0) {
+        e.currentTarget.blur()
+        if (pendingPointerRef.current) {
+          clearPointerPending()
+          return
+        }
+      } else {
         clearPointerPending()
-        return
       }
-      clearPointerPending()
       activate()
     },
     [activate, clearPointerPending],
@@ -335,7 +340,12 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
   const avgMs = state ? average(attempts) : null
   const prevMs = attemptCount >= 2 ? attempts[attemptCount - 2] : null
   const hasSession =
-    phase === 'waiting' || phase === 'ready' || phase === 'early' || attemptCount > 0 || tabPaused
+    phase === 'waiting' ||
+    phase === 'ready' ||
+    phase === 'early' ||
+    attemptCount > 0 ||
+    tabPaused ||
+    confirmReset
 
   const requestReset = useCallback(() => {
     const cur = stateRef.current
@@ -345,11 +355,16 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
       cur.phase === 'ready' ||
       cur.phase === 'early' ||
       cur.attempts.length > 0 ||
-      tabPaused
+      tabPaused ||
+      confirmResetRef.current
     ) {
+      if (cur.phase === 'waiting') {
+        clearPending()
+        commit({ ...cur, phase: 'idle', delayMs: 0 })
+      }
       setConfirmReset((prev) => !prev)
     }
-  }, [tabPaused])
+  }, [clearPending, commit, tabPaused])
 
   const progress = blockProgress(attemptCount)
   const slots = recentAttemptSlots(attempts)
@@ -638,8 +653,11 @@ export function GameReaction({ storageKey }: { storageKey: string }) {
           {/* 핵심 시그널 반응 패드 — 0ms 즉시 전환, onPointerDown 즉시 측정 */}
           <button
             type="button"
-            onPointerDown={(e) => handlePadPointerDown(e.button)}
-            onPointerCancel={() => clearPointerPending()}
+            tabIndex={showNewBest ? -1 : undefined}
+            onPointerDown={(e) => handlePadPointerDown(e.button, e.isPrimary)}
+            onPointerCancel={(e) => {
+              if (e.isPrimary !== false) clearPointerPending()
+            }}
             onClick={handlePadClick}
             data-testid="reaction-pad"
             data-phase={phase}

@@ -160,12 +160,12 @@ describe('GameReaction', () => {
     expect(pad.className).toMatch(/active:/)
 
     // Start via pointerDown + long press + compat click -> must NOT double-fire into "Too soon!"
-    fireEvent.pointerDown(pad, { button: 0 })
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
     expect(pad).toHaveAttribute('data-phase', 'waiting')
     act(() => {
       vi.advanceTimersByTime(600)
     })
-    fireEvent.pointerUp(pad, { button: 0 })
+    fireEvent.pointerUp(pad, { button: 0, isPrimary: true })
     fireEvent.click(pad, { detail: 1 })
     expect(pad).toHaveAttribute('data-phase', 'waiting')
 
@@ -179,17 +179,99 @@ describe('GameReaction', () => {
 
     // React on pointerDown at t=2145, then hold 300ms before pointerUp + click
     now = 2145
-    fireEvent.pointerDown(pad, { button: 0 })
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
     expect(pad).toHaveAttribute('data-phase', 'result')
     expect(screen.getByTestId('reaction-ms')).toHaveTextContent('145 ms')
     expect(screen.getByTestId('reaction-tier')).toHaveTextContent('Lightning')
 
     now = 2445
-    fireEvent.pointerUp(pad, { button: 0 })
+    fireEvent.pointerUp(pad, { button: 0, isPrimary: true })
     fireEvent.click(pad, { detail: 1 })
     // Still result (did NOT double-fire back into waiting!)
     expect(pad).toHaveAttribute('data-phase', 'result')
     expect(screen.getByTestId('reaction-ms')).toHaveTextContent('145 ms')
+  })
+
+  it('blocks delayed mobile compat click (50ms after pointerUp), ignores secondary multitouch (isPrimary: false), and allows keyboard/AT click (detail: 0)', () => {
+    localStorage.setItem(STORAGE_KEY, '120')
+    render(<GameReaction storageKey={STORAGE_KEY} />)
+    const pad = screen.getByTestId('reaction-pad')
+
+    // Secondary touch finger (isPrimary: false) must be ignored in idle
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: false })
+    expect(pad).toHaveAttribute('data-phase', 'idle')
+
+    // Primary touch: pointerDown -> pointerUp -> 50ms mobile delay -> compat click(detail: 1) must NOT double-fire into early
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    // Secondary pointerUp must not cancel guard either
+    fireEvent.pointerUp(window, { button: 0, isPrimary: false })
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    fireEvent.click(pad, { detail: 1 })
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+
+    // Secondary touch finger during waiting must NOT trigger "Too soon!"
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: false })
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+
+    // Arm green -> primary touch reacts -> pointerUp -> 50ms delay -> compat click(detail: 1) must NOT double-fire back into waiting
+    let now = 3000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    act(() => {
+      vi.advanceTimersByTime(MIN_DELAY)
+    })
+    expect(pad).toHaveAttribute('data-phase', 'ready')
+
+    now = 3190
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true })
+    expect(pad).toHaveAttribute('data-phase', 'result')
+    expect(screen.getByTestId('reaction-ms')).toHaveTextContent('190 ms')
+
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    fireEvent.click(pad, { detail: 1 })
+    expect(pad).toHaveAttribute('data-phase', 'result')
+
+    // Keyboard / assistive technology click (detail: 0) works immediately even within 500ms after a pointerUp with no compat click
+    fireEvent.pointerDown(pad, { button: 0, isPrimary: true }) // result -> waiting
+    fireEvent.pointerUp(window, { button: 0, isPrimary: true })
+    act(() => {
+      vi.advanceTimersByTime(20)
+    })
+    fireEvent.click(pad, { detail: 0 }) // waiting -> early via AT/keyboard click
+    expect(pad).toHaveAttribute('data-phase', 'early')
+  })
+
+  it('sets tabIndex=-1 on occluded pad while New best overlay is shown and cancels armed waiting timer when Restart confirmation opens', () => {
+    render(<GameReaction storageKey={STORAGE_KEY} />)
+    const pad = screen.getByTestId('reaction-pad')
+    expect(pad).not.toHaveAttribute('tabindex', '-1')
+
+    playOneRound(175)
+    expect(screen.getByTestId('new-best')).toBeInTheDocument()
+    expect(pad).toHaveAttribute('tabindex', '-1')
+
+    // Start next round -> overlay closes, pad is tabbable again
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    expect(pad).toHaveAttribute('data-phase', 'waiting')
+    expect(pad).not.toHaveAttribute('tabindex', '-1')
+
+    // First tap on Restart during waiting cancels pending timer cleanly and stabilizes to idle without wiping attempts
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(screen.getByTestId('reaction-reset-confirm')).toBeInTheDocument()
+    expect(pad).toHaveAttribute('data-phase', 'idle')
+    expect(statValue('Last')).toBe('175ms')
+
+    // Advancing past MAX_DELAY must NOT fire green behind the confirmation bar
+    act(() => {
+      vi.advanceTimersByTime(MAX_DELAY + 1000)
+    })
+    expect(pad).toHaveAttribute('data-phase', 'idle')
   })
 
   it('protects all interactive & typing targets, modifiers, repeat, defaultPrevented, and isComposing in global keydown while supporting Space retry after pointer click', () => {
