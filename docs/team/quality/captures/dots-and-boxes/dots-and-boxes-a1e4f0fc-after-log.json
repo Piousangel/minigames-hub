@@ -1,0 +1,3080 @@
+{
+  "slug": "dots-and-boxes",
+  "baseUrl": "static-out-bundle",
+  "targetRemasterSha": "a1e4f0fc93d937acac758733a0d4fd4f327a3eab",
+  "checkedOutHeadSha": "4509d527fdc117edca5e8b95b2583b420594471f",
+  "shortSha": "a1e4f0fc",
+  "measuredAt": "2026-12-22T08:49:58.168Z",
+  "viewports": [
+    {
+      "viewport": "360x740",
+      "firstReadyMs": 656,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 344,
+        "height": 44,
+        "rowCount": 1,
+        "rowTops": [
+          141,
+          141,
+          141,
+          141,
+          141
+        ],
+        "exceeds44px": false,
+        "wrapped": false,
+        "statsWidth": 176,
+        "statsHeight": 44,
+        "statsRowCount": 1
+      },
+      "board": {
+        "x": 26,
+        "y": 241,
+        "width": 308,
+        "height": 308,
+        "bottom": 549
+      },
+      "seatHeightBefore": 324,
+      "gardenBoardBottom": 678,
+      "maxPlayBottom": 667,
+      "boardFoldClipPx": 0,
+      "controlsFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 65.5,
+          "h": 44
+        },
+        "vertical": {
+          "w": 44,
+          "h": 65.5
+        }
+      },
+      "controlBtnsMinHeight": 44,
+      "controlBtnsMinWidth": 44,
+      "controlBtns": [
+        {
+          "testId": "dab-mute-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "testId": "New",
+          "w": 54,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-cpu",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-2p",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-3x3",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-4x4",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-5x5",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-easy",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-normal",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-hard",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-undo-btn",
+          "w": 76.5,
+          "h": 44
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 6848,
+        "playerClicks": 27,
+        "you": 15,
+        "cpu": 1,
+        "resultTestId": "dab-result-win"
+      },
+      "modal": {
+        "boardHeightAfter": 308,
+        "seatHeightAfter": 324,
+        "boardStretchPx": 0,
+        "overlayH": 324,
+        "panelH": 314,
+        "panelW": 305,
+        "overlayPanelOverflowPx": 0,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": true
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "viewport": "360x780",
+      "firstReadyMs": 649,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 344,
+        "height": 44,
+        "rowCount": 1,
+        "rowTops": [
+          141,
+          141,
+          141,
+          141,
+          141
+        ],
+        "exceeds44px": false,
+        "wrapped": false,
+        "statsWidth": 176,
+        "statsHeight": 44,
+        "statsRowCount": 1
+      },
+      "board": {
+        "x": 26,
+        "y": 241,
+        "width": 308,
+        "height": 308,
+        "bottom": 549
+      },
+      "seatHeightBefore": 324,
+      "gardenBoardBottom": 678,
+      "maxPlayBottom": 667,
+      "boardFoldClipPx": 0,
+      "controlsFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 65.5,
+          "h": 44
+        },
+        "vertical": {
+          "w": 44,
+          "h": 65.5
+        }
+      },
+      "controlBtnsMinHeight": 44,
+      "controlBtnsMinWidth": 44,
+      "controlBtns": [
+        {
+          "testId": "dab-mute-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "testId": "New",
+          "w": 54,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-cpu",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-2p",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-3x3",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-4x4",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-5x5",
+          "w": 60,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-easy",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-normal",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-hard",
+          "w": 76.5,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-undo-btn",
+          "w": 76.5,
+          "h": 44
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 7846,
+        "playerClicks": 20,
+        "you": 8,
+        "cpu": 8,
+        "resultTestId": "dab-result-tie"
+      },
+      "modal": {
+        "boardHeightAfter": 308,
+        "seatHeightAfter": 324,
+        "boardStretchPx": 0,
+        "overlayH": 324,
+        "panelH": 279,
+        "panelW": 305,
+        "overlayPanelOverflowPx": 0,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "viewport": "390x844",
+      "firstReadyMs": 857,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 374,
+        "height": 44,
+        "rowCount": 1,
+        "rowTops": [
+          141,
+          141,
+          141,
+          141,
+          141
+        ],
+        "exceeds44px": false,
+        "wrapped": false,
+        "statsWidth": 176,
+        "statsHeight": 44,
+        "statsRowCount": 1
+      },
+      "board": {
+        "x": 24,
+        "y": 241,
+        "width": 342,
+        "height": 342,
+        "bottom": 583
+      },
+      "seatHeightBefore": 358,
+      "gardenBoardBottom": 712,
+      "maxPlayBottom": 701,
+      "boardFoldClipPx": 0,
+      "controlsFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 74,
+          "h": 44
+        },
+        "vertical": {
+          "w": 44,
+          "h": 74
+        }
+      },
+      "controlBtnsMinHeight": 44,
+      "controlBtnsMinWidth": 44,
+      "controlBtns": [
+        {
+          "testId": "dab-mute-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "testId": "New",
+          "w": 54,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-cpu",
+          "w": 66.8,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-mode-2p",
+          "w": 66.8,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-3x3",
+          "w": 66.8,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-4x4",
+          "w": 66.8,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-size-5x5",
+          "w": 66.8,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-easy",
+          "w": 85,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-normal",
+          "w": 85,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-diff-hard",
+          "w": 85,
+          "h": 44
+        },
+        {
+          "testId": "dab-mobile-undo-btn",
+          "w": 85,
+          "h": 44
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 8063,
+        "playerClicks": 19,
+        "you": 7,
+        "cpu": 9,
+        "resultTestId": "dab-result-lose"
+      },
+      "modal": {
+        "boardHeightAfter": 342,
+        "seatHeightAfter": 358,
+        "boardStretchPx": 0,
+        "overlayH": 358,
+        "panelH": 264,
+        "panelW": 332,
+        "overlayPanelOverflowPx": 0,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "viewport": "1440x900",
+      "firstReadyMs": 846,
+      "overflowX": 0,
+      "cls": 0.06154,
+      "clsEntries": [
+        {
+          "value": 0.05908,
+          "startTime": 310
+        },
+        {
+          "value": 0.00245,
+          "startTime": 908
+        }
+      ],
+      "hud": {
+        "width": 780,
+        "height": 44,
+        "rowCount": 1,
+        "rowTops": [
+          181,
+          181,
+          181,
+          181,
+          181
+        ],
+        "exceeds44px": false,
+        "wrapped": false,
+        "statsWidth": 234,
+        "statsHeight": 44,
+        "statsRowCount": 1
+      },
+      "board": {
+        "x": 340,
+        "y": 287,
+        "width": 424,
+        "height": 424,
+        "bottom": 711
+      },
+      "seatHeightBefore": 444,
+      "gardenBoardBottom": 761,
+      "maxPlayBottom": 745,
+      "boardFoldClipPx": 0,
+      "controlsFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 94.5,
+          "h": 44
+        },
+        "vertical": {
+          "w": 44,
+          "h": 94.5
+        }
+      },
+      "controlBtnsMinHeight": 44,
+      "controlBtnsMinWidth": 44,
+      "controlBtns": [
+        {
+          "testId": "dab-mute-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "testId": "New",
+          "w": 72,
+          "h": 44
+        },
+        {
+          "testId": "dab-mode-cpu",
+          "w": 138,
+          "h": 44
+        },
+        {
+          "testId": "dab-mode-2p",
+          "w": 138,
+          "h": 44
+        },
+        {
+          "testId": "dab-diff-easy",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-diff-normal",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-diff-hard",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-size-3x3",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-size-4x4",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-size-5x5",
+          "w": 90.7,
+          "h": 44
+        },
+        {
+          "testId": "dab-undo-btn",
+          "w": 288,
+          "h": 44
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 7885,
+        "playerClicks": 20,
+        "you": 8,
+        "cpu": 8,
+        "resultTestId": "dab-result-tie"
+      },
+      "modal": {
+        "boardHeightAfter": 424,
+        "seatHeightAfter": 444,
+        "boardStretchPx": 0,
+        "overlayH": 444,
+        "panelH": 264,
+        "panelW": 332,
+        "overlayPanelOverflowPx": 0,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "contrastAndCvd": {
+    "domText": {
+      "mainCount": 113,
+      "mainFails": [],
+      "mainMin": 5,
+      "boardCount": 2,
+      "boardFails": [],
+      "boardMin": 9.37,
+      "overlayCount": 17,
+      "overlayFails": [
+        {
+          "text": "2 more games for Daily Three",
+          "ratio": 4.46,
+          "need": 4.5
+        },
+        {
+          "text": "— one more?",
+          "ratio": 4.46,
+          "need": 4.5
+        }
+      ],
+      "overlayMin": 4.46
+    },
+    "paletteText": {
+      "total": 25,
+      "failCount": 0,
+      "minNormalRatio": 5.52,
+      "minCvdRatio": 4.85,
+      "items": [
+        {
+          "pair": "inkDeep on gardenPaper",
+          "aHex": "#3a2410",
+          "bHex": "#fffaf0",
+          "need": 4.5,
+          "normal": {
+            "ratio": 14.02,
+            "rgbDist": 367.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fdfaef",
+            "ratio": 14.49,
+            "rgbDist": 373.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fefbf0",
+            "ratio": 13.73,
+            "rgbDist": 368.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fff8f7",
+            "ratio": 13.97,
+            "rgbDist": 360.8,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "ink on gardenPaper",
+          "aHex": "#4d3017",
+          "bHex": "#fffaf0",
+          "need": 4.5,
+          "normal": {
+            "ratio": 11.53,
+            "rgbDist": 345.8,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#393315",
+            "bHex": "#fdfaef",
+            "ratio": 12.15,
+            "rgbDist": 354.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#403917",
+            "bHex": "#fefbf0",
+            "ratio": 11.16,
+            "rgbDist": 347.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#542a2a",
+            "bHex": "#fff8f7",
+            "ratio": 11.5,
+            "rgbDist": 337.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkSoft on gardenPaper",
+          "aHex": "#5c3c1e",
+          "bHex": "#fffaf0",
+          "need": 4.5,
+          "normal": {
+            "ratio": 9.52,
+            "rgbDist": 326.8,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#463f1b",
+            "bHex": "#fdfaef",
+            "ratio": 10.13,
+            "rgbDist": 336.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4e461e",
+            "bHex": "#fefbf0",
+            "ratio": 9.17,
+            "rgbDist": 328.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#643535",
+            "bHex": "#fff8f7",
+            "ratio": 9.51,
+            "rgbDist": 315.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkDeep on frameBg",
+          "aHex": "#3a2410",
+          "bHex": "#f3e5c8",
+          "need": 4.5,
+          "normal": {
+            "ratio": 11.71,
+            "rgbDist": 324.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#ede4c6",
+            "ratio": 11.93,
+            "rgbDist": 328,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#f0e8c9",
+            "ratio": 11.56,
+            "rgbDist": 326.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fbe0dd",
+            "ratio": 11.69,
+            "rgbDist": 328.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkSoft on frameBg",
+          "aHex": "#5c3c1e",
+          "bHex": "#f3e5c8",
+          "need": 4.5,
+          "normal": {
+            "ratio": 7.95,
+            "rgbDist": 283.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#463f1b",
+            "bHex": "#ede4c6",
+            "ratio": 8.34,
+            "rgbDist": 290.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4e461e",
+            "bHex": "#f0e8c9",
+            "ratio": 7.72,
+            "rgbDist": 285.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#643535",
+            "bHex": "#fbe0dd",
+            "ratio": 7.96,
+            "rgbDist": 282.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkDeep on panelBg",
+          "aHex": "#3a2410",
+          "bHex": "#fff8eb",
+          "need": 4.5,
+          "normal": {
+            "ratio": 13.81,
+            "rgbDist": 362.9,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fcf8ea",
+            "ratio": 14.23,
+            "rgbDist": 368.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fdf9eb",
+            "ratio": 13.55,
+            "rgbDist": 364.5,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fff6f4",
+            "ratio": 13.72,
+            "rgbDist": 357.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkSoft on panelBg",
+          "aHex": "#5c3c1e",
+          "bHex": "#fff8eb",
+          "need": 4.5,
+          "normal": {
+            "ratio": 9.38,
+            "rgbDist": 322.4,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#463f1b",
+            "bHex": "#fcf8ea",
+            "ratio": 9.95,
+            "rgbDist": 331.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4e461e",
+            "bHex": "#fdf9eb",
+            "ratio": 9.04,
+            "rgbDist": 324.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#643535",
+            "bHex": "#fff6f4",
+            "ratio": 9.34,
+            "rgbDist": 312.3,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkDeep on pillBg",
+          "aHex": "#3a2410",
+          "bHex": "#fffdf7",
+          "need": 4.5,
+          "normal": {
+            "ratio": 14.34,
+            "rgbDist": 373.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fffdf7",
+            "ratio": 14.88,
+            "rgbDist": 380.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fffdf7",
+            "ratio": 14.01,
+            "rgbDist": 374.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fffcfb",
+            "ratio": 14.34,
+            "rgbDist": 365.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkSoft on pillBg",
+          "aHex": "#5c3c1e",
+          "bHex": "#fffdf7",
+          "need": 4.5,
+          "normal": {
+            "ratio": 9.74,
+            "rgbDist": 333,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#463f1b",
+            "bHex": "#fffdf7",
+            "ratio": 10.4,
+            "rgbDist": 344,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4e461e",
+            "bHex": "#fffdf7",
+            "ratio": 9.35,
+            "rgbDist": 334.9,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#643535",
+            "bHex": "#fffcfb",
+            "ratio": 9.76,
+            "rgbDist": 320.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1BoxInk on p1BoxBg (Y/P1 symbol)",
+          "aHex": "#063d40",
+          "bHex": "#e2f5f2",
+          "need": 4.5,
+          "normal": {
+            "ratio": 10.62,
+            "rgbDist": 337.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#383a40",
+            "bHex": "#f3f3f2",
+            "ratio": 10.25,
+            "rgbDist": 317.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#303440",
+            "bHex": "#eff0f2",
+            "ratio": 10.88,
+            "rgbDist": 321.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00403e",
+            "bHex": "#ddf6f4",
+            "ratio": 10.34,
+            "rgbDist": 339.8,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2BoxInk on p2BoxBg (C/P2 symbol)",
+          "aHex": "#7a1c0d",
+          "bHex": "#ffefe6",
+          "need": 4.5,
+          "normal": {
+            "ratio": 9.37,
+            "rgbDist": 330.6,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#39320a",
+            "bHex": "#f3f0e5",
+            "ratio": 11.28,
+            "rgbDist": 345.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#504707",
+            "bHex": "#f7f3e6",
+            "ratio": 8.46,
+            "rgbDist": 327.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#87001a",
+            "bHex": "#ffecec",
+            "ratio": 9.04,
+            "rgbDist": 338.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "segmentActiveInk on segmentActiveBg",
+          "aHex": "#fffdf7",
+          "bHex": "#0a5c5e",
+          "need": 4.5,
+          "normal": {
+            "ratio": 7.63,
+            "rgbDist": 330.7,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#55575e",
+            "ratio": 7.06,
+            "rgbDist": 281.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#4a4f5e",
+            "ratio": 8.05,
+            "rgbDist": 294.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffcfb",
+            "bHex": "#00605c",
+            "ratio": 7.31,
+            "rgbDist": 338.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "segmentInactiveInk on segmentInactiveBg",
+          "aHex": "#3a2410",
+          "bHex": "#fffdf7",
+          "need": 4.5,
+          "normal": {
+            "ratio": 14.34,
+            "rgbDist": 373.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fffdf7",
+            "ratio": 14.88,
+            "rgbDist": 380.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fffdf7",
+            "ratio": 14.01,
+            "rgbDist": 374.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fffcfb",
+            "ratio": 14.34,
+            "rgbDist": 365.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "primaryBtnInk on primaryBtnBg",
+          "aHex": "#fffdf7",
+          "bHex": "#b3431f",
+          "need": 4.5,
+          "normal": {
+            "ratio": 5.52,
+            "rgbDist": 295,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#635819",
+            "ratio": 7.01,
+            "rgbDist": 316.7,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#7f711a",
+            "ratio": 4.85,
+            "rgbDist": 291.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffcfb",
+            "bHex": "#c5253c",
+            "ratio": 5.54,
+            "rgbDist": 293.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "tealBtnInk on tealBtnBg",
+          "aHex": "#fffdf7",
+          "bHex": "#0a5c5e",
+          "need": 4.5,
+          "normal": {
+            "ratio": 7.63,
+            "rgbDist": 330.7,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#55575e",
+            "ratio": 7.06,
+            "rgbDist": 281.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#4a4f5e",
+            "ratio": 8.05,
+            "rgbDist": 294.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffcfb",
+            "bHex": "#00605c",
+            "ratio": 7.31,
+            "rgbDist": 338.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "btnInk on btnBg",
+          "aHex": "#3a2410",
+          "bHex": "#fffdf7",
+          "need": 4.5,
+          "normal": {
+            "ratio": 14.34,
+            "rgbDist": 373.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fffdf7",
+            "ratio": 14.88,
+            "rgbDist": 380.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fffdf7",
+            "ratio": 14.01,
+            "rgbDist": 374.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fffcfb",
+            "ratio": 14.34,
+            "rgbDist": 365.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "btnDisabledInk on btnDisabledBg",
+          "aHex": "#4d3826",
+          "bHex": "#efe6d4",
+          "need": 4.5,
+          "normal": {
+            "ratio": 8.87,
+            "rgbDist": 294.6,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#3f3925",
+            "bHex": "#ebe5d3",
+            "ratio": 9.14,
+            "rgbDist": 299.4,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#433e26",
+            "bHex": "#ede8d4",
+            "ratio": 8.71,
+            "rgbDist": 296.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#533433",
+            "bHex": "#f4e3e1",
+            "ratio": 8.88,
+            "rgbDist": 294.4,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "turnP1Ink on turnP1Bg",
+          "aHex": "#053a3d",
+          "bHex": "#d7f0ec",
+          "need": 4.5,
+          "normal": {
+            "ratio": 10.46,
+            "rgbDist": 328.4,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#35373d",
+            "bHex": "#ededec",
+            "ratio": 10.17,
+            "rgbDist": 312.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#2d313d",
+            "bHex": "#e8e9ec",
+            "ratio": 10.67,
+            "rgbDist": 315.4,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#003d3b",
+            "bHex": "#d1f1ef",
+            "ratio": 10.19,
+            "rgbDist": 329.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "turnP2Ink on turnP2Bg",
+          "aHex": "#731e0b",
+          "bHex": "#fde5da",
+          "need": 4.5,
+          "normal": {
+            "ratio": 9.06,
+            "rgbDist": 318.6,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#383107",
+            "bHex": "#ebe7d9",
+            "ratio": 10.59,
+            "rgbDist": 330.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4d4306",
+            "bHex": "#f0ecda",
+            "ratio": 8.31,
+            "rgbDist": 316.5,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#7f001b",
+            "bHex": "#ffe1e2",
+            "ratio": 8.92,
+            "rgbDist": 326.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "turnNeutralInk on turnNeutralBg",
+          "aHex": "#3a2410",
+          "bHex": "#f6ebd5",
+          "need": 4.5,
+          "normal": {
+            "ratio": 12.34,
+            "rgbDist": 337.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#f1ead4",
+            "ratio": 12.64,
+            "rgbDist": 341.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#f4edd6",
+            "ratio": 12.15,
+            "rgbDist": 339.1,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fce7e5",
+            "ratio": 12.34,
+            "rgbDist": 338.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "comboInk on comboBg",
+          "aHex": "#fffdf7",
+          "bHex": "#0a5c5e",
+          "need": 4.5,
+          "normal": {
+            "ratio": 7.63,
+            "rgbDist": 330.7,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#55575e",
+            "ratio": 7.06,
+            "rgbDist": 281.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#4a4f5e",
+            "ratio": 8.05,
+            "rgbDist": 294.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffcfb",
+            "bHex": "#00605c",
+            "ratio": 7.31,
+            "rgbDist": 338.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "comboCpuInk on comboCpuBg",
+          "aHex": "#fffdf7",
+          "bHex": "#a32818",
+          "need": 4.5,
+          "normal": {
+            "ratio": 7.18,
+            "rgbDist": 321.8,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#4e4514",
+            "ratio": 9.41,
+            "rgbDist": 340.7,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf7",
+            "bHex": "#6c6011",
+            "ratio": 6.22,
+            "rgbDist": 315.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffcfb",
+            "bHex": "#b40026",
+            "ratio": 6.93,
+            "rgbDist": 338.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "confirmInk on confirmBg",
+          "aHex": "#3a2410",
+          "bHex": "#fff8ea",
+          "need": 4.5,
+          "normal": {
+            "ratio": 13.8,
+            "rgbDist": 362.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fcf7e9",
+            "ratio": 14.22,
+            "rgbDist": 368.3,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fef9ea",
+            "ratio": 13.54,
+            "rgbDist": 364,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fff5f4",
+            "ratio": 13.71,
+            "rgbDist": 357.3,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "inkDeep on overlayStatBg",
+          "aHex": "#3a2410",
+          "bHex": "#fffdf7",
+          "need": 4.5,
+          "normal": {
+            "ratio": 14.34,
+            "rgbDist": 373.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fffdf7",
+            "ratio": 14.88,
+            "rgbDist": 380.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fffdf7",
+            "ratio": 14.01,
+            "rgbDist": 374.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fffcfb",
+            "ratio": 14.34,
+            "rgbDist": 365.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "lastMoveBadgeInk on lastMoveBadgeBg",
+          "aHex": "#fffcf5",
+          "bHex": "#4a2e16",
+          "need": 4.5,
+          "normal": {
+            "ratio": 12.1,
+            "rgbDist": 353.4,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#fefcf5",
+            "bHex": "#363014",
+            "ratio": 12.75,
+            "rgbDist": 362.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#fffdf5",
+            "bHex": "#3d3716",
+            "ratio": 11.72,
+            "rgbDist": 355.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#fffbfa",
+            "bHex": "#512828",
+            "ratio": 12.1,
+            "rgbDist": 344.3,
+            "pass": true
+          },
+          "allPass": true
+        }
+      ]
+    },
+    "paletteNonText": {
+      "total": 26,
+      "failCount": 0,
+      "minNormalRatio": 3.45,
+      "minCvdRatio": 3.06,
+      "p1VsP2LineDeuteranopia": {
+        "aHex": "#232733",
+        "bHex": "#a2912e",
+        "ratio": 4.72,
+        "rgbDist": 166,
+        "pass": true
+      },
+      "items": [
+        {
+          "pair": "guideEdge on boardBg",
+          "aHex": "#766149",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 5.73,
+            "rgbDist": 269,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#686247",
+            "bHex": "#fefcf5",
+            "ratio": 5.96,
+            "rgbDist": 275.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#6d6749",
+            "bHex": "#fffdf5",
+            "ratio": 5.59,
+            "rgbDist": 270.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#7d5c5b",
+            "bHex": "#fffbfa",
+            "ratio": 5.74,
+            "rgbDist": 259.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "dotPeg on boardBg",
+          "aHex": "#3a2410",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 14.23,
+            "rgbDist": 371.4,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#2b260e",
+            "bHex": "#fefcf5",
+            "ratio": 14.75,
+            "rgbDist": 378.7,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#302b10",
+            "bHex": "#fffdf5",
+            "ratio": 13.92,
+            "rgbDist": 373,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#401f1f",
+            "bHex": "#fffbfa",
+            "ratio": 14.22,
+            "rgbDist": 364.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1Line on boardBg",
+          "aHex": "#042e33",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 14.2,
+            "rgbDist": 378.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#292c33",
+            "bHex": "#fefcf5",
+            "ratio": 13.61,
+            "rgbDist": 354.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#232733",
+            "bHex": "#fffdf5",
+            "ratio": 14.6,
+            "rgbDist": 362.9,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00312f",
+            "bHex": "#fffbfa",
+            "ratio": 13.84,
+            "rgbDist": 383.2,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2Line on boardBg",
+          "aHex": "#dd6132",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 3.52,
+            "rgbDist": 251.4,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#84762c",
+            "bHex": "#fefcf5",
+            "ratio": 4.45,
+            "rgbDist": 270.6,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#a2912e",
+            "bHex": "#fffdf5",
+            "ratio": 3.09,
+            "rgbDist": 244.3,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#f34557",
+            "bHex": "#fffbfa",
+            "ratio": 3.53,
+            "rgbDist": 244.4,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2LineStripe on p2Line",
+          "aHex": "#560d02",
+          "bHex": "#dd6132",
+          "need": 3,
+          "normal": {
+            "ratio": 4.01,
+            "rgbDist": 166.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#251f00",
+            "bHex": "#84762c",
+            "ratio": 3.59,
+            "rgbDist": 135.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#362f00",
+            "bHex": "#a2912e",
+            "ratio": 4.23,
+            "rgbDist": 152.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#60000b",
+            "bHex": "#f34557",
+            "ratio": 3.86,
+            "rgbDist": 179.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1Line vs p2Line direct separation",
+          "aHex": "#042e33",
+          "bHex": "#dd6132",
+          "need": 3,
+          "normal": {
+            "ratio": 4.04,
+            "rgbDist": 222.9,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#292c33",
+            "bHex": "#84762c",
+            "ratio": 3.06,
+            "rgbDist": 117.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#232733",
+            "bHex": "#a2912e",
+            "ratio": 4.72,
+            "rgbDist": 166,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00312f",
+            "bHex": "#f34557",
+            "ratio": 3.92,
+            "rgbDist": 246.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1BoxBorder on boardBg",
+          "aHex": "#0a5c5e",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 7.58,
+            "rgbDist": 329.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#55575e",
+            "bHex": "#fefcf5",
+            "ratio": 7,
+            "rgbDist": 279.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4a4f5e",
+            "bHex": "#fffdf5",
+            "ratio": 8,
+            "rgbDist": 292.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00605c",
+            "bHex": "#fffbfa",
+            "ratio": 7.25,
+            "rgbDist": 337.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1BoxBorder on p1BoxBg",
+          "aHex": "#0a5c5e",
+          "bHex": "#e2f5f2",
+          "need": 3,
+          "normal": {
+            "ratio": 6.87,
+            "rgbDist": 303.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#55575e",
+            "bHex": "#f3f3f2",
+            "ratio": 6.47,
+            "rgbDist": 266.4,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4a4f5e",
+            "bHex": "#eff0f2",
+            "ratio": 7.16,
+            "rgbDist": 274,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00605c",
+            "bHex": "#ddf6f4",
+            "ratio": 6.6,
+            "rgbDist": 307.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2BoxBorder on boardBg",
+          "aHex": "#b5331a",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 5.93,
+            "rgbDist": 306.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#5a5015",
+            "bHex": "#fefcf5",
+            "ratio": 7.87,
+            "rgbDist": 326,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#7a6d12",
+            "bHex": "#fffdf5",
+            "ratio": 5.11,
+            "rgbDist": 299.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#c8002f",
+            "bHex": "#fffbfa",
+            "ratio": 5.85,
+            "rgbDist": 327.4,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2BoxBorder on p2BoxBg",
+          "aHex": "#b5331a",
+          "bHex": "#ffefe6",
+          "need": 3,
+          "normal": {
+            "ratio": 5.43,
+            "rgbDist": 287.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#5a5015",
+            "bHex": "#f3f0e5",
+            "ratio": 7.11,
+            "rgbDist": 304.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#7a6d12",
+            "bHex": "#f7f3e6",
+            "ratio": 4.71,
+            "rgbDist": 280.5,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#c8002f",
+            "bHex": "#ffecec",
+            "ratio": 5.31,
+            "rgbDist": 308,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p1BoxInk emblem on p1BoxBg",
+          "aHex": "#063d40",
+          "bHex": "#e2f5f2",
+          "need": 3,
+          "normal": {
+            "ratio": 10.62,
+            "rgbDist": 337.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#383a40",
+            "bHex": "#f3f3f2",
+            "ratio": 10.25,
+            "rgbDist": 317.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#303440",
+            "bHex": "#eff0f2",
+            "ratio": 10.88,
+            "rgbDist": 321.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00403e",
+            "bHex": "#ddf6f4",
+            "ratio": 10.34,
+            "rgbDist": 339.8,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "p2BoxInk emblem on p2BoxBg",
+          "aHex": "#7a1c0d",
+          "bHex": "#ffefe6",
+          "need": 3,
+          "normal": {
+            "ratio": 9.37,
+            "rgbDist": 330.6,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#39320a",
+            "bHex": "#f3f0e5",
+            "ratio": 11.28,
+            "rgbDist": 345.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#504707",
+            "bHex": "#f7f3e6",
+            "ratio": 8.46,
+            "rgbDist": 327.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#87001a",
+            "bHex": "#ffecec",
+            "ratio": 9.04,
+            "rgbDist": 338.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "guideEdgeHoverP1 on boardBg",
+          "aHex": "#0a5c5e",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 7.58,
+            "rgbDist": 329.3,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#55575e",
+            "bHex": "#fefcf5",
+            "ratio": 7,
+            "rgbDist": 279.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4a4f5e",
+            "bHex": "#fffdf5",
+            "ratio": 8,
+            "rgbDist": 292.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#00605c",
+            "bHex": "#fffbfa",
+            "ratio": 7.25,
+            "rgbDist": 337.5,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "guideEdgeHoverP2 on boardBg",
+          "aHex": "#b53a1e",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 5.71,
+            "rgbDist": 298.9,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#5e5319",
+            "bHex": "#fefcf5",
+            "ratio": 7.44,
+            "rgbDist": 319.3,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#7c6f18",
+            "bHex": "#fffdf5",
+            "ratio": 4.96,
+            "rgbDist": 293.4,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#c81035",
+            "bHex": "#fffbfa",
+            "ratio": 5.72,
+            "rgbDist": 311.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "lastMoveRing on boardBg",
+          "aHex": "#b46509",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 4.26,
+            "rgbDist": 290,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#7d6e00",
+            "bHex": "#fefcf5",
+            "ratio": 4.99,
+            "rgbDist": 310.7,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#908009",
+            "bHex": "#fffdf5",
+            "ratio": 3.9,
+            "rgbDist": 288.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#c65356",
+            "bHex": "#fffbfa",
+            "ratio": 4.29,
+            "rgbDist": 241.7,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusOuter on boardBg",
+          "aHex": "#241409",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 17.38,
+            "rgbDist": 396.8,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#191608",
+            "bHex": "#fefcf5",
+            "ratio": 17.66,
+            "rgbDist": 401.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#1c1909",
+            "bHex": "#fffdf5",
+            "ratio": 17.21,
+            "rgbDist": 398.4,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#281111",
+            "bHex": "#fffbfa",
+            "ratio": 17.33,
+            "rgbDist": 393.8,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusOuter on lastMoveRing",
+          "aHex": "#241409",
+          "bHex": "#b46509",
+          "need": 3,
+          "normal": {
+            "ratio": 4.08,
+            "rgbDist": 165.2,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#191608",
+            "bHex": "#7d6e00",
+            "ratio": 3.54,
+            "rgbDist": 134,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#1c1909",
+            "bHex": "#908009",
+            "ratio": 4.41,
+            "rgbDist": 154.7,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#281111",
+            "bHex": "#c65356",
+            "ratio": 4.04,
+            "rgbDist": 184.2,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusOuter on p2Line",
+          "aHex": "#241409",
+          "bHex": "#dd6132",
+          "need": 3,
+          "normal": {
+            "ratio": 4.95,
+            "rgbDist": 204.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#191608",
+            "bHex": "#84762c",
+            "ratio": 3.97,
+            "rgbDist": 148.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#1c1909",
+            "bHex": "#a2912e",
+            "ratio": 5.56,
+            "rgbDist": 183.5,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#281111",
+            "bHex": "#f34557",
+            "ratio": 4.91,
+            "rgbDist": 220.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusOuter on p1BoxBg",
+          "aHex": "#241409",
+          "bHex": "#e2f5f2",
+          "need": 3,
+          "normal": {
+            "ratio": 15.76,
+            "rgbDist": 375.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#191608",
+            "bHex": "#f3f3f2",
+            "ratio": 16.33,
+            "rgbDist": 388.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#1c1909",
+            "bHex": "#eff0f2",
+            "ratio": 15.4,
+            "rgbDist": 380.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#281111",
+            "bHex": "#ddf6f4",
+            "ratio": 15.78,
+            "rgbDist": 369.9,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusOuter on p2BoxBg",
+          "aHex": "#241409",
+          "bHex": "#ffefe6",
+          "need": 3,
+          "normal": {
+            "ratio": 15.9,
+            "rgbDist": 380.5,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#191608",
+            "bHex": "#f3f0e5",
+            "ratio": 15.95,
+            "rgbDist": 380.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#1c1909",
+            "bHex": "#f7f3e6",
+            "ratio": 15.86,
+            "rgbDist": 379.8,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#281111",
+            "bHex": "#ffecec",
+            "ratio": 15.72,
+            "rgbDist": 377.4,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusInner on focusOuter",
+          "aHex": "#c4760a",
+          "bHex": "#241409",
+          "need": 3,
+          "normal": {
+            "ratio": 5.04,
+            "rgbDist": 187.6,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#8f7d00",
+            "bHex": "#191608",
+            "ratio": 4.42,
+            "rgbDist": 157.5,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#a18f0d",
+            "bHex": "#1c1909",
+            "ratio": 5.43,
+            "rgbDist": 178,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#d76365",
+            "bHex": "#281111",
+            "ratio": 4.99,
+            "rgbDist": 210.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusInner on boardBg",
+          "aHex": "#c4760a",
+          "bHex": "#fffcf5",
+          "need": 3,
+          "normal": {
+            "ratio": 3.45,
+            "rgbDist": 276.9,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#8f7d00",
+            "bHex": "#fefcf5",
+            "ratio": 3.99,
+            "rgbDist": 296.9,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#a18f0d",
+            "bHex": "#fffdf5",
+            "ratio": 3.17,
+            "rgbDist": 272.6,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#d76365",
+            "bHex": "#fffbfa",
+            "ratio": 3.47,
+            "rgbDist": 216.4,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusInner on p1Line",
+          "aHex": "#c4760a",
+          "bHex": "#042e33",
+          "need": 3,
+          "normal": {
+            "ratio": 4.12,
+            "rgbDist": 209.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#8f7d00",
+            "bHex": "#292c33",
+            "ratio": 3.41,
+            "rgbDist": 140.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#a18f0d",
+            "bHex": "#232733",
+            "ratio": 4.61,
+            "rgbDist": 168.5,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#d76365",
+            "bHex": "#00312f",
+            "ratio": 3.98,
+            "rgbDist": 227.1,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "focusRing on gardenPaper",
+          "aHex": "#b3431f",
+          "bHex": "#fffaf0",
+          "need": 3,
+          "normal": {
+            "ratio": 5.4,
+            "rgbDist": 288,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#635819",
+            "bHex": "#fdfaef",
+            "ratio": 6.83,
+            "rgbDist": 309.2,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#7f711a",
+            "bHex": "#fefbf0",
+            "ratio": 4.75,
+            "rgbDist": 285,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#c5253c",
+            "bHex": "#fff8f7",
+            "ratio": 5.4,
+            "rgbDist": 287.6,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "frameBorder on gardenPaper",
+          "aHex": "#4a2e16",
+          "bHex": "#fffaf0",
+          "need": 3,
+          "normal": {
+            "ratio": 11.92,
+            "rgbDist": 349.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#363014",
+            "bHex": "#fdfaef",
+            "ratio": 12.53,
+            "rgbDist": 357.8,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#3d3716",
+            "bHex": "#fefbf0",
+            "ratio": 11.56,
+            "rgbDist": 351.1,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#512828",
+            "bHex": "#fff8f7",
+            "ratio": 11.89,
+            "rgbDist": 340.9,
+            "pass": true
+          },
+          "allPass": true
+        },
+        {
+          "pair": "panelBorder on panelBg",
+          "aHex": "#5b3a1e",
+          "bHex": "#fff8eb",
+          "need": 3,
+          "normal": {
+            "ratio": 9.61,
+            "rgbDist": 324.1,
+            "pass": true
+          },
+          "protanopia": {
+            "aHex": "#443d1b",
+            "bHex": "#fcf8ea",
+            "ratio": 10.21,
+            "rgbDist": 333.7,
+            "pass": true
+          },
+          "deuteranopia": {
+            "aHex": "#4c441e",
+            "bHex": "#fdf9eb",
+            "ratio": 9.26,
+            "rgbDist": 326.2,
+            "pass": true
+          },
+          "tritanopia": {
+            "aHex": "#633333",
+            "bHex": "#fff6f4",
+            "ratio": 9.57,
+            "rgbDist": 315,
+            "pass": true
+          },
+          "allPass": true
+        }
+      ]
+    },
+    "boxEncoding": {
+      "capturedBoxCount": 2,
+      "anyBoxHasText": true,
+      "anyBoxHasSvgOrPattern": true,
+      "boxTexts": [
+        "P2",
+        "P1"
+      ]
+    },
+    "focusRingCheck": {
+      "focusVisibleMatched": true,
+      "focusZIndex": "5",
+      "strokeZIndex": "1",
+      "focusOpacityWhenVisible": "1",
+      "focusHeightPx": 26,
+      "strokeHeightPx": 7,
+      "focusEnclosesStrokeVertically": true
+    },
+    "zeroOsEmojis": true
+  },
+  "probes": {
+    "hitArea": {
+      "totalEdges": 40,
+      "edgesBelow44px": 0,
+      "hEdgeRect": {
+        "w": 74,
+        "h": 44
+      },
+      "vEdgeRect": {
+        "w": 44,
+        "h": 74
+      },
+      "hOffsetHits": {
+        "dy+0px": true,
+        "dy+7px": true,
+        "dy+8px": true,
+        "dy+10px": true,
+        "dy+14px": true,
+        "dy+21px": true
+      },
+      "vOffsetHits": {
+        "dx+0px": true,
+        "dx+7px": true,
+        "dx+8px": true,
+        "dx+10px": true,
+        "dx+14px": true,
+        "dx+21px": true
+      },
+      "liveClickAtPlus8pxDrawn": true
+    },
+    "defaults": {
+      "defaultMode": "cpu",
+      "defaultDifficulty": "normal",
+      "defaultSize": "4x4",
+      "difficulties": [
+        {
+          "id": "easy",
+          "exists": true,
+          "pressed": false
+        },
+        {
+          "id": "normal",
+          "exists": true,
+          "pressed": true
+        },
+        {
+          "id": "hard",
+          "exists": true,
+          "pressed": false
+        }
+      ]
+    },
+    "boardSizes": {
+      "edges3x3": 24,
+      "edges4x4": 40,
+      "edges5x5": 60
+    },
+    "keyboardAndCpu": {
+      "arrowRightTarget": "h0-1",
+      "arrowDownTarget": "v0-1",
+      "duringCpu": {
+        "activeTag": "BUTTON",
+        "activeEdge": "v0-1",
+        "drawn": true,
+        "isHtmlDisabled": false,
+        "ariaDisabled": "true",
+        "statusText": "CPU thinking…",
+        "htmlDisabledEdgeCount": 0
+      },
+      "cpuResponseMs": 886,
+      "afterCpu": {
+        "activeTag": "BUTTON",
+        "activeEdge": "v0-1",
+        "drawnEdges": 2,
+        "lastEdgeKey": "v1-2",
+        "lastEdgeOwner": "1",
+        "lastMovePulsePresent": true
+      },
+      "focusLostToBodyOnCpuTurn": false,
+      "focusPreservedOnDrawnEdge": true
+    },
+    "undoAndModifiers": {
+      "drawnAfterCtrlU": 2,
+      "drawnAfterUndo": 0,
+      "ctrlUIgnored": true,
+      "plainURewindsTurn": true
+    },
+    "ux8ConfirmModal": {
+      "confirmModalOpen": true,
+      "confirmCanceledPreservedEdges": 2,
+      "confirmOpenViaKeyR": true,
+      "drawnAfterConfirmReset": 0
+    },
+    "captureAndChainBanner": {
+      "boxStampText": "P2",
+      "boxStampHasSvg": true,
+      "chainBannerText": "2× CHAIN! Player 2 goes again!"
+    },
+    "overlayShield400ms": {
+      "shieldAttrAtMount": "true",
+      "clickAt50Elapsed": 46,
+      "blockedAt50ms": true,
+      "clickAt450Elapsed": 456,
+      "passedAt450ms": true,
+      "overlayHiddenDuringReview": true,
+      "showResultRestored": true
+    },
+    "draw8x8Modal": {
+      "testId": "dab-result-tie",
+      "ariaLabel": "Tie game!",
+      "score": "8–8",
+      "bestChain": "×4",
+      "isDrawVariantNotLose": true
+    },
+    "stepUpCta": {
+      "visible": true,
+      "ctaText": "Try Normal (Tactical)",
+      "difficultyAfterClick": "normal"
+    },
+    "reducedMotionAndAudio": {
+      "audioCreatedBeforeGesture": 1,
+      "reducedCpuDelayMs": 222,
+      "audioCreatedAfterMove": 1,
+      "oscAfterPlayerAndCpuMove": 2,
+      "permanentLastMoveOutlineUnderReduced": true,
+      "permanentLastMoveBadgeUnderReduced": true,
+      "strokeAnimationUnderReduced": "none",
+      "mutedSilencesAudio": true
+    }
+  },
+  "naturalRuns": [
+    {
+      "run": 1,
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "firstReadyMs": 849,
+      "elapsedMs": 7109,
+      "playerClicks": 25,
+      "finalScore": "13-3",
+      "result": "dab-result-win",
+      "storageValue": "{\"w\":1,\"l\":0,\"d\":0}",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiStub404Count": 7
+    },
+    {
+      "run": 2,
+      "viewport": "390x844",
+      "difficulty": "hard",
+      "firstReadyMs": 843,
+      "elapsedMs": 8121,
+      "playerClicks": 18,
+      "finalScore": "6-10",
+      "result": "dab-result-lose",
+      "storageValue": "{\"w\":0,\"l\":1,\"d\":0}",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiStub404Count": 7
+    },
+    {
+      "run": 3,
+      "viewport": "1440x900",
+      "difficulty": "normal",
+      "firstReadyMs": 852,
+      "elapsedMs": 8136,
+      "playerClicks": 18,
+      "finalScore": "6-10",
+      "result": "dab-result-lose",
+      "storageValue": "{\"w\":0,\"l\":1,\"d\":0}",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiStub404Count": 7
+    }
+  ],
+  "aiSimulation500": {
+    "gardenHard_vs_legacyHard_500": {
+      "n": 500,
+      "p0Win": 448,
+      "p1Win": 21,
+      "draw": 31,
+      "winRatePct": 89.6,
+      "avgScoreDiff": 8
+    },
+    "gardenHard_vs_gardenNormal_500": {
+      "n": 500,
+      "p0Win": 410,
+      "p1Win": 56,
+      "draw": 34,
+      "winRatePct": 82,
+      "avgScoreDiff": 6.54
+    },
+    "gardenNormal_vs_gardenEasy_500": {
+      "n": 500,
+      "p0Win": 489,
+      "p1Win": 5,
+      "draw": 6,
+      "winRatePct": 97.8,
+      "avgScoreDiff": 11.16
+    },
+    "gardenHard_vs_gardenEasy_500": {
+      "n": 500,
+      "p0Win": 497,
+      "p1Win": 1,
+      "draw": 2,
+      "winRatePct": 99.4,
+      "avgScoreDiff": 12.32
+    },
+    "gardenHard_vs_gardenHard_500": {
+      "n": 500,
+      "p0Win": 280,
+      "p1Win": 192,
+      "draw": 28,
+      "winRatePct": 56,
+      "avgScoreDiff": 2.27
+    }
+  },
+  "shots": [
+    {
+      "id": "01",
+      "desc": "Mobile 390x844 initial screen (before scroll)",
+      "file": "after-01.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 170506,
+      "validPng": true,
+      "sha256": "cc33e807c6a91dfe0dfc0f3ec59fa694e596cd07dea96f8c20d95041494ca811"
+    },
+    {
+      "id": "02",
+      "desc": "Mobile 390x844 full board, HUD, controls composition",
+      "file": "after-02.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 172871,
+      "validPng": true,
+      "sha256": "b264c9e051dbb34440eab85f3cdb08ef822d826d6cd0fc74a94d62c74f8a5fa6"
+    },
+    {
+      "id": "03",
+      "desc": "Mobile 390x844 after first move + CPU response + edge focus",
+      "meta": {
+        "focusedEdgeKey": "h0-1",
+        "focusVisible": true
+      },
+      "file": "after-03.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 174116,
+      "validPng": true,
+      "sha256": "b3fba492cecafbc9f46c9c429f8fbb19867523cd404f6d0e9ecbfce9045cd6fc"
+    },
+    {
+      "id": "04",
+      "desc": "Mobile 390x844 mid-game (24 edges, 1 three-sided boxes)",
+      "meta": {
+        "drawnCount": 24,
+        "boxes3": 1,
+        "score": "0-2"
+      },
+      "file": "after-04.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 174701,
+      "validPng": true,
+      "sha256": "248965bf69fdbe13b8dfb2a3a4e13d61f9527601e7327f33b93e06dbc0d09bf7"
+    },
+    {
+      "id": "05",
+      "desc": "Mobile 390x844 box capture + bonus turn (2-2)",
+      "meta": {
+        "drawnCount": 26,
+        "score": "2-2",
+        "statusText": "2× CHAIN! Extra turn!",
+        "clickableCount": 14
+      },
+      "file": "after-05.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 177337,
+      "validPng": true,
+      "sha256": "4978c68ff97a0b31d6cd43a6ddf95b5f8e8550c76c71ed49fdc3d3fead50f842"
+    },
+    {
+      "id": "06",
+      "desc": "Mobile 390x844 Easy difficulty + late-game close match (4-3, 28/40 edges, over=false)",
+      "meta": {
+        "drawnCount": 28,
+        "score": "4-3",
+        "over": false
+      },
+      "file": "after-06.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 182460,
+      "validPng": true,
+      "sha256": "00e43e2b3c042c32483c79c7ef349f2c49cfebfda438e39b9cfd373540768b12"
+    },
+    {
+      "id": "07",
+      "desc": "Small mobile 360x740 initial screen",
+      "file": "after-07.png",
+      "width": 720,
+      "height": 1480,
+      "bytes": 109924,
+      "validPng": true,
+      "sha256": "5890e659d93f2e53a176a852c0163a8463d9d6e62293daf9b4e6a667fc4f542c"
+    },
+    {
+      "id": "08",
+      "desc": "Mobile 390x844 game over modal (dab-result-lose, 0-16)",
+      "meta": {
+        "elapsedMs": 8989,
+        "playerClicks": 13,
+        "you": 0,
+        "cpu": 16,
+        "resultTestId": "dab-result-lose"
+      },
+      "file": "after-08.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 238625,
+      "validPng": true,
+      "sha256": "6197898fdae7ecd1dacb923cb7a070b3003c13379139c649a13f99499984c48b"
+    },
+    {
+      "id": "09",
+      "desc": "Mobile 390x844 post-game rematch (fresh board, W-L-D updated)",
+      "meta": {
+        "wld": "0-1-0"
+      },
+      "file": "after-09.png",
+      "width": 780,
+      "height": 1688,
+      "bytes": 171002,
+      "validPng": true,
+      "sha256": "e9cd21b48c1b24292acb2326e0666bbb03c15a88b1de9b0bd3edee5188bd2925"
+    },
+    {
+      "id": "10",
+      "desc": "Desktop 1440x900 initial screen",
+      "file": "after-10.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 121895,
+      "validPng": true,
+      "sha256": "6d6847527b4fbab7cb3f5c8f5ef947d7ba4995825d10d69b93a2a3ef66cf020d"
+    },
+    {
+      "id": "11",
+      "desc": "Desktop 1440x900 mid-game capture + hover (6-2)",
+      "meta": {
+        "drawnCount": 28,
+        "score": "6-2",
+        "hoveredEdge": "h2-3"
+      },
+      "file": "after-11.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 126054,
+      "validPng": true,
+      "sha256": "4c07eab2f075c8d61eaa6f8cf0e74b76d10290ee3379e14544d1b3fab80d266c"
+    },
+    {
+      "id": "12",
+      "desc": "Desktop 1440x900 game over modal (dab-result-win, 10-6)",
+      "meta": {
+        "elapsedMs": 2207,
+        "playerClicks": 6,
+        "you": 10,
+        "cpu": 6,
+        "resultTestId": "dab-result-win"
+      },
+      "file": "after-12.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 167939,
+      "validPng": true,
+      "sha256": "65606faec2842a64cc8b60bd73b513fbecc9c298e455a21fe9d41cdfcfc5f306"
+    }
+  ],
+  "automatedChecks": {
+    "vitestAllPassed": true,
+    "vitestSuites": {
+      "src/lib/games/dotsandboxes/engine.test.ts": {
+        "passed": 16,
+        "total": 16
+      },
+      "src/lib/games/dotsandboxes/garden.test.ts": {
+        "passed": 9,
+        "total": 9
+      },
+      "src/components/games/GameDotsAndBoxes.test.tsx": {
+        "passed": 8,
+        "total": 8
+      }
+    },
+    "consistencyStrict": {
+      "pages": 118,
+      "contradictions": 0,
+      "unlinked": 0
+    },
+    "eslintWarningsInGameDotsAndBoxes": []
+  },
+  "blindBundleVerification": {
+    "bundleRoot": "ephemeral-xy-blind-bundle",
+    "total": 12,
+    "abX_eq_baY_eq_Before": 12,
+    "abY_eq_baX_eq_After": 12,
+    "before_neq_after": 12,
+    "textMetadataChunksFound": 0,
+    "normalizedMtime": "2026-12-22T00:00:00.000Z",
+    "files": [
+      {
+        "file": "01.png",
+        "beforeSha256": "1cd4a5e8ff2ea728c5ae042fab049d58288b6630b1cdd9de23ff187aec84d28b",
+        "afterSha256": "cc33e807c6a91dfe0dfc0f3ec59fa694e596cd07dea96f8c20d95041494ca811",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "02.png",
+        "beforeSha256": "133ded64c05db8b46695d4b0181517514f5a195e9ff25e42ebac06bf43420aa6",
+        "afterSha256": "b264c9e051dbb34440eab85f3cdb08ef822d826d6cd0fc74a94d62c74f8a5fa6",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "03.png",
+        "beforeSha256": "25ca5b2148f90f8f7b37a53636f372ad91e5f8cb61467bc537f1730b26e69a41",
+        "afterSha256": "b3fba492cecafbc9f46c9c429f8fbb19867523cd404f6d0e9ecbfce9045cd6fc",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "04.png",
+        "beforeSha256": "d58120dd07b43f1404839bdc126e07a1690c1d5619de950c12c7ea8f6389cf8b",
+        "afterSha256": "248965bf69fdbe13b8dfb2a3a4e13d61f9527601e7327f33b93e06dbc0d09bf7",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "05.png",
+        "beforeSha256": "c7fb04a4869e5913db5e0122a380140fafd7d23b50dc6b6502f429dcb22edbfa",
+        "afterSha256": "4978c68ff97a0b31d6cd43a6ddf95b5f8e8550c76c71ed49fdc3d3fead50f842",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "06.png",
+        "beforeSha256": "f667b5c9d22ecaa9a70e9d9ec446cbcc8ea5db9760643fe15480b320e68c6603",
+        "afterSha256": "00e43e2b3c042c32483c79c7ef349f2c49cfebfda438e39b9cfd373540768b12",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "07.png",
+        "beforeSha256": "0d9ecf271db51b453c3513a7bc9b700359fe6a29bd3b15be53405d285266b641",
+        "afterSha256": "5890e659d93f2e53a176a852c0163a8463d9d6e62293daf9b4e6a667fc4f542c",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "08.png",
+        "beforeSha256": "05ce87ead6f5a367fb50221bc9e4add905bb2e5c7ae0cdc48ad86dd8caefc422",
+        "afterSha256": "6197898fdae7ecd1dacb923cb7a070b3003c13379139c649a13f99499984c48b",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "09.png",
+        "beforeSha256": "fc098b26d33882549b1d4ca43056e16de44f74d62009884f55f1bdf589ece6d1",
+        "afterSha256": "e9cd21b48c1b24292acb2326e0666bbb03c15a88b1de9b0bd3edee5188bd2925",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "10.png",
+        "beforeSha256": "4c46f6f06d81a404d3e93f135a766ce2e9801035deb153845b9ebaa752909e2b",
+        "afterSha256": "6d6847527b4fbab7cb3f5c8f5ef947d7ba4995825d10d69b93a2a3ef66cf020d",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "11.png",
+        "beforeSha256": "311b0d72e5ad14b1dd4fd498dec2a2554264321fa9d18c674c9695356b67a318",
+        "afterSha256": "4c07eab2f075c8d61eaa6f8cf0e74b76d10290ee3379e14544d1b3fab80d266c",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      },
+      {
+        "file": "12.png",
+        "beforeSha256": "6a6f52860b055ed9e71c7d84a4a0259d3503a4ba3dd08660c3a8a3d88fd31f91",
+        "afterSha256": "65606faec2842a64cc8b60bd73b513fbecc9c298e455a21fe9d41cdfcfc5f306",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_neq_after": true,
+        "cleanPngChunks": true
+      }
+    ]
+  },
+  "blindReviewXY": {
+    "protocol": "reverse-order-double-blind-XY-3-reviewers",
+    "consecutiveUnanimousStreak": 21,
+    "unanimousWinner": "After (3/3)",
+    "shippableVerdict": "3/3 shippable",
+    "reviewers": [
+      {
+        "id": "dab-xy-1-1222",
+        "bundle": "ab",
+        "mapping": {
+          "X": "Before",
+          "Y": "After"
+        },
+        "winner": "Y (After)",
+        "afterScore": 7.4,
+        "beforeScore": 4.3,
+        "delta": 3.1,
+        "verdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": {
+          "first10s": 2,
+          "controls": 2,
+          "feel": 3,
+          "readability": 2,
+          "difficulty": 2,
+          "replayability": 2,
+          "mobile390": 2,
+          "world": 2
+        },
+        "afterAxesArray": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterAxesTotal": 17,
+        "beforeAxesArray": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesTotal": 8
+      },
+      {
+        "id": "dab-xy-2-1222",
+        "bundle": "ba",
+        "mapping": {
+          "X": "After",
+          "Y": "Before"
+        },
+        "winner": "X (After)",
+        "afterScore": 7.5,
+        "beforeScore": 4.2,
+        "delta": 3.3,
+        "verdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": {
+          "first10s": 3,
+          "controls": 2,
+          "feel": 2,
+          "readability": 2,
+          "difficulty": 2,
+          "replayability": 2,
+          "mobile390": 3,
+          "world": 2
+        },
+        "afterAxesArray": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "afterAxesTotal": 18,
+        "beforeAxesArray": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesTotal": 8
+      },
+      {
+        "id": "dab-xy-3-1222",
+        "bundle": "ab",
+        "mapping": {
+          "X": "Before",
+          "Y": "After"
+        },
+        "winner": "Y (After)",
+        "afterScore": 7.4,
+        "beforeScore": 4.3,
+        "delta": 3.1,
+        "verdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": {
+          "first10s": 2,
+          "controls": 2,
+          "feel": 2,
+          "readability": 2,
+          "difficulty": 3,
+          "replayability": 2,
+          "mobile390": 2,
+          "world": 2
+        },
+        "afterAxesArray": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          2,
+          2,
+          2
+        ],
+        "afterAxesTotal": 17,
+        "beforeAxesArray": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesTotal": 8
+      }
+    ],
+    "aggregate": {
+      "afterAvg": 7.43,
+      "afterSpread": 0.1,
+      "beforePairAvg": 4.27,
+      "beforePairSpread": 0.1,
+      "pairDeltaAvg": 3.17,
+      "pairDeltaExact": 3.1667,
+      "roundedAvgDiff": 3.16,
+      "baselineStandaloneAvg": 4.77,
+      "deltaVsBaselineStandalone": 2.66,
+      "axisMedians": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "axisMedianSum": 16,
+      "individualTotals": [
+        17,
+        18,
+        17
+      ],
+      "individualTotalMedian": 17,
+      "beforePairAxisMedians": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "beforePairAxisMedianSum": 8,
+      "ledgerBaselineTotal": 10,
+      "ledgerConfirmedTotal": 16,
+      "ledgerDelta": 6,
+      "hypothesisDelta": 8,
+      "hypothesisTargetTotal": 18,
+      "targetGapFrom18": -2
+    },
+    "commonWeaknessesTop3": [
+      {
+        "rank": 1,
+        "title": "종료 후 상단 배너 Extra turn! 잔류 및 0-16 패배 모달 BEST CHAIN x5 주체 모호성",
+        "captures": [
+          "after-08.png",
+          "after-12.png"
+        ],
+        "detail": "승리 모달이 뜬 뒤에도 상단 배너에 3× CHAIN! Extra turn!이 남아 종료 상태와 모순되며, 0–16 패배 모달에 주체 표기 없는 BEST CHAIN ×5(실캡처 ×6)가 노출되어 CPU 기록인지 플레이어 기록인지 혼동 유발."
+      },
+      {
+        "rank": 2,
+        "title": "모바일 하단 5버튼 통합 트레이 구분 부재·Undo 인접 오탭 위험·비정방형 보드 셀",
+        "captures": [
+          "after-01.png",
+          "after-04.png",
+          "after-07.png"
+        ],
+        "detail": "[CPU][2P][3×3][4×4][5×5]가 구분선 없이 한 박스에 묶여 두 활성 버튼이 5지선다처럼 보이고, Undo가 난이도 버튼 바로 옆에 붙어 오탭 위험이 있으며, 모바일 보드 셀이 세로 직사각형으로 미세 왜곡됨."
+      },
+      {
+        "rank": 3,
+        "title": "모바일 초심자 추가 턴 규칙·범례 공백 및 보드 위 타격 연출·메타 리텐션 부족",
+        "captures": [
+          "after-01.png",
+          "after-05.png",
+          "after-08.png",
+          "after-12.png"
+        ],
+        "detail": "모바일 첫 화면에 상자 완성 시 추가 턴 규칙·Y/C 범례가 생략되었고, 박스 획득 순간 보드 위 +N 팝업/파동 연출·연승/난이도별 클리어 배지·공유 기능이 부족함."
+      }
+    ],
+    "uxObservations": [
+      {
+        "id": 1,
+        "topic": "선 소유권·CPU 직전 수 인지 격차",
+        "captures": [
+          "after-03.png",
+          "after-04.png",
+          "after-05.png"
+        ],
+        "detail": "포레스트 틸 실선(P1) vs 테라코타 코랄 점선 무늬(P2)와 직전 수 호박 링/중앙 점 마커로 소유선·직전 수 인지가 극적으로 향상되었으며, Y ◆/C ✦ 이중 부호화로 색각 부담도 해소됨."
+      },
+      {
+        "id": 2,
+        "topic": "기본 Normal 진입·View board·Try Normal 복기/승급 루프",
+        "captures": [
+          "after-01.png",
+          "after-08.png",
+          "after-10.png",
+          "after-12.png"
+        ],
+        "detail": "기본 Normal(Tactical) 난이도로 진입 장벽을 완화하고 종료 모달의 View board 복기 및 Easy 승 후 Try Normal (Tactical) 원탭 승급 CTA가 자연스러운 재도전 동선을 형성함."
+      },
+      {
+        "id": 3,
+        "topic": "390px 한 손 수납 및 하단 컨트롤 밀집",
+        "captures": [
+          "after-01.png",
+          "after-02.png",
+          "after-07.png"
+        ],
+        "detail": "360×740·390×844 모두 1행 44px HUD·0px 폴드 클리핑으로 한 손 조작 범위 내 전 요소 수납을 달성했으나, 1행 5버튼 통합 트레이 경계 구분과 2행 Undo 인접 배치는 후속 폴리시 여지가 남음."
+      },
+      {
+        "id": 4,
+        "topic": "공통 호스트 상단 바 스크롤 투과 겹침·모바일 범례 격차",
+        "captures": [
+          "after-02.png",
+          "after-10.png"
+        ],
+        "detail": "모바일 스크롤 구도(after-02.png)에서 공통 호스트 상단 반투명 헤더 뒤로 페이지 제목이 비치는 현상이 관찰되었고, 데스크톱 우측 전략 패널의 Y/C 범례·단축키 안내가 모바일에서는 축약되어 초심자 안내 격차가 존재함."
+      }
+    ]
+  }
+}
