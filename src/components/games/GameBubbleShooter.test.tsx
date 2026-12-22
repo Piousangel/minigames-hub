@@ -129,9 +129,14 @@ describe('GameBubbleShooter — Garden Dewdrop Greenhouse remaster verification'
     expect(screen.getByTestId('best')).toHaveTextContent('12500')
     expect(screen.getByTestId('bubble-swap-btn')).toBeInTheDocument()
     expect(screen.getByTestId('bubble-side-panel')).toBeInTheDocument()
+    expect(screen.getByTestId('bubble-mobile-telemetry')).toBeInTheDocument()
+    expect(screen.getByTestId('bubble-mobile-misses')).toHaveTextContent(`6/${garden.MISSES_PER_DROP}`)
+    expect(screen.getByTestId('bubble-mobile-combo')).toHaveTextContent('COMBO ×1')
 
-    // Zero OS emojis; custom inline SVG icons for Mute, Pause, Swap
+    // Zero OS emojis & zero developer jargon (no "CVD-Safe"); natural Dewdrop Legend label
     expect(container.textContent).not.toMatch(/[🔊🔇⏸▶🏆📅🪧🫧]/u)
+    expect(container.textContent).not.toMatch(/CVD-Safe/i)
+    expect(screen.getByTestId('bubble-side-panel').textContent).toContain('Dewdrop Legend')
     expect(screen.getByTestId('bubble-mute-btn').querySelector('svg')).not.toBeNull()
     expect(screen.getByTestId('gate-pause').querySelector('svg')).not.toBeNull()
     expect(screen.getByTestId('bubble-swap-btn').querySelector('svg')).not.toBeNull()
@@ -277,10 +282,12 @@ describe('GameBubbleShooter — Garden Dewdrop Greenhouse remaster verification'
     fireEvent.keyDown(window, { key: ' ' })
     flushFrames(120)
 
-    // Win overlay displays Cleared · New best! and saves best + stats
+    // Win overlay displays Cleared! title + separate New Best! badge + celebration confetti and saves best + stats
     const overlay = screen.getByTestId('game-over')
     expect(overlay).toBeInTheDocument()
-    expect(overlay.textContent).toContain('Cleared · New best!')
+    expect(overlay.getAttribute('aria-label')).toBe('Cleared!')
+    expect(screen.getByTestId('bubble-new-best-badge')).toHaveTextContent('New Best!')
+    expect(overlay.querySelector('canvas')).not.toBeNull()
     expect(localStorage.getItem('best:bubble-shooter')).toBe(String(3 * garden.POP_SCORE + garden.CLEAR_BONUS))
     expect(localStorage.getItem('stats:bubble-shooter')).toBeTruthy()
 
@@ -331,7 +338,23 @@ describe('GameBubbleShooter — Garden Dewdrop Greenhouse remaster verification'
 
     const overlay = screen.getByTestId('game-over')
     expect(overlay).toBeInTheDocument()
-    expect(overlay.textContent).toContain('New best!')
+    // Loss with new best MUST show "Game Over" as main title, separate "New Best!" badge, and ZERO celebration confetti!
+    expect(overlay.getAttribute('aria-label')).toBe('Game Over')
+    expect(screen.getByTestId('bubble-new-best-badge')).toHaveTextContent('New Best!')
+    expect(overlay.querySelector('canvas')).toBeNull()
+    // Desktop sidebar switches away from playing copy to game-over status
+    const ceilingCopy = screen.getByTestId('bubble-panel-ceiling-copy')
+    expect(ceilingCopy.textContent).not.toMatch(/Next non-matching shot lowers/i)
+    expect(screen.getByTestId('bubble-panel-ceiling').textContent).toContain('Round Over')
+  })
+
+  it('blurs New Game button immediately on click so focus ring never sticks during play', () => {
+    render(<GameBubbleShooter storageKey="best:bubble-shooter" />)
+    const newBtn = screen.getByTestId('bubble-new-btn')
+    newBtn.focus()
+    expect(document.activeElement).toBe(newBtn)
+    fireEvent.click(newBtn, { detail: 1 })
+    expect(document.activeElement).not.toBe(newBtn)
   })
 
   it('clears decorative popups immediately under prefers-reduced-motion so 0 extra rAF frames spin after landing', () => {

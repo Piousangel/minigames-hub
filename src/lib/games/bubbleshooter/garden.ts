@@ -186,9 +186,9 @@ export const BUBBLE_COLORS = {
   btnActiveBg: '#0f5c52',
   btnActiveBorder: '#083831',
   btnActiveInk: '#fffdf7',
-  btnDisabledBg: '#efe2c7',
-  btnDisabledBorder: '#6b4423',
-  btnDisabledInk: '#4a2e16',
+  btnDisabledBg: '#efe5d2',
+  btnDisabledBorder: '#b69d78',
+  btnDisabledInk: '#6d4c2c',
   primaryBtnBg: '#a83b18',
   primaryBtnInk: '#fffdf7',
   primaryBtnShadow: '#66210c',
@@ -197,18 +197,32 @@ export const BUBBLE_COLORS = {
   focusRingLight: '#fff5d6',
   focusRingDark: '#102320',
 
-  /** Modals & cozy overlays */
+  /** Modals, badges & cozy overlays */
   modalBg: '#fff3dc',
   modalBorder: '#5b3a1e',
   modalShadow: '#3a2410',
   overlayBackdrop: 'rgba(20, 18, 42, 0.72)',
   overlayGoalInk: '#7c3d12',
+  newBestBg: '#ffd966',
+  newBestBorder: '#6b4423',
+  newBestInk: '#3a2410',
+  warnPillBg: '#fef0c7',
+  warnPillBorder: '#9a5a08',
+  warnPillInk: '#5c3100',
+  lightOrbFilled: '#9a5a08',
+  lightOrbWarn: '#b45309',
+  lightOrbDanger: '#9e1c1c',
+  lightOrbEmptyBg: '#f3e7cf',
+  lightOrbEmptyStroke: '#7c5b36',
 
   /** Canvas twilight conservatory backdrop & greenhouse architecture */
   canvasBgTop: '#0d1e1b',
   canvasBgMid: '#122623',
   canvasBgBot: '#132724',
-  glassMullion: 'rgba(220, 240, 232, 0.06)',
+  glassSkylight: 'rgba(154, 224, 198, 0.075)',
+  glassVignette: 'rgba(4, 12, 10, 0.36)',
+  dangerVignette: 'rgba(196, 36, 32, 0.28)',
+  dangerVignetteEdge: 'rgba(220, 48, 42, 0.42)',
   wallWoodOuter: '#4a2e16',
   wallWoodMid: '#6b4423',
   wallWoodHighlight: '#8f6036',
@@ -234,14 +248,14 @@ export const BUBBLE_COLORS = {
   turretBrassHighlight: '#f7e1a8',
   turretShadow: '#081412',
 
-  /** In-stage shooter bay widgets (Miss Gauge + Swap Tray) */
+  /** In-stage shooter bay widgets (Swap Tray) */
   bayBg: '#19312d',
   bayBorder: '#e8cfa0',
   bayInk: '#fffdf7',
   baySubInk: '#d2e6df',
-  bayDisabledBg: '#223834',
-  bayDisabledBorder: '#9eb8b1',
-  bayDisabledInk: '#e0ece8',
+  bayDisabledBg: '#162a26',
+  bayDisabledBorder: '#5c7b73',
+  bayDisabledInk: '#adc4bd',
   missOrbFilled: '#ffd966',
   missOrbWarn: '#ff8a7a',
   missOrbEmptyStroke: '#b8cfc9',
@@ -884,15 +898,17 @@ export function statusHintCopy(
   aimCancelled: boolean,
 ): { mobile: string; desktop: string } {
   if (phase === 'won') {
+    const endCopy = 'Greenhouse cleared — play again or view board.'
     return {
-      mobile: 'Greenhouse cleared! Tap Play again for another round.',
-      desktop: 'Greenhouse cleared! Press Play again for a fresh round.',
+      mobile: endCopy,
+      desktop: endCopy,
     }
   }
   if (phase === 'over') {
+    const endCopy = 'Danger line crossed — try again or view board.'
     return {
-      mobile: 'Bubbles crossed the danger line. Tap Try again.',
-      desktop: 'Bubbles crossed the danger line. Press Try again or View board.',
+      mobile: endCopy,
+      desktop: endCopy,
     }
   }
   if (phase === 'paused') {
@@ -911,6 +927,23 @@ export function statusHintCopy(
     mobile: 'Drag to aim bank shots · lift to fire · drag down to cancel.',
     desktop: 'Aim & click (or ←/→ + Space) · S swaps · bank off wood rails.',
   }
+}
+
+/**
+ * Builds the visual aim polyline so the final leg enters the exact landing ghost center
+ * `(snapX, snapY)` without rim offset on vertical or angled hex rows.
+ */
+export function buildAlignedAimGuide(
+  trace: TraceResult,
+  rowOffsetParity: 0 | 1,
+): { x: number; y: number }[] {
+  if (!trace.path.length) return []
+  const start = trace.path[0]
+  if (!trace.cell) {
+    return [start, ...trace.bounces, trace.path[trace.path.length - 1]]
+  }
+  const snap = gardenCellCenter(trace.cell.row, trace.cell.col, rowOffsetParity)
+  return [start, ...trace.bounces, snap]
 }
 
 // ---------- Canvas 2D Dewdrop & Greenhouse Renderer ----------
@@ -952,18 +985,24 @@ export function drawDewdropSymbol(
     ctx.closePath()
     ctx.fill()
   } else if (symbol === 'leaf') {
-    ctx.moveTo(0, -s * 0.98)
-    ctx.bezierCurveTo(s * 0.92, -s * 0.48, s * 0.9, s * 0.56, 0, s * 0.95)
-    ctx.bezierCurveTo(-s * 0.9, s * 0.56, -s * 0.92, -s * 0.48, 0, -s * 0.98)
-    ctx.closePath()
+    // Three-leaf botanical clover (trefoil + stem) — distinct from digit "0", heart, drop, star, and diamond at 390px
+    const lobeR = s * 0.43
+    ctx.arc(0, -s * 0.46, lobeR, 0, Math.PI * 2)
+    ctx.moveTo(-s * 0.48 + lobeR, s * 0.14)
+    ctx.arc(-s * 0.48, s * 0.14, lobeR, 0, Math.PI * 2)
+    ctx.moveTo(s * 0.48 + lobeR, s * 0.14)
+    ctx.arc(s * 0.48, s * 0.14, lobeR, 0, Math.PI * 2)
     ctx.fill()
-    // Subtle dark vein line inside leaf for unmistakable botanical silhouette
-    ctx.strokeStyle = 'rgba(16, 120, 80, 0.72)'
-    ctx.lineWidth = Math.max(1.2, r * 0.08)
+    // Solid center join + curved botanical stem
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.02, s * 0.24, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = ink
+    ctx.lineWidth = Math.max(1.7, r * 0.115)
     ctx.lineCap = 'round'
     ctx.beginPath()
-    ctx.moveTo(0, -s * 0.55)
-    ctx.lineTo(0, s * 0.7)
+    ctx.moveTo(0, s * 0.14)
+    ctx.bezierCurveTo(0, s * 0.56, s * 0.14, s * 0.78, s * 0.28, s * 0.92)
     ctx.stroke()
   } else if (symbol === 'drop') {
     ctx.moveTo(0, -s * 1.02)
@@ -1009,24 +1048,45 @@ export function drawDewdropBubble(
   ctx.arc(x, y, r, 0, Math.PI * 2)
   ctx.fill()
 
-  // 2. Crisp luminous inner bevel rim + dark outer contour (guarantees separation on dark backdrop)
+  // 2. Curved 3D glass dewdrop shading in outer rim (inner edge >= 0.75r, strictly outside [-0.48r, +0.48r] symbol bbox!)
+  //    a) Lower-right internal caustic / refracted glass glow
+  ctx.save()
+  ctx.globalAlpha = alpha * 0.34
+  ctx.strokeStyle = spec.rim
+  ctx.lineWidth = Math.max(1.6, r * 0.12)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(x, y, r * 0.81, Math.PI * 0.12, Math.PI * 0.46)
+  ctx.stroke()
+  ctx.restore()
+
+  //    b) Upper-left curved glass specular crescent + micro glint dot
+  ctx.save()
+  ctx.globalAlpha = alpha * 0.54
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = Math.max(1.5, r * 0.11)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(x, y, r * 0.81, Math.PI * 1.1, Math.PI * 1.42)
+  ctx.stroke()
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.arc(x - r * 0.42, y - r * 0.68, Math.max(1.1, r * 0.065), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  // 3. Crisp luminous inner bevel rim + dark outer contour (guarantees separation on dark backdrop)
   ctx.strokeStyle = spec.rim
   ctx.lineWidth = 1.6
   ctx.beginPath()
   ctx.arc(x, y, r - 0.8, 0, Math.PI * 2)
   ctx.stroke()
 
-  ctx.strokeStyle = 'rgba(8, 20, 18, 0.72)'
-  ctx.lineWidth = 1.1
+  ctx.strokeStyle = 'rgba(8, 20, 18, 0.78)'
+  ctx.lineWidth = 1.15
   ctx.beginPath()
   ctx.arc(x, y, r + 0.2, 0, Math.PI * 2)
   ctx.stroke()
-
-  // 3. Outer top-left glass dewdrop specular glint (strictly outside symbol bbox [-0.48r, +0.48r])
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
-  ctx.beginPath()
-  ctx.ellipse(x - r * 0.56, y - r * 0.56, r * 0.16, r * 0.08, -Math.PI / 4, 0, Math.PI * 2)
-  ctx.fill()
 
   // 4. High-contrast centered CVD geometric symbol (>= 4.57:1 across entire bbox & N/P/D/T)
   drawDewdropSymbol(ctx, spec.symbol, x, y + r * 0.04, r, spec.symbolInk)
@@ -1060,8 +1120,9 @@ function drawGreenhouseArchitecture(
   ctx: CanvasRenderingContext2D,
   missesLeft: number,
   ceilingDrops: number,
+  danger: boolean,
 ): void {
-  // 1. Deep twilight conservatory backdrop
+  // 1. Deep twilight conservatory backdrop (no orthogonal grid clashing with hex bubble packing)
   const bg = ctx.createLinearGradient(0, 0, 0, GARDEN_FIELD_H)
   bg.addColorStop(0, BUBBLE_COLORS.canvasBgTop)
   bg.addColorStop(0.55, BUBBLE_COLORS.canvasBgMid)
@@ -1069,20 +1130,52 @@ function drawGreenhouseArchitecture(
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, GARDEN_FIELD_W, GARDEN_FIELD_H)
 
-  // Subtle greenhouse glass mullions (atmospheric depth, zero clutter)
-  ctx.strokeStyle = BUBBLE_COLORS.glassMullion
-  ctx.lineWidth = 1
-  for (let gx = PLAYFIELD_LEFT + 74; gx < PLAYFIELD_RIGHT; gx += 74) {
-    ctx.beginPath()
-    ctx.moveTo(gx, TOP_RAIL_H)
-    ctx.lineTo(gx, DANGER_LINE_Y)
-    ctx.stroke()
-  }
-  for (let gy = TOP_RAIL_H + 80; gy < DANGER_LINE_Y; gy += 80) {
-    ctx.beginPath()
-    ctx.moveTo(PLAYFIELD_LEFT, gy)
-    ctx.lineTo(PLAYFIELD_RIGHT, gy)
-    ctx.stroke()
+  // Soft conservatory glass skylight + smooth greenhouse vignette
+  const skylight = ctx.createRadialGradient(
+    GARDEN_FIELD_W * 0.5,
+    TOP_RAIL_H + 56,
+    18,
+    GARDEN_FIELD_W * 0.5,
+    TOP_RAIL_H + 170,
+    PLAYFIELD_W * 0.68,
+  )
+  skylight.addColorStop(0, BUBBLE_COLORS.glassSkylight)
+  skylight.addColorStop(1, 'rgba(13, 30, 27, 0)')
+  ctx.fillStyle = skylight
+  ctx.fillRect(PLAYFIELD_LEFT, TOP_RAIL_H, PLAYFIELD_W, DANGER_LINE_Y - TOP_RAIL_H)
+
+  const vignette = ctx.createRadialGradient(
+    GARDEN_FIELD_W * 0.5,
+    DANGER_LINE_Y * 0.52,
+    PLAYFIELD_W * 0.24,
+    GARDEN_FIELD_W * 0.5,
+    DANGER_LINE_Y * 0.52,
+    PLAYFIELD_W * 0.72,
+  )
+  vignette.addColorStop(0, 'rgba(4, 12, 10, 0)')
+  vignette.addColorStop(1, BUBBLE_COLORS.glassVignette)
+  ctx.fillStyle = vignette
+  ctx.fillRect(PLAYFIELD_LEFT, TOP_RAIL_H, PLAYFIELD_W, DANGER_LINE_Y - TOP_RAIL_H)
+
+  // Subtle crimson perimeter vignette when bubbles near the danger line
+  if (danger) {
+    const leftGlow = ctx.createLinearGradient(PLAYFIELD_LEFT, 0, PLAYFIELD_LEFT + 34, 0)
+    leftGlow.addColorStop(0, BUBBLE_COLORS.dangerVignette)
+    leftGlow.addColorStop(1, 'rgba(196, 36, 32, 0)')
+    ctx.fillStyle = leftGlow
+    ctx.fillRect(PLAYFIELD_LEFT, TOP_RAIL_H, 34, DANGER_LINE_Y - TOP_RAIL_H)
+
+    const rightGlow = ctx.createLinearGradient(PLAYFIELD_RIGHT, 0, PLAYFIELD_RIGHT - 34, 0)
+    rightGlow.addColorStop(0, BUBBLE_COLORS.dangerVignette)
+    rightGlow.addColorStop(1, 'rgba(196, 36, 32, 0)')
+    ctx.fillStyle = rightGlow
+    ctx.fillRect(PLAYFIELD_RIGHT - 34, TOP_RAIL_H, 34, DANGER_LINE_Y - TOP_RAIL_H)
+
+    const bottomGlow = ctx.createLinearGradient(0, DANGER_LINE_Y, 0, DANGER_LINE_Y - 46)
+    bottomGlow.addColorStop(0, BUBBLE_COLORS.dangerVignette)
+    bottomGlow.addColorStop(1, 'rgba(196, 36, 32, 0)')
+    ctx.fillStyle = bottomGlow
+    ctx.fillRect(PLAYFIELD_LEFT, DANGER_LINE_Y - 46, PLAYFIELD_W, 46)
   }
 
   // Subtle shooter bay terrace backdrop below the danger line
@@ -1182,35 +1275,73 @@ function drawAimAndGhost(
   rowOffsetParity: 0 | 1,
 ): void {
   const spec = DEWDROP_PALETTE[((colorIndex % NUM_COLORS) + NUM_COLORS) % NUM_COLORS]
-  const pts = trace.path
-  if (pts.length < 2) return
+  const guidePts = buildAlignedAimGuide(trace, rowOffsetParity)
+  if (guidePts.length < 2) return
 
   ctx.save()
 
-  // 1. Full-length beaded wall-bounce aim line with dark halo + current-bubble color core
+  const ghostRadius = GARDEN_BUBBLE_R - 2.4
+  // Compute total polyline length so beads enter cleanly along the exact axis to ghost center (snapX, snapY)
+  let totalLen = 0
+  const segLens: number[] = []
+  for (let i = 1; i < guidePts.length; i++) {
+    const len = Math.hypot(guidePts[i].x - guidePts[i - 1].x, guidePts[i].y - guidePts[i - 1].y)
+    segLens.push(len)
+    totalLen += len
+  }
+
+  // 1. Subtle center-aligned hairline guiding the eye straight into (snapX, snapY)
+  ctx.save()
+  ctx.strokeStyle = BUBBLE_COLORS.aimHalo
+  ctx.lineWidth = 3.2
+  ctx.globalAlpha = 0.45
+  ctx.beginPath()
+  ctx.moveTo(guidePts[0].x, guidePts[0].y)
+  for (let i = 1; i < guidePts.length; i++) ctx.lineTo(guidePts[i].x, guidePts[i].y)
+  ctx.stroke()
+
+  ctx.strokeStyle = spec.guideColor
+  ctx.lineWidth = 1.4
+  ctx.globalAlpha = 0.48
+  ctx.setLineDash([4, 6])
+  ctx.beginPath()
+  ctx.moveTo(guidePts[0].x, guidePts[0].y)
+  for (let i = 1; i < guidePts.length; i++) ctx.lineTo(guidePts[i].x, guidePts[i].y)
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.restore()
+
+  // 2. Full-length beaded wall-bounce aim line terminating cleanly at the ghost perimeter aligned to center
   const stepDist = 14
-  let accum = 24 // start beads just outside cannon barrel
-  for (let i = 1; i < pts.length; i++) {
-    const p0 = pts[i - 1]
-    const p1 = pts[i]
-    const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y)
-    accum -= segLen
-    if (accum <= 0) {
-      accum = stepDist
+  const startDist = 34
+  const stopDist = trace.cell ? Math.max(startDist, totalLen - (ghostRadius + 4)) : totalLen
+  let travelled = 0
+  let nextBead = startDist
+  for (let i = 1; i < guidePts.length; i++) {
+    const p0 = guidePts[i - 1]
+    const p1 = guidePts[i]
+    const segLen = segLens[i - 1]
+    if (segLen <= 0.001) continue
+    while (nextBead <= travelled + segLen && nextBead <= stopDist) {
+      const t = (nextBead - travelled) / segLen
+      const bx = p0.x + (p1.x - p0.x) * t
+      const by = p0.y + (p1.y - p0.y) * t
       // Dark outer halo guarantees >= 5:1 readability over any backdrop
       ctx.fillStyle = BUBBLE_COLORS.aimHalo
       ctx.beginPath()
-      ctx.arc(p1.x, p1.y, 4.4, 0, Math.PI * 2)
+      ctx.arc(bx, by, 4.3, 0, Math.PI * 2)
       ctx.fill()
 
       ctx.fillStyle = spec.guideColor
       ctx.beginPath()
-      ctx.arc(p1.x, p1.y, 2.9, 0, Math.PI * 2)
+      ctx.arc(bx, by, 2.8, 0, Math.PI * 2)
       ctx.fill()
+      nextBead += stepDist
     }
+    travelled += segLen
   }
 
-  // 2. Brass diamond markers at each wall rebound point
+  // 3. Brass diamond markers at each wall rebound point
   for (const b of trace.bounces) {
     ctx.save()
     ctx.translate(b.x, b.y)
@@ -1234,10 +1365,10 @@ function drawAimAndGhost(
     ctx.restore()
   }
 
-  // 3. Exact hex-snapped Landing Ghost Preview Ring
+  // 4. Exact hex-snapped Landing Ghost Preview Ring centered at (snapX, snapY)
   if (trace.cell) {
     const { x, y } = gardenCellCenter(trace.cell.row, trace.cell.col, rowOffsetParity)
-    const r = GARDEN_BUBBLE_R - 2.4
+    const r = ghostRadius
 
     ctx.fillStyle = BUBBLE_COLORS.ghostFill
     ctx.beginPath()
@@ -1260,9 +1391,9 @@ function drawAimAndGhost(
     ctx.stroke()
     ctx.setLineDash([])
 
-    // Crisp miniature symbol preview inside ghost ring
-    ctx.globalAlpha = 0.72
-    drawDewdropSymbol(ctx, spec.symbol, x, y + 1, r * 0.78, BUBBLE_COLORS.ghostRing)
+    // Crisp miniature symbol preview centered inside ghost ring
+    ctx.globalAlpha = 0.78
+    drawDewdropSymbol(ctx, spec.symbol, x, y + 0.5, r * 0.78, BUBBLE_COLORS.ghostRing)
   }
 
   ctx.restore()
@@ -1273,10 +1404,11 @@ function drawShooterTurret(
   aimAngle: number,
   recoil: number,
   aimCancelled: boolean,
+  guideColor: string,
 ): void {
   const sx = GARDEN_SHOOTER.x
   const sy = GARDEN_SHOOTER.y
-  const recoilPx = recoil * 6
+  const recoilPx = recoil * 8.5
 
   ctx.save()
 
@@ -1291,6 +1423,19 @@ function drawShooterTurret(
   ctx.translate(sx, sy)
   ctx.rotate(aimCancelled ? 0 : aimAngle)
   ctx.translate(0, recoilPx)
+
+  // Brief luminous muzzle burst arc on launch
+  if (recoil > 0.42) {
+    const flash = (recoil - 0.42) / 0.58
+    ctx.save()
+    ctx.globalAlpha = flash * 0.65
+    ctx.strokeStyle = guideColor
+    ctx.lineWidth = 2.6 * flash + 1
+    ctx.beginPath()
+    ctx.arc(0, -48, 9 + (1 - flash) * 11, Math.PI * 1.15, Math.PI * 1.85)
+    ctx.stroke()
+    ctx.restore()
+  }
 
   // Barrel housing
   drawRoundedRectPath(ctx, -13, -44, 26, 36, 7)
@@ -1333,98 +1478,54 @@ function drawShooterTurret(
   ctx.restore()
 }
 
-function drawMissGauge(ctx: CanvasRenderingContext2D, missesLeft: number, combo: number): void {
+function drawCancelBanner(ctx: CanvasRenderingContext2D): void {
+  const bw = 158
+  const bh = 22
   const bx = PLAYFIELD_LEFT + 12
-  const by = 446
-  const bw = 148
-  const bh = 58
-
+  const by = 466
   ctx.save()
-  drawRoundedRectPath(ctx, bx, by, bw, bh, 12)
-  ctx.fillStyle = BUBBLE_COLORS.bayBg
+  drawRoundedRectPath(ctx, bx, by, bw, bh, 11)
+  ctx.fillStyle = BUBBLE_COLORS.popupBg
   ctx.fill()
-  ctx.strokeStyle = missesLeft <= 1 ? BUBBLE_COLORS.missOrbWarn : BUBBLE_COLORS.bayBorder
-  ctx.lineWidth = 1.6
+  ctx.strokeStyle = BUBBLE_COLORS.popupBorder
+  ctx.lineWidth = 1.4
   ctx.stroke()
 
-  // Header label (opaque bayBg -> contrast > 12:1!)
-  ctx.fillStyle = BUBBLE_COLORS.bayInk
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif'
-  ctx.textAlign = 'left'
+  ctx.fillStyle = BUBBLE_COLORS.popupText
+  ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif'
+  ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(missesLeft <= 1 ? 'DROP NEXT MISS!' : 'CEILING DROP', bx + 11, by + 16)
-
-  // 6 miss-counter orbs
-  const orbStartX = bx + 20
-  const orbStep = 21.5
-  const orbY = by + 40
-  for (let i = 0; i < MISSES_PER_DROP; i++) {
-    const cx = orbStartX + i * orbStep
-    const filled = i < missesLeft
-    ctx.beginPath()
-    ctx.arc(cx, orbY, 6.5, 0, Math.PI * 2)
-    if (filled) {
-      ctx.fillStyle = missesLeft <= 1 ? BUBBLE_COLORS.missOrbWarn : BUBBLE_COLORS.missOrbFilled
-      ctx.fill()
-      ctx.strokeStyle = BUBBLE_COLORS.turretBase
-      ctx.lineWidth = 1.2
-      ctx.stroke()
-    } else {
-      ctx.fillStyle = BUBBLE_COLORS.missOrbEmptyFill
-      ctx.fill()
-      ctx.strokeStyle = BUBBLE_COLORS.missOrbEmptyStroke
-      ctx.lineWidth = 1.6
-      ctx.stroke()
-    }
-  }
-
-  // Active chain combo pill right above the gauge when combo >= 2
-  if (combo >= 2) {
-    const mult = Math.min(MAX_COMBO_MULT, combo)
-    const cw = 96
-    const ch = 22
-    const cx = bx
-    const cy = by - 28
-    drawRoundedRectPath(ctx, cx, cy, cw, ch, 11)
-    ctx.fillStyle = BUBBLE_COLORS.popupBg
-    ctx.fill()
-    ctx.strokeStyle = BUBBLE_COLORS.popupGold
-    ctx.lineWidth = 1.6
-    ctx.stroke()
-
-    ctx.fillStyle = BUBBLE_COLORS.popupGold
-    ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(`COMBO ×${mult}`, cx + cw / 2, cy + ch / 2 + 0.5)
-  }
-
+  ctx.fillText('RELEASE TO CANCEL', bx + bw / 2, by + bh / 2 + 0.5)
   ctx.restore()
 }
 
 function drawScorePopups(ctx: CanvasRenderingContext2D, popups: readonly CanvasScorePopup[]): void {
   for (const p of popups) {
     const alpha = Math.min(1, p.life * 1.6)
+    const popScale = 0.88 + Math.min(1, (1 - p.life) * 5.5) * 0.16
     ctx.save()
     ctx.globalAlpha = alpha
     const text = p.subtext ? `${p.text} · ${p.subtext}` : p.text
     ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif'
-    const tw = Math.max(54, ctx.measureText(text).width + 18)
-    const th = 24
+    const tw = Math.max(58, ctx.measureText(text).width + 20)
+    const th = 25
     const px = Math.max(PLAYFIELD_LEFT + tw / 2 + 6, Math.min(PLAYFIELD_RIGHT - tw / 2 - 6, p.x))
     const py = Math.max(TOP_RAIL_H + th / 2 + 6, Math.min(DANGER_LINE_Y - th / 2 - 4, p.y))
 
-    drawRoundedRectPath(ctx, px - tw / 2, py - th / 2, tw, th, 12)
+    ctx.translate(px, py)
+    ctx.scale(popScale, popScale)
+
+    drawRoundedRectPath(ctx, -tw / 2, -th / 2, tw, th, 12.5)
     ctx.fillStyle = BUBBLE_COLORS.popupBg
     ctx.fill()
     ctx.strokeStyle = p.gold ? BUBBLE_COLORS.popupGold : BUBBLE_COLORS.popupBorder
-    ctx.lineWidth = 1.6
+    ctx.lineWidth = 1.8
     ctx.stroke()
 
     ctx.fillStyle = p.gold ? BUBBLE_COLORS.popupGold : BUBBLE_COLORS.popupText
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(text, px, py + 0.5)
+    ctx.fillText(text, 0, 0.5)
     ctx.restore()
   }
 }
@@ -1440,15 +1541,17 @@ export function drawGardenBubbleBoard(
     ctx.translate(render.shakeX, render.shakeY)
   }
 
-  // 1. Conservatory backdrop, cedar bounce walls, top trellis beam
-  drawGreenhouseArchitecture(ctx, state.missesLeft, state.ceilingDrops)
+  const danger = isDangerActive(state)
+
+  // 1. Conservatory backdrop, skylight/vignette, cedar bounce walls, top trellis beam
+  drawGreenhouseArchitecture(ctx, state.missesLeft, state.ceilingDrops, danger)
 
   // 2. Danger line (separated 70px above shooter turret)
-  drawDangerLine(ctx, isDangerActive(state))
+  drawDangerLine(ctx, danger)
 
   const active = !state.over && !state.cleared
 
-  // 3. Full-length wall-bounce aim line + landing ghost snap preview
+  // 3. Full-length center-aligned wall-bounce aim line + landing ghost snap preview
   if (active && !render.paused && !render.activeShot && !render.aimCancelled && render.trace) {
     drawAimAndGhost(ctx, render.trace, state.current, state.rowOffsetParity)
   }
@@ -1463,20 +1566,28 @@ export function drawGardenBubbleBoard(
     }
   }
 
-  // 5. Avalanche falling bubbles & pop rings / dewdrop particles
+  // 5. Avalanche falling bubbles & double-layered pop rings / dewdrop particles
   if (!render.reducedMotion) {
     for (const fb of render.falling) {
       drawDewdropBubble(ctx, fb.x, fb.y, fb.color, GARDEN_BUBBLE_R * 0.94, Math.max(0, fb.life))
     }
     for (const ring of render.popRings) {
       const progress = 1 - ring.life
-      const rr = GARDEN_BUBBLE_R * (0.65 + progress * 1.15)
+      const rr = GARDEN_BUBBLE_R * (0.65 + progress * 1.25)
       ctx.save()
-      ctx.globalAlpha = Math.max(0, ring.life * 0.9)
+      ctx.globalAlpha = Math.max(0, ring.life * 0.92)
       ctx.strokeStyle = ring.color
-      ctx.lineWidth = 3.2 * ring.life + 1
+      ctx.lineWidth = 3.4 * ring.life + 1
       ctx.beginPath()
       ctx.arc(ring.x, ring.y, rr, 0, Math.PI * 2)
+      ctx.stroke()
+
+      // Inner luminous splash ring
+      ctx.globalAlpha = Math.max(0, ring.life * 0.55)
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = 1.6 * ring.life + 0.5
+      ctx.beginPath()
+      ctx.arc(ring.x, ring.y, rr * 0.76, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
     }
@@ -1485,17 +1596,26 @@ export function drawGardenBubbleBoard(
       ctx.globalAlpha = Math.max(0, pt.life)
       ctx.fillStyle = pt.color
       ctx.beginPath()
-      ctx.arc(pt.x, pt.y, pt.size * pt.life + 0.8, 0, Math.PI * 2)
+      ctx.arc(pt.x, pt.y, pt.size * pt.life + 0.85, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
     }
   }
 
-  // 6. Miss-counter ceiling descent gauge (bottom-left bay)
-  drawMissGauge(ctx, state.missesLeft, state.combo)
+  // 6. Cancel-drag indicator in bottom-left bay only when user drags below shooter cancel line
+  if (active && render.aimCancelled) {
+    drawCancelBanner(ctx)
+  }
 
-  // 7. Rotating brass/cedar shooter turret
-  drawShooterTurret(ctx, render.aimAngle, render.reducedMotion ? 0 : render.recoil, render.aimCancelled)
+  // 7. Rotating brass/cedar shooter turret with snappy recoil + launch flash
+  const currentSpec = DEWDROP_PALETTE[((state.current % NUM_COLORS) + NUM_COLORS) % NUM_COLORS]
+  drawShooterTurret(
+    ctx,
+    render.aimAngle,
+    render.reducedMotion ? 0 : render.recoil,
+    render.aimCancelled,
+    currentSpec.guideColor,
+  )
 
   // 8. Projectile in flight (with subtle dewdrop trail) or loaded bubble in cradle
   if (render.activeShot) {
