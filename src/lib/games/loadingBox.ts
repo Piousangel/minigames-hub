@@ -96,7 +96,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'golf-solitaire': { m: { a: 654, b: -0.542 }, d: 440 },
   dominoes: { m: { a: 699, b: -0.613 }, d: 422 },
   jigsaw: { m: { a: 368, b: 1 }, d: 726 },
-  gomoku: { m: { a: 440, b: 0.418 }, d: 712 },
+  gomoku: { m: { a: 174, b: 1 }, d: 640, l: 532 },
   'yukon-solitaire': { m: 509, d: 484 },
   flow: { m: { a: 276, b: 1 }, d: 692, l: 552 },
   yahtzee: { m: { a: 791, b: -0.29 }, d: 678 },
