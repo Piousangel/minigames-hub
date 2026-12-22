@@ -1,0 +1,2279 @@
+{
+  "game": "gem-match",
+  "route": "/gem-match",
+  "commitSha": "a860eb7bc4c3ab91c501d3d048d9822bbd4979ca",
+  "shortSha": "a860eb7b",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T13:51:05.037Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 372,
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 226,
+          "height": 44,
+          "width": 60
+        },
+        {
+          "text": "Moves 30",
+          "top": 226,
+          "height": 44,
+          "width": 46
+        },
+        {
+          "text": "Best 0",
+          "top": 226,
+          "height": 44,
+          "width": 60
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 225.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "newGameWrapped": false,
+      "newGameApproxLines": 1,
+      "starBarRect": {
+        "x": 16,
+        "y": 275.5,
+        "w": 328,
+        "h": 36,
+        "bottom": 311.5,
+        "right": 344
+      },
+      "boardRect": {
+        "x": 16,
+        "y": 317.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 645.5,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 25,
+        "y": 326.5,
+        "w": 38.8,
+        "h": 38.8,
+        "bottom": 365.3,
+        "right": 63.8
+      },
+      "sidePanelVisible": false,
+      "sidePanelRect": null,
+      "foldClipPx": {
+        "board": 0,
+        "starBar": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x740",
+      "hudHeightLoadedPx": 44,
+      "hud5Digit": {
+        "hudHeightPx": 44,
+        "hudStatRows": 1,
+        "bestText": "12,500",
+        "overflowX": 0
+      },
+      "hudJumpPx": 0,
+      "boardAfterHeight": 328,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 24,
+        "y": 329.4,
+        "w": 312,
+        "h": 304.2,
+        "bottom": 633.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelInternalScrollPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "overlayTitle": "Jewel Box Complete!",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 358,
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 226,
+          "height": 44,
+          "width": 60
+        },
+        {
+          "text": "Moves 30",
+          "top": 226,
+          "height": 44,
+          "width": 46
+        },
+        {
+          "text": "Best 0",
+          "top": 226,
+          "height": 44,
+          "width": 60
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 225.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "newGameWrapped": false,
+      "newGameApproxLines": 1,
+      "starBarRect": {
+        "x": 16,
+        "y": 275.5,
+        "w": 328,
+        "h": 36,
+        "bottom": 311.5,
+        "right": 344
+      },
+      "boardRect": {
+        "x": 16,
+        "y": 317.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 645.5,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 25,
+        "y": 326.5,
+        "w": 38.8,
+        "h": 38.8,
+        "bottom": 365.3,
+        "right": 63.8
+      },
+      "sidePanelVisible": false,
+      "sidePanelRect": null,
+      "foldClipPx": {
+        "board": 0,
+        "starBar": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x780",
+      "hudHeightLoadedPx": 44,
+      "hud5Digit": {
+        "hudHeightPx": 44,
+        "hudStatRows": 1,
+        "bestText": "12,500",
+        "overflowX": 0
+      },
+      "hudJumpPx": 0,
+      "boardAfterHeight": 328,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 24,
+        "y": 329.4,
+        "w": 312,
+        "h": 304.2,
+        "bottom": 633.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelInternalScrollPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "overlayTitle": "Jewel Box Complete!",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 358,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 226,
+          "height": 44,
+          "width": 70
+        },
+        {
+          "text": "Moves 30",
+          "top": 226,
+          "height": 44,
+          "width": 52
+        },
+        {
+          "text": "Best 0",
+          "top": 226,
+          "height": 44,
+          "width": 70
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 225.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "newGameWrapped": false,
+      "newGameApproxLines": 1,
+      "starBarRect": {
+        "x": 16,
+        "y": 275.5,
+        "w": 358,
+        "h": 36,
+        "bottom": 311.5,
+        "right": 374
+      },
+      "boardRect": {
+        "x": 16,
+        "y": 317.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 675.5,
+        "right": 374
+      },
+      "cellRect": {
+        "x": 25,
+        "y": 326.5,
+        "w": 42.5,
+        "h": 42.5,
+        "bottom": 369,
+        "right": 67.5
+      },
+      "sidePanelVisible": false,
+      "sidePanelRect": null,
+      "foldClipPx": {
+        "board": 0,
+        "starBar": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "390x844",
+      "hudHeightLoadedPx": 44,
+      "hud5Digit": {
+        "hudHeightPx": 44,
+        "hudStatRows": 1,
+        "bestText": "12,500",
+        "overflowX": 0
+      },
+      "hudJumpPx": 0,
+      "boardAfterHeight": 358,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 24,
+        "y": 344.4,
+        "w": 342,
+        "h": 304.2,
+        "bottom": 648.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelInternalScrollPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "overlayTitle": "Jewel Box Complete!",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 364,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 352,
+        "y": 237.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 281.4,
+        "right": 1088
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Score 0",
+          "top": 237,
+          "height": 44,
+          "width": 96
+        },
+        {
+          "text": "Moves 30",
+          "top": 237,
+          "height": 44,
+          "width": 70
+        },
+        {
+          "text": "Best 0",
+          "top": 237,
+          "height": 44,
+          "width": 96
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 1016,
+        "y": 237.4,
+        "w": 72,
+        "h": 44,
+        "bottom": 281.4,
+        "right": 1088
+      },
+      "newGameWrapped": false,
+      "newGameApproxLines": 1,
+      "starBarRect": {
+        "x": 352,
+        "y": 287.4,
+        "w": 456,
+        "h": 36,
+        "bottom": 323.4,
+        "right": 808
+      },
+      "boardRect": {
+        "x": 352,
+        "y": 329.4,
+        "w": 456,
+        "h": 456,
+        "bottom": 785.4,
+        "right": 808
+      },
+      "cellRect": {
+        "x": 364,
+        "y": 341.4,
+        "w": 54,
+        "h": 54,
+        "bottom": 395.4,
+        "right": 418
+      },
+      "sidePanelVisible": true,
+      "sidePanelRect": {
+        "x": 824,
+        "y": 287.4,
+        "w": 264,
+        "h": 503.3,
+        "bottom": 790.6,
+        "right": 1088
+      },
+      "foldClipPx": {
+        "board": 0,
+        "starBar": 0
+      },
+      "cls": 5.7e-05,
+      "clsEntries": [
+        {
+          "value": 5.7e-05,
+          "startTime": 313
+        }
+      ],
+      "requestedViewport": "1440x900",
+      "hudHeightLoadedPx": 44,
+      "hud5Digit": {
+        "hudHeightPx": 44,
+        "hudStatRows": 1,
+        "bestText": "12,500",
+        "overflowX": 0
+      },
+      "hudJumpPx": 0,
+      "boardAfterHeight": 456,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 396,
+        "y": 382.8,
+        "w": 368,
+        "h": 349.3,
+        "bottom": 732
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelInternalScrollPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "overlayHasLeaderboardForm": true,
+      "overlayTitle": "Jewel Box Complete!",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "div 340x340"
+    ],
+    "noFeedback": []
+  },
+  "wcagAndMachadoCvd": {
+    "worldGapPaperVsCream": {
+      "name": "paper-board vs cream-portal-bg (world gap)",
+      "kind": "info-world",
+      "minReq": 3,
+      "fgHex": "#fffaf0",
+      "bgHex": "#fffaf0",
+      "normal": 1,
+      "protan": 1,
+      "deutan": 1,
+      "tritan": 1,
+      "passNormal": false,
+      "passAllCvd": false
+    },
+    "summary": {
+      "tokenPairsChecked": 64,
+      "liveDomPairsChecked": 10,
+      "totalChecked": 74,
+      "normalFailures": 0,
+      "cvdAnyModeFailures": 0,
+      "minTextNormal": 5.36,
+      "minTextAllCvd": 4.51,
+      "minNonTextNormal": 3.78,
+      "minNonTextAllCvd": 3.48
+    },
+    "failures": [],
+    "tokenPairs": [
+      {
+        "name": "hud-stat-label vs pillBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b4728",
+        "bgHex": "#fff8eb",
+        "normal": 7.77,
+        "protan": 8.32,
+        "deutan": 7.46,
+        "tritan": 7.75,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "hud-stat-value vs pillBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff8eb",
+        "normal": 13.74,
+        "protan": 14.18,
+        "deutan": 13.47,
+        "tritan": 13.65,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btn-ink vs btnBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "normal": 13.51,
+        "protan": 13.91,
+        "deutan": 13.27,
+        "tritan": 13.39,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btn-active-ink vs btnActiveBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffaf0",
+        "bgHex": "#3b2412",
+        "normal": 13.95,
+        "protan": 14.44,
+        "deutan": 13.65,
+        "tritan": 13.9,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btn-disabled-ink vs btnDisabledBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#593c22",
+        "bgHex": "#e8d8bd",
+        "normal": 7.16,
+        "protan": 7.44,
+        "deutan": 6.99,
+        "tritan": 7.17,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "primary-btn-ink vs primaryBtnBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#1e6b4b",
+        "normal": 6.33,
+        "protan": 5.92,
+        "deutan": 6.65,
+        "tritan": 6.29,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "accent-btn-ink vs accentBtnBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#a83226",
+        "normal": 6.56,
+        "protan": 8.46,
+        "deutan": 5.71,
+        "tritan": 6.56,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "low-moves-ink vs lowMovesBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#8c1a1a",
+        "bgHex": "#fde8e4",
+        "normal": 7.83,
+        "protan": 9.81,
+        "deutan": 6.94,
+        "tritan": 7.35,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "combo-badge-ink vs comboBadgeBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#5c1a85",
+        "normal": 10.63,
+        "protan": 10.4,
+        "deutan": 10.27,
+        "tritan": 10.2,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "shuffle-badge-ink vs shuffleBadgeBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#1864d8",
+        "normal": 5.36,
+        "protan": 4.62,
+        "deutan": 5.6,
+        "tritan": 4.51,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "star-bar-target vs panelBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b4728",
+        "bgHex": "#faf1e0",
+        "normal": 7.32,
+        "protan": 7.82,
+        "deutan": 7.04,
+        "tritan": 7.35,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "side-card-ink vs panelBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#faf1e0",
+        "normal": 12.94,
+        "protan": 13.32,
+        "deutan": 12.71,
+        "tritan": 12.95,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "popup-ink vs popupBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#3b2412",
+        "normal": 14.27,
+        "protan": 14.82,
+        "deutan": 13.93,
+        "tritan": 14.26,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-title vs overlayCardBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff5e0",
+        "normal": 13.4,
+        "protan": 13.77,
+        "deutan": 13.17,
+        "tritan": 13.25,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-sub vs overlayCardBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b4728",
+        "bgHex": "#fff5e0",
+        "normal": 7.58,
+        "protan": 8.08,
+        "deutan": 7.3,
+        "tritan": 7.52,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-goal-ink vs overlayCardBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#7c3f0e",
+        "bgHex": "#fff5e0",
+        "normal": 7.53,
+        "protan": 8.51,
+        "deutan": 7.02,
+        "tritan": 7.48,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "badge-gold-ink vs badgeGoldBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b3e00",
+        "bgHex": "#fcecc4",
+        "normal": 7.75,
+        "protan": 8.35,
+        "deutan": 7.4,
+        "tritan": 7.66,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "submit-disabled-ink vs submitDisabledBg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#593c22",
+        "bgHex": "#e8d8bd",
+        "normal": 7.16,
+        "protan": 7.44,
+        "deutan": 6.99,
+        "tritan": 7.17,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "pillBorder vs paper",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8c6239",
+        "bgHex": "#fffaf0",
+        "normal": 5.15,
+        "protan": 5.58,
+        "deutan": 4.91,
+        "tritan": 5.15,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "panelBorder vs paper",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8c6239",
+        "bgHex": "#fffaf0",
+        "normal": 5.15,
+        "protan": 5.58,
+        "deutan": 4.91,
+        "tritan": 5.15,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btnBorder vs paper",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#855a34",
+        "bgHex": "#fffaf0",
+        "normal": 5.75,
+        "protan": 6.25,
+        "deutan": 5.47,
+        "tritan": 5.76,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btnBorder vs btnBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#855a34",
+        "bgHex": "#fff6e4",
+        "normal": 5.57,
+        "protan": 6.02,
+        "deutan": 5.32,
+        "tritan": 5.54,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btnDisabledBorder vs paper",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#7c5a38",
+        "bgHex": "#fffaf0",
+        "normal": 5.98,
+        "protan": 6.38,
+        "deutan": 5.75,
+        "tritan": 5.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "woodOuter vs paper",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#6e4522",
+        "bgHex": "#fffaf0",
+        "normal": 7.95,
+        "protan": 8.64,
+        "deutan": 7.57,
+        "tritan": 7.95,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "woodInnerRim vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8a5d32",
+        "bgHex": "#f7f1e3",
+        "normal": 5.05,
+        "protan": 5.5,
+        "deutan": 4.8,
+        "tritan": 5.08,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "woodInnerRim vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8a5d32",
+        "bgHex": "#f0e7d4",
+        "normal": 4.63,
+        "protan": 5.02,
+        "deutan": 4.41,
+        "tritan": 4.65,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "selectedRing vs selectedFill",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#3b2412",
+        "bgHex": "#fde7b2",
+        "normal": 11.92,
+        "protan": 12.01,
+        "deutan": 11.86,
+        "tritan": 11.6,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "cursorRing vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1b2b48",
+        "bgHex": "#f7f1e3",
+        "normal": 12.55,
+        "protan": 12.02,
+        "deutan": 12.89,
+        "tritan": 12.4,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "cursorRing vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1b2b48",
+        "bgHex": "#f0e7d4",
+        "normal": 11.5,
+        "protan": 10.97,
+        "deutan": 11.84,
+        "tritan": 11.36,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "hintRing vs hintFill",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#9a5800",
+        "bgHex": "#fcecc4",
+        "normal": 4.76,
+        "protan": 5.34,
+        "deutan": 4.45,
+        "tritan": 4.71,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "focusRingDark vs focusRingLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1b2b48",
+        "bgHex": "#fffaf0",
+        "normal": 13.59,
+        "protan": 13.04,
+        "deutan": 13.93,
+        "tritan": 13.36,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "lowMovesBorder vs lowMovesBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#b32820",
+        "bgHex": "#fde8e4",
+        "normal": 5.5,
+        "protan": 7.31,
+        "deutan": 4.76,
+        "tritan": 5.17,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "starFill vs starTrack",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1e6b4b",
+        "bgHex": "#e6d8be",
+        "normal": 4.58,
+        "protan": 4.2,
+        "deutan": 4.86,
+        "tritan": 4.55,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "starFilled-stroke vs panelBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#9a5800",
+        "bgHex": "#faf1e0",
+        "normal": 4.97,
+        "protan": 5.65,
+        "deutan": 4.61,
+        "tritan": 5.01,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "starEmptyStroke vs panelBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8a6642",
+        "bgHex": "#faf1e0",
+        "normal": 4.61,
+        "protan": 4.9,
+        "deutan": 4.45,
+        "tritan": 4.63,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlayCardBorder vs overlayCardBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#5b3a1e",
+        "bgHex": "#fff5e0",
+        "normal": 9.37,
+        "protan": 9.92,
+        "deutan": 9.06,
+        "tritan": 9.29,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "badgeGoldBorder vs badgeGoldBg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8c5200",
+        "bgHex": "#fcecc4",
+        "normal": 5.4,
+        "protan": 5.98,
+        "deutan": 5.08,
+        "tritan": 5.35,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "lineBandStroke vs lineBandFill",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#5b3a1e",
+        "bgHex": "#fffdf7",
+        "normal": 9.98,
+        "protan": 10.68,
+        "deutan": 9.58,
+        "tritan": 10,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "bombAuraStroke vs bombAuraFill",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8c4c00",
+        "bgHex": "#ffd966",
+        "normal": 4.88,
+        "protan": 5.27,
+        "deutan": 4.67,
+        "tritan": 4.62,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "prism-bezel vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#2d1b46",
+        "bgHex": "#f0e7d4",
+        "normal": 12.59,
+        "protan": 12.41,
+        "deutan": 12.67,
+        "tritan": 12.4,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[0] Ruby heart body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#c01637",
+        "bgHex": "#f7f1e3",
+        "normal": 5.47,
+        "protan": 7.68,
+        "deutan": 4.6,
+        "tritan": 4.88,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[0] Ruby heart stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#6f081e",
+        "bgHex": "#f7f1e3",
+        "normal": 10.78,
+        "protan": 12.95,
+        "deutan": 9.72,
+        "tritan": 10.07,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[0] Ruby heart body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#c01637",
+        "bgHex": "#f0e7d4",
+        "normal": 5.01,
+        "protan": 7.01,
+        "deutan": 4.23,
+        "tritan": 4.47,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[0] Ruby heart stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#6f081e",
+        "bgHex": "#f0e7d4",
+        "normal": 9.88,
+        "protan": 11.81,
+        "deutan": 8.93,
+        "tritan": 9.22,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[1] Citrine diamond body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#ad6200",
+        "bgHex": "#f7f1e3",
+        "normal": 4.12,
+        "protan": 4.77,
+        "deutan": 3.79,
+        "tritan": 4.16,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[1] Citrine diamond stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#693900",
+        "bgHex": "#f7f1e3",
+        "normal": 8.53,
+        "protan": 9.4,
+        "deutan": 8.05,
+        "tritan": 8.58,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[1] Citrine diamond body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#ad6200",
+        "bgHex": "#f0e7d4",
+        "normal": 3.78,
+        "protan": 4.35,
+        "deutan": 3.48,
+        "tritan": 3.81,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[1] Citrine diamond stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#693900",
+        "bgHex": "#f0e7d4",
+        "normal": 7.82,
+        "protan": 8.57,
+        "deutan": 7.39,
+        "tritan": 7.85,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[2] Emerald octagon body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#117f55",
+        "bgHex": "#f7f1e3",
+        "normal": 4.45,
+        "protan": 4.09,
+        "deutan": 4.73,
+        "tritan": 4.36,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[2] Emerald octagon stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#074d33",
+        "bgHex": "#f7f1e3",
+        "normal": 8.8,
+        "protan": 8.27,
+        "deutan": 9.2,
+        "tritan": 8.68,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[2] Emerald octagon body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#117f55",
+        "bgHex": "#f0e7d4",
+        "normal": 4.08,
+        "protan": 3.73,
+        "deutan": 4.35,
+        "tritan": 4,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[2] Emerald octagon stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#074d33",
+        "bgHex": "#f0e7d4",
+        "normal": 8.07,
+        "protan": 7.54,
+        "deutan": 8.45,
+        "tritan": 7.94,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[3] Sapphire teardrop body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1864d8",
+        "bgHex": "#f7f1e3",
+        "normal": 4.84,
+        "protan": 4.15,
+        "deutan": 5.07,
+        "tritan": 4.08,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[3] Sapphire teardrop stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#0d3685",
+        "bgHex": "#f7f1e3",
+        "normal": 9.9,
+        "protan": 8.76,
+        "deutan": 10.08,
+        "tritan": 8.77,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[3] Sapphire teardrop body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#1864d8",
+        "bgHex": "#f0e7d4",
+        "normal": 4.43,
+        "protan": 3.78,
+        "deutan": 4.66,
+        "tritan": 3.73,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[3] Sapphire teardrop stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#0d3685",
+        "bgHex": "#f0e7d4",
+        "normal": 9.07,
+        "protan": 8,
+        "deutan": 9.26,
+        "tritan": 8.03,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[4] Amethyst hexagon body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#5c1a85",
+        "bgHex": "#f7f1e3",
+        "normal": 9.6,
+        "protan": 9.34,
+        "deutan": 9.31,
+        "tritan": 9.23,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[4] Amethyst hexagon stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#340b52",
+        "bgHex": "#f7f1e3",
+        "normal": 14.17,
+        "protan": 13.77,
+        "deutan": 13.94,
+        "tritan": 13.86,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[4] Amethyst hexagon body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#5c1a85",
+        "bgHex": "#f0e7d4",
+        "normal": 8.8,
+        "protan": 8.52,
+        "deutan": 8.55,
+        "tritan": 8.45,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[4] Amethyst hexagon stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#340b52",
+        "bgHex": "#f0e7d4",
+        "normal": 12.99,
+        "protan": 12.57,
+        "deutan": 12.81,
+        "tritan": 12.69,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[5] Moonstone pearl body vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#506378",
+        "bgHex": "#f7f1e3",
+        "normal": 5.49,
+        "protan": 5.24,
+        "deutan": 5.65,
+        "tritan": 5.44,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[5] Moonstone pearl stroke vs trayLight",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#273445",
+        "bgHex": "#f7f1e3",
+        "normal": 11.21,
+        "protan": 10.83,
+        "deutan": 11.46,
+        "tritan": 11.12,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[5] Moonstone pearl body vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#506378",
+        "bgHex": "#f0e7d4",
+        "normal": 5.03,
+        "protan": 4.78,
+        "deutan": 5.19,
+        "tritan": 4.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "gem[5] Moonstone pearl stroke vs trayDark",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#273445",
+        "bgHex": "#f0e7d4",
+        "normal": 10.27,
+        "protan": 9.88,
+        "deutan": 10.53,
+        "tritan": 10.19,
+        "passNormal": true,
+        "passAllCvd": true
+      }
+    ],
+    "liveDomPairs": [
+      {
+        "name": "live:hud-stat-label vs stat-pill",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b4728",
+        "bgHex": "#fff8eb",
+        "normal": 7.77,
+        "protan": 8.32,
+        "deutan": 7.46,
+        "tritan": 7.75,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:hud-stat-value vs stat-pill",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff8eb",
+        "normal": 13.74,
+        "protan": 14.18,
+        "deutan": 13.47,
+        "tritan": 13.65,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:new-btn-text vs new-btn-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "normal": 13.51,
+        "protan": 13.91,
+        "deutan": 13.27,
+        "tritan": 13.39,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:hint-btn-icon vs hint-btn-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "normal": 13.51,
+        "protan": 13.91,
+        "deutan": 13.27,
+        "tritan": 13.39,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:mute-btn-icon vs mute-btn-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#3b2412",
+        "bgHex": "#fff6e4",
+        "normal": 13.51,
+        "protan": 13.91,
+        "deutan": 13.27,
+        "tritan": 13.39,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:target-pill vs star-bar",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#6b4728",
+        "bgHex": "#faf1e0",
+        "normal": 7.32,
+        "protan": 7.82,
+        "deutan": 7.04,
+        "tritan": 7.35,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:gameover-title vs panel",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#5b3a1e",
+        "bgHex": "#fffaf0",
+        "normal": 9.76,
+        "protan": 10.4,
+        "deutan": 9.39,
+        "tritan": 9.74,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:gameover-score vs panel",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#3b2412",
+        "bgHex": "#fffaf0",
+        "normal": 13.95,
+        "protan": 14.44,
+        "deutan": 13.65,
+        "tritan": 13.9,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:gameover-play-again vs btn-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fffdf7",
+        "bgHex": "#1e6b4b",
+        "normal": 6.33,
+        "protan": 5.92,
+        "deutan": 6.65,
+        "tritan": 6.29,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "live:gameover-submit-disabled vs btn-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#593c22",
+        "bgHex": "#e8d8bd",
+        "normal": 7.16,
+        "protan": 7.44,
+        "deutan": 6.99,
+        "tritan": 7.17,
+        "passNormal": true,
+        "passAllCvd": true
+      }
+    ],
+    "gemPairwiseMinDeltaE76": {
+      "normal": {
+        "pair": [
+          "Sapphire teardrop",
+          "Amethyst hexagon"
+        ],
+        "hexes": [
+          "#1864d8",
+          "#5c1a85"
+        ],
+        "deltaE76": 36.83,
+        "deltaE2000": 26.26
+      },
+      "protan": {
+        "pair": [
+          "Ruby heart",
+          "Emerald octagon"
+        ],
+        "hexes": [
+          "#c01637",
+          "#117f55"
+        ],
+        "deltaE76": 18.57,
+        "deltaE2000": 15.72
+      },
+      "deutan": {
+        "pair": [
+          "Ruby heart",
+          "Citrine diamond"
+        ],
+        "hexes": [
+          "#c01637",
+          "#ad6200"
+        ],
+        "deltaE76": 22.7,
+        "deltaE2000": 8.99
+      },
+      "tritan": {
+        "pair": [
+          "Sapphire teardrop",
+          "Moonstone pearl"
+        ],
+        "hexes": [
+          "#1864d8",
+          "#506378"
+        ],
+        "deltaE76": 18.72,
+        "deltaE2000": 11.96
+      }
+    },
+    "gemPairwiseMinDeltaE2000": {
+      "normal": {
+        "pair": [
+          "Sapphire teardrop",
+          "Moonstone pearl"
+        ],
+        "hexes": [
+          "#1864d8",
+          "#506378"
+        ],
+        "deltaE76": 56.73,
+        "deltaE2000": 12
+      },
+      "protan": {
+        "pair": [
+          "Citrine diamond",
+          "Emerald octagon"
+        ],
+        "hexes": [
+          "#ad6200",
+          "#117f55"
+        ],
+        "deltaE76": 31.51,
+        "deltaE2000": 12.68
+      },
+      "deutan": {
+        "pair": [
+          "Ruby heart",
+          "Citrine diamond"
+        ],
+        "hexes": [
+          "#c01637",
+          "#ad6200"
+        ],
+        "deltaE76": 22.7,
+        "deltaE2000": 8.99
+      },
+      "tritan": {
+        "pair": [
+          "Ruby heart",
+          "Citrine diamond"
+        ],
+        "hexes": [
+          "#c01637",
+          "#ad6200"
+        ],
+        "deltaE76": 34.05,
+        "deltaE2000": 10.13
+      }
+    },
+    "gemPairwiseCollisionsDeltaE76Lt15": {
+      "normal": [],
+      "protan": [],
+      "deutan": [],
+      "tritan": []
+    },
+    "gemPairwiseCollisionsDeltaE76Lt25": {
+      "normal": [],
+      "protan": [
+        {
+          "pair": [
+            "Ruby heart",
+            "Emerald octagon"
+          ],
+          "hexes": [
+            "#c01637",
+            "#117f55"
+          ],
+          "deltaE76": 18.57,
+          "deltaE2000": 15.72
+        }
+      ],
+      "deutan": [
+        {
+          "pair": [
+            "Ruby heart",
+            "Citrine diamond"
+          ],
+          "hexes": [
+            "#c01637",
+            "#ad6200"
+          ],
+          "deltaE76": 22.7,
+          "deltaE2000": 8.99
+        },
+        {
+          "pair": [
+            "Ruby heart",
+            "Emerald octagon"
+          ],
+          "hexes": [
+            "#c01637",
+            "#117f55"
+          ],
+          "deltaE76": 23.01,
+          "deltaE2000": 11.24
+        }
+      ],
+      "tritan": [
+        {
+          "pair": [
+            "Sapphire teardrop",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#1864d8",
+            "#506378"
+          ],
+          "deltaE76": 18.72,
+          "deltaE2000": 11.96
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Sapphire teardrop"
+          ],
+          "hexes": [
+            "#117f55",
+            "#1864d8"
+          ],
+          "deltaE76": 18.82,
+          "deltaE2000": 12.62
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#117f55",
+            "#506378"
+          ],
+          "deltaE76": 20.88,
+          "deltaE2000": 12.82
+        }
+      ]
+    },
+    "gemPairwiseClosest3": {
+      "normal": [
+        {
+          "pair": [
+            "Sapphire teardrop",
+            "Amethyst hexagon"
+          ],
+          "hexes": [
+            "#1864d8",
+            "#5c1a85"
+          ],
+          "deltaE76": 36.83,
+          "deltaE2000": 26.26
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#117f55",
+            "#506378"
+          ],
+          "deltaE76": 47.94,
+          "deltaE2000": 29.04
+        },
+        {
+          "pair": [
+            "Ruby heart",
+            "Citrine diamond"
+          ],
+          "hexes": [
+            "#c01637",
+            "#ad6200"
+          ],
+          "deltaE76": 48.6,
+          "deltaE2000": 29.45
+        }
+      ],
+      "protan": [
+        {
+          "pair": [
+            "Ruby heart",
+            "Emerald octagon"
+          ],
+          "hexes": [
+            "#c01637",
+            "#117f55"
+          ],
+          "deltaE76": 18.57,
+          "deltaE2000": 15.72
+        },
+        {
+          "pair": [
+            "Sapphire teardrop",
+            "Amethyst hexagon"
+          ],
+          "hexes": [
+            "#1864d8",
+            "#5c1a85"
+          ],
+          "deltaE76": 26.25,
+          "deltaE2000": 20.35
+        },
+        {
+          "pair": [
+            "Ruby heart",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#c01637",
+            "#506378"
+          ],
+          "deltaE76": 28.3,
+          "deltaE2000": 23.42
+        }
+      ],
+      "deutan": [
+        {
+          "pair": [
+            "Ruby heart",
+            "Citrine diamond"
+          ],
+          "hexes": [
+            "#c01637",
+            "#ad6200"
+          ],
+          "deltaE76": 22.7,
+          "deltaE2000": 8.99
+        },
+        {
+          "pair": [
+            "Ruby heart",
+            "Emerald octagon"
+          ],
+          "hexes": [
+            "#c01637",
+            "#117f55"
+          ],
+          "deltaE76": 23.01,
+          "deltaE2000": 11.24
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#117f55",
+            "#506378"
+          ],
+          "deltaE76": 27.33,
+          "deltaE2000": 22.64
+        }
+      ],
+      "tritan": [
+        {
+          "pair": [
+            "Sapphire teardrop",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#1864d8",
+            "#506378"
+          ],
+          "deltaE76": 18.72,
+          "deltaE2000": 11.96
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Sapphire teardrop"
+          ],
+          "hexes": [
+            "#117f55",
+            "#1864d8"
+          ],
+          "deltaE76": 18.82,
+          "deltaE2000": 12.62
+        },
+        {
+          "pair": [
+            "Emerald octagon",
+            "Moonstone pearl"
+          ],
+          "hexes": [
+            "#117f55",
+            "#506378"
+          ],
+          "deltaE76": 20.88,
+          "deltaE2000": 12.82
+        }
+      ]
+    }
+  },
+  "probes": {
+    "playZoneCoverage": {
+      "present": true,
+      "touchAction": "none",
+      "insetTopPx": 1,
+      "insetBottomPx": 1,
+      "insetLeftPx": 1,
+      "insetRightPx": 1,
+      "width": 340,
+      "height": 340
+    },
+    "rafIdleSpin": {
+      "sampleWindowMs": 2000,
+      "rafCallsDuringIdle": 0,
+      "idleFps": 0
+    },
+    "hintSystem": {
+      "autoHintPulseCells": 2,
+      "manualHintPulseCells": 2,
+      "autoHintWorked": true,
+      "manualHintWorked": true
+    },
+    "perTileFallNoGlobalRemount": {
+      "maxCellsWithGmFallOnSingleMove": 5,
+      "avoided64CellGlobalRemount": true,
+      "dragSwapSucceeded": true,
+      "scoreAfterMove": 60,
+      "movesAfterMove": 29
+    },
+    "tapSwapSucceeded": true,
+    "visibilityAndBlur": {
+      "dispatchedCleanly": true,
+      "statePreserved": true,
+      "scoreBeforeHide": 620,
+      "movesBeforeHide": 28,
+      "scoreAfterResume": 620,
+      "movesAfterResume": 28
+    },
+    "ux8ConfirmModal": {
+      "scoreBeforeNewGame": 620,
+      "movesBeforeNewGame": 28,
+      "confirmDialogVisible": true,
+      "confirmShieldArmedImmediately": true,
+      "cancelPreservedGame": true,
+      "acceptResetToFresh": true
+    },
+    "restartMidCascadeRace": {
+      "movesRightAfterRestart": 30,
+      "scoreRightAfterRestart": 0,
+      "movesAfter1200ms": 30,
+      "scoreAfter1200ms": 0,
+      "oldCascadeOverwroteNewGame": false
+    },
+    "overlayShield400ms": {
+      "found": true,
+      "guardEarly": "true",
+      "peEarly": "none",
+      "stillVisibleAfterEarly": true,
+      "earlyElapsedMs": 599.5,
+      "guardLate": "false",
+      "peLate": "auto",
+      "lateElapsedMs": 1030.8,
+      "lateClickRestartedCleanly": true
+    },
+    "specialGemsObservedInRun": {
+      "specialsCreatedSeen": 4,
+      "specialsTriggeredSeen": 4,
+      "lastComboPill": "Combo ×2"
+    },
+    "probeGroupAErrors": {
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "keyboardAndFocusVisible": {
+      "boardTabIndex": "0",
+      "boardRole": "grid",
+      "totalGemCellTabStops": 0,
+      "focusedBoardViaTab": true,
+      "focusedTestId": "gemmatch-board",
+      "matchesFocusVisible": true,
+      "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(27, 43, 72) 0px 0px 0px 4.5px inset",
+      "activeDescendantBefore": "gm-cell-0-0",
+      "focusVisibleRingPresent": true,
+      "afterArrowsActiveDescendant": "gm-cell-1-1",
+      "arrowMovedCursor": true,
+      "enterSelectedCell": true,
+      "keyboardSwapSucceeded": true,
+      "hShortcutHintWorked": true,
+      "mShortcutMuteWorked": true,
+      "ctrlModifierBlockedRestart": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "reducedMotion": {
+      "midGame": {
+        "gmFall": 0,
+        "gmPop": 0,
+        "gmPopup": 0,
+        "animFloat": 0,
+        "vfx": 0
+      },
+      "onWin": {
+        "overlayTitle": "New Best!",
+        "newBestBadgeVisible": true,
+        "confettiCanvasCount": 1,
+        "confettiVisibleCanvasCount": 0
+      },
+      "zeroMotionResiduals": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "naturalPlayCompletions": [
+      {
+        "runId": "nat-1-390-touch",
+        "viewport": "390x844",
+        "reducedMotion": "no-preference",
+        "firstReadyMs": 609,
+        "movesExecuted": 30,
+        "score": 8760,
+        "movesLeft": 0,
+        "specialsCreatedSeen": 6,
+        "specialsTriggeredSeen": 6,
+        "bestGemMatch": "8760",
+        "statsGemMatch": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "Jewel Box Complete!",
+        "finalScoreText": "8,760",
+        "firstBestBadge": true,
+        "newBestBadge": false,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
+      {
+        "runId": "nat-2-390-touch-cont",
+        "viewport": "390x844",
+        "reducedMotion": "no-preference",
+        "firstReadyMs": 0,
+        "movesExecuted": 30,
+        "score": 8960,
+        "movesLeft": 0,
+        "specialsCreatedSeen": 4,
+        "specialsTriggeredSeen": 10,
+        "bestGemMatch": "8960",
+        "statsGemMatch": "{\"plays\":2,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "New Best!",
+        "finalScoreText": "8,960",
+        "newBestBadge": true,
+        "reloadPersistence": {
+          "hudBest": "8,960",
+          "lsBest": "8960",
+          "lsStats": "{\"plays\":2,\"wins\":0}"
+        },
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
+      {
+        "runId": "nat-3-1440-desktop-newbest",
+        "viewport": "1440x900",
+        "reducedMotion": "no-preference",
+        "priorBest": "100",
+        "firstReadyMs": 617,
+        "movesExecuted": 30,
+        "score": 9380,
+        "movesLeft": 0,
+        "specialsCreatedSeen": 3,
+        "specialsTriggeredSeen": 7,
+        "bestGemMatch": "9380",
+        "statsGemMatch": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"gem-match\"]",
+        "overlayTitle": "New Best!",
+        "finalScoreText": "9,380",
+        "newBestBadge": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Small mobile initial screen (Score 0, Moves 30, Best 0, 1-row 44px HUD & full board above fold)",
+      "score": "0",
+      "moves": "30",
+      "best": "0",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "328x44",
+      "boardSize": "328x328",
+      "width": 720,
+      "height": 1480,
+      "bytes": 273800,
+      "sha256": "30e9cb00bd638ee8f1eae602f2a466512c4fcc1249b74cf5fb25a1af676a7ced",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Small mobile early game + active gem selection (golden pocket highlight & crisp selection ring)",
+      "score": "580",
+      "moves": "27",
+      "best": "580",
+      "comboPill": "Combo ×2",
+      "lowMovesPill": null,
+      "hudSize": "328x44",
+      "boardSize": "328x328",
+      "width": 720,
+      "height": 1480,
+      "bytes": 278950,
+      "sha256": "335c027f8ea8ca242efa8ab6e9d1d1b31cc4e4b738b11bc13532cae0b68b3e88",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 180,
+      "state": "Small mobile scrolled view (scrollY=180, below-fold layout & PLAY NEXT)",
+      "score": "580",
+      "moves": "27",
+      "best": "580",
+      "comboPill": "Combo ×2",
+      "lowMovesPill": null,
+      "hudSize": "328x44",
+      "boardSize": "328x328",
+      "width": 720,
+      "height": 1480,
+      "bytes": 316234,
+      "sha256": "5a7e721f22d9372b7fd309a32f89442f66a9ef909d7219b745df1fd3ce2ba475",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile initial screen (Botanical Jewel Box on cream paper, 6 faceted SVG gems, star bar, 1-row HUD)",
+      "score": "0",
+      "moves": "30",
+      "best": "0",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "358x44",
+      "boardSize": "358x358",
+      "width": 780,
+      "height": 1688,
+      "bytes": 361177,
+      "sha256": "112fdec6374c2b5c727d39c5bccf918e12a267ee66ff8ad974cf94aa08b8e75c",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile gem selected (1st tap golden pocket highlight & scale)",
+      "score": "0",
+      "moves": "30",
+      "best": "0",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "358x44",
+      "boardSize": "358x358",
+      "width": 780,
+      "height": 1688,
+      "bytes": 360971,
+      "sha256": "7eb11f73300d72518876f7a1032a31665734f5bfe701363bcd41a3b09faf6b2b",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile live cascade feedback (Combo badge in star strip + clean per-tile drop/pop)",
+      "score": "60",
+      "moves": "29",
+      "best": "0",
+      "comboPill": "Combo ×2",
+      "lowMovesPill": null,
+      "hudSize": "358x44",
+      "boardSize": "358x358",
+      "width": 780,
+      "height": 1688,
+      "bytes": 372092,
+      "sha256": "1ad020758d22b61306a795a936915e071b91c240f87354026e8e1ab043f5311d",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile late-game progress (low-moves warning highlight at Moves 5 + star bar milestone progress)",
+      "score": "6,460",
+      "moves": "5",
+      "best": "6,460",
+      "comboPill": "Combo ×2",
+      "lowMovesPill": null,
+      "hudSize": "358x44",
+      "boardSize": "358x358",
+      "width": 780,
+      "height": 1688,
+      "bytes": 357335,
+      "sha256": "176ccec631795fb87767d3e6a2d771b91d66d4e57748a53a794de3fb08371740",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Standard mobile game-over overlay (cozy Botanical modal, 0px board stretch, stars & run stats)",
+      "score": "9,310",
+      "moves": "0",
+      "best": "9,310",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "358x44",
+      "boardSize": "358x358",
+      "width": 780,
+      "height": 1688,
+      "bytes": 255345,
+      "sha256": "e602688e1828bda96bb9df6342ffbb33edd513498a8b7616b4ae06dcf2ca89d8",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop initial screen (2-column Botanical Jewel Box + Star Goals & Special Gems guide, 1-row 44px HUD)",
+      "score": "0",
+      "moves": "30",
+      "best": "0",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "736x44",
+      "boardSize": "456x456",
+      "width": 1440,
+      "height": 900,
+      "bytes": 222005,
+      "sha256": "e69ae38969008196eebbe8528c280f16cdb3feb3c9bfc72ddf9a9d331896ba3e",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop mid-game active selection (updated star goals, run stats & selected gem highlight)",
+      "score": "2,230",
+      "moves": "24",
+      "best": "2,230",
+      "comboPill": "Combo ×3",
+      "lowMovesPill": null,
+      "hudSize": "736x44",
+      "boardSize": "456x456",
+      "width": 1440,
+      "height": 900,
+      "bytes": 222874,
+      "sha256": "93a935bb4e8184e3d18edca403b28ef894f7d6605a6b691694b52f7482575d4c",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop live cascade combo (Combo badge in star strip + clean cascade & updated side stats)",
+      "score": "2,230",
+      "moves": "24",
+      "best": "2,230",
+      "comboPill": "Combo ×3",
+      "lowMovesPill": null,
+      "hudSize": "736x44",
+      "boardSize": "456x456",
+      "width": 1440,
+      "height": 900,
+      "bytes": 222766,
+      "sha256": "edd64cc72429561bc156b63c25fcfc543f4795f595a2d8fb33c533b0f9e05eab",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop game-over overlay (cozy Botanical modal + leaderboard submit/Next, 0px board stretch)",
+      "score": "10,730",
+      "moves": "0",
+      "best": "10,730",
+      "comboPill": null,
+      "lowMovesPill": null,
+      "hudSize": "736x44",
+      "boardSize": "456x456",
+      "width": 1440,
+      "height": 900,
+      "bytes": 195565,
+      "sha256": "5eab70d88c2ba7b75d573e2160a01daa46096b7bc99d91fd5dcccbcd0d308224",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "pngIntegrity": {
+    "count": 12,
+    "dimsMatchBefore": true,
+    "zeroByteCount": 0,
+    "metadataLeakCount": 0,
+    "mtimeUtc": "2026-12-22T00:00:00Z"
+  },
+  "xyBlindBundle": {
+    "path": "ephemeral-xy-blind-bundle",
+    "mappingIsolatedPath": "isolated-ephemeral-mapping",
+    "totalFiles": 72,
+    "xyDistinctPairs": 36,
+    "zeroByteCount": 0,
+    "metadataLeakCount": 0,
+    "mtimeMismatchCount": 0
+  }
+}
