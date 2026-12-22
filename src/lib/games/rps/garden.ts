@@ -4,15 +4,13 @@
 
 import { MOVES, computerMove, judge, type Move, type Outcome, type Rng } from './engine'
 
-export { MOVES, judge, type Move, type Outcome, type Rng }
-
 export type MatchTarget = 3 | 5 | 0
 export type AiPersonality = 'fair' | 'tactician' | 'trickster'
 export type DuelPhase = 'idle' | 'suspense' | 'result'
 export type GardenerMood = 'idle' | 'tense' | 'shocked' | 'smug'
-export type MatchPointState = 'player' | 'computer' | 'both' | null
+type MatchPointState = 'player' | 'computer' | 'both' | null
 
-export interface MatchScore {
+interface MatchScore {
   p: number
   c: number
 }
@@ -51,12 +49,11 @@ export const MOVE_META: Record<
     label: string
     numKey: string
     letterKey: string
-    beats: Move
   }
 > = {
-  rock: { label: 'Rock', numKey: '1', letterKey: 'R', beats: 'scissors' },
-  paper: { label: 'Paper', numKey: '2', letterKey: 'P', beats: 'rock' },
-  scissors: { label: 'Scissors', numKey: '3', letterKey: 'S', beats: 'paper' },
+  rock: { label: 'Rock', numKey: '1', letterKey: 'R' },
+  paper: { label: 'Paper', numKey: '2', letterKey: 'P' },
+  scissors: { label: 'Scissors', numKey: '3', letterKey: 'S' },
 }
 
 export const MATCH_MODES: readonly { target: MatchTarget; label: string; shortLabel: string }[] = [

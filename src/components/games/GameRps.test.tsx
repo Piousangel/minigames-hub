@@ -469,11 +469,11 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     expect(mp.textContent).toContain('Final Point')
   })
 
-  it('renders final round summary, Gardener AI reaction, Tab focus trap, and Escape focus restoration on modals', () => {
+  it('renders final round summary, Gardener AI reaction, keyboard/pointer focus handoff, Tab trap, and Escape focus restoration', () => {
     const rngSpy = vi.spyOn(Math, 'random')
     render(<GameRps storageKey="best:rock-paper-scissors" />)
 
-    // Win 1 round then open confirm modal via keyboard focus on mode-5
+    // Win 1 round then open confirm modal via keyboard modality on mode-5
     rngSpy.mockReturnValue(AI_SCISSORS)
     fireEvent.click(screen.getAllByTestId('rps-choice')[0])
     act(() => {
@@ -481,17 +481,20 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     })
 
     const mode5Btn = screen.getByTestId('rps-mode-btn-5')
+    fireEvent.keyDown(window, { key: 'Tab' }) // enter keyboard modality
     mode5Btn.focus()
     fireEvent.click(mode5Btn)
     const confirmDialog = screen.getByTestId('rps-confirm-overlay')
     expect(confirmDialog.getAttribute('role')).toBe('dialog')
     expect(confirmDialog.getAttribute('aria-modal')).toBe('true')
+    // Keyboard modality hands initial focus directly to Keep Playing
+    expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-cancel'))
 
     // Tab traps focus inside confirm dialog
-    fireEvent.keyDown(window, { key: 'Tab' })
-    expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-cancel'))
     fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-accept'))
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-cancel'))
 
     // Escape after shield closes confirm dialog and restores focus to trigger
     act(() => {
@@ -501,10 +504,22 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
     expect(document.activeElement).toBe(mode5Btn)
 
-    // Lose 3 rounds -> Defeat modal shows role="dialog", final round summary, smug Gardener AI reaction, and traps Tab
+    // Pointer modality open clears stale trigger and blurs instead of auto-focusing modal button
+    fireEvent.pointerDown(window)
+    fireEvent.click(mode5Btn)
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(screen.getByTestId('rps-confirm-cancel'))
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-cancel'), { detail: 1 })
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+    expect(document.activeElement).not.toBe(mode5Btn)
+
+    // Lose 3 rounds via keyboard -> Defeat modal hands initial focus to Play Again and traps Tab
     rngSpy.mockReturnValue(AI_PAPER)
     for (let i = 0; i < 3; i++) {
-      fireEvent.click(screen.getAllByTestId('rps-choice')[0]) // Rock loses to Paper
+      fireEvent.keyDown(window, { key: 'r' }) // Rock loses to Paper (keyboard modality)
       act(() => {
         vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
       })
@@ -519,11 +534,74 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     expect(screen.getByTestId('rps-modal-final-round').textContent).toBe('Final: Paper beats Rock')
     expect(screen.getByTestId('rps-modal-gardener').getAttribute('data-mood')).toBe('smug')
     expect(screen.getByTestId('rps-modal-reaction').textContent).toContain('rematch')
+    expect(document.activeElement).toBe(screen.getByTestId('rps-play-again-btn'))
 
     // Tab traps inside match-over dialog between Play Again and Next game link
-    fireEvent.keyDown(window, { key: 'Tab' })
-    expect(document.activeElement).toBe(screen.getByTestId('rps-play-again-btn'))
     fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(screen.getByTestId('overlay-next-game'))
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('rps-play-again-btn'))
+  })
+
+  it('blocks outside mode/AI clicks during confirm modal, N shortcut during 650ms reveal delay, and mode/AI clicks during 400ms match-over shield', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Win 1 round, open confirm modal via mode-5
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    fireEvent.click(screen.getByTestId('rps-mode-btn-5'))
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+
+    // While confirm modal is open, outside clicks on AI or Endless mode must be ignored
+    fireEvent.click(screen.getByTestId('rps-ai-btn-tactician'))
+    fireEvent.click(screen.getByTestId('rps-mode-btn-0'))
+    expect(screen.getByTestId('rps-confirm-overlay').textContent).toContain('First to 5')
+
+    // Cancel confirm modal after shield
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-cancel'))
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+
+    // Win 2 more rounds to trigger 650ms reveal delay for match-win
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    expect(screen.queryByTestId('match-win')).toBeNull()
+
+    // During 650ms reveal delay, pressing N or clicking mode/AI must NOT cancel match-win modal
+    fireEvent.keyDown(window, { key: 'n' })
+    fireEvent.click(screen.getByTestId('rps-mode-btn-5'))
+    fireEvent.click(screen.getByTestId('rps-ai-btn-trickster'))
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+
+    // Advance past 650ms -> match-win modal opens reliably
+    act(() => {
+      vi.advanceTimersByTime(MATCH_REVEAL_DELAY_MS + 10)
+    })
+    expect(screen.getByTestId('match-win')).toBeTruthy()
+
+    // Within 400ms overlay shield, mode/AI clicks must be blocked
+    fireEvent.click(screen.getByTestId('rps-mode-btn-5'))
+    fireEvent.click(screen.getByTestId('rps-ai-btn-trickster'))
+    expect(screen.getByTestId('match-win')).toBeTruthy()
+    expect(screen.getByTestId('rps-mode-btn-3').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByTestId('rps-ai-btn-fair').getAttribute('aria-pressed')).toBe('true')
+
+    // After 400ms shield expires, switching mode/AI resets cleanly
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-ai-btn-trickster'))
+    expect(screen.queryByTestId('match-win')).toBeNull()
+    expect(screen.getByTestId('rps-ai-btn-trickster').getAttribute('aria-pressed')).toBe('true')
   })
 })

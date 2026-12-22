@@ -242,14 +242,6 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
   border-color: ${RPS_COLORS.btnActiveBorder};
   color: ${RPS_COLORS.btnActiveInk};
 }
-[data-rps-root] .rps-btn:disabled {
-  background-color: ${RPS_COLORS.btnDisabledBg};
-  border-style: dashed;
-  border-color: ${RPS_COLORS.btnDisabledBorder};
-  color: ${RPS_COLORS.btnDisabledInk};
-  opacity: 1;
-  cursor: not-allowed;
-}
 
 /* Slim segmented controls on mobile (< 1024px) expanding to full desktop buttons (>= 1024px) */
 [data-rps-root] .rps-seg-tray {
@@ -367,6 +359,9 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
   [data-rps-root] *::after {
     animation: none !important;
     transition: none !important;
+  }
+  [data-rps-root] [role="dialog"] > canvas {
+    display: none !important;
   }
   [data-rps-root] button:active,
   [data-rps-root] .rps-btn:active,
@@ -767,6 +762,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const modalPanelRef = useRef<HTMLDivElement | null>(null)
   const lastTriggerRef = useRef<HTMLElement | null>(null)
+  const inputModalityRef = useRef<'pointer' | 'keyboard'>('pointer')
 
   const blurActiveInRoot = useCallback((rememberTrigger = false) => {
     const active = document.activeElement
@@ -775,6 +771,18 @@ export function GameRps({ storageKey }: { storageKey: string }) {
       active.blur()
     }
   }, [])
+
+  const captureModalTrigger = useCallback(() => {
+    if (inputModalityRef.current === 'keyboard') {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+        lastTriggerRef.current = active
+      }
+    } else {
+      lastTriggerRef.current = null
+      blurActiveInRoot(false)
+    }
+  }, [blurActiveInRoot])
 
   const restoreTriggerFocus = useCallback(() => {
     const target = lastTriggerRef.current
@@ -786,6 +794,26 @@ export function GameRps({ storageKey }: { storageKey: string }) {
       !target.hasAttribute('disabled')
     ) {
       target.focus()
+    }
+  }, [])
+
+  // Track global input modality (pointer vs keyboard) in capture phase for modal focus handoff.
+  useEffect(() => {
+    const onPointerDown = () => {
+      inputModalityRef.current = 'pointer'
+    }
+    const onKeyDownCapture = (e: KeyboardEvent) => {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        inputModalityRef.current = 'keyboard'
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('mousedown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDownCapture, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('mousedown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDownCapture, true)
     }
   }, [])
 
@@ -856,17 +884,35 @@ export function GameRps({ storageKey }: { storageKey: string }) {
     }
   }, [showMatchModal, nav.slug, nav.nextSlug])
 
-  // Refresh Daily Three count & blur active root button when modals open.
+  // Refresh Daily Three count & handle modality-aware focus handoff when modals open.
   useEffect(() => {
     if (showMatchModal) {
       setDailyPlayed(loadPlayedToday(todayUTC()).length)
-      blurActiveInRoot(true)
+      if (inputModalityRef.current === 'keyboard') {
+        const active = document.activeElement
+        if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+          lastTriggerRef.current = active
+        }
+        modalPanelRef.current
+          ?.querySelector<HTMLElement>('[data-testid="rps-play-again-btn"]')
+          ?.focus()
+      } else {
+        lastTriggerRef.current = null
+        blurActiveInRoot(false)
+      }
     }
   }, [showMatchModal, blurActiveInRoot])
 
   useEffect(() => {
     if (confirmAction !== null) {
-      blurActiveInRoot(true)
+      if (inputModalityRef.current === 'keyboard') {
+        modalPanelRef.current
+          ?.querySelector<HTMLElement>('[data-testid="rps-confirm-cancel"]')
+          ?.focus()
+      } else {
+        lastTriggerRef.current = null
+        blurActiveInRoot(false)
+      }
     }
   }, [confirmAction, blurActiveInRoot])
 
@@ -970,7 +1016,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
       setPhase('suspense')
       playSound('move')
 
-      // Synchronized 1-2-3 shoot countdown (Rock… -> Paper… -> Scissors… -> simultaneous reveal).
+      // Synchronized 1-2-3 shoot countdown (1 · Rock -> 2 · Paper -> 3 · Shoot! -> simultaneous reveal).
       const t1 = setTimeout(() => setBeatIndex(1), SHOOT_BEAT_MS)
       const t2 = setTimeout(() => setBeatIndex(2), SHOOT_BEAT_MS * 2)
       const t3 = setTimeout(() => {
@@ -984,7 +1030,8 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
   const executeReset = useCallback(
     (nextTarget: MatchTarget, nextPersonality: AiPersonality) => {
-      blurActiveInRoot()
+      lastTriggerRef.current = null
+      blurActiveInRoot(false)
       clearBeatTimers()
       clearModalTimer()
       clearShieldTimer()
@@ -1011,7 +1058,14 @@ export function GameRps({ storageKey }: { storageKey: string }) {
   )
 
   const requestNewMatch = useCallback(() => {
-    if (!stateRef.current || showMatchModalRef.current) return
+    if (
+      !stateRef.current ||
+      showMatchModalRef.current ||
+      confirmRef.current !== null ||
+      isMatchComplete(sessionRef.current.match, sessionRef.current.target) !== null
+    ) {
+      return
+    }
     const cur = sessionRef.current
     if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
       if (phaseRef.current === 'suspense') {
@@ -1019,60 +1073,66 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         setPhase('idle')
         setPending(null)
       }
-      blurActiveInRoot(true)
+      captureModalTrigger()
       setConfirmAction({ kind: 'new' })
       armOverlayShield()
       return
     }
     executeReset(cur.target, cur.personality)
-  }, [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset])
+  }, [armOverlayShield, captureModalTrigger, clearBeatTimers, executeReset])
 
   const requestModeChange = useCallback(
     (nextTarget: MatchTarget) => {
+      if (confirmRef.current !== null) return
       const cur = sessionRef.current
       if (cur.target === nextTarget) return
       if (showMatchModalRef.current) {
+        if (isOverlayShielded()) return
         executeReset(nextTarget, cur.personality)
         return
       }
+      if (isMatchComplete(cur.match, cur.target) !== null) return
       if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
         if (phaseRef.current === 'suspense') {
           clearBeatTimers()
           setPhase('idle')
           setPending(null)
         }
-        blurActiveInRoot(true)
+        captureModalTrigger()
         setConfirmAction({ kind: 'mode', target: nextTarget })
         armOverlayShield()
         return
       }
       executeReset(nextTarget, cur.personality)
     },
-    [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset],
+    [armOverlayShield, captureModalTrigger, clearBeatTimers, executeReset, isOverlayShielded],
   )
 
   const requestAiChange = useCallback(
     (nextAi: AiPersonality) => {
+      if (confirmRef.current !== null) return
       const cur = sessionRef.current
       if (cur.personality === nextAi) return
       if (showMatchModalRef.current) {
+        if (isOverlayShielded()) return
         executeReset(cur.target, nextAi)
         return
       }
+      if (isMatchComplete(cur.match, cur.target) !== null) return
       if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
         if (phaseRef.current === 'suspense') {
           clearBeatTimers()
           setPhase('idle')
           setPending(null)
         }
-        blurActiveInRoot(true)
+        captureModalTrigger()
         setConfirmAction({ kind: 'ai', personality: nextAi })
         armOverlayShield()
         return
       }
       executeReset(cur.target, nextAi)
     },
-    [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset],
+    [armOverlayShield, captureModalTrigger, clearBeatTimers, executeReset, isOverlayShielded],
   )
 
   const confirmPendingAction = useCallback(() => {
@@ -1183,7 +1243,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
   const choicesDisabled = phase === 'suspense' || matchOver || !state || confirmAction !== null
 
-  // During suspense, BOTH hands show closed fists — player throw is never leaked early.
+  // During idle & suspense, BOTH sides show neutral botanical '?' seals — player throw is never leaked early.
   const playerCardMove: Move | 'ready' =
     phase === 'result' && last ? last.player : 'ready'
   const computerCardMove: Move | 'ready' =
@@ -1422,7 +1482,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
               {/* Fixed-Height Match Pips / Mode Header Bar (32px, always preserves numeric score) */}
               <div
                 data-testid="rps-match"
-                className="flex h-8 items-center justify-between gap-1.5 rounded-lg border px-2 sm:gap-2 sm:px-2.5"
+                className="flex h-8 items-center justify-between gap-1 rounded-lg border px-1.5 sm:gap-2 sm:px-2.5"
                 style={{
                   backgroundColor: RPS_COLORS.panelBg,
                   borderColor: RPS_COLORS.panelBorder,
@@ -1470,7 +1530,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     {matchPoint !== null ? (
                       <span
                         data-testid="rps-match-point"
-                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide tabular-nums sm:px-2"
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-normal tabular-nums sm:px-2 sm:tracking-wide"
                         style={{
                           backgroundColor: RPS_COLORS.matchPointBg,
                           borderColor: RPS_COLORS.matchPointBorder,
@@ -1553,13 +1613,13 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                 <div
                   data-testid="rps-player-hand"
                   data-move={playerCardMove}
-                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
+                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-1.5 py-1.5 sm:px-2 sm:py-2"
                   style={playerCardStyle}
                 >
                   <div className="flex h-5 w-full items-center justify-between gap-1">
                     <span
                       data-testid="rps-player-label"
-                      className="truncate text-[10px] font-extrabold uppercase tracking-wide sm:text-[11px]"
+                      className="truncate text-[10px] font-extrabold uppercase tracking-normal sm:text-[11px] sm:tracking-wide"
                       style={{ color: playerDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                     >
                       You
@@ -1670,13 +1730,13 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                 <div
                   data-testid="rps-computer-hand"
                   data-move={computerCardMove}
-                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
+                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-1.5 py-1.5 sm:px-2 sm:py-2"
                   style={aiCardStyle}
                 >
                   <div className="flex h-5 w-full items-center justify-between gap-1">
                     <span
                       data-testid="rps-ai-label"
-                      className="truncate text-[10px] font-extrabold uppercase tracking-wide sm:text-[11px]"
+                      className="truncate text-[10px] font-extrabold uppercase tracking-normal sm:text-[11px] sm:tracking-wide"
                       style={{ color: aiDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                     >
                       {activeAi.label}
@@ -2002,7 +2062,11 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                       onClick={(e) => {
                         if (isOverlayShielded()) return
                         setConfirmAction(null)
-                        if (e.detail === 0) restoreTriggerFocus()
+                        if (e.detail === 0) {
+                          restoreTriggerFocus()
+                        } else {
+                          lastTriggerRef.current = null
+                        }
                       }}
                       className="rps-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
                     >

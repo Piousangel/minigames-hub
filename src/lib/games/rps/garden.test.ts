@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { MOVES, judge, type Move } from './engine'
 import {
   AI_PERSONALITIES,
   DEFAULT_PERSONALITY,
   DEFAULT_TARGET,
   MATCH_MODES,
   MAX_HISTORY,
-  MOVES,
   RPS_COLORS,
   SHOOT_BEATS,
   counterOf,
@@ -19,12 +19,10 @@ import {
   hasProgressInMatch,
   isMatchComplete,
   isMatchPoint,
-  judge,
   nextStreak,
   pickAiMove,
   resetDuelForMode,
   resolveGardenRound,
-  type Move,
   type RoundRecord,
 } from './garden'
 
