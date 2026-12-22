@@ -53,7 +53,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   maze: { m: { a: 249, b: 1 }, d: 701, l: 538 },
   'word-search': { m: { a: 297, b: 0.742 }, d: 688, l: 597 },
   reversi: { m: { a: 289, b: 0.742 }, d: 640 },
-  'gem-match': { m: { a: 140, b: 1 }, d: 540 },
+  'gem-match': { m: { a: 92, b: 1 }, d: 536, l: 553 },
   'space-shooter': { m: { a: 246, b: 0.694 }, d: 520 },
   'tower-stack': { m: { a: 109, b: 1.372 }, d: 658 },
   prospector: { m: { a: 744, b: -0.49 }, d: 520 },
