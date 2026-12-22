@@ -985,33 +985,33 @@
         {
           "slug": "rock-paper-scissors",
           "event": "pageview",
-          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "vid": "<redacted-vid>",
           "internal": 1,
           "tag": "qa"
         },
         {
           "slug": "rock-paper-scissors",
           "event": "view",
-          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "vid": "<redacted-vid>",
           "internal": 1,
           "tag": "qa"
         },
         {
           "slug": "rock-paper-scissors",
           "event": "draw",
-          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "vid": "<redacted-vid>",
           "internal": 1
         },
         {
           "slug": "rock-paper-scissors",
           "event": "draw",
-          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "vid": "<redacted-vid>",
           "internal": 1
         },
         {
           "slug": "rock-paper-scissors",
           "event": "win",
-          "vid": "625bd1b1-e038-4a53-ab81-5e648799c962",
+          "vid": "<redacted-vid>",
           "internal": 1
         }
       ],
