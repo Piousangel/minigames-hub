@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
+const play = vi.fn()
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 vi.mock('@/lib/sound/useGameSound', () => ({
-  useGameSound: () => ({ play: vi.fn(), warm: vi.fn(), muted: false, toggleMuted: vi.fn() }),
+  useGameSound: () => ({ play, warm: vi.fn(), muted: false, toggleMuted: vi.fn() }),
 }))
 
 const deals: State[] = []
@@ -94,6 +95,7 @@ function playableDeal(): State {
 
 beforeEach(() => {
   localStorage.clear()
+  play.mockClear()
   deals.length = 0
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
   vi.setSystemTime(NOW)
@@ -433,5 +435,120 @@ describe('상태·접근성 버그 4종 완전 해소 & 상용 Klondike UX', () 
     })
     expect(() => render(<GameSolitaire storageKey={KEY} />)).not.toThrow()
     expect(screen.getByTestId('best')).toHaveTextContent('0')
+  })
+
+  it('[M1] 웨이스트 2장 이상에서 더블클릭 시 최상단 1장만 이동하고 다음 카드 재이동·오류음이 발생하지 않는다', () => {
+    // 2장의 에이스가 연속으로 쌓인 웨이스트: 더블클릭 1회로 맨 위 A♠만 이동하고 A♥는 남아야 함
+    deals.push({
+      ...playableDeal(),
+      waste: [up('H', 1), up('S', 1)],
+    })
+    render(<GameSolitaire storageKey={KEY} />)
+
+    const wasteBtn = screen.getByTestId('waste')
+    expect(wasteBtn).toHaveAttribute('aria-label', 'Waste top AS')
+
+    // 실제 브라우저 더블클릭 시퀀스: click1 -> 80ms -> click2 -> dblclick
+    fireEvent.click(wasteBtn)
+    act(() => {
+      vi.advanceTimersByTime(80)
+    })
+    fireEvent.click(wasteBtn)
+    fireEvent.doubleClick(wasteBtn)
+
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    expect(wasteBtn).toHaveAttribute('aria-label', 'Waste top AH')
+    expect(screen.getByRole('button', { name: '♠ foundation, top A' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '♥ foundation, empty' })).toBeInTheDocument()
+    expect(play).not.toHaveBeenCalledWith('error')
+
+    // 이동 불가 카드(5♥) 위 에이스(A♦) 더블클릭 시에도 오류음 0회
+    cleanup()
+    play.mockClear()
+    deals.push({
+      ...playableDeal(),
+      waste: [up('H', 5), up('D', 1)],
+    })
+    render(<GameSolitaire storageKey={KEY} />)
+    const wasteBtn2 = screen.getByTestId('waste')
+    fireEvent.click(wasteBtn2)
+    act(() => {
+      vi.advanceTimersByTime(60)
+    })
+    fireEvent.click(wasteBtn2)
+    fireEvent.doubleClick(wasteBtn2)
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    expect(wasteBtn2).toHaveAttribute('aria-label', 'Waste top 5H')
+    expect(play).not.toHaveBeenCalledWith('error')
+  })
+
+  it('[M2/L1] 보드 포커스 링은 인라인 boxShadow에 가려지지 않는 고대비 CSS outline(focusRing)을 사용하고 BACK_SVG는 토큰을 직접 참조한다', () => {
+    const { container } = render(<GameSolitaire storageKey={KEY} />)
+    const board = screen.getByTestId('solitaire-board')
+    expect(board.className).not.toContain('focus-visible:outline-none')
+    expect(board.className).not.toContain('#ffe066')
+    const css = container.querySelector('style')?.textContent ?? ''
+    expect(css).toContain(`[data-solitaire-root] [data-testid="solitaire-board"]:focus-visible`)
+    expect(css).toContain(`outline: 3px solid ${SOLITAIRE_COLORS.focusRing}`)
+    expect(CARD_BACK_STYLE.backgroundImage).toContain(encodeURIComponent(SOLITAIRE_COLORS.backInner))
+    expect(CARD_BACK_STYLE.backgroundImage).toContain(encodeURIComponent(SOLITAIRE_COLORS.backGold))
+    expect(CARD_BACK_STYLE.backgroundImage).toContain(encodeURIComponent(SOLITAIRE_COLORS.backCream))
+  })
+
+  it('[L2] 교착 상태 End round 버튼은 Pause 및 UX#8 확인 모달 중 비활성화되고 클릭이 차단된다', () => {
+    deals.push(deadlockedDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    const finishBtn = screen.getByTestId('solitaire-finish-deadlock-btn')
+    expect(finishBtn).toBeEnabled()
+
+    // Pause 중 비활성화
+    fireEvent.click(screen.getByTestId('solitaire-pause-btn'))
+    expect(finishBtn).toBeDisabled()
+    fireEvent.click(finishBtn)
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    fireEvent.click(screen.getByTestId('solitaire-resume-btn'))
+    expect(finishBtn).toBeEnabled()
+
+    // UX#8 확인 모달 중 비활성화
+    fireEvent.click(screen.getByTestId('solitaire-new-btn'))
+    expect(finishBtn).toBeDisabled()
+    fireEvent.click(finishBtn)
+    expect(screen.queryByTestId('game-over')).toBeNull()
+  })
+
+  it('[L3] 종료 오버레이 Tab 트랩은 조상이 display:none인 접힌 요소를 건너뛰고, 보드 밖 포커스에서도 400ms 후 N 키로 새 판이 시작된다', () => {
+    deals.push(deadlockedDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    fireEvent.click(screen.getByTestId('solitaire-finish-deadlock-btn'))
+    const overlay = screen.getByTestId('game-over')
+
+    // 조상이 display:none인 접힌 폼 내부 버튼 추가 시 Tab 트랩이 해당 요소를 제외한다
+    const hiddenWrap = document.createElement('div')
+    hiddenWrap.style.display = 'none'
+    const hiddenBtn = document.createElement('button')
+    hiddenBtn.textContent = 'Hidden inside collapsed form'
+    hiddenWrap.appendChild(hiddenBtn)
+    overlay.appendChild(hiddenWrap)
+
+    const lbToggle = screen.getByTestId('solitaire-lb-toggle')
+    lbToggle.focus()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).not.toBe(hiddenBtn)
+    expect(document.activeElement).toBe(screen.getByTestId('solitaire-win-new-btn'))
+
+    // 400ms 쉴드 중 보드 외부(document.body)에서 'n' 입력은 차단
+    ;(document.activeElement as HTMLElement)?.blur()
+    fireEvent.keyDown(document.body, { key: 'n' })
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+
+    // 400ms 쉴드 해제 후 보드 외부(document.body)에서 'n' 입력 시 새 판 시작
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.keyDown(document.body, { key: 'n' })
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
   })
 })

@@ -129,6 +129,21 @@ type InputModality = 'pointer' | 'keyboard'
 const FOCUSABLE_SELECTOR =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
+function isFocusableVisible(el: HTMLElement, boundary: HTMLElement): boolean {
+  if (el.closest('[hidden], [aria-hidden="true"]')) return false
+  let cur: HTMLElement | null = el
+  while (cur) {
+    const style = window.getComputedStyle(cur)
+    if (style.display === 'none' || style.visibility === 'hidden') return false
+    if (cur === boundary) break
+    cur = cur.parentElement
+  }
+  if (typeof el.getClientRects === 'function' && boundary.getClientRects().length > 0) {
+    return el.getClientRects().length > 0
+  }
+  return true
+}
+
 const SHIELD_MS = Math.max(RESULT_ARM_MS, OVERLAY_SHIELD_MS)
 
 /** 끌기 한 번(카드 776 3차 — D6). ghost가 null이면 아직 DRAG_SLOP_PX 전(떼면 탭). */
@@ -334,7 +349,8 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   }
 }
 [data-solitaire-root] .sol-focus:focus-visible,
-[data-solitaire-root] [data-testid="game-shell-header"] button:focus-visible {
+[data-solitaire-root] [data-testid="game-shell-header"] button:focus-visible,
+[data-solitaire-root] [data-testid="solitaire-board"]:focus-visible {
   outline: 3px solid ${SOLITAIRE_COLORS.focusRing};
   outline-offset: 2px;
   z-index: 20;
@@ -537,6 +553,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const focusTimerRef = useRef<number | null>(null)
   const deltaSeqRef = useRef(0)
   const lastTapRef = useRef<{ key: string; at: number } | null>(null)
+  const lastWasteDoubleHandledAtRef = useRef(0)
   const lastModalityRef = useRef<InputModality>('pointer')
   const modalTriggerRef = useRef<HTMLElement | null>(null)
   const pauseModalRef = useRef<HTMLDivElement>(null)
@@ -891,6 +908,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       viewingBoardRef.current = false
       lossRecordedRef.current = false
       lastTapRef.current = null
+      lastWasteDoubleHandledAtRef.current = 0
       dealSeedRef.current = seed
       setDealSeed(seed)
       if (nextDrawMode) {
@@ -913,7 +931,16 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const endDeadlockRound = useCallback(() => {
     const cur = stateRef.current
-    if (!cur || cur.status === 'won' || manuallyEndedRef.current || busyRef.current) return
+    if (
+      !cur ||
+      cur.status === 'won' ||
+      manuallyEndedRef.current ||
+      busyRef.current ||
+      pausedRef.current ||
+      pendingConfirmRef.current
+    ) {
+      return
+    }
     abortDrag()
     freezeElapsed()
     manuallyEndedRef.current = true
@@ -1196,6 +1223,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     if (sel?.kind === 'waste') {
       if (lastTapRef.current?.key === 'waste' && now - lastTapRef.current.at < DOUBLE_TAP_MS) {
         lastTapRef.current = null
+        lastWasteDoubleHandledAtRef.current = now
         if (!runSmartMove({ kind: 'waste' })) setSel(null)
       } else {
         lastTapRef.current = null
@@ -1211,9 +1239,10 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const onWasteDouble = useCallback(() => {
     const s = stateRef.current
     if (!s || pausedRef.current || pendingConfirmRef.current || manuallyEndedRef.current) return
+    if (Date.now() - lastWasteDoubleHandledAtRef.current < DOUBLE_TAP_MS) return
     lastTapRef.current = null
-    if (!apply(wasteToFoundation(s))) runSmartMove({ kind: 'waste' })
-  }, [apply, runSmartMove])
+    runSmartMove({ kind: 'waste' })
+  }, [runSmartMove])
 
   const onFoundation = useCallback(
     (fi: number) => {
@@ -1460,7 +1489,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       if (pendingConfirmRef.current || pausedRef.current) return
       const s = stateRef.current
       const ended = Boolean(s && (s.status === 'won' || manuallyEndedRef.current))
-      if (ended && e.key !== 'n' && e.key !== 'N') return
+      const endOverlayOpen = !viewingBoardRef.current && Boolean(rootRef.current?.querySelector('[role="alertdialog"]'))
+      if (ended && (endOverlayOpen || (e.key !== 'n' && e.key !== 'N'))) return
       if ((busyRef.current || dragRef.current?.ghost) && e.key !== 'n' && e.key !== 'N') return
 
       const onInteractive =
@@ -1574,11 +1604,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
       if (activeModal) {
         if (e.key === 'Tab') {
-          const focusables = [...activeModal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((el) => {
-            if (el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') return false
-            const style = window.getComputedStyle(el)
-            return style.display !== 'none' && style.visibility !== 'hidden'
-          })
+          const focusables = [...activeModal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((el) =>
+            isFocusableVisible(el, activeModal),
+          )
           if (focusables.length > 0) {
             const first = focusables[0]
             const last = focusables[focusables.length - 1]
@@ -1607,6 +1635,23 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
             return
           }
         }
+        // Consistent 'n'/'N' shortcut on end overlay regardless of whether focus is inside or outside the board.
+        if (
+          !pendingConfirmRef.current &&
+          !pausedRef.current &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.repeat &&
+          !isTypingTarget(e.target) &&
+          (e.key === 'n' || e.key === 'N')
+        ) {
+          if (!overlayGuardRef.current && !busyRef.current) {
+            e.preventDefault()
+            warm()
+            startDeal(freshSeed())
+          }
+        }
         return
       }
 
@@ -1619,7 +1664,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       window.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [closeConfirm, resumeFromPause, handleShortcutKey])
+  }, [closeConfirm, resumeFromPause, handleShortcutKey, startDeal, warm])
 
   // -- Derived UI State ------------------------------------------------------
 
@@ -1802,7 +1847,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           onClickCapture={swallowWhileBusy}
           onDoubleClickCapture={swallowWhileBusy}
           onPointerDown={() => warm()}
-          className={`relative rounded-xl border-2 p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe066] sm:rounded-2xl sm:p-3 ${SOL_VARS}`}
+          className={`relative rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3 ${SOL_VARS}`}
           style={TABLE_STYLE}
           data-testid="solitaire-board"
         >
@@ -2155,8 +2200,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 <button
                   type="button"
                   data-testid="solitaire-finish-deadlock-btn"
+                  disabled={paused || Boolean(pendingConfirm)}
                   onClick={endDeadlockRound}
-                  className="btn-press sol-focus sol-primary-btn inline-flex min-h-9 shrink-0 items-center rounded-lg px-2.5 text-xs font-extrabold transition-colors"
+                  className="btn-press sol-focus sol-primary-btn sol-tool-btn inline-flex min-h-9 shrink-0 items-center rounded-lg px-2.5 text-xs font-extrabold transition-colors"
                 >
                   End round
                 </button>

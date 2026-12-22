@@ -648,17 +648,17 @@ export const PICKED_RING = `0 0 0 2.5px ${SOLITAIRE_COLORS.selectedRing}, 0 0 0 
 const BACK_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 70'>" +
   "<defs><pattern id='g' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45 25 35)'>" +
-  "<path d='M0 0H8M0 0V8' stroke='#e5c16c' stroke-opacity='.42' stroke-width='1.05'/></pattern></defs>" +
-  "<rect width='50' height='70' rx='3.5' fill='#f5ead4'/>" +
-  "<rect x='3.4' y='3.4' width='43.2' height='63.2' rx='2.5' fill='#231d42'/>" +
-  "<rect x='4.8' y='4.8' width='40.4' height='60.4' rx='2' fill='url(#g)' stroke='#e5c16c' stroke-width='1.15'/>" +
-  "<circle cx='25' cy='35' r='10.2' fill='#fff8eb' stroke='#e5c16c' stroke-width='1.4'/>" +
-  "<circle cx='25' cy='35' r='8.1' fill='none' stroke='#231d42' stroke-opacity='.28' stroke-width='.7'/>" +
-  "<path d='M25 41.8V30.8' stroke='#266b47' stroke-width='1.8' stroke-linecap='round'/>" +
-  "<path d='M25 36c-4.4 0-6.4-2.4-6.4-5.4 3.6 0 6.4 2 6.4 5.4z' fill='#266b47'/>" +
-  "<path d='M25 33.4c0-4 2.4-6.2 6.2-6.2 0 3.4-2.3 6.2-6.2 6.2z' fill='#1b5e3f'/>" +
-  "<path d='M25 26.8l2.2 2.4-2.2 2.4-2.2-2.4z' fill='#8c5406'/>" +
-  "<path d='M20 42.2h10' stroke='#3a2410' stroke-width='1.2' stroke-linecap='round'/>" +
+  `<path d='M0 0H8M0 0V8' stroke='${SOLITAIRE_COLORS.backGold}' stroke-opacity='.42' stroke-width='1.05'/></pattern></defs>` +
+  `<rect width='50' height='70' rx='3.5' fill='${SOLITAIRE_COLORS.backFrame}'/>` +
+  `<rect x='3.4' y='3.4' width='43.2' height='63.2' rx='2.5' fill='${SOLITAIRE_COLORS.backInner}'/>` +
+  `<rect x='4.8' y='4.8' width='40.4' height='60.4' rx='2' fill='url(#g)' stroke='${SOLITAIRE_COLORS.backGold}' stroke-width='1.15'/>` +
+  `<circle cx='25' cy='35' r='10.2' fill='${SOLITAIRE_COLORS.backCream}' stroke='${SOLITAIRE_COLORS.backGold}' stroke-width='1.4'/>` +
+  `<circle cx='25' cy='35' r='8.1' fill='none' stroke='${SOLITAIRE_COLORS.backInner}' stroke-opacity='.28' stroke-width='.7'/>` +
+  `<path d='M25 41.8V30.8' stroke='${SOLITAIRE_COLORS.courtLeaf}' stroke-width='1.8' stroke-linecap='round'/>` +
+  `<path d='M25 36c-4.4 0-6.4-2.4-6.4-5.4 3.6 0 6.4 2 6.4 5.4z' fill='${SOLITAIRE_COLORS.courtLeaf}'/>` +
+  `<path d='M25 33.4c0-4 2.4-6.2 6.2-6.2 0 3.4-2.3 6.2-6.2 6.2z' fill='${SOLITAIRE_COLORS.forestBtnBg}'/>` +
+  `<path d='M25 26.8l2.2 2.4-2.2 2.4-2.2-2.4z' fill='${SOLITAIRE_COLORS.courtGold}'/>` +
+  `<path d='M20 42.2h10' stroke='${SOLITAIRE_COLORS.frameBorder}' stroke-width='1.2' stroke-linecap='round'/>` +
   '</svg>'
 
 /** Shared card back style used by both `CardBack` and `solitaireMotion` flip/draw ghosts. */
