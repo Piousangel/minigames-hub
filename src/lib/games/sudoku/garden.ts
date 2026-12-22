@@ -61,13 +61,15 @@ export const SUDOKU_COLORS = {
   segmentInactiveBg: '#fffdf7',
   segmentInactiveInk: '#3a2410',
 
-  /** 도구 버튼 & 비활성 상태 (비활성도 ≥ 4.5:1) */
+  /** 도구 버튼 & 비활성 상태 (전 비활성 버튼 통일 저채도·고대비 ≥ 4.5:1) */
   btnBg: '#fffdf7',
   btnBorder: '#5b3a1e',
   btnInk: '#3a2410',
-  btnDisabledBg: '#efe2c7',
-  btnDisabledBorder: '#6b4423',
-  btnDisabledInk: '#5b3a1e',
+  btnDisabledBg: '#efe6d4',
+  btnDisabledBorder: '#735c46',
+  btnDisabledInk: '#523e2c',
+  btnDisabledBadgeBg: '#e2d6be',
+  btnDisabledBadgeInk: '#4a3726',
 
   /** Notes ON/OFF 상태 & 배지 */
   notesOnBg: '#1f6a3b',
@@ -82,9 +84,9 @@ export const SUDOKU_COLORS = {
   numpadActiveInk: '#2f1c0c',
   numpadCountInk: '#5b3a1e',
   numpadSelectedBg: '#d6e8d0',
-  numpadDoneBg: '#e8dcc3',
-  numpadDoneInk: '#4f3218',
-  numpadDoneBorder: '#6b4423',
+  numpadDoneBg: '#eae0cc',
+  numpadDoneInk: '#4d3927',
+  numpadDoneBorder: '#705943',
 
   /** UX #8 인라인 확인 바 */
   confirmBg: '#fff3dc',

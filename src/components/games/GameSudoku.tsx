@@ -102,8 +102,27 @@ function cloneNotes(n: number[][]): number[][] {
 
 /** Component-scoped Garden Paper Board styling — zero globals.css edits, zero hardcoded hex. */
 const SUDOKU_STYLE = `
+@media (max-width: 639px) {
+  main[data-world="garden"]:has([data-sudoku-root]) {
+    padding-top: 0.25rem;
+  }
+  main[data-world="garden"]:has([data-sudoku-root]) > h1.garden-page-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+  main[data-world="garden"]:has([data-sudoku-root]) [data-testid="objective"] {
+    margin-bottom: 0.25rem;
+    padding-block: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world="garden"] [data-garden-board]:has([data-sudoku-root]) {
+    padding: 0.375rem 0.75rem 0.5rem;
+  }
+}
 [data-sudoku-root] [data-testid="game-shell-header"] {
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.25rem;
   gap: 0.25rem;
 }
 [data-sudoku-root] [data-testid="game-shell-stats"] {
@@ -167,10 +186,24 @@ const SUDOKU_STYLE = `
     font-size: 0.875rem;
   }
 }
-[data-sudoku-root] [data-testid="game-shell-header"] button:disabled {
+[data-sudoku-root] .sudoku-board-frame {
+  background-color: ${SUDOKU_COLORS.boardFrameBg};
+  border: 2px solid ${SUDOKU_COLORS.boardOuterBorder};
+  box-shadow: 0 3px 0 ${SUDOKU_COLORS.boardShadow};
+}
+@media (min-width: 640px) {
+  [data-sudoku-root] .sudoku-board-frame {
+    border-width: 3px;
+    box-shadow: 0 5px 0 ${SUDOKU_COLORS.boardShadow};
+  }
+}
+[data-sudoku-root] [data-testid="game-shell-header"] button:disabled,
+[data-sudoku-root] .sudoku-tool-btn:disabled,
+[data-sudoku-root] .sudoku-pad-btn:disabled {
   opacity: 1;
   background-color: ${SUDOKU_COLORS.btnDisabledBg};
   border-color: ${SUDOKU_COLORS.btnDisabledBorder};
+  border-width: 1.5px;
   border-style: dashed;
   color: ${SUDOKU_COLORS.btnDisabledInk};
   font-weight: 600;
@@ -200,11 +233,6 @@ const SUDOKU_STYLE = `
   background-color: ${SUDOKU_COLORS.btnBg};
   color: ${SUDOKU_COLORS.btnInk};
 }
-[data-sudoku-root] .sudoku-tool-btn:disabled,
-[data-sudoku-root] .sudoku-pad-btn:disabled {
-  opacity: 1;
-  cursor: not-allowed;
-}
 [data-sudoku-root] .sudoku-tool-btn.btn-press,
 [data-sudoku-root] .sudoku-diff-btn.btn-press {
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
@@ -232,15 +260,14 @@ const SUDOKU_STYLE = `
   color: ${SUDOKU_COLORS.overlayGoalInk};
 }
 [data-sudoku-root] > div > p {
-  margin-top: 0.375rem;
+  margin-top: 0.25rem;
   font-size: 0.75rem;
   line-height: 1.25;
   color: ${SUDOKU_COLORS.inkSoft};
 }
 @media (min-width: 640px) {
   [data-sudoku-root] > div > p {
-    margin-top: 0.625rem;
-    font-size: 0.875rem;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -925,10 +952,9 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
   const hintMode = solved ? 'solved' : paused ? 'paused' : pencil ? 'notes' : 'playing'
   const hintCopy = statusHintCopy(hintMode)
   const hint = (
-    <>
-      <span className="sm:hidden">{hintCopy.mobile}</span>
-      <span className="hidden sm:inline">{hintCopy.desktop}</span>
-    </>
+    <span className="sm:hidden" data-testid="sudoku-mobile-hint">
+      {hintCopy.mobile}
+    </span>
   )
 
   const stats = [
@@ -1000,12 +1026,6 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
     </div>
   )
 
-  const boardFrameStyle: CSSProperties = {
-    backgroundColor: SUDOKU_COLORS.boardFrameBg,
-    border: `3px solid ${SUDOKU_COLORS.boardOuterBorder}`,
-    boxShadow: `0 5px 0 ${SUDOKU_COLORS.boardShadow}`,
-  }
-
   if (!grid || !givens || !game) {
     return (
       <div ref={rootRef} data-sudoku-root className="w-full">
@@ -1024,12 +1044,9 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
           onToggleMute={toggleMuted}
           hint={hint}
         >
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,432px)_minmax(0,1fr)] md:items-start md:gap-5">
+          <div className="grid grid-cols-1 gap-1 sm:gap-2.5 md:grid-cols-[minmax(0,416px)_minmax(0,1fr)] md:items-start md:gap-3.5">
             <div className="md:col-start-2 md:row-start-1">{difficultyBar}</div>
-            <div
-              className="mx-auto w-[min(100%,300px)] min-[380px]:w-[min(100%,332px)] rounded-2xl p-2 md:col-start-1 md:row-span-4 md:row-start-1 md:w-full md:p-2.5"
-              style={boardFrameStyle}
-            >
+            <div className="sudoku-board-frame mx-auto w-[min(100%,324px)] rounded-2xl p-[3px] sm:p-2 md:col-start-1 md:row-span-4 md:row-start-1 md:w-full md:p-2.5">
               <div
                 className="aspect-square w-full rounded-lg"
                 style={{
@@ -1064,15 +1081,12 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         hint={hint}
       >
-        <div className="grid grid-cols-1 gap-1.5 sm:gap-2.5 md:grid-cols-[minmax(0,432px)_minmax(0,1fr)] md:items-start md:gap-5">
+        <div className="grid grid-cols-1 gap-1 sm:gap-2.5 md:grid-cols-[minmax(0,416px)_minmax(0,1fr)] md:items-start md:gap-3.5">
           {/* Difficulty segment: top row on mobile, top of right column on desktop */}
           <div className="md:col-start-2 md:row-start-1">{difficultyBar}</div>
 
           {/* 9x9 Garden Paper Board: centered on mobile, full left column on desktop */}
-          <div
-            className="anim-board-in relative mx-auto w-[min(100%,300px)] min-[380px]:w-[min(100%,332px)] rounded-2xl p-1.5 sm:p-2 md:col-start-1 md:row-span-4 md:row-start-1 md:w-full md:p-2.5"
-            style={boardFrameStyle}
-          >
+          <div className="sudoku-board-frame anim-board-in relative mx-auto w-[min(100%,324px)] rounded-2xl p-[3px] sm:p-2 md:col-start-1 md:row-span-4 md:row-start-1 md:w-full md:p-2.5">
             {/* UX #8 inline confirm banner overlaid on top of board — 0px CLS */}
             {pendingConfirm && !solved && (
               <div
@@ -1183,8 +1197,11 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                           : r % 3 === 2
                             ? `${BOX_DIVIDER_PX}px solid ${SUDOKU_COLORS.boxDivider}`
                             : `1px solid ${SUDOKU_COLORS.cellBorder}`,
-                      // Preserve crisp selection ring even on conflicting / error cells!
-                      boxShadow: isSel ? `inset 0 0 0 3px ${SUDOKU_COLORS.cellSelectedRing}` : undefined,
+                      // Preserve crisp selection ring (2px inset + 1px outer) so candidate notes have breathing space from the border.
+                      boxShadow: isSel
+                        ? `inset 0 0 0 2px ${SUDOKU_COLORS.cellSelectedRing}, 0 0 0 1px ${SUDOKU_COLORS.cellSelectedRing}`
+                        : undefined,
+                      zIndex: isSel ? 1 : undefined,
                     }
 
                     const statusDesc = [
@@ -1227,7 +1244,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                         ) : cellNotes.length > 0 ? (
                           <span
                             data-testid="cell-notes"
-                            className="grid h-full w-full grid-cols-3 grid-rows-3 p-[1px] text-[10px] leading-none sm:text-[11px]"
+                            className="box-border grid h-full w-full grid-cols-3 grid-rows-3 p-[4px] text-[9px] leading-none sm:p-[5px] sm:text-[10px]"
                           >
                             {Array.from({ length: 9 }, (_, n) => {
                               const digit = n + 1
@@ -1354,7 +1371,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
 
           {/* Compact 1-row Action Toolbar: Undo · Notes ON/OFF · Hint */}
           <div
-            className="grid grid-cols-3 gap-1.5 md:col-start-2 md:row-start-2"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] gap-1.5 md:col-start-2 md:row-start-2"
             role="group"
             aria-label="Board tools"
           >
@@ -1367,7 +1384,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
               }}
               disabled={solved || paused || undoCount === 0}
               aria-label="Undo"
-              className="btn-press sudoku-focus sudoku-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
+              className="btn-press sudoku-focus sudoku-tool-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:gap-1.5 sm:text-sm"
               style={{
                 backgroundColor:
                   solved || paused || undoCount === 0 ? SUDOKU_COLORS.btnDisabledBg : SUDOKU_COLORS.btnBg,
@@ -1390,7 +1407,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
               disabled={solved || paused}
               aria-pressed={pencil}
               aria-label={`Notes ${pencil ? 'ON' : 'OFF'}`}
-              className="btn-press sudoku-focus sudoku-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold sm:text-sm"
+              className="btn-press sudoku-focus sudoku-tool-btn inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 px-2.5 text-xs font-extrabold sm:text-sm"
               style={{
                 backgroundColor:
                   solved || paused
@@ -1418,8 +1435,18 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                 data-testid="notes-state-badge"
                 className="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none"
                 style={{
-                  backgroundColor: pencil ? SUDOKU_COLORS.notesOnBadgeBg : SUDOKU_COLORS.notesOffBadgeBg,
-                  color: pencil ? SUDOKU_COLORS.notesOnBadgeInk : SUDOKU_COLORS.notesOffBadgeInk,
+                  backgroundColor:
+                    solved || paused
+                      ? SUDOKU_COLORS.btnDisabledBadgeBg
+                      : pencil
+                        ? SUDOKU_COLORS.notesOnBadgeBg
+                        : SUDOKU_COLORS.notesOffBadgeBg,
+                  color:
+                    solved || paused
+                      ? SUDOKU_COLORS.btnDisabledBadgeInk
+                      : pencil
+                        ? SUDOKU_COLORS.notesOnBadgeInk
+                        : SUDOKU_COLORS.notesOffBadgeInk,
                 }}
               >
                 {pencil ? 'ON' : 'OFF'}
@@ -1435,7 +1462,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
               }}
               disabled={solved || paused}
               aria-label="Hint"
-              className="btn-press sudoku-focus sudoku-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
+              className="btn-press sudoku-focus sudoku-tool-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:gap-1.5 sm:text-sm"
               style={{
                 backgroundColor: solved || paused ? SUDOKU_COLORS.btnDisabledBg : SUDOKU_COLORS.btnBg,
                 borderColor: solved || paused ? SUDOKU_COLORS.btnDisabledBorder : SUDOKU_COLORS.btnBorder,
@@ -1458,6 +1485,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
               const left = remaining[d]
               const done = left === 0
               const isMatched = selValue === d && !done
+              const isLocked = solved || paused
               return (
                 <button
                   key={d}
@@ -1467,18 +1495,27 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                     blurOnPointer(e)
                     inputDigit(d)
                   }}
-                  disabled={solved || paused || done}
+                  disabled={isLocked || done}
                   aria-label={done ? `${d}, completed` : `Enter ${d}, ${left} left`}
-                  className="btn-press sudoku-focus sudoku-pad-btn flex h-11 flex-col items-center justify-center rounded-xl border-2 leading-none md:h-auto md:min-h-[54px] md:py-1"
+                  className="btn-press sudoku-focus sudoku-pad-btn flex h-11 flex-col items-center justify-center rounded-xl border-2 leading-none md:h-auto md:min-h-[50px] md:py-1"
                   style={{
-                    backgroundColor:
-                      done || solved || paused
+                    backgroundColor: isLocked
+                      ? SUDOKU_COLORS.btnDisabledBg
+                      : done
                         ? SUDOKU_COLORS.numpadDoneBg
                         : isMatched
                           ? SUDOKU_COLORS.numpadSelectedBg
                           : SUDOKU_COLORS.numpadActiveBg,
-                    borderColor: done || solved || paused ? SUDOKU_COLORS.numpadDoneBorder : SUDOKU_COLORS.btnBorder,
-                    color: done || solved || paused ? SUDOKU_COLORS.numpadDoneInk : SUDOKU_COLORS.numpadActiveInk,
+                    borderColor: isLocked
+                      ? SUDOKU_COLORS.btnDisabledBorder
+                      : done
+                        ? SUDOKU_COLORS.numpadDoneBorder
+                        : SUDOKU_COLORS.btnBorder,
+                    color: isLocked
+                      ? SUDOKU_COLORS.btnDisabledInk
+                      : done
+                        ? SUDOKU_COLORS.numpadDoneInk
+                        : SUDOKU_COLORS.numpadActiveInk,
                   }}
                 >
                   <span className="text-[15px] font-extrabold leading-none md:text-xl">{d}</span>
@@ -1486,7 +1523,11 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                     data-testid={`numpad-rem-${d}`}
                     className="mt-0.5 text-[10px] font-bold tabular-nums leading-none"
                     style={{
-                      color: done || solved || paused ? SUDOKU_COLORS.numpadDoneInk : SUDOKU_COLORS.numpadCountInk,
+                      color: isLocked
+                        ? SUDOKU_COLORS.btnDisabledInk
+                        : done
+                          ? SUDOKU_COLORS.numpadDoneInk
+                          : SUDOKU_COLORS.numpadCountInk,
                     }}
                   >
                     {done ? '✓' : left}
@@ -1503,7 +1544,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
               }}
               disabled={solved || paused}
               aria-label="Erase"
-              className="btn-press sudoku-focus sudoku-pad-btn flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 text-[11px] font-extrabold leading-none md:col-span-3 md:flex-row md:gap-2 md:text-sm"
+              className="btn-press sudoku-focus sudoku-pad-btn flex h-11 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl border-2 px-1 text-[11px] font-extrabold leading-none md:col-span-3 md:flex-row md:gap-2 md:text-sm"
               style={{
                 backgroundColor: solved || paused ? SUDOKU_COLORS.btnDisabledBg : SUDOKU_COLORS.btnBg,
                 borderColor: solved || paused ? SUDOKU_COLORS.btnDisabledBorder : SUDOKU_COLORS.btnBorder,
@@ -1515,9 +1556,10 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
             </button>
           </div>
 
-          {/* Desktop-only Keyboard Legend (hidden on mobile; zero 'Tap' copy) */}
+          {/* Desktop-only Keyboard Legend (single source on >= sm; hidden on mobile; zero 'Tap' copy) */}
           <div
-            className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed md:col-start-2 md:row-start-4 md:block"
+            data-testid="sudoku-shortcuts-card"
+            className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block md:col-start-2 md:row-start-4"
             style={{
               backgroundColor: SUDOKU_COLORS.pillBg,
               borderColor: SUDOKU_COLORS.pillBorder,
@@ -1527,7 +1569,11 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
             <p className="font-bold" style={{ color: SUDOKU_COLORS.inkDeep }}>
               Keyboard shortcuts
             </p>
-            <p className="mt-0.5">Arrows move · 1–9 place · Backspace erase · N notes · Z undo · H hint · P pause</p>
+            <p className="mt-0.5">
+              {hintMode === 'playing'
+                ? 'Arrows move · 1–9 place · Backspace erase · N notes · Z undo · H hint · P pause'
+                : hintCopy.desktop}
+            </p>
           </div>
         </div>
       </GameShell>
