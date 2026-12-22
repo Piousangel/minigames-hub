@@ -24,7 +24,7 @@ export const OBJECTIVES: Record<string, string> = {
   mastermind: 'Crack the hidden 4-color code.',
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
   nonogram: 'Follow the row and column clues to reveal the garden picture.',
-  sokoban: 'Push every box onto a target square.',
+  sokoban: 'Push every garden box onto a target square.',
   'dots-and-boxes': 'Complete more boxes than the computer.',
   flappy: 'Fly through as many pipe gaps as you can.',
   checkers: "Capture or block all the computer's pieces.",
