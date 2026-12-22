@@ -122,7 +122,7 @@ const MAZE_STYLES = `
   50% { opacity: 1; }
 }
 main[data-world="garden"]:has([data-maze-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
-  visibility: hidden;
+  display: none;
 }
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-maze-root]) {

@@ -53,7 +53,6 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
 export interface ModeConfig {
   id: MazeMode
   label: string
-  shortLabel: string
   description: string
 }
 
@@ -61,19 +60,16 @@ export const MODE_CONFIGS: Record<MazeMode, ModeConfig> = {
   classic: {
     id: 'classic',
     label: 'Classic',
-    shortLabel: 'Classic',
     description: 'Full daylight view of the garden hedges.',
   },
   lantern: {
     id: 'lantern',
     label: 'Lantern',
-    shortLabel: 'Lantern',
     description: 'Explore by lantern glow; visited lanes stay mapped.',
   },
   daily: {
     id: 'daily',
     label: 'Daily',
-    shortLabel: 'Daily',
     description: 'Same seeded garden maze for everyone today.',
   },
 }
@@ -84,7 +80,6 @@ export const MODE_CONFIGS: Record<MazeMode, ModeConfig> = {
  */
 export const MAZE_COLORS = {
   // Paper & Frame
-  paperBg: '#fbf5e8',
   panelBg: '#f6ecd7',
   panelBorder: '#8c6f4a',
   boardFrameBg: '#ede1c8',
@@ -168,7 +163,6 @@ export const MAZE_COLORS = {
   overlayLinkInk: '#59422c',
 
   // Brand Dual Inset Focus Ring (Warm Garden Gold + Deep Evergreen Forest, >= 3.3:1 across N/P/D/T)
-  focusRing: '#143d22',
   focusRingLight: '#f5c542',
   focusRingDark: '#143d22',
 } as const
