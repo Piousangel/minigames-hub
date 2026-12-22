@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { BALL_R, BALL_SPEED, BRICK_H, BRICK_W, FIELD_H, FIELD_W, PADDLE_W, PADDLE_Y, START_LIVES } from './engine'
 import {
+  ARENA_WALL_INSET,
   ARMOR_BREAK_BONUS,
   ARMOR_CHIP_POINTS,
   BREAKOUT_COLORS,
   BRICK_ROW_PALETTE,
   MAX_BALLS,
+  MAX_CANVAS_POPUPS,
   MULTI_OVERFLOW_BONUS,
   OVERLAY_SHIELD_MS,
+  PADDLE_STROKE_W,
   POINTER_COMPAT_CLICK_MS,
+  POPUP_SAFE_MARGIN,
+  POPUP_SLOT_MIN_GAP,
   POWERUP_KINDS,
   POWERUP_SPECS,
+  RAIL_LABEL_CENTER_DEADZONE,
   SLOW_DURATION_TICKS,
   SLOW_SPEED_FACTOR,
   STAGE_BLUEPRINTS,
@@ -19,6 +25,8 @@ import {
   WIDE_PADDLE_W,
   activePaddleWidth,
   buildStageBricks,
+  clampPaddleCenterX,
+  clampPopupCenterX,
   comboMultiplierFor,
   continueEndlessFromVictory,
   contrast,
@@ -27,7 +35,10 @@ import {
   launchPromptCopy,
   moveGardenPaddleBy,
   moveGardenPaddleTo,
+  paddleRenderBounds,
   remainingBricks,
+  resolvePopupLayout,
+  shouldHideRailLabels,
   stageBallSpeed,
   stageBlueprintFor,
   stageClearBonus,
@@ -338,32 +349,38 @@ describe('Breakout Garden — 3종 파워업(Wide · Slow · Multi-ball)', () =>
     expect(WIDE_PADDLE_W).toBeGreaterThan(PADDLE_W)
   })
 
-  it('좌/우 벽 끝에서 Wide 파워업 획득 직후 같은 프레임에 paddleX가 새 폭 경계 내로 즉시 클램핑된다', () => {
+  it('좌/우 벽 끝에서 Wide 파워업 획득 직후 같은 프레임에 paddleX가 벽 내부 경계([wallInset, FIELD_W - wallInset])로 즉시 클램핑되어 0px 돌출', () => {
     const base = launchGardenBall(createGardenGame(1), () => 0.5)
 
-    // 좌측 끝(x=0, center=PADDLE_W/2)에서 Wide 획득
+    // 좌측 끝에서 Wide 획득
+    const leftEdgeX = clampPaddleCenterX(0, PADDLE_W)
     const atLeftWall: GardenBreakoutState = {
       ...base,
-      paddleX: PADDLE_W / 2,
-      powerUps: [{ id: 10, kind: 'wide', x: PADDLE_W / 2, y: PADDLE_Y - 2, vy: 3 }],
+      paddleX: leftEdgeX,
+      powerUps: [{ id: 10, kind: 'wide', x: leftEdgeX, y: PADDLE_Y - 2, vy: 3 }],
     }
     const afterLeft = stepGarden(atLeftWall, { dt: 1, rng: () => 0.99 })
     expect(afterLeft.events.caughtPowerUp?.kind).toBe('wide')
     expect(afterLeft.wideTicks).toBe(WIDE_DURATION_TICKS)
-    expect(afterLeft.paddleX).toBe(WIDE_PADDLE_W / 2)
-    expect(afterLeft.paddleX - WIDE_PADDLE_W / 2).toBeGreaterThanOrEqual(0)
+    expect(afterLeft.paddleX).toBe(ARENA_WALL_INSET + WIDE_PADDLE_W / 2)
+    const leftBounds = paddleRenderBounds(afterLeft.paddleX, activePaddleWidth(afterLeft))
+    expect(leftBounds.outerLeft).toBeGreaterThanOrEqual(ARENA_WALL_INSET)
+    expect(leftBounds.outerRight).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET)
 
-    // 우측 끝(x=FIELD_W, center=FIELD_W - PADDLE_W/2)에서 Wide 획득
+    // 우측 끝에서 Wide 획득
+    const rightEdgeX = clampPaddleCenterX(FIELD_W, PADDLE_W)
     const atRightWall: GardenBreakoutState = {
       ...base,
-      paddleX: FIELD_W - PADDLE_W / 2,
-      powerUps: [{ id: 11, kind: 'wide', x: FIELD_W - PADDLE_W / 2, y: PADDLE_Y - 2, vy: 3 }],
+      paddleX: rightEdgeX,
+      powerUps: [{ id: 11, kind: 'wide', x: rightEdgeX, y: PADDLE_Y - 2, vy: 3 }],
     }
     const afterRight = stepGarden(atRightWall, { dt: 1, rng: () => 0.99 })
     expect(afterRight.events.caughtPowerUp?.kind).toBe('wide')
     expect(afterRight.wideTicks).toBe(WIDE_DURATION_TICKS)
-    expect(afterRight.paddleX).toBe(FIELD_W - WIDE_PADDLE_W / 2)
-    expect(afterRight.paddleX + WIDE_PADDLE_W / 2).toBeLessThanOrEqual(FIELD_W)
+    expect(afterRight.paddleX).toBe(FIELD_W - ARENA_WALL_INSET - WIDE_PADDLE_W / 2)
+    const rightBounds = paddleRenderBounds(afterRight.paddleX, activePaddleWidth(afterRight))
+    expect(rightBounds.outerLeft).toBeGreaterThanOrEqual(ARENA_WALL_INSET)
+    expect(rightBounds.outerRight).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET)
   })
 
   it('Slow 캡슐 획득 시 활성 볼 속도가 감속되고 타이머가 설정된다', () => {
@@ -423,13 +440,105 @@ describe('Breakout Garden — 3종 파워업(Wide · Slow · Multi-ball)', () =>
     expect(afterAllDrop.events.lostLife).toBe(true)
   })
 
-  it('패들 이동은 필드 경계로 클램프되고 발사 전에는 볼이 패들을 따라온다', () => {
+  it('패들 이동은 아레나 내측 벽 경계([wallInset, FIELD_W - wallInset])로 클램프되고, Wide 외곽선·캡 포함 0px 돌출', () => {
     const s = createGardenGame(1)
     const left = moveGardenPaddleTo(s, -500)
-    expect(left.paddleX).toBe(PADDLE_W / 2)
+    expect(left.paddleX).toBe(ARENA_WALL_INSET + PADDLE_W / 2)
     expect(left.balls[0].x).toBe(left.paddleX)
     const right = moveGardenPaddleBy(s, 9999)
-    expect(right.paddleX).toBe(FIELD_W - PADDLE_W / 2)
+    expect(right.paddleX).toBe(FIELD_W - ARENA_WALL_INSET - PADDLE_W / 2)
+
+    // Wide 상태 좌/우 극단 이동 시 물리·렌더 경계 정합 (외곽선 stroke 포함 0px 돌출)
+    const wideState: GardenBreakoutState = { ...s, wideTicks: WIDE_DURATION_TICKS }
+    for (const targetX of [-1000, 0, ARENA_WALL_INSET, FIELD_W / 2, FIELD_W - ARENA_WALL_INSET, FIELD_W, 1000]) {
+      const moved = moveGardenPaddleTo(wideState, targetX)
+      const bounds = paddleRenderBounds(moved.paddleX, activePaddleWidth(moved), FIELD_W, ARENA_WALL_INSET, PADDLE_STROKE_W)
+      expect(bounds.left).toBeGreaterThanOrEqual(ARENA_WALL_INSET)
+      expect(bounds.right).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET)
+      expect(bounds.outerLeft).toBeGreaterThanOrEqual(ARENA_WALL_INSET)
+      expect(bounds.outerRight).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET)
+      expect(bounds.strokeLeft - PADDLE_STROKE_W / 2).toBeCloseTo(bounds.left, 5)
+      expect(bounds.strokeRight + PADDLE_STROKE_W / 2).toBeCloseTo(bounds.right, 5)
+    }
+  })
+})
+
+describe('Breakout Garden — 플로팅 팝업 클램핑·수직 비겹침 & 레일 라벨 페이드', () => {
+  it('팝업 X 좌표는 좌/우 극단 타격에서도 [wallInset + halfW + 6, FIELD_W - wallInset - halfW - 6] 내부로 엄격히 클램핑된다', () => {
+    expect(POPUP_SAFE_MARGIN).toBe(6)
+    expect(MAX_CANVAS_POPUPS).toBe(3)
+    const widths = [44, 68, 96, 128]
+    const rawXs = [-50, 0, ARENA_WALL_INSET, 18, FIELD_W / 2, FIELD_W - 18, FIELD_W, FIELD_W + 80]
+
+    for (const w of widths) {
+      const halfW = w / 2
+      const minCenter = ARENA_WALL_INSET + halfW + POPUP_SAFE_MARGIN
+      const maxCenter = FIELD_W - ARENA_WALL_INSET - halfW - POPUP_SAFE_MARGIN
+      for (const rx of rawXs) {
+        const cx = clampPopupCenterX(rx, halfW)
+        expect(cx).toBeGreaterThanOrEqual(minCenter)
+        expect(cx).toBeLessThanOrEqual(maxCenter)
+        expect(cx - halfW).toBeGreaterThanOrEqual(ARENA_WALL_INSET + POPUP_SAFE_MARGIN)
+        expect(cx + halfW).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET - POPUP_SAFE_MARGIN)
+      }
+    }
+  })
+
+  it('동시 3개 팝업이 동일 좌표(우측 벽·상단·하단 경계)에서 발생해도 수직 슬롯이 최소 간격 이상 분리되어 중첩 0건', () => {
+    const scenarios = [
+      // 우측 벽 인접 3중 동시 타격
+      [
+        { x: FIELD_W - 4, y: 110, width: 84, height: 19 },
+        { x: FIELD_W - 2, y: 112, width: 92, height: 19 },
+        { x: FIELD_W + 10, y: 112, width: 76, height: 19 },
+      ],
+      // 최상단 벽돌 행 3중 동시 타격 (minTopY 경계)
+      [
+        { x: 14, y: 40, width: 78, height: 19 },
+        { x: 18, y: 42, width: 88, height: 19 },
+        { x: 20, y: 44, width: 74, height: 19 },
+      ],
+      // 하단 패들 부근 3중 팝업 (maxBottomY 경계)
+      [
+        { x: 460, y: PADDLE_Y - 10, width: 96, height: 19 },
+        { x: 468, y: PADDLE_Y - 8, width: 88, height: 19 },
+        { x: 472, y: PADDLE_Y - 6, width: 80, height: 19 },
+      ],
+    ]
+
+    for (const inputs of scenarios) {
+      const rects = resolvePopupLayout(inputs, {
+        arenaWidth: FIELD_W,
+        wallInset: ARENA_WALL_INSET,
+        safeMargin: POPUP_SAFE_MARGIN,
+        minTopY: 38,
+        maxBottomY: PADDLE_Y - 14,
+        verticalGap: POPUP_SLOT_MIN_GAP,
+      })
+      expect(rects).toHaveLength(inputs.length)
+
+      // 모든 팝업이 안전 벽 여백 및 상하 경계 내부
+      for (const r of rects) {
+        expect(r.left).toBeGreaterThanOrEqual(ARENA_WALL_INSET + POPUP_SAFE_MARGIN)
+        expect(r.right).toBeLessThanOrEqual(FIELD_W - ARENA_WALL_INSET - POPUP_SAFE_MARGIN)
+        expect(r.top).toBeGreaterThanOrEqual(38)
+        expect(r.bottom).toBeLessThanOrEqual(PADDLE_Y - 14)
+      }
+
+      // 수직 슬롯 비겹침 검증 (정렬 시 모든 인접 쌍이 POPUP_SLOT_MIN_GAP 이상 이격)
+      const byTop = [...rects].sort((a, b) => a.top - b.top)
+      for (let i = 0; i < byTop.length - 1; i++) {
+        expect(byTop[i + 1].top - byTop[i].bottom).toBeGreaterThanOrEqual(POPUP_SLOT_MIN_GAP - 0.001)
+      }
+    }
+  })
+
+  it('모바일 슬라이드 레일 라벨은 중앙 정지 시 표시되고, 드래그 시작 또는 중앙 이탈 시 페이드아웃한다', () => {
+    expect(shouldHideRailLabels(FIELD_W / 2, false)).toBe(false)
+    expect(shouldHideRailLabels(FIELD_W / 2 + RAIL_LABEL_CENTER_DEADZONE, false)).toBe(false)
+    expect(shouldHideRailLabels(FIELD_W / 2, true)).toBe(true)
+    expect(shouldHideRailLabels(FIELD_W / 2 + RAIL_LABEL_CENTER_DEADZONE + 1, false)).toBe(true)
+    expect(shouldHideRailLabels(FIELD_W / 2 - RAIL_LABEL_CENTER_DEADZONE - 1, false)).toBe(true)
   })
 })
 
@@ -439,11 +548,12 @@ describe('Breakout Garden — 타이밍 가드 & 모바일/데스크톱 카피 �
     expect(POINTER_COMPAT_CLICK_MS).toBe(500)
   })
 
-  it('모바일 힌트에는 mouse/click/Space 문구가 0건이고, 데스크톱 힌트에는 Tap 문구가 0건이다', () => {
+  it('모바일 힌트에는 mouse/click/Space 문구가 0건이고, 데스크톱 힌트에는 Tap 문구가 0건이며 360px 1줄 길이(≤46자)를 준수한다', () => {
     const phases = ['idle', 'serve', 'playing', 'paused', 'won', 'over'] as const
     for (const p of phases) {
       const c = statusHintCopy(p)
       expect(c.mobile, `mobile ${p}`).not.toMatch(/\b(mouse|click|space|arrow)\b/i)
+      expect(c.mobile.length, `mobile ${p} single-line length`).toBeLessThanOrEqual(46)
       expect(c.desktop, `desktop ${p}`).not.toMatch(/\btap\b/i)
     }
     expect(launchPromptCopy(true, 1).cue).toBe('Tap to launch')
@@ -479,12 +589,36 @@ describe('Breakout Garden — WCAG 2.1 대비 수학 검증', () => {
       ['Canvas prompt ink on canvasPromptBg', BREAKOUT_COLORS.canvasPromptInk, BREAKOUT_COLORS.canvasPromptBg],
       ['Canvas score popup ink on popupBg', BREAKOUT_COLORS.popupScoreInk, BREAKOUT_COLORS.popupBg],
       ['Canvas combo popup ink on popupBg', BREAKOUT_COLORS.popupComboInk, BREAKOUT_COLORS.popupBg],
+      ['Canvas score popup ink on popupOutline', BREAKOUT_COLORS.popupScoreInk, BREAKOUT_COLORS.popupOutline],
+      ['Canvas combo popup ink on popupOutline', BREAKOUT_COLORS.popupComboInk, BREAKOUT_COLORS.popupOutline],
       ['Card inkDeep on cardSubBg', BREAKOUT_COLORS.inkDeep, BREAKOUT_COLORS.cardSubBg],
       ['Card inkSoft on cardSubBg', BREAKOUT_COLORS.inkSoft, BREAKOUT_COLORS.cardSubBg],
     ]
 
     for (const [label, fg, bg] of textPairs) {
       expect(contrast(fg, bg), `${label} (${fg} on ${bg})`).toBeGreaterThanOrEqual(4.5)
+    }
+
+    // 반투명 팝업 스크림(popupScrim)을 가장 밝은 벽돌(Honey #e8cf58) 위에 합성한 최악 배경에서도 ≥ 4.5:1 대비 유지
+    const scrimMatch = BREAKOUT_COLORS.popupScrim.match(
+      /^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([0-9.]+)\s*\)$/,
+    )
+    expect(scrimMatch).not.toBeNull()
+    if (scrimMatch) {
+      const [, sr, sg, sb, sa] = scrimMatch.map(Number)
+      const blendOver = (bgHex: string) => {
+        const n = parseInt(bgHex.slice(1), 16)
+        const br = n >> 16
+        const bg = (n >> 8) & 255
+        const bb = n & 255
+        const r = Math.round(sr * sa + br * (1 - sa))
+        const g = Math.round(sg * sa + bg * (1 - sa))
+        const b = Math.round(sb * sa + bb * (1 - sa))
+        return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
+      }
+      const worstScrimBg = blendOver(BRICK_ROW_PALETTE[2].fill) // Honey (가장 밝은 벽돌)
+      expect(contrast(BREAKOUT_COLORS.popupScoreInk, worstScrimBg), 'score popup over Honey brick').toBeGreaterThanOrEqual(4.5)
+      expect(contrast(BREAKOUT_COLORS.popupComboInk, worstScrimBg), 'combo popup over Honey brick').toBeGreaterThanOrEqual(4.5)
     }
 
     for (const kind of POWERUP_KINDS) {

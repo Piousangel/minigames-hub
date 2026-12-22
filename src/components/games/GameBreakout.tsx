@@ -22,14 +22,20 @@ import {
   START_LIVES,
 } from '@/lib/games/breakout/engine'
 import {
+  ARENA_WALL_INSET,
   BREAKOUT_COLORS,
   BRICK_ROW_PALETTE,
+  MAX_CANVAS_POPUPS,
   OVERLAY_SHIELD_MS,
+  PADDLE_STROKE_W,
   POINTER_COMPAT_CLICK_MS,
+  POPUP_SAFE_MARGIN,
+  POPUP_SLOT_MIN_GAP,
   POWERUP_H,
   POWERUP_KINDS,
   POWERUP_SPECS,
   POWERUP_W,
+  RAIL_LABEL_CENTER_DEADZONE,
   TOUR_STAGE_COUNT,
   activePaddleWidth,
   comboMultiplierFor,
@@ -39,8 +45,11 @@ import {
   launchPromptCopy,
   moveGardenPaddleBy,
   moveGardenPaddleTo,
+  paddleRenderBounds,
   remainingBricks,
+  resolvePopupLayout,
   serveLaunchAngle,
+  shouldHideRailLabels,
   stageBlueprintFor,
   statusHintCopy,
   stepGarden,
@@ -60,7 +69,21 @@ interface Particle {
   vx: number
   vy: number
   life: number // 1 → 0
+  size: number
+  rot: number
+  vrot: number
   color: string
+  kind: 'shard' | 'spark'
+}
+
+interface BrickFlash {
+  x: number
+  y: number
+  w: number
+  h: number
+  color: string
+  life: number // 1 → 0
+  crackedOnly: boolean
 }
 
 interface Trail {
@@ -72,7 +95,7 @@ interface CanvasPopup {
   x: number
   y: number
   text: string
-  subtext?: string
+  badge?: string
   life: number // 1 → 0
   accent: boolean
 }
@@ -523,6 +546,8 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
   const [overlayGuard, setOverlayGuard] = useState(false)
   const [isCoarse, setIsCoarse] = useState(false)
   const [ready, setReady] = useState(false)
+  const [railDragging, setRailDragging] = useState(false)
+  const [railOffCenter, setRailOffCenter] = useState(false)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -537,6 +562,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
   const lastTsRef = useRef<number>(0)
   const keysRef = useRef<Set<string>>(new Set())
   const particlesRef = useRef<Particle[]>([])
+  const flashesRef = useRef<BrickFlash[]>([])
   const trailRef = useRef<Trail[]>([])
   const popupsRef = useRef<CanvasPopup[]>([])
   const stageBannerRef = useRef<StageBanner | null>(null)
@@ -549,6 +575,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
   const showNewConfirmRef = useRef(false)
   const resumeAfterConfirmRef = useRef(false)
   const isCoarseRef = useRef(false)
+  const railOffCenterRef = useRef(false)
   const endedAtRef = useRef(-Infinity)
   const lastBoardPointerAtRef = useRef(-Infinity)
   const railDragStartXRef = useRef<number | null>(null)
@@ -595,9 +622,15 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
 
   const syncThumbPosition = useCallback((paddleX: number) => {
     const thumb = railThumbRef.current
-    if (!thumb) return
-    const pct = (paddleX / FIELD_W) * 100
-    thumb.style.left = `${pct}%`
+    if (thumb) {
+      const pct = (paddleX / FIELD_W) * 100
+      thumb.style.left = `${pct}%`
+    }
+    const offCenter = shouldHideRailLabels(paddleX, false, FIELD_W, RAIL_LABEL_CENTER_DEADZONE)
+    if (offCenter !== railOffCenterRef.current) {
+      railOffCenterRef.current = offCenter
+      setRailOffCenter(offCenter)
+    }
   }, [])
 
   // ---- HUD 동기화 (값이 바뀔 때만 리렌더) ----
@@ -626,24 +659,60 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
     }
   }, [storageKey])
 
-  const spawnParticles = useCallback(
-    (x: number, y: number, color: string, count = 10) => {
+  const spawnBrickDebris = useCallback(
+    (x: number, y: number, fill: string, highlight: string, crackedOnly: boolean) => {
+      // 짧은 브릭 타격 플래시 (reduced-motion 시 정적·축소 플래시만 허용)
+      const flashes = flashesRef.current
+      flashes.push({
+        x: x - BRICK_W / 2,
+        y: y - BRICK_H / 2,
+        w: BRICK_W,
+        h: BRICK_H,
+        color: crackedOnly ? BREAKOUT_COLORS.armorTrim : highlight,
+        life: reducedRef.current ? 0.55 : 1,
+        crackedOnly,
+      })
+      if (flashes.length > 6) flashes.shift()
+
       if (reducedRef.current) return
       const arr = particlesRef.current
+      const count = crackedOnly ? 6 : 12
       for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.45
-        const sp = 1.2 + Math.random() * 2.5
-        arr.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color })
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55
+        const sp = crackedOnly ? 1.1 + Math.random() * 1.9 : 1.5 + Math.random() * 2.9
+        const isSpark = i % 3 === 0
+        const jitterX = (Math.random() - 0.5) * (BRICK_W * 0.65)
+        const jitterY = (Math.random() - 0.5) * (BRICK_H * 0.5)
+        const color = isSpark
+          ? crackedOnly
+            ? BREAKOUT_COLORS.armorTrim
+            : BREAKOUT_COLORS.brickFlashCore
+          : i % 2 === 0
+            ? fill
+            : highlight
+        arr.push({
+          x: x + jitterX,
+          y: y + jitterY,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - (crackedOnly ? 0.4 : 0.9),
+          life: 1,
+          size: isSpark ? 2.4 + Math.random() * 1.4 : 4.2 + Math.random() * 2.6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.34,
+          color,
+          kind: isSpark ? 'spark' : 'shard',
+        })
       }
+      if (arr.length > 72) arr.splice(0, arr.length - 72)
     },
     [reducedRef],
   )
 
-  const spawnPopup = useCallback((x: number, y: number, text: string, subtext?: string, accent = false) => {
-    const clampedX = Math.max(48, Math.min(FIELD_W - 48, x))
-    const clampedY = Math.max(30, Math.min(FIELD_H - 72, y))
-    popupsRef.current.push({ x: clampedX, y: clampedY, text, subtext, life: 1, accent })
-    if (popupsRef.current.length > 8) popupsRef.current.shift()
+  const spawnPopup = useCallback((x: number, y: number, text: string, badge?: string, accent = false) => {
+    popupsRef.current.push({ x, y, text, badge, life: 1, accent })
+    while (popupsRef.current.length > MAX_CANVAS_POPUPS) {
+      popupsRef.current.shift()
+    }
   }, [])
 
   // ---- 캔버스 렌더러 ----
@@ -843,14 +912,39 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       ctx.fillText(spec.code, pu.x, pu.y + 0.5)
     }
 
-    // 파티클
+    // 브릭 파괴/타격 짧은 플래시 VFX (prefers-reduced-motion 시 확장 없이 부드럽게 축소)
+    for (const fl of flashesRef.current) {
+      const expand = reduced ? 0 : (1 - fl.life) * (fl.crackedOnly ? 2 : 5)
+      ctx.save()
+      ctx.globalAlpha = Math.max(0, Math.min(1, fl.life * (reduced ? 0.45 : 0.72)))
+      ctx.fillStyle = fl.color
+      roundRect(ctx, fl.x - expand / 2, fl.y - expand / 2, fl.w + expand, fl.h + expand, 4)
+      ctx.fill()
+      ctx.strokeStyle = BREAKOUT_COLORS.brickFlashCore
+      ctx.lineWidth = reduced ? 1 : 1.8
+      roundRect(ctx, fl.x - expand / 2, fl.y - expand / 2, fl.w + expand, fl.h + expand, 4)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    // 파편 파티클 (브릭 색상 기반 회전 파편 + 하이라이트 스파크, reduced-motion 시 생략)
     if (!reduced) {
       for (const p of particlesRef.current) {
+        ctx.save()
         ctx.globalAlpha = Math.max(0, p.life)
         ctx.fillStyle = p.color
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, 2.5 * p.life + 0.7, 0, Math.PI * 2)
-        ctx.fill()
+        if (p.kind === 'shard') {
+          const sw = p.size * (0.45 + 0.55 * p.life)
+          const sh = sw * 0.62
+          ctx.translate(p.x, p.y)
+          ctx.rotate(p.rot)
+          ctx.fillRect(-sw / 2, -sh / 2, sw, sh)
+        } else {
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.size * p.life + 0.6, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.restore()
       }
       ctx.globalAlpha = 1
     }
@@ -869,9 +963,9 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       ctx.globalAlpha = 1
     }
 
-    // 패들 (Wide 버프 시 세이지 에메랄드, 기본 테라코타-허니 우드)
+    // 패들 (Wide 버프 시 세이지 에메랄드, 기본 테라코타-허니 우드 — 외곽선·캡 포함 아레나 벽 내측 0px 돌출)
     const paddleW = activePaddleWidth(g)
-    const paddleLeft = g.paddleX - paddleW / 2
+    const pb = paddleRenderBounds(g.paddleX, paddleW, FIELD_W, ARENA_WALL_INSET, PADDLE_STROKE_W)
     const flash = paddleFlashRef.current > 0
     const pGrad = ctx.createLinearGradient(0, PADDLE_Y, 0, PADDLE_Y + PADDLE_H)
     if (flash) {
@@ -885,16 +979,23 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       pGrad.addColorStop(1, BREAKOUT_COLORS.paddleBottom)
     }
     ctx.fillStyle = pGrad
-    roundRect(ctx, paddleLeft, PADDLE_Y, paddleW, PADDLE_H, 6)
+    roundRect(ctx, pb.left, PADDLE_Y, pb.width, PADDLE_H, 6)
     ctx.fill()
 
-    // 패들 상단 하이라이트 & 에스프레소 테두리
+    // 패들 상단 하이라이트 & 에스프레소 테두리 (stroke 외곽이 정확히 [pb.left, pb.right] 내부에 수렴)
     ctx.fillStyle = BREAKOUT_COLORS.paddleHighlight
-    roundRect(ctx, paddleLeft + 4, PADDLE_Y + 2, paddleW - 8, 2.5, 1.5)
+    roundRect(ctx, pb.left + 4, PADDLE_Y + 2, pb.width - 8, 2.5, 1.5)
     ctx.fill()
     ctx.strokeStyle = BREAKOUT_COLORS.paddleBorder
-    ctx.lineWidth = 1.5
-    roundRect(ctx, paddleLeft + 0.5, PADDLE_Y + 0.5, paddleW - 1, PADDLE_H - 1, 6)
+    ctx.lineWidth = PADDLE_STROKE_W
+    roundRect(
+      ctx,
+      pb.strokeLeft,
+      PADDLE_Y + PADDLE_STROKE_W / 2,
+      pb.strokeWidthInner,
+      PADDLE_H - PADDLE_STROKE_W,
+      6 - PADDLE_STROKE_W / 2,
+    )
     ctx.stroke()
 
     // 발사 대기(serve/ready) 점선 조준선 + 명확한 시작 힌트 배지
@@ -956,44 +1057,80 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       ctx.stroke()
     }
 
-    // 타격점 인-캔버스 +점수 / ×N COMBO 팝업 (DOM .anim-float 완전 대체 — 불투명 다크 필로 전 프레임 ≥13:1 대비 유지)
-    for (const pop of popupsRef.current) {
-      const lift = reduced ? 0 : (1 - pop.life) * 20
-      const py = Math.max(26, pop.y - lift)
-      ctx.save()
-      ctx.font = 'bold 12px system-ui, sans-serif'
-      const textW = Math.max(
-        ctx.measureText(pop.text).width,
-        pop.subtext ? ctx.measureText(pop.subtext).width : 0,
-      )
-      const pw = Math.max(46, textW + 14)
-      const ph = pop.subtext ? 32 : 20
-      const px = Math.max(10, Math.min(FIELD_W - pw - 10, pop.x - pw / 2))
-      const topY = Math.max(10, py - ph / 2)
-
-      ctx.fillStyle = BREAKOUT_COLORS.popupBg
-      roundRect(ctx, px, topY, pw, ph, 7)
-      ctx.fill()
-      ctx.strokeStyle = pop.accent ? BREAKOUT_COLORS.popupComboInk : BREAKOUT_COLORS.popupBorder
-      ctx.lineWidth = 1.4
-      roundRect(ctx, px, topY, pw, ph, 7)
-      ctx.stroke()
-
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      if (pop.subtext) {
-        ctx.fillStyle = BREAKOUT_COLORS.popupComboInk
+    // 타격점 인-캔버스 플로팅 팝업: 텍스트 폭 기반 벽 안전 여백 클램핑 + 수직 슬롯 분리(중첩 0) + 경량 반투명 필·외곽선 타이포
+    const activePopups = popupsRef.current
+    if (activePopups.length > 0) {
+      const measured = activePopups.map((pop) => {
+        const lift = reduced ? 0 : (1 - pop.life) * 18
         ctx.font = 'bold 11px system-ui, sans-serif'
-        ctx.fillText(pop.subtext, px + pw / 2, topY + 10)
-        ctx.fillStyle = BREAKOUT_COLORS.popupScoreInk
+        const badgeW = pop.badge ? ctx.measureText(pop.badge).width : 0
         ctx.font = 'bold 12px system-ui, sans-serif'
-        ctx.fillText(pop.text, px + pw / 2, topY + 23)
-      } else {
-        ctx.fillStyle = pop.accent ? BREAKOUT_COLORS.popupComboInk : BREAKOUT_COLORS.popupScoreInk
+        const textW = ctx.measureText(pop.text).width
+        const gap = pop.badge ? 4 : 0
+        const pw = Math.ceil(badgeW + gap + textW) + 12
+        const ph = 19
+        return {
+          pop,
+          badgeW,
+          textW,
+          gap,
+          input: { x: pop.x, y: pop.y - lift, width: pw, height: ph },
+        }
+      })
+
+      const rects = resolvePopupLayout(
+        measured.map((m) => m.input),
+        {
+          arenaWidth: FIELD_W,
+          wallInset: ARENA_WALL_INSET,
+          safeMargin: POPUP_SAFE_MARGIN,
+          minTopY: 38,
+          maxBottomY: PADDLE_Y - 14,
+          verticalGap: POPUP_SLOT_MIN_GAP,
+        },
+      )
+
+      for (let i = 0; i < measured.length; i++) {
+        const { pop, badgeW, textW, gap } = measured[i]
+        const rect = rects[i]
+        const fadeAlpha = Math.max(0, Math.min(1, pop.life * 3.5))
+
+        ctx.save()
+        ctx.globalAlpha = fadeAlpha
+        ctx.fillStyle = BREAKOUT_COLORS.popupScrim
+        roundRect(ctx, rect.left, rect.top, rect.width, rect.height, 9.5)
+        ctx.fill()
+        ctx.strokeStyle = pop.accent
+          ? BREAKOUT_COLORS.popupComboBorderSoft
+          : BREAKOUT_COLORS.popupBorderSoft
+        ctx.lineWidth = 1
+        roundRect(ctx, rect.left + 0.5, rect.top + 0.5, rect.width - 1, rect.height - 1, 9)
+        ctx.stroke()
+
+        const contentW = badgeW + gap + textW
+        const startX = rect.centerX - contentW / 2
+        const cy = rect.top + rect.height / 2 + 0.5
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'middle'
+        ctx.lineJoin = 'round'
+        ctx.strokeStyle = BREAKOUT_COLORS.popupOutline
+        ctx.lineWidth = 2.4
+
+        if (pop.badge) {
+          ctx.font = 'bold 11px system-ui, sans-serif'
+          ctx.strokeText?.(pop.badge, startX, cy)
+          ctx.fillStyle = BREAKOUT_COLORS.popupComboInk
+          ctx.fillText(pop.badge, startX, cy)
+        }
+
         ctx.font = 'bold 12px system-ui, sans-serif'
-        ctx.fillText(pop.text, px + pw / 2, topY + ph / 2 + 0.5)
+        const scoreX = startX + badgeW + gap
+        ctx.strokeText?.(pop.text, scoreX, cy)
+        ctx.fillStyle =
+          pop.accent && !pop.badge ? BREAKOUT_COLORS.popupComboInk : BREAKOUT_COLORS.popupScoreInk
+        ctx.fillText(pop.text, scoreX, cy)
+        ctx.restore()
       }
-      ctx.restore()
     }
 
     // 스테이지 클리어 보너스 배너 (전 프레임 불투명 고대비 유지)
@@ -1050,12 +1187,12 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       const ev = s.events
       for (const hit of ev.brickHits) {
         const rowStyle = BRICK_ROW_PALETTE[hit.row % BRICK_ROW_PALETTE.length]
-        spawnParticles(hit.x, hit.y, rowStyle.fill, hit.crackedOnly ? 5 : 10)
+        spawnBrickDebris(hit.x, hit.y, rowStyle.fill, rowStyle.highlight, hit.crackedOnly)
         if (!hit.crackedOnly && hit.multiplier >= 3 && !reducedRef.current) {
           shakeRef.current = 2.4
         }
-        const sub = hit.multiplier >= 2 ? `×${hit.multiplier} COMBO` : hit.crackedOnly ? 'CRACK!' : undefined
-        spawnPopup(hit.x, hit.y, `+${hit.points}`, sub, hit.multiplier >= 2)
+        const badge = hit.multiplier >= 2 ? `×${hit.multiplier}` : hit.crackedOnly ? 'CRACK' : undefined
+        spawnPopup(hit.x, hit.y, `+${hit.points}`, badge, hit.multiplier >= 2)
         play(hit.crackedOnly ? 'flip' : 'eat')
       }
 
@@ -1099,22 +1236,28 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
         if (tr.length > 9) tr.shift()
       }
 
-      // 파티클 & 팝업 & 배너 감쇠
+      // 파티클 & 플래시 & 팝업 & 배너 감쇠
       if (!reducedRef.current) {
         const ps = particlesRef.current
         for (const p of ps) {
           p.x += p.vx * dt
           p.y += p.vy * dt
-          p.vy += 0.12 * dt
-          p.life -= 0.048 * dt
+          p.vy += 0.14 * dt
+          p.rot += p.vrot * dt
+          p.life -= 0.045 * dt
         }
         particlesRef.current = ps.filter((p) => p.life > 0)
       } else {
         particlesRef.current = []
       }
 
+      const fls = flashesRef.current
+      const flashDecay = reducedRef.current ? 0.22 : 0.14
+      for (const fl of fls) fl.life -= flashDecay * dt
+      flashesRef.current = fls.filter((fl) => fl.life > 0)
+
       const pops = popupsRef.current
-      for (const pop of pops) pop.life -= (reducedRef.current ? 0.045 : 0.028) * dt
+      for (const pop of pops) pop.life -= (reducedRef.current ? 0.048 : 0.032) * dt
       popupsRef.current = pops.filter((p) => p.life > 0)
 
       if (stageBannerRef.current) {
@@ -1134,7 +1277,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
         lastTsRef.current = 0
       }
     },
-    [draw, play, reducedRef, shouldRunLoop, spawnParticles, spawnPopup, syncHud],
+    [draw, play, reducedRef, shouldRunLoop, spawnBrickDebris, spawnPopup, syncHud],
   )
 
   const startLoop = useCallback(() => {
@@ -1166,6 +1309,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
     const fresh = createGardenGame(1)
     gameRef.current = fresh
     particlesRef.current = []
+    flashesRef.current = []
     trailRef.current = []
     popupsRef.current = []
     stageBannerRef.current = null
@@ -1175,6 +1319,9 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
     showNewConfirmRef.current = false
     resumeAfterConfirmRef.current = false
     recordedRef.current = false
+    railOffCenterRef.current = false
+    setRailDragging(false)
+    setRailOffCenter(false)
     setPaused(false)
     setShowNewConfirm(false)
     setHud(snapshotHud(fresh))
@@ -1222,8 +1369,12 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
     const next = continueEndlessFromVictory(g)
     gameRef.current = next
     particlesRef.current = []
+    flashesRef.current = []
     trailRef.current = []
     popupsRef.current = []
+    railOffCenterRef.current = false
+    setRailDragging(false)
+    setRailOffCenter(false)
     stageBannerRef.current = {
       title: `Endless Wave ${next.stage}`,
       bonusText: 'Faster ball · Keep climbing!',
@@ -1369,6 +1520,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       lastBoardPointerAtRef.current = Date.now()
       railDragStartXRef.current = e.clientX
       railDraggedRef.current = false
+      setRailDragging(true)
       if (e.pointerType === 'touch') {
         isCoarseRef.current = true
         setIsCoarse(true)
@@ -1398,6 +1550,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
       const wasTap = railDragStartXRef.current !== null && !railDraggedRef.current
       railDragStartXRef.current = null
       railDraggedRef.current = false
+      setRailDragging(false)
       if (wasTap) doLaunch()
     },
     [doLaunch],
@@ -1513,6 +1666,8 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
   }, [cancelNewConfirm, doLaunch, draw, togglePause])
 
   const modalOpen = showNewConfirm || paused || phase === 'over' || phase === 'won'
+  const railDimmed = modalOpen
+  const hideRailLabels = railDragging || railOffCenter
   const hintPhase =
     phase === 'over'
       ? 'over'
@@ -1812,11 +1967,11 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
               </div>
             </GameOverlay>
 
-            {/* 게임 오버(패배) 정원 덮개 — 실제 신기록일 때만 New best! */}
+            {/* 게임 오버(패배) 정원 덮개 — 주 제목은 항상 Game Over 고정, 신기록은 보조 배지로 분리 */}
             <GameOverlay
               show={phase === 'over'}
-              variant={isBest ? 'win' : 'lose'}
-              title={isBest ? 'New best!' : 'Game over'}
+              variant="lose"
+              title="Game Over"
               testId="game-over"
               tone="cozy"
               compact
@@ -1832,7 +1987,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
                     color: BREAKOUT_COLORS.badgeBestInk,
                   }}
                 >
-                  New personal record · Stage {hud.stage}
+                  New best!
                 </span>
               )}
               <p
@@ -1852,17 +2007,20 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
             </GameOverlay>
           </div>
 
-          {/* 모바일 엄지 조작 레일 (패들 하단 여유 버퍼 — 손가락이 패들/공을 가리지 않음, lg 이상 숨김) */}
+          {/* 모바일 엄지 조작 레일 (패들 하단 여유 버퍼 — 드래그/이탈 시 라벨 페이드아웃, 종료 오버레이 시 명확히 디밍) */}
           <div
             ref={railRef}
             data-testid="breakout-thumb-rail"
+            data-disabled={railDimmed ? 'true' : undefined}
             role="presentation"
             aria-hidden="true"
             onPointerDown={modalOpen ? undefined : onRailPointerDown}
             onPointerMove={modalOpen ? undefined : onRailPointerMove}
             onPointerUp={modalOpen ? undefined : onRailPointerEnd}
             onPointerCancel={modalOpen ? undefined : onRailPointerEnd}
-            className="relative mt-1.5 flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border-2 lg:hidden"
+            className={`relative mt-1.5 flex h-10 w-full items-center justify-center overflow-hidden rounded-xl border-2 transition-opacity duration-150 motion-reduce:transition-none lg:hidden ${
+              railDimmed ? 'pointer-events-none opacity-40' : ''
+            }`}
             style={{
               touchAction: 'none',
               backgroundColor: BREAKOUT_COLORS.railTrackBg,
@@ -1874,13 +2032,21 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
               style={{ backgroundColor: BREAKOUT_COLORS.railGroove }}
             />
             <span
-              className="pointer-events-none absolute left-2.5 text-[11px] font-bold uppercase tracking-wide"
+              data-testid="breakout-rail-label-left"
+              data-hidden={hideRailLabels ? 'true' : 'false'}
+              className={`pointer-events-none absolute left-2.5 text-[11px] font-bold uppercase tracking-wide transition-opacity duration-150 motion-reduce:transition-none ${
+                hideRailLabels ? 'opacity-0' : 'opacity-100'
+              }`}
               style={{ color: BREAKOUT_COLORS.railHintInk }}
             >
               Slide
             </span>
             <span
-              className="pointer-events-none absolute right-2.5 text-[11px] font-bold uppercase tracking-wide"
+              data-testid="breakout-rail-label-right"
+              data-hidden={hideRailLabels ? 'true' : 'false'}
+              className={`pointer-events-none absolute right-2.5 text-[11px] font-bold uppercase tracking-wide transition-opacity duration-150 motion-reduce:transition-none ${
+                hideRailLabels ? 'opacity-0' : 'opacity-100'
+              }`}
               style={{ color: BREAKOUT_COLORS.railHintInk }}
             >
               Paddle
@@ -1897,6 +2063,80 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
             >
               <RailGripIcon />
             </div>
+          </div>
+        </div>
+
+        {/* 모바일·태블릿 전용 1줄 진행 바 + W/S/M 미니 범례 (고정 높이 h-7, lg 데스크톱은 우측 카드 사용) */}
+        <div
+          data-testid="breakout-mobile-status"
+          className="mx-auto flex h-7 w-full max-w-[344px] items-center justify-between gap-2 overflow-hidden rounded-xl border-[1.5px] px-2 min-[380px]:max-w-[366px] sm:max-w-[448px] lg:hidden"
+          style={{
+            backgroundColor: BREAKOUT_COLORS.cardSubBg,
+            borderColor: BREAKOUT_COLORS.railBorder,
+            color: BREAKOUT_COLORS.inkDeep,
+          }}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span
+              data-testid="breakout-mobile-progress-label"
+              className="shrink-0 whitespace-nowrap text-[11px] font-extrabold tabular-nums"
+            >
+              Stage {hud.stage} · {hud.bricksLeft}/{hud.totalBricks}
+            </span>
+            <div
+              role="progressbar"
+              aria-label="Stage bricks cleared"
+              aria-valuenow={clearedInStage}
+              aria-valuemin={0}
+              aria-valuemax={hud.totalBricks}
+              data-testid="breakout-mobile-progress-bar"
+              className="h-1.5 min-w-[24px] flex-1 overflow-hidden rounded-full"
+              style={{ backgroundColor: BREAKOUT_COLORS.progressTrack }}
+            >
+              <div
+                className="h-full rounded-full transition-all duration-150 motion-reduce:transition-none"
+                style={{ width: `${progressPct}%`, backgroundColor: BREAKOUT_COLORS.progressFill }}
+              />
+            </div>
+          </div>
+          <div
+            data-testid="breakout-mobile-legend"
+            className="flex shrink-0 items-center gap-1.5"
+            aria-label="Power-ups: W Wide, S Slow, M Multi"
+          >
+            {POWERUP_KINDS.map((kind) => {
+              const spec = POWERUP_SPECS[kind]
+              const shortName = kind === 'wide' ? 'Wide' : kind === 'slow' ? 'Slow' : 'Multi'
+              const active =
+                (kind === 'wide' && hud.wideSec > 0) ||
+                (kind === 'slow' && hud.slowSec > 0) ||
+                (kind === 'multi' && hud.ballCount > 1)
+              return (
+                <span
+                  key={kind}
+                  data-testid={`breakout-mobile-legend-${kind}`}
+                  data-active={active ? 'true' : undefined}
+                  className="inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-[10px] font-bold leading-none"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: spec.chipBg,
+                          color: spec.chipInk,
+                          boxShadow: `inset 0 0 0 1px ${spec.chipBorder}`,
+                        }
+                      : { color: BREAKOUT_COLORS.inkDeep }
+                  }
+                >
+                  <span
+                    className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-extrabold leading-none"
+                    style={{ backgroundColor: spec.pillBg, color: spec.pillInk }}
+                  >
+                    {spec.code}
+                  </span>
+                  <span>{shortName}</span>
+                </span>
+              )
+            })}
           </div>
         </div>
 
@@ -2025,7 +2265,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
         className="mt-1.5 text-center text-xs font-semibold leading-snug sm:mt-2 sm:text-sm lg:hidden"
         style={{ color: BREAKOUT_COLORS.inkSoft }}
       >
-        <span className="sm:hidden">{hintCopy.mobile}</span>
+        <span className="whitespace-nowrap sm:hidden">{hintCopy.mobile}</span>
         <span className="hidden sm:inline">{hintCopy.desktop}</span>
       </p>
     </div>
