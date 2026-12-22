@@ -40,6 +40,8 @@ import {
   DIFFICULTIES,
   DIFFICULTY_CONFIGS,
   formatCoord,
+  formatEndBannerText,
+  formatEndReason,
   getCapturedCounts,
   getForcedCapturePieceKeys,
   getJumpTargetKeys,
@@ -115,6 +117,15 @@ const CHK_STYLE = `
   0%   { transform: translateY(-2px); opacity: 0.4; }
   100% { transform: translateY(0); opacity: 1; }
 }
+@keyframes chk-crest-in {
+  0%   { transform: scale(0.84) translateY(3px); opacity: 0; }
+  70%  { transform: scale(1.04) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes chk-sparkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.82); }
+}
 main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
   display: none;
 }
@@ -136,21 +147,6 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   }
   main[data-world="garden"] [data-garden-board]:has([data-checkers-root]) {
     padding: 0.375rem 0.5rem 0.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  main[data-world="garden"]:has([data-checkers-root]) {
-    max-width: 54rem;
-    padding-top: 0.75rem;
-  }
-  main[data-world="garden"]:has([data-checkers-root]) > h1.garden-page-title {
-    margin-bottom: 0.375rem;
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] {
-    margin-bottom: 0.625rem;
-    padding-block: 0.375rem;
   }
 }
 [data-checkers-root] [data-testid="game-shell-header"] {
@@ -292,16 +288,23 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   background-color: ${CHECKERS_COLORS.btnBg};
   color: ${CHECKERS_COLORS.btnInk};
   border: 2px solid ${CHECKERS_COLORS.btnBorder};
+  box-shadow: 0 2px 0 ${CHECKERS_COLORS.btnBorder};
+}
+[data-checkers-root] .chk-secondary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
 }
 [data-checkers-root] .chk-tool-btn:disabled,
 [data-checkers-root] [data-testid="game-shell-header"] button:disabled {
   opacity: 1;
   background-color: ${CHECKERS_COLORS.btnDisabledBg};
   border-color: ${CHECKERS_COLORS.btnDisabledBorder};
-  border-width: 2px;
-  border-style: solid;
+  border-width: 1.5px;
+  border-style: dashed;
   color: ${CHECKERS_COLORS.btnDisabledInk};
   box-shadow: none;
+  transform: none !important;
+  transition: none;
   cursor: not-allowed;
 }
 [data-checkers-root] .chk-dark-playable:hover {
@@ -324,11 +327,11 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   max-height: 100%;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.375rem;
-  padding: 0.625rem 0.75rem;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
 }
 [data-checkers-root] [data-overlay-panel] > div {
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 [data-checkers-root] [data-testid="overlay-goal-hint"] {
   color: ${CHECKERS_COLORS.overlayGoalInk};
@@ -445,6 +448,88 @@ function StepUpIcon() {
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/**
+ * Garden-themed King Crown & Laurel victory crest (zero OS emojis, zero hardcoded hex).
+ * Respects `prefers-reduced-motion: reduce` via both `reduced` prop and CSS media rule.
+ */
+function VictoryCrestSvg({ reduced }: { reduced: boolean }) {
+  return (
+    <svg
+      data-testid="checkers-victory-crest"
+      width="110"
+      height="24"
+      viewBox="0 0 124 28"
+      fill="none"
+      aria-hidden="true"
+      className="h-6 w-[110px] shrink-0 overflow-visible"
+      style={reduced ? undefined : { animation: 'chk-crest-in 320ms ease-out both' }}
+    >
+      {/* Warm parchment halo behind the central King Crown */}
+      <ellipse cx="62" cy="14" rx="22" ry="12" fill={CHECKERS_COLORS.victoryHalo} opacity="0.82" />
+      {/* Left garden laurel sprig */}
+      <path
+        d="M40 20c-8-1-15-5-19-11"
+        stroke={CHECKERS_COLORS.victoryLeaf}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M34 18c-3-4-2-8 1-10 3 2 4 6 1 10ZM26 14c-3-3-3-7 0-9 3 2 4 5 0 9ZM38 20c-4 1-7 4-7 6 4 0 7-2 7-6Z"
+        fill={CHECKERS_COLORS.victoryLeaf}
+      />
+      {/* Right garden laurel sprig */}
+      <path
+        d="M84 20c8-1 15-5 19-11"
+        stroke={CHECKERS_COLORS.victoryLeaf}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M90 18c3-4 2-8-1-10-3 2-4 6-1 10ZM98 14c3-3 3-7 0-9-3 2-4 5 0 9ZM86 20c4 1 7 4 7 6-4 0-7-2-7-6Z"
+        fill={CHECKERS_COLORS.victoryLeaf}
+      />
+      {/* Central Checkers King Crown */}
+      <path
+        d="M49 20.5L47 9.5l7.5 5L62 5.5l7.5 9 7.5-5-2 11H49Z"
+        fill={CHECKERS_COLORS.victoryGoldFill}
+        stroke={CHECKERS_COLORS.victoryGoldStroke}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="49.5"
+        y="21"
+        width="25"
+        height="3.5"
+        rx="1.5"
+        fill={CHECKERS_COLORS.victoryGoldFill}
+        stroke={CHECKERS_COLORS.victoryGoldStroke}
+        strokeWidth="1.8"
+      />
+      <circle cx="62" cy="4.2" r="2" fill={CHECKERS_COLORS.victoryGoldFill} stroke={CHECKERS_COLORS.victoryGoldStroke} strokeWidth="1.4" />
+      {/* Symmetrical garden sparkle stars */}
+      <path
+        d="M12 10l1.4 3.1L16.5 14.5l-3.1 1.4L12 19l-1.4-3.1-3.1-1.4 3.1-1.4L12 10Z"
+        fill={CHECKERS_COLORS.victorySparkle}
+        style={
+          reduced
+            ? undefined
+            : { transformOrigin: '12px 14.5px', animation: 'chk-sparkle 1.8s ease-in-out infinite' }
+        }
+      />
+      <path
+        d="M112 10l1.4 3.1 3.1 1.4-3.1 1.4L112 19l-1.4-3.1-3.1-1.4 3.1-1.4L112 10Z"
+        fill={CHECKERS_COLORS.victorySparkle}
+        style={
+          reduced
+            ? undefined
+            : { transformOrigin: '112px 14.5px', animation: 'chk-sparkle 1.8s ease-in-out 0.45s infinite' }
+        }
       />
     </svg>
   )
@@ -1369,15 +1454,22 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
   }
 
   // ── Fixed-height Status Banner Copy (0px CLS across all states) ──────────
+  const endReason = over
+    ? formatEndReason({
+        won,
+        enemyPiecesLeft: pieceCounts.b,
+        playerPiecesLeft: pieceCounts.r,
+      })
+    : ''
+
   const statusBanner: { text: string; bg: string; border: string; ink: string; urgent: boolean } = over
     ? {
-        text: viewingBoard
-          ? won
-            ? 'Victory! Reviewing final board'
-            : 'Computer wins · Reviewing final board'
-          : won
-            ? 'You win! All enemy pieces defeated'
-            : 'Computer wins — try another round',
+        text: formatEndBannerText({
+          won,
+          viewingBoard,
+          enemyPiecesLeft: pieceCounts.b,
+          playerPiecesLeft: pieceCounts.r,
+        }),
         bg: won ? CHECKERS_COLORS.bannerPlayerBg : CHECKERS_COLORS.bannerCpuBg,
         border: won ? CHECKERS_COLORS.bannerPlayerBorder : CHECKERS_COLORS.bannerCpuBorder,
         ink: won ? CHECKERS_COLORS.bannerPlayerInk : CHECKERS_COLORS.bannerCpuInk,
@@ -1431,13 +1523,21 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                     ink: CHECKERS_COLORS.bannerPlayerInk,
                     urgent: false,
                   }
-                : {
-                    text: 'Your turn — tap a red piece to move',
-                    bg: CHECKERS_COLORS.bannerPlayerBg,
-                    border: CHECKERS_COLORS.bannerPlayerBorder,
-                    ink: CHECKERS_COLORS.bannerPlayerInk,
-                    urgent: false,
-                  }
+                : playerMoves === 0
+                  ? {
+                      text: 'Your turn · Jumps required · Back row = King',
+                      bg: CHECKERS_COLORS.bannerPlayerBg,
+                      border: CHECKERS_COLORS.bannerPlayerBorder,
+                      ink: CHECKERS_COLORS.bannerPlayerInk,
+                      urgent: false,
+                    }
+                  : {
+                      text: 'Your turn — tap a red piece to move',
+                      bg: CHECKERS_COLORS.bannerPlayerBg,
+                      border: CHECKERS_COLORS.bannerPlayerBorder,
+                      ink: CHECKERS_COLORS.bannerPlayerInk,
+                      urgent: false,
+                    }
 
   const confirmTitle =
     pendingConfirm?.kind === 'new'
@@ -1477,7 +1577,7 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
         muted={muted}
         onToggleMute={toggleMuted}
       >
-        <div className="anim-board-in grid grid-cols-1 gap-1.5 select-none lg:grid-cols-[minmax(0,456px)_minmax(0,1fr)] lg:items-start lg:gap-4">
+        <div className="anim-board-in grid grid-cols-1 gap-1.5 select-none lg:grid-cols-[minmax(0,468px)_minmax(0,1fr)] lg:items-start lg:gap-3">
           {/* ── LEFT COLUMN (Desktop) / MIDDLE (Mobile): 8×8 WOOD CHECKERS BOARD ── */}
           <div className="relative order-3 lg:order-1" data-testid="checkers-stage">
             {/* Post-Game Review Bar when viewing final board */}
@@ -1602,17 +1702,21 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                                 : CHECKERS_COLORS.squareDestSimple
                               : isHintTo
                                 ? CHECKERS_COLORS.squareHintBg
-                                : isLastFrom || isLastTo
-                                  ? CHECKERS_COLORS.squareLastMove
-                                  : CHECKERS_COLORS.squareDark
+                                : isLastFrom
+                                  ? CHECKERS_COLORS.squareLastFromBg
+                                  : isLastTo
+                                    ? CHECKERS_COLORS.squareLastMove
+                                    : CHECKERS_COLORS.squareDark
 
                           const squareInsetRing = isHintTo
                             ? `inset 0 0 0 2.5px ${CHECKERS_COLORS.squareHintBorder}`
                             : isDest
                               ? `inset 0 0 0 2.5px ${isCaptureDest ? CHECKERS_COLORS.squareDestCaptureDot : CHECKERS_COLORS.squareDestSimpleDot}`
-                              : isLastFrom || isLastTo
-                                ? `inset 0 0 0 2px ${CHECKERS_COLORS.squareLastMoveBorder}`
-                                : undefined
+                              : isLastFrom
+                                ? `inset 0 0 0 2px ${CHECKERS_COLORS.squareLastFromBorder}`
+                                : isLastTo
+                                  ? `inset 0 0 0 2px ${CHECKERS_COLORS.squareLastMoveBorder}`
+                                  : undefined
 
                           const ariaLabel = buildSquareAriaLabel({
                             r,
@@ -1666,13 +1770,14 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                                 />
                               )}
 
-                              {/* Vacated Last-Move Origin Dot */}
+                              {/* Vacated Last-Move Origin Marker (neutral slate hollow square — distinct from gold circular capture targets) */}
                               {isLastFrom && !cell && !isDest && (
                                 <span
                                   aria-hidden="true"
-                                  className="pointer-events-none h-2.5 w-2.5 rounded-full"
+                                  data-last-move-marker="from"
+                                  className="pointer-events-none h-2.5 w-2.5 rounded-[3px]"
                                   style={{
-                                    border: `2px solid ${CHECKERS_COLORS.squareLastMoveBorder}`,
+                                    border: `2px solid ${CHECKERS_COLORS.squareLastFromMark}`,
                                   }}
                                 />
                               )}
@@ -1882,6 +1987,9 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                 testId="checkers-result-win"
               >
                 <EndGameSummary
+                  won
+                  reduced={reduced}
+                  reason={endReason}
                   difficulty={difficulty}
                   moves={playerMoves}
                   captured={capturedCounts.capturedByPlayer}
@@ -1903,6 +2011,9 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                 testId="checkers-result-lose"
               >
                 <EndGameSummary
+                  won={false}
+                  reduced={reduced}
+                  reason={endReason}
                   difficulty={difficulty}
                   moves={playerMoves}
                   captured={capturedCounts.capturedByPlayer}
@@ -1917,12 +2028,12 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
           </div>
 
           {/* ── RIGHT STRATEGY PANEL (Desktop) / TOP & BOTTOM BARS (Mobile via contents) ── */}
-          <div className="contents lg:order-2 lg:flex lg:flex-col lg:gap-3">
+          <div data-testid="checkers-right-panel" className="contents lg:order-2 lg:flex lg:flex-col lg:gap-1.5">
             {/* Fixed-height Status Banner (Mobile order-2, Desktop top of right panel) */}
             <div
               aria-live={statusBanner.urgent ? 'assertive' : 'polite'}
               data-testid="checkers-status-bar"
-              className="order-2 flex h-8 items-center justify-center overflow-hidden rounded-xl border-2 px-2.5 text-center text-xs font-extrabold sm:text-[13px] lg:order-1 lg:h-11"
+              className="order-2 flex h-8 items-center justify-center overflow-hidden rounded-xl border-2 px-2.5 text-center text-xs font-extrabold sm:text-[13px] lg:order-1 lg:h-8 lg:px-2 lg:text-[11px]"
               style={{
                 backgroundColor: statusBanner.bg,
                 borderColor: statusBanner.border,
@@ -1940,13 +2051,13 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
 
             {/* Difficulty 3-Tier Segmented Selector + Desktop Description */}
             <div
-              className="order-1 lg:order-2 lg:rounded-2xl lg:border-2 lg:p-3"
+              className="order-1 lg:order-2 lg:rounded-2xl lg:border-2 lg:px-2.5 lg:py-1.5"
               style={{
                 backgroundColor: CHECKERS_COLORS.panelBg,
                 borderColor: CHECKERS_COLORS.panelBorder,
               }}
             >
-              <div className="mb-2 hidden items-center justify-between lg:flex">
+              <div className="mb-1 hidden items-center justify-between lg:flex">
                 <h2
                   className="text-xs font-extrabold uppercase tracking-wider"
                   style={{ color: CHECKERS_COLORS.inkDeep }}
@@ -2005,7 +2116,7 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
               </div>
 
               <p
-                className="mt-2 hidden text-xs font-semibold leading-snug lg:block"
+                className="mt-1 hidden text-[11px] font-semibold leading-snug lg:block"
                 style={{ color: CHECKERS_COLORS.inkSoft }}
               >
                 {DIFFICULTY_CONFIGS[difficulty].description}
@@ -2026,7 +2137,7 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                   handleUndo()
                 }}
                 aria-label="Undo last turn (U)"
-                className="btn-press chk-focus chk-secondary-btn chk-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors sm:text-sm"
+                className={`${canUndo ? 'btn-press ' : ''}chk-focus chk-secondary-btn chk-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors sm:text-sm`}
               >
                 <UndoIcon />
                 <span>Undo</span>
@@ -2041,33 +2152,32 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                   handleHint()
                 }}
                 aria-label="Show best move hint (H)"
-                className="btn-press chk-focus chk-secondary-btn chk-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors sm:text-sm"
+                className={`${canHint ? 'btn-press ' : ''}chk-focus chk-secondary-btn chk-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors sm:text-sm`}
               >
                 <HintIcon />
                 <span>Hint</span>
               </button>
 
-              {/* Mobile-only compact captured pieces pill (fits on same 44px row!) */}
+              {/* Mobile-only compact captured pieces pill (fits on same 44px row, unambiguous Cap/Lost labels) */}
               <div
                 data-testid="checkers-captured-mobile"
-                className="flex h-11 items-center gap-2 rounded-xl border-2 px-2.5 text-xs font-extrabold tabular-nums lg:hidden"
+                className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 px-2.5 text-[11px] font-extrabold tabular-nums sm:text-xs lg:hidden"
                 style={{
                   backgroundColor: CHECKERS_COLORS.panelBg,
                   borderColor: CHECKERS_COLORS.panelBorder,
                   color: CHECKERS_COLORS.inkDeep,
                 }}
+                title="Captured by you · Lost to computer"
                 aria-label={`Captured pieces: you captured ${capturedCounts.capturedByPlayer}, computer captured ${capturedCounts.capturedByCpu}`}
               >
-                <span className="inline-flex items-center gap-1">
-                  <MiniCapturedDisc color={CPU} />
-                  <span>+{capturedCounts.capturedByPlayer}</span>
+                <span style={{ color: CHECKERS_COLORS.redStatInk }}>
+                  Cap {capturedCounts.capturedByPlayer}
                 </span>
                 <span aria-hidden="true" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                  /
+                  ·
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <MiniCapturedDisc color={PLAYER} />
-                  <span>+{capturedCounts.capturedByCpu}</span>
+                <span style={{ color: CHECKERS_COLORS.blackStatInk }}>
+                  Lost {capturedCounts.capturedByCpu}
                 </span>
               </div>
             </div>
@@ -2075,82 +2185,89 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
             {/* Desktop Captured Pieces Visual Tray & King Tracker */}
             <div
               data-testid="checkers-captured-tray"
-              className="hidden flex-col gap-2 rounded-2xl border-2 p-3 lg:order-4 lg:flex"
+              className="hidden flex-col gap-1.5 rounded-2xl border-2 px-2.5 py-1.5 lg:order-4 lg:flex"
               style={{
                 backgroundColor: CHECKERS_COLORS.panelBg,
                 borderColor: CHECKERS_COLORS.panelBorder,
               }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-1.5">
                 <h2
-                  className="text-xs font-extrabold uppercase tracking-wider"
+                  className="text-[11px] font-extrabold uppercase tracking-wider"
                   style={{ color: CHECKERS_COLORS.inkDeep }}
                 >
-                  Captured Pieces
+                  Captured
                 </h2>
-                <span className="text-xs font-bold tabular-nums" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                  Kings: {pieceCounts.rKings}R · {pieceCounts.bKings}B
+                <span
+                  data-testid="checkers-active-kings"
+                  className="text-[11px] font-bold tabular-nums whitespace-nowrap"
+                  style={{ color: CHECKERS_COLORS.inkSoft }}
+                >
+                  Active kings: {pieceCounts.rKings}R · {pieceCounts.bKings}B
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                  <span style={{ color: CHECKERS_COLORS.inkDeep }}>You captured</span>
-                  <span className="tabular-nums" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                    {capturedCounts.capturedByPlayer}/12
-                  </span>
-                </div>
-                <div className="flex min-h-5 flex-wrap items-center gap-1">
-                  {capturedCounts.capturedByPlayer === 0 ? (
-                    <span className="text-[11px] font-semibold" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                      None yet
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
+                    <span style={{ color: CHECKERS_COLORS.inkDeep }}>You</span>
+                    <span className="tabular-nums" style={{ color: CHECKERS_COLORS.inkSoft }}>
+                      {capturedCounts.capturedByPlayer}/12
                     </span>
-                  ) : (
-                    Array.from({ length: capturedCounts.capturedByPlayer }, (_, i) => (
-                      <MiniCapturedDisc key={i} color={CPU} />
-                    ))
-                  )}
+                  </div>
+                  <div className="flex min-h-4 flex-wrap items-center gap-1">
+                    {capturedCounts.capturedByPlayer === 0 ? (
+                      <span className="text-[11px] font-semibold" style={{ color: CHECKERS_COLORS.inkSoft }}>
+                        None yet
+                      </span>
+                    ) : (
+                      Array.from({ length: capturedCounts.capturedByPlayer }, (_, i) => (
+                        <MiniCapturedDisc key={i} color={CPU} />
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex flex-col gap-1.5 pt-1">
-                <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                  <span style={{ color: CHECKERS_COLORS.inkDeep }}>Computer captured</span>
-                  <span className="tabular-nums" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                    {capturedCounts.capturedByCpu}/12
-                  </span>
-                </div>
-                <div className="flex min-h-5 flex-wrap items-center gap-1">
-                  {capturedCounts.capturedByCpu === 0 ? (
-                    <span className="text-[11px] font-semibold" style={{ color: CHECKERS_COLORS.inkSoft }}>
-                      None yet
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
+                    <span style={{ color: CHECKERS_COLORS.inkDeep }}>Computer</span>
+                    <span className="tabular-nums" style={{ color: CHECKERS_COLORS.inkSoft }}>
+                      {capturedCounts.capturedByCpu}/12
                     </span>
-                  ) : (
-                    Array.from({ length: capturedCounts.capturedByCpu }, (_, i) => (
-                      <MiniCapturedDisc key={i} color={PLAYER} />
-                    ))
-                  )}
+                  </div>
+                  <div className="flex min-h-4 flex-wrap items-center gap-1">
+                    {capturedCounts.capturedByCpu === 0 ? (
+                      <span className="text-[11px] font-semibold" style={{ color: CHECKERS_COLORS.inkSoft }}>
+                        None yet
+                      </span>
+                    ) : (
+                      Array.from({ length: capturedCounts.capturedByCpu }, (_, i) => (
+                        <MiniCapturedDisc key={i} color={PLAYER} />
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Desktop Keyboard & Rules Guide */}
             <div
-              className="hidden rounded-2xl border-2 px-3 py-2.5 text-xs font-semibold leading-relaxed lg:order-5 lg:block"
+              data-testid="checkers-controls-card"
+              className="hidden rounded-2xl border-2 px-2.5 py-1.5 text-[11px] font-semibold leading-snug lg:order-5 lg:block"
               style={{
                 backgroundColor: CHECKERS_COLORS.panelBg,
                 borderColor: CHECKERS_COLORS.panelBorder,
                 color: CHECKERS_COLORS.inkSoft,
               }}
             >
-              <p className="font-extrabold uppercase tracking-wider" style={{ color: CHECKERS_COLORS.inkDeep }}>
+              <p className="text-xs font-extrabold uppercase tracking-wider" style={{ color: CHECKERS_COLORS.inkDeep }}>
                 Controls &amp; Rules
               </p>
               <p className="mt-1">
                 Captures are mandatory — glowing amber rings mark pieces that must jump. Reach the back row to crown a King.
               </p>
               <p className="mt-1">
-                Keys: Arrow keys navigate · Enter/Space selects · U undo · H hint · R new game.
+                Keys: Arrows navigate · Enter/Space selects · U undo · H hint · R new game.
               </p>
             </div>
           </div>
@@ -2163,6 +2280,9 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
 // ── End-Game Summary inside GameOverlay (0 duplicate New Game button) ────────
 
 function EndGameSummary({
+  won,
+  reduced,
+  reason,
   difficulty,
   moves,
   captured,
@@ -2172,6 +2292,9 @@ function EndGameSummary({
   onStepUp,
   onViewBoard,
 }: {
+  won: boolean
+  reduced: boolean
+  reason: string
   difficulty: CheckersDifficulty
   moves: number
   captured: number
@@ -2182,9 +2305,11 @@ function EndGameSummary({
   onViewBoard: (e: ReactMouseEvent<HTMLButtonElement>) => void
 }) {
   return (
-    <div className="flex w-full flex-col items-center gap-2">
-      <p className="text-xs font-bold" style={{ color: CHECKERS_COLORS.inkSoft }}>
-        {DIFFICULTY_CONFIGS[difficulty].label} ({DIFFICULTY_CONFIGS[difficulty].aiSummary})
+    <div className="flex w-full flex-col items-center gap-1">
+      {won && <VictoryCrestSvg reduced={reduced} />}
+
+      <p data-testid="checkers-end-reason" className="text-[11px] font-bold leading-tight" style={{ color: CHECKERS_COLORS.inkDeep }}>
+        {reason} · {DIFFICULTY_CONFIGS[difficulty].label}
       </p>
 
       <div data-testid="checkers-end-stats" className="grid w-full grid-cols-3 gap-1.5">
@@ -2227,9 +2352,10 @@ function EndGameSummary({
             borderColor: CHECKERS_COLORS.overlayStatBorder,
             color: CHECKERS_COLORS.inkDeep,
           }}
+          title="Total Kings you crowned this match"
         >
           <div className="text-[10px] font-bold uppercase" style={{ color: CHECKERS_COLORS.inkSoft }}>
-            Kings
+            Crowned
           </div>
           <div className="text-sm font-extrabold tabular-nums" data-testid="checkers-end-kings">
             {kings}

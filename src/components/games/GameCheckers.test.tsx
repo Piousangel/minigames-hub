@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { GameCheckers } from './GameCheckers'
+import * as engine from '@/lib/games/checkers/engine'
 import { CPU_DELAY_MS, OVERLAY_SHIELD_MS } from '@/lib/games/checkers/garden'
 
 // Mock next/link for isolated component tests
@@ -413,5 +414,125 @@ describe('GameCheckers — Garden Wood & Paper Board remaster', () => {
     expect(
       screen.queryByTestId('checkers-result-win') ?? screen.queryByTestId('checkers-result-lose'),
     ).toBeInTheDocument()
+  })
+
+  it('shows Turn-0 rule hint, unambiguous mobile Cap/Lost badge, dashed disabled Undo, square lastMoveFrom marker, and Active kings label', () => {
+    render(<GameCheckers storageKey="best:checkers" />)
+    const grid = screen.getByTestId('checkers-board')
+
+    // Turn-0 lightweight rules hint fits in fixed status banner
+    expect(screen.getByTestId('checkers-status-bar')).toHaveTextContent(
+      'Your turn · Jumps required · Back row = King',
+    )
+
+    // Unambiguous mobile captured pill ("Cap 0 · Lost 0" instead of confusing disc + "+0 / +0")
+    const mobileCap = screen.getByTestId('checkers-captured-mobile')
+    expect(mobileCap).toHaveTextContent('Cap 0')
+    expect(mobileCap).toHaveTextContent('Lost 0')
+    expect(mobileCap.textContent).not.toMatch(/\+\d/)
+
+    // Sidebar explicitly labels "Active kings" to distinguish from modal "Crowned"
+    expect(screen.getByTestId('checkers-active-kings')).toHaveTextContent('Active kings: 0R · 0B')
+
+    // Disabled Undo omits btn-press and uses dashed disabled CSS styling
+    const undoBtn = screen.getByTestId('checkers-undo-btn')
+    expect(undoBtn).toBeDisabled()
+    expect(undoBtn.className).not.toContain('btn-press')
+    const styleText = document.querySelector('[data-checkers-root] style')?.textContent ?? ''
+    expect(styleText).toContain('border-style: dashed;')
+
+    // Execute A3 -> B4 and verify lastMoveFrom uses neutral square marker (not yellow circle)
+    fireEvent.click(within(grid).getByRole('gridcell', { name: 'A3, your piece' }))
+    fireEvent.click(within(grid).getByRole('gridcell', { name: 'B4, valid move' }))
+    const a3 = within(grid).getByRole('gridcell', { name: /^A3,/ })
+    const fromMarker = a3.querySelector('[data-last-move-marker="from"]')
+    expect(fromMarker).not.toBeNull()
+    expect(fromMarker?.className).toContain('rounded-[3px]')
+    expect(fromMarker?.className).not.toContain('rounded-full')
+
+    // After CPU replies, Undo becomes active and regains btn-press
+    act(() => {
+      vi.advanceTimersByTime(CPU_DELAY_MS + 50)
+    })
+    expect(undoBtn).toBeEnabled()
+    expect(undoBtn.className).toContain('btn-press')
+  })
+
+  it('reports blocked win accurately (never "All enemy pieces defeated"), labels CROWNED stat, and renders reduced-motion-safe victory crest', () => {
+    // 1-move blocked win: black man at (5,0) blocked once red moves (7,0) -> (6,1) with red anchor at (7,2)
+    const emptyBoard = (): engine.Board =>
+      Array.from({ length: engine.SIZE }, () => Array<engine.Cell>(engine.SIZE).fill(null))
+    const blockedBoard = emptyBoard()
+    blockedBoard[5][0] = { color: 'b', king: false }
+    blockedBoard[7][0] = { color: 'r', king: false }
+    blockedBoard[7][2] = { color: 'r', king: false }
+
+    const spy = vi.spyOn(engine, 'newGame').mockReturnValueOnce({ board: blockedBoard, turn: 'r' })
+    render(<GameCheckers storageKey="best:checkers" />)
+    spy.mockRestore()
+
+    const grid = screen.getByTestId('checkers-board')
+    fireEvent.click(within(grid).getByRole('gridcell', { name: 'A1, your piece' }))
+    fireEvent.click(within(grid).getByRole('gridcell', { name: 'B2, valid move' }))
+
+    // Blocked win copy: enemy piece remains (1), so banner & modal report blocked win
+    expect(screen.getByTestId('checkers-status-bar')).toHaveTextContent(
+      'You win! Opponent blocked — no legal moves left',
+    )
+    expect(screen.getByTestId('checkers-status-bar')).not.toHaveTextContent(/All enemy pieces defeated/i)
+    const winModal = screen.getByTestId('checkers-result-win')
+    expect(within(winModal).getByTestId('checkers-end-reason')).toHaveTextContent(
+      'Opponent blocked — no legal moves left',
+    )
+    // Modal stat label is CROWNED (not ambiguous KINGS)
+    expect(within(winModal).getByText('Crowned')).toBeInTheDocument()
+    expect(within(winModal).queryByText(/^Kings$/i)).not.toBeInTheDocument()
+    // Garden victory SVG crest renders with zero OS emojis
+    const crest = within(winModal).getByTestId('checkers-victory-crest')
+    expect(crest.tagName.toLowerCase()).toBe('svg')
+    expect(winModal.textContent).not.toMatch(/[👑🎉🏆✨]/)
+  })
+
+  it('reports "All enemy pieces defeated" when the last enemy piece is captured and respects reduced motion on victory crest', () => {
+    // Mock prefers-reduced-motion: reduce
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    const elimBoard: engine.Board = Array.from({ length: engine.SIZE }, () =>
+      Array<engine.Cell>(engine.SIZE).fill(null),
+    )
+    elimBoard[4][1] = { color: 'b', king: false }
+    elimBoard[5][0] = { color: 'r', king: false }
+
+    const spy = vi.spyOn(engine, 'newGame').mockReturnValueOnce({ board: elimBoard, turn: 'r' })
+    try {
+      render(<GameCheckers storageKey="best:checkers" />)
+      spy.mockRestore()
+
+      const grid = screen.getByTestId('checkers-board')
+      fireEvent.click(within(grid).getByRole('gridcell', { name: 'A3, your piece, jump required' }))
+      fireEvent.click(within(grid).getByRole('gridcell', { name: 'C5, capture move' }))
+
+      expect(screen.getByTestId('checkers-status-bar')).toHaveTextContent(
+        'You win! All enemy pieces defeated',
+      )
+      const winModal = screen.getByTestId('checkers-result-win')
+      expect(within(winModal).getByTestId('checkers-end-reason')).toHaveTextContent(
+        'All enemy pieces defeated',
+      )
+      const crest = within(winModal).getByTestId('checkers-victory-crest')
+      expect(crest.getAttribute('style')).toBeNull()
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
   })
 })
