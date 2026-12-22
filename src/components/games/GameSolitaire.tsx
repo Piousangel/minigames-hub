@@ -206,145 +206,87 @@ function sourceEls(board: HTMLElement, s: State, src: DragSrc): { el: HTMLElemen
 
 const VICTORY_CASCADE_MS = 3800
 
+const VICTORY_CARDS: readonly {
+  id: string
+  rank: string
+  suit: 'S' | 'H' | 'D' | 'C'
+  leftPct: number
+  dir: 'l' | 'r'
+  delayMs: number
+}[] = [
+  { id: 'v0', rank: 'K', suit: 'S', leftPct: 44, dir: 'l', delayMs: 0 },
+  { id: 'v1', rank: 'K', suit: 'H', leftPct: 58, dir: 'r', delayMs: 140 },
+  { id: 'v2', rank: 'K', suit: 'D', leftPct: 72, dir: 'l', delayMs: 280 },
+  { id: 'v3', rank: 'K', suit: 'C', leftPct: 84, dir: 'l', delayMs: 420 },
+  { id: 'v4', rank: 'Q', suit: 'S', leftPct: 44, dir: 'r', delayMs: 580 },
+  { id: 'v5', rank: 'Q', suit: 'H', leftPct: 58, dir: 'l', delayMs: 740 },
+  { id: 'v6', rank: 'Q', suit: 'D', leftPct: 72, dir: 'r', delayMs: 900 },
+  { id: 'v7', rank: 'Q', suit: 'C', leftPct: 84, dir: 'l', delayMs: 1060 },
+  { id: 'v8', rank: 'J', suit: 'S', leftPct: 44, dir: 'l', delayMs: 1220 },
+  { id: 'v9', rank: 'J', suit: 'H', leftPct: 58, dir: 'r', delayMs: 1380 },
+  { id: 'v10', rank: '10', suit: 'D', leftPct: 72, dir: 'l', delayMs: 1540 },
+  { id: 'v11', rank: 'A', suit: 'C', leftPct: 84, dir: 'l', delayMs: 1700 },
+]
+
 /**
- * Lightweight classic Solitaire victory card-bounce canvas behind the Deal Solved! modal.
- * Launches ivory playing cards in gravity arcs from the 4 foundations with crisp trails.
- * Automatically disabled under prefers-reduced-motion and cleans up rAF 100% on unmount/reset.
+ * Pure DOM/SVG + CSS classic Solitaire victory card-bounce celebration behind the Deal Solved! modal.
+ * Pure DOM rendering (preserves R7 DOM garden game invariant).
+ * Automatically suppressed under prefers-reduced-motion and cleans up its finish timer 100%.
  */
-function VictoryBounceCanvas({ active, deckMode }: { active: boolean; deckMode: DeckColorMode }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+function VictoryBounceCascade({ active, deckMode }: { active: boolean; deckMode: DeckColorMode }) {
+  const [alive, setAlive] = useState(false)
 
   useEffect(() => {
-    if (!active) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    let ctx: CanvasRenderingContext2D | null = null
-    try {
-      ctx = canvas.getContext('2d')
-    } catch {
+    if (!active) {
+      setAlive(false)
       return
     }
-    if (!ctx) return
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const width = canvas.clientWidth || 340
-    const height = canvas.clientHeight || 360
-    canvas.width = Math.round(width * dpr)
-    canvas.height = Math.round(height * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-    const cardW = Math.max(36, Math.min(64, width / 7.8))
-    const cardH = Math.round(cardW * 1.38)
-    const ranks = ['K', 'Q', 'J', '10', '9', '8']
-    const suits: readonly ('S' | 'H' | 'D' | 'C')[] = SUITS
-
-    interface BouncingCard {
-      x: number
-      y: number
-      vx: number
-      vy: number
-      rank: string
-      suit: 'S' | 'H' | 'D' | 'C'
-      launchedAt: number
-    }
-
-    const cards: BouncingCard[] = []
-    for (let i = 0; i < 12; i++) {
-      const fi = i % 4
-      const launchX = width * (0.45 + fi * 0.13)
-      const launchY = Math.min(height * 0.16, 68)
-      const dir = i % 2 === 0 ? -1 : 1
-      cards.push({
-        x: launchX,
-        y: launchY,
-        vx: dir * (1.8 + (i % 3) * 0.9),
-        vy: -(1.6 + (i % 4) * 0.7),
-        rank: ranks[i % ranks.length],
-        suit: suits[fi],
-        launchedAt: i * 190,
-      })
-    }
-
-    const drawCard = (c: BouncingCard) => {
-      if (!ctx) return
-      const r = 5
-      const x = c.x
-      const y = c.y
-      ctx.fillStyle = SOLITAIRE_COLORS.cardBg
-      ctx.strokeStyle = SOLITAIRE_COLORS.cardBorder
-      ctx.lineWidth = 1.2
-      ctx.beginPath()
-      ctx.moveTo(x + r, y)
-      ctx.lineTo(x + cardW - r, y)
-      ctx.quadraticCurveTo(x + cardW, y, x + cardW, y + r)
-      ctx.lineTo(x + cardW, y + cardH - r)
-      ctx.quadraticCurveTo(x + cardW, y + cardH, x + cardW - r, y + cardH)
-      ctx.lineTo(x + r, y + cardH)
-      ctx.quadraticCurveTo(x, y + cardH, x, y + cardH - r)
-      ctx.lineTo(x, y + r)
-      ctx.quadraticCurveTo(x, y, x + r, y)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-
-      ctx.fillStyle = suitColor(c.suit, deckMode)
-      ctx.font = `800 ${Math.max(10, Math.round(cardW * 0.24))}px system-ui, sans-serif`
-      ctx.textAlign = 'left'
-      ctx.textBaseline = 'top'
-      ctx.fillText(`${c.rank}${SUIT_SYMBOL[c.suit]}`, x + 4, y + 3)
-    }
-
-    let rafId = 0
-    let startTs: number | null = null
-    let lastTs: number | null = null
-    let cancelled = false
-
-    const step = (ts: number) => {
-      if (cancelled) return
-      if (startTs === null) startTs = ts
-      if (lastTs === null) lastTs = ts
-      const elapsedMs = ts - startTs
-      const dt = Math.min(34, ts - lastTs) / 16.667
-      lastTs = ts
-
-      // Gentle translucent felt veil keeps bouncing trails crisp without harsh clutter
-      ctx.fillStyle = 'rgba(22, 56, 41, 0.08)'
-      ctx.fillRect(0, 0, width, height)
-
-      for (const c of cards) {
-        if (elapsedMs < c.launchedAt) continue
-        c.vy += 0.36 * dt
-        c.x += c.vx * dt
-        c.y += c.vy * dt
-        if (c.y + cardH > height - 6) {
-          c.y = height - 6 - cardH
-          c.vy = -Math.abs(c.vy) * 0.78
-        }
-        if (c.x < -cardW || c.x > width + cardW) continue
-        drawCard(c)
-      }
-
-      if (elapsedMs < VICTORY_CASCADE_MS) {
-        rafId = window.requestAnimationFrame(step)
-      }
-    }
-
-    rafId = window.requestAnimationFrame(step)
+    setAlive(true)
+    const timer = window.setTimeout(() => setAlive(false), VICTORY_CASCADE_MS)
     return () => {
-      cancelled = true
-      if (rafId) window.cancelAnimationFrame(rafId)
-      ctx?.clearRect(0, 0, width, height)
+      window.clearTimeout(timer)
+      setAlive(false)
     }
-  }, [active, deckMode])
+  }, [active])
 
-  if (!active) return null
+  if (!active || !alive) return null
+
   return (
-    <canvas
-      ref={canvasRef}
-      data-testid="solitaire-victory-canvas"
+    <div
+      data-testid="solitaire-victory-cascade"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-xl sm:rounded-2xl"
-    />
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl sm:rounded-2xl"
+    >
+      {VICTORY_CARDS.map((card) => {
+        const ink = suitColor(card.suit, deckMode)
+        return (
+          <div
+            key={card.id}
+            data-victory-card={card.id}
+            className={`sol-victory-card ${card.dir === 'l' ? 'sol-victory-arc-l' : 'sol-victory-arc-r'} absolute flex flex-col justify-between rounded-[var(--sol-r)] border p-1 sm:p-1.5`}
+            style={{
+              left: `${card.leftPct}%`,
+              top: '13%',
+              width: 'clamp(34px, 11.5%, 64px)',
+              height: 'var(--sol-h)',
+              animationDelay: `${card.delayMs}ms`,
+              background: `linear-gradient(180deg, ${SOLITAIRE_COLORS.cardBg}, ${SOLITAIRE_COLORS.cardBgBottom})`,
+              borderColor: SOLITAIRE_COLORS.cardBorder,
+              color: ink,
+              boxShadow: `0 3px 6px ${SOLITAIRE_COLORS.cardShadow}`,
+            }}
+          >
+            <span className="inline-flex items-center text-[10px] font-extrabold leading-none sm:text-xs">
+              <span>{card.rank}</span>
+              <SuitIcon suit={card.suit} className="ml-[1px] h-[0.82em] w-[0.82em] shrink-0" />
+            </span>
+            <div className="flex flex-1 items-center justify-center">
+              <SuitIcon suit={card.suit} className="h-4 w-4 sm:h-6 sm:w-6" />
+            </div>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -371,6 +313,22 @@ const SOL_STYLE = `
 @keyframes sol-hint-pulse {
   0%, 100% { box-shadow: 0 0 0 2.5px ${SOLITAIRE_COLORS.hintRing}, 0 0 0 4px ${SOLITAIRE_COLORS.selectedOuter}; }
   50%      { box-shadow: 0 0 0 3.5px ${SOLITAIRE_COLORS.hintRing}, 0 0 0 5px ${SOLITAIRE_COLORS.selectedOuter}; }
+}
+@keyframes sol-victory-bounce-l {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8%   { transform: translate3d(-14px, -18px, 0) rotate(-6deg); opacity: 0.96; }
+  38%  { transform: translate3d(-64px, 178px, 0) rotate(-14deg); opacity: 0.96; }
+  58%  { transform: translate3d(-102px, 74px, 0) rotate(-20deg); opacity: 0.94; }
+  82%  { transform: translate3d(-144px, 192px, 0) rotate(-26deg); opacity: 0.85; }
+  100% { transform: translate3d(-176px, 134px, 0) rotate(-30deg); opacity: 0; }
+}
+@keyframes sol-victory-bounce-r {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8%   { transform: translate3d(12px, -18px, 0) rotate(6deg); opacity: 0.96; }
+  38%  { transform: translate3d(44px, 178px, 0) rotate(13deg); opacity: 0.96; }
+  58%  { transform: translate3d(68px, 78px, 0) rotate(19deg); opacity: 0.94; }
+  82%  { transform: translate3d(92px, 192px, 0) rotate(24deg); opacity: 0.85; }
+  100% { transform: translate3d(114px, 138px, 0) rotate(28deg); opacity: 0; }
 }
 main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] {
   text-wrap: balance;
@@ -580,6 +538,16 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
 [data-solitaire-root] .sol-delta-pill {
   animation: sol-delta-pop ${SCORE_DELTA_MS}ms ease-out forwards;
 }
+[data-solitaire-root] .sol-victory-card {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+[data-solitaire-root] .sol-victory-arc-l {
+  animation: sol-victory-bounce-l 1950ms cubic-bezier(0.28, 0.04, 0.36, 1) forwards;
+}
+[data-solitaire-root] .sol-victory-arc-r {
+  animation: sol-victory-bounce-r 1950ms cubic-bezier(0.28, 0.04, 0.36, 1) forwards;
+}
 [data-solitaire-root][data-overlay-guard="true"] [role="alertdialog"] {
   pointer-events: auto !important;
 }
@@ -652,7 +620,7 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
     transform: none !important;
   }
   [data-solitaire-root] [role="alertdialog"] > canvas,
-  [data-solitaire-root] [data-testid="solitaire-victory-canvas"] {
+  [data-solitaire-root] [data-testid="solitaire-victory-cascade"] {
     display: none !important;
   }
 }
@@ -2050,7 +2018,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 aria-label={drawMode === 3 ? 'Switch to Draw 1 mode' : 'Switch to Draw 3 mode'}
                 className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors sm:px-2.5 sm:text-xs"
               >
-                <DrawModeIcon mode={drawMode} />
+                <DrawModeIcon mode={drawMode} disabled={gameOver || paused || Boolean(pendingConfirm)} />
                 <span className="whitespace-nowrap">Draw {drawMode}</span>
               </button>
 
@@ -2063,7 +2031,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 aria-label={deckMode === '4-color' ? 'Switch to 2-color classic deck' : 'Switch to 4-color botanical deck'}
                 className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors sm:px-2.5 sm:text-xs"
               >
-                <DeckModeIcon fourColor={deckMode === '4-color'} />
+                <DeckModeIcon fourColor={deckMode === '4-color'} disabled={gameOver || paused || Boolean(pendingConfirm)} />
                 <span className="whitespace-nowrap">{deckMode === '4-color' ? '4-Color' : '2-Color'}</span>
               </button>
             </div>
@@ -2485,8 +2453,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           {/* FX Layer: flying cards & drag ghosts (managed by solitaireMotion; above tableau, below modals) */}
           <div ref={fxRef} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: 15 }} />
 
-          {/* Classic Solitaire victory bouncing-card cascade (disabled under prefers-reduced-motion) */}
-          <VictoryBounceCanvas active={Boolean(victoryCascade && won && !reduced && !viewingBoard)} deckMode={deckMode} />
+          {/* Classic Solitaire victory bouncing-card cascade (pure DOM/SVG + CSS; disabled under prefers-reduced-motion) */}
+          <VictoryBounceCascade active={Boolean(victoryCascade && won && !reduced && !viewingBoard)} deckMode={deckMode} />
 
           {/* Pause Modal (covers felt to prevent peeking, Tab-trapped, modality-aware focus) */}
           {paused && !pendingConfirm && !gameOver && (

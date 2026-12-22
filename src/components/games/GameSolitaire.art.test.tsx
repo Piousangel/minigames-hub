@@ -645,7 +645,7 @@ describe('사후 블라인드 3인 공통 약점 4건 S-폴리시 회귀 검증'
     expect(screen.getByTestId('solitaire-view-board-btn').className).toContain('whitespace-nowrap')
   })
 
-  it('[P2] 승리 시 클래식 카드 바운스 캔버스 활성화(정상 모션) 및 prefers-reduced-motion 시 애니메이션 0 + 즉시 완료', () => {
+  it('[P2] 승리 시 순수 CSS/SVG 클래식 카드 바운스 연출 활성화(정상 모션, canvas 0) 및 prefers-reduced-motion 시 애니메이션 0 + 즉시 완료', () => {
     const oneLeft = (): State => ({
       foundations: [
         Array.from({ length: 12 }, (_, i) => up('S', i + 1)),
@@ -660,7 +660,7 @@ describe('사후 블라인드 3인 공통 약점 4건 S-폴리시 회귀 검증'
       moves: 99,
     })
 
-    // 1) 정상 모션: 승리 시 victory canvas 마운트 & New deal 시 즉시 해제
+    // 1) 정상 모션: 승리 시 순수 CSS/SVG victory cascade 마운트(보드 내 자체 canvas 0) & New deal 시 즉시 해제
     deals.push(oneLeft(), playableDeal())
     render(<GameSolitaire storageKey={KEY} />)
     fireEvent.click(screen.getByRole('button', { name: 'K of S' }))
@@ -668,17 +668,29 @@ describe('사후 블라인드 3인 공통 약점 4건 S-폴리시 회귀 검증'
     act(() => {
       vi.advanceTimersByTime(1000)
     })
-    expect(screen.getByTestId('solitaire-victory-canvas')).toBeInTheDocument()
+    const cascade = screen.getByTestId('solitaire-victory-cascade')
+    expect(cascade).toBeInTheDocument()
+    expect(cascade.querySelectorAll('[data-victory-card]').length).toBe(12)
+    expect(cascade.querySelector('canvas')).toBeNull()
     expect(screen.getByTestId('game-over')).toHaveTextContent('Deal Solved!')
     expect(screen.getByTestId('solitaire-mute-btn')).toBeEnabled()
 
+    // View board 전환 시 비활성 상단 Draw/Deck 아이콘이 고대비 비활성 스타일로 전환된다
     act(() => {
       vi.advanceTimersByTime(OVERLAY_SHIELD_MS)
     })
-    fireEvent.click(screen.getByTestId('solitaire-win-new-btn'))
-    expect(screen.queryByTestId('solitaire-victory-canvas')).toBeNull()
+    fireEvent.click(screen.getByTestId('solitaire-view-board-btn'))
+    expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
+    const disabledDrawRect = screen.getByTestId('draw-mode-toggle').querySelector('rect')
+    expect(disabledDrawRect?.getAttribute('fill')).toBe(SOLITAIRE_COLORS.boardDisabledBtnBg)
+    const disabledDeckCircle = screen.getByTestId('deck-color-toggle').querySelector('circle')
+    expect(disabledDeckCircle?.getAttribute('fill')).toBe('currentColor')
 
-    // 2) prefers-reduced-motion: 승리 시 victory canvas 0건 + rAF 0회 + 즉시 정적 결과
+    // New deal 시 정상 초기화
+    fireEvent.click(screen.getByTestId('solitaire-viewing-new-btn'))
+    expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
+
+    // 2) prefers-reduced-motion: 승리 시 victory cascade 0건 + rAF 0회 + 즉시 정적 결과
     cleanup()
     const origMM = window.matchMedia
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
@@ -689,7 +701,7 @@ describe('사후 블라인드 3인 공통 약점 4건 S-폴리시 회귀 검증'
       fireEvent.click(screen.getByRole('button', { name: 'K of S' }))
       fireEvent.click(screen.getByRole('button', { name: '♠ foundation, top Q' }))
       expect(screen.getByTestId('game-over')).toHaveTextContent('Deal Solved!')
-      expect(screen.queryByTestId('solitaire-victory-canvas')).toBeNull()
+      expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
       expect(rafSpy).not.toHaveBeenCalled()
     } finally {
       window.matchMedia = origMM

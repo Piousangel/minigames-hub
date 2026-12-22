@@ -125,7 +125,7 @@ export const SOLITAIRE_COLORS = {
   stockBadgeBorder: '#3a2410',
   stockBadgeInk: '#2b1a0c',
 
-  /** Suit inks (2-Color classic & 4-Color botanical deck — all >= 4.5:1 on cardBg & homeMatBg across Normal + CVD) */
+  /** Suit inks (2-Color classic & 4-Color botanical deck — all >= 4.5:1 on cardBg & cardSelectedBg across Normal + CVD) */
   suitSpade: '#1a202c',
   suitHeart: '#a81628',
   suitDiamond2: '#a81628',
@@ -962,7 +962,24 @@ export function ReplayIcon() {
   )
 }
 
-export function DeckModeIcon({ fourColor }: { fourColor: boolean }) {
+export function DeckModeIcon({ fourColor, disabled = false }: { fourColor: boolean; disabled?: boolean }) {
+  if (disabled) {
+    return (
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
+        <circle cx="4.5" cy="4.5" r="2.5" fill="currentColor" />
+        <circle cx="11.5" cy="4.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle
+          cx="4.5"
+          cy="11.5"
+          r="2.2"
+          fill={fourColor ? 'none' : 'currentColor'}
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <circle cx="11.5" cy="11.5" r="2.5" fill="currentColor" />
+      </svg>
+    )
+  }
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
       <circle cx="4.5" cy="4.5" r="2.7" fill={SOLITAIRE_COLORS.suitSpade} />
@@ -973,17 +990,18 @@ export function DeckModeIcon({ fourColor }: { fourColor: boolean }) {
   )
 }
 
-export function DrawModeIcon({ mode }: { mode: DrawMode }) {
+export function DrawModeIcon({ mode, disabled = false }: { mode: DrawMode; disabled?: boolean }) {
+  const cardFill = disabled ? SOLITAIRE_COLORS.boardDisabledBtnBg : SOLITAIRE_COLORS.secondaryBtnBg
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
       {mode === 3 ? (
         <>
-          <rect x="1.5" y="3" width="6.5" height="10" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="4.8" y="3" width="6.5" height="10" rx="1.2" fill={SOLITAIRE_COLORS.secondaryBtnBg} stroke="currentColor" strokeWidth="1.5" />
-          <rect x="8" y="3" width="6.5" height="10" rx="1.2" fill={SOLITAIRE_COLORS.secondaryBtnBg} stroke="currentColor" strokeWidth="1.5" />
+          <rect x="1.5" y="3" width="6.5" height="10" rx="1.2" fill={cardFill} stroke="currentColor" strokeWidth="1.5" />
+          <rect x="4.8" y="3" width="6.5" height="10" rx="1.2" fill={cardFill} stroke="currentColor" strokeWidth="1.5" />
+          <rect x="8" y="3" width="6.5" height="10" rx="1.2" fill={cardFill} stroke="currentColor" strokeWidth="1.5" />
         </>
       ) : (
-        <rect x="4.2" y="2.5" width="7.6" height="11" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
+        <rect x="4.2" y="2.5" width="7.6" height="11" rx="1.4" fill={cardFill} stroke="currentColor" strokeWidth="1.6" />
       )}
     </svg>
   )
