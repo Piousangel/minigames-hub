@@ -54,7 +54,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'word-search': { m: { a: 297, b: 0.742 }, d: 688, l: 597 },
   reversi: { m: { a: 289, b: 0.742 }, d: 640 },
   'gem-match': { m: { a: 92, b: 1 }, d: 536, l: 553 },
-  'space-shooter': { m: { a: 246, b: 0.694 }, d: 520 },
+  'space-shooter': { m: 476, d: 600, l: 546 },
   'tower-stack': { m: { a: 109, b: 1.372 }, d: 658 },
   prospector: { m: { a: 744, b: -0.49 }, d: 520 },
   'zero-hour': { m: { a: 238, b: 0.709 }, d: 518 },
