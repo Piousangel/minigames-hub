@@ -109,10 +109,6 @@ const SCOPED_CSS = `
 .ws-cell-pop { animation: ws-pop 0.3s ease-out; }
 .ws-preview-shake { animation: ws-shake 0.28s ease-out; }
 .ws-hint-pulse { animation: ws-hint-pulse 1.15s ease-in-out infinite; }
-main[data-world="garden"]:has([data-ws-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span,
-main[data-world="garden"]:has([data-ws-root]) [data-testid="objective"] .controls-glyph {
-  display: none;
-}
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-ws-root]) {
     padding-top: 0.25rem;
