@@ -50,7 +50,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   flappy: { m: 461, d: 592 },
   checkers: { m: { a: 94, b: 1.2, max: 524 }, d: 563, l: 517 },
   'number-memory': { m: { a: 110, b: 0.744 }, d: 408 },
-  maze: { m: { a: 300, b: 1 }, d: 586 },
+  maze: { m: { a: 246, b: 1 }, d: 678, l: 574 },
   'word-search': { m: { a: 297, b: 0.742 }, d: 688 },
   reversi: { m: { a: 289, b: 0.742 }, d: 640 },
   'gem-match': { m: { a: 140, b: 1 }, d: 540 },
