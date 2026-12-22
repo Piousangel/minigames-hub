@@ -1,0 +1,2423 @@
+{
+  "sha": "ab28a1c6979139dfbf586c2cc0c5d74fcacff717",
+  "short7": "ab28a1c",
+  "target": "/aim-trainer?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/aim-trainer",
+  "blindBundle": "aim-blind-1222",
+  "uxAudit390": {
+    "/aim-trainer": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "uxAuditRunning390": {
+    "small": [
+      {
+        "l": "Target — click it",
+        "w": 42.9,
+        "h": 42.9,
+        "hitOk": true
+      }
+    ],
+    "noFeedback": [
+      "Target — click it"
+    ]
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-full-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 602,
+      "targetSizePx": {
+        "w": 42.9,
+        "h": 42.9
+      },
+      "accAfter1stHit": "100",
+      "accAfter2Misses": "33",
+      "target2Animations": [],
+      "overlayTitle": "New best!",
+      "resultTime": "1.0s",
+      "resultSummary": "New best! |  | 1.0s",
+      "submitVisibleAt0ms": true,
+      "submitVisibleAt700ms": true,
+      "areaHeightBefore": 268.5,
+      "areaHeightAfterDone": 268.5,
+      "areaStretchDeltaPx": 0,
+      "wrapperHeightBefore": 268.5,
+      "wrapperHeightAfterDone": 466,
+      "wrapperStretchDeltaPx": 197.5,
+      "storage": {
+        "best": "30.120481927710845",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 8,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0,
+      "longFramesLoadCount": 0,
+      "longFramesPlayCount": 0,
+      "maxPlayFrameMs": 0,
+      "afterReplay": {
+        "hits": "0",
+        "accuracy": "0",
+        "overlayVisible": false
+      }
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-complete",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 605,
+      "r1Title": "New best!",
+      "r1Best": "32.75466753884551",
+      "r2Title": "Complete!",
+      "r2BestPreserved": true,
+      "r2UsesLoseVariantStyling": {
+        "inlineColor": "var(--neon-red)",
+        "computedColor": "rgb(255, 161, 132)"
+      },
+      "storage": {
+        "best": "32.75466753884551",
+        "stats": "{\"plays\":2,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 10,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0,
+      "longFramesLoadCount": 0,
+      "longFramesPlayCount": 0,
+      "maxPlayFrameMs": 0
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-mute-visibility",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 599,
+      "hitsBeforeRestart": "5",
+      "ux8WipedOnSingleTap": true,
+      "afterRestart1Tap": {
+        "hits": "0",
+        "targetVisible": false,
+        "idleVisible": true
+      },
+      "muteToggle": {
+        "mutedOn": "1",
+        "mutedOff": "0"
+      },
+      "visibilityTimerCheck": {
+        "timeBeforeHide": "0.2s",
+        "timeAfterHide": "0.8s",
+        "timerKeptRunningWhileHidden": true
+      },
+      "storage": {
+        "best": "19.261637239165328",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 8,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0,
+      "longFramesLoadCount": 0,
+      "longFramesPlayCount": 0,
+      "maxPlayFrameMs": 0
+    },
+    {
+      "id": "nat-1440-g4-desktop-mouse-newbest-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 599,
+      "targetSizePx": {
+        "w": 56,
+        "h": 56
+      },
+      "areaHeightBefore": 300,
+      "areaHeightAfterDone": 300,
+      "areaStretchDeltaPx": 0,
+      "wrapperHeightBefore": 300,
+      "wrapperHeightAfterDone": 446,
+      "wrapperStretchDeltaPx": 146,
+      "bestHudBeforeReload": "40.0",
+      "resultLine": "100% accuracy · 40.0 targets/sec",
+      "submitHint": "Your best 40.0 — put it on the board",
+      "afterReload": {
+        "bestHud": "40.0",
+        "hits": "0",
+        "accuracy": "0",
+        "time": "0.0s"
+      },
+      "storage": {
+        "best": "40.048057667928425",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "blockedApiCount": 16,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0,
+      "longFramesLoadCount": 0,
+      "longFramesPlayCount": 0,
+      "maxPlayFrameMs": 0
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard-focus-audio-raf",
+      "viewport": "1440x900",
+      "input": "keyboard+mouse",
+      "firstReadyMs": 611,
+      "startedByGlobalSpace": false,
+      "activeTestIdAfterMouseClick": "aim-target",
+      "hitsAfterMouse1": 1,
+      "hitsAfterSpace": 2,
+      "hitsAfterEnter": 3,
+      "keyboardSpamClearedAll30WithoutAiming": true,
+      "exploitResultLine": "100% accuracy · 131.3 targets/sec",
+      "exploitBestStored": "131.34851139724864",
+      "rafBeforeUnmount": 1,
+      "probeAfterUnmount": {
+        "pathname": "/",
+        "audioCreated": 1,
+        "audioClosed": 1,
+        "rafRemaining": 0
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedApiCount": 13,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "layouts": {
+    "360": {
+      "idle": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 398,
+          "bottom": 604.5
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 234.3,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "headerActionBtn": {
+          "x": 286.3,
+          "y": 238.5,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 568.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 588.5
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Start",
+            "w": 65.7,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 398,
+          "bottom": 604.5
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 218.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "headerActionBtn": {
+          "x": 270.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "aimTarget": {
+          "x": 297.7,
+          "y": 516.8,
+          "w": 40,
+          "h": 40,
+          "bottom": 556.8
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0.3,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 568.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 588.5
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Target — click it",
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 398,
+          "bottom": 604.5
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 218.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "headerActionBtn": {
+          "x": 270.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "aimTarget": {
+          "x": 160,
+          "y": 413.5,
+          "w": 40,
+          "h": 40,
+          "bottom": 453.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 568.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 588.5
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Target — click it",
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 700,
+          "bottom": 906.5
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 158,
+          "bottom": 380.5
+        },
+        "statRows": 4,
+        "muteBtn": {
+          "x": 218.6,
+          "y": 279.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 323.5
+        },
+        "headerActionBtn": {
+          "x": 270.6,
+          "y": 279.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 323.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 392.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 638.5
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 392.5,
+          "w": 328,
+          "h": 466,
+          "bottom": 858.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 16,
+          "y": 404.5,
+          "w": 328.1,
+          "h": 442.1,
+          "bottom": 846.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 870.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 890.5
+        },
+        "firstScreenClip": 166.5,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 716,
+          "bottom": 922.5
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 158,
+          "bottom": 380.5
+        },
+        "statRows": 4,
+        "muteBtn": {
+          "x": 218.6,
+          "y": 279.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 323.5
+        },
+        "headerActionBtn": {
+          "x": 270.6,
+          "y": 279.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 323.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 392.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 638.5
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 392.5,
+          "w": 328,
+          "h": 482,
+          "bottom": 874.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 15.9,
+          "y": 404.4,
+          "w": 328.2,
+          "h": 458.2,
+          "bottom": 862.6
+        },
+        "hint": {
+          "x": 16,
+          "y": 886.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 906.5
+        },
+        "firstScreenClip": 182.5,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.9,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      }
+    },
+    "390": {
+      "idle": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 420.5,
+          "bottom": 607
+        },
+        "header": {
+          "x": 16,
+          "y": 202.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 278.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 264.3,
+          "y": 218.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "headerActionBtn": {
+          "x": 316.3,
+          "y": 218.5,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 571,
+          "w": 358,
+          "h": 20,
+          "bottom": 591
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Start",
+            "w": 65.7,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 420.5,
+          "bottom": 607
+        },
+        "header": {
+          "x": 16,
+          "y": 202.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 278.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 248.6,
+          "y": 218.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "headerActionBtn": {
+          "x": 300.6,
+          "y": 218.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "aimTarget": {
+          "x": 323.9,
+          "y": 516,
+          "w": 42.9,
+          "h": 42.9,
+          "bottom": 558.9
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 571,
+          "w": 358,
+          "h": 20,
+          "bottom": 591
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Target — click it",
+            "w": 42.9,
+            "h": 42.9
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 420.5,
+          "bottom": 607
+        },
+        "header": {
+          "x": 16,
+          "y": 202.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 278.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 248.6,
+          "y": 218.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "headerActionBtn": {
+          "x": 300.6,
+          "y": 218.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "aimTarget": {
+          "x": 173.6,
+          "y": 403.3,
+          "w": 42.9,
+          "h": 42.9,
+          "bottom": 446.2
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 16,
+          "y": 571,
+          "w": 358,
+          "h": 20,
+          "bottom": 591
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Target — click it",
+            "w": 42.9,
+            "h": 42.9
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 618,
+          "bottom": 804.5
+        },
+        "header": {
+          "x": 16,
+          "y": 202.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 278.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 248.6,
+          "y": 218.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "headerActionBtn": {
+          "x": 300.6,
+          "y": 218.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 262.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 559
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 466,
+          "bottom": 756.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 16,
+          "y": 302.5,
+          "w": 358.1,
+          "h": 442.1,
+          "bottom": 744.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 768.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 788.5
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 674,
+          "bottom": 860.5
+        },
+        "header": {
+          "x": 16,
+          "y": 202.5,
+          "w": 358,
+          "h": 116,
+          "bottom": 318.5
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 248.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "headerActionBtn": {
+          "x": 300.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "aimArea": {
+          "x": 16,
+          "y": 330.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 599
+        },
+        "boardWrapper": {
+          "x": 16,
+          "y": 330.5,
+          "w": 358,
+          "h": 482,
+          "bottom": 812.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 15.9,
+          "y": 342.4,
+          "w": 358.2,
+          "h": 458.2,
+          "bottom": 800.6
+        },
+        "hint": {
+          "x": 16,
+          "y": 824.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 844.5
+        },
+        "firstScreenClip": 16.5,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      }
+    },
+    "1440": {
+      "idle": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 450,
+          "bottom": 651.4
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 74,
+          "bottom": 291.4
+        },
+        "statRows": 2,
+        "muteBtn": {
+          "x": 810.3,
+          "y": 232.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 276.4
+        },
+        "headerActionBtn": {
+          "x": 862.3,
+          "y": 232.4,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 276.4
+        },
+        "aimArea": {
+          "x": 520,
+          "y": 303.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 603.4
+        },
+        "boardWrapper": {
+          "x": 520,
+          "y": 303.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 603.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "hint": {
+          "x": 520,
+          "y": 615.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 635.4
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Start",
+            "w": 65.7,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 452,
+          "bottom": 653.4
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 794.6,
+          "y": 233.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "headerActionBtn": {
+          "x": 846.6,
+          "y": 233.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "aimArea": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "boardWrapper": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "aimTarget": {
+          "x": 860,
+          "y": 553.4,
+          "w": 56,
+          "h": 56,
+          "bottom": 609.4
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 4,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 520,
+          "y": 617.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 637.4
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": []
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 452,
+          "bottom": 653.4
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 794.6,
+          "y": 233.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "headerActionBtn": {
+          "x": 846.6,
+          "y": 233.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "aimArea": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "boardWrapper": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "aimTarget": {
+          "x": 692,
+          "y": 427.4,
+          "w": 56,
+          "h": 56,
+          "bottom": 483.4
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "hint": {
+          "x": 520,
+          "y": 617.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 637.4
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": []
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 598,
+          "bottom": 799.4
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 794.6,
+          "y": 233.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "headerActionBtn": {
+          "x": 846.6,
+          "y": 233.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "aimArea": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "boardWrapper": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 446,
+          "bottom": 751.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 531.8,
+          "y": 317.3,
+          "w": 376.4,
+          "h": 422.2,
+          "bottom": 739.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 763.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 783.4
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 614,
+          "bottom": 815.4
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 3,
+        "muteBtn": {
+          "x": 794.6,
+          "y": 233.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "headerActionBtn": {
+          "x": 846.6,
+          "y": 233.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 277.4
+        },
+        "aimArea": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 605.4
+        },
+        "boardWrapper": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 462,
+          "bottom": 767.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 531.9,
+          "y": 317.4,
+          "w": 376.3,
+          "h": 438.1,
+          "bottom": 755.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 779.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 799.4
+        },
+        "firstScreenClip": 0,
+        "under44": [
+          {
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "label": "overlay-submit",
+            "w": 74.1,
+            "h": 38
+          },
+          {
+            "label": "overlay-leaderboard",
+            "w": 177.3,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": []
+      }
+    }
+  },
+  "wcagAndMotion": {
+    "wcagIdle390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#ffa184",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 7.44,
+          "pass": true
+        },
+        {
+          "name": "time-pill-label",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "time-pill-value",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "idle-title",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 24,
+          "fontWeight": 800,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "idle-sub",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "idle-start-btn",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#2e2342",
+          "c2": "#fffaf0",
+          "ratio": 14.06,
+          "note": "theme-contrast"
+        },
+        {
+          "name": "aim-area-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "time-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "wcagRunning390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#ffa184",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 7.44,
+          "pass": true
+        },
+        {
+          "name": "time-pill-label",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "time-pill-value",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#2e2342",
+          "c2": "#fffaf0",
+          "ratio": 14.06,
+          "note": "theme-contrast"
+        },
+        {
+          "name": "aim-area-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "time-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "aim-target-vs-aim-area",
+          "c1": "#ffa184",
+          "c2": "#2e2342",
+          "ratio": 7.44,
+          "pass": true
+        },
+        {
+          "name": "aim-target-dot-vs-target",
+          "c1": "#ffece6",
+          "c2": "#ffa184",
+          "ratio": 1.72,
+          "pass": false
+        }
+      ]
+    },
+    "wcagDoneNewBest390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#ffa184",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 7.44,
+          "pass": true
+        },
+        {
+          "name": "time-pill-label",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "time-pill-value",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#8fd98a",
+          "bg": "#29214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "ratio": 8.77,
+          "pass": true
+        },
+        {
+          "name": "overlay-result-time",
+          "fg": "#fff3dc",
+          "bg": "#29214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "ratio": 13.45,
+          "pass": true
+        },
+        {
+          "name": "overlay-result-sub",
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.48,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "overlay-submit-disabled",
+          "fg": "#5f7eab",
+          "bg": "#2e2958",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 3.21,
+          "pass": false
+        },
+        {
+          "name": "overlay-leaderboard",
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "ratio": 8.48,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#2e2342",
+          "c2": "#fffaf0",
+          "ratio": 14.06,
+          "note": "theme-contrast"
+        },
+        {
+          "name": "aim-area-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "time-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-backdrop",
+          "c1": "#546c5f",
+          "c2": "#2e2342",
+          "ratio": 2.57,
+          "pass": false
+        },
+        {
+          "name": "overlay-input-border-vs-card",
+          "c1": "#4d4370",
+          "c2": "#29214f",
+          "ratio": 1.66,
+          "pass": false
+        }
+      ]
+    },
+    "wcagDoneComplete390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#ffa184",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 7.44,
+          "pass": true
+        },
+        {
+          "name": "time-pill-label",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "time-pill-value",
+          "fg": "#fff3dc",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#ffa184",
+          "bg": "#29214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "ratio": 7.52,
+          "pass": true
+        },
+        {
+          "name": "overlay-result-time",
+          "fg": "#fff3dc",
+          "bg": "#29214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "ratio": 13.45,
+          "pass": true
+        },
+        {
+          "name": "overlay-result-sub",
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.48,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "fg": "#1c1917",
+          "bg": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "pass": true
+        },
+        {
+          "name": "overlay-submit-disabled",
+          "fg": "#5f7eab",
+          "bg": "#2e2958",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 3.21,
+          "pass": false
+        },
+        {
+          "name": "overlay-leaderboard",
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "ratio": 8.48,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#2e2342",
+          "c2": "#fffaf0",
+          "ratio": 14.06,
+          "note": "theme-contrast"
+        },
+        {
+          "name": "aim-area-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "time-pill-bg-vs-garden-board",
+          "c1": "#2e2342",
+          "c2": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "c1": "#514566",
+          "c2": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-backdrop",
+          "c1": "#82555c",
+          "c2": "#2e2342",
+          "ratio": 2.37,
+          "pass": false
+        },
+        {
+          "name": "overlay-input-border-vs-card",
+          "c1": "#4d4370",
+          "c2": "#29214f",
+          "ratio": 1.66,
+          "pass": false
+        }
+      ]
+    },
+    "reducedMotion390": {
+      "spawnAnimStyle": {
+        "inlineAnim": "",
+        "computedAnimName": "none"
+      },
+      "reducedAfter5Hits": {
+        "burstDomCount": 0,
+        "stuckAnimFloatCount": 0,
+        "hitsText": "5"
+      }
+    }
+  },
+  "engineProbe": {
+    "seeds": 500,
+    "targetsPerSeed": 30,
+    "totalSpawns": 15000,
+    "outOfBounds": 0,
+    "meanX": 0.5035,
+    "meanY": 0.501,
+    "minX": 0.0801,
+    "maxX": 0.92,
+    "minY": 0.08,
+    "maxY": 0.92,
+    "grid4x4": [
+      933,
+      897,
+      933,
+      891,
+      933,
+      929,
+      996,
+      985,
+      936,
+      899,
+      928,
+      977,
+      902,
+      953,
+      944,
+      964
+    ],
+    "chiSqDf15": 15.994,
+    "chiSqDf15Critical005": 24.996,
+    "consecutivePairs": 14500,
+    "overlapRate390Pct": 7.19,
+    "overlapRate1440Pct": 9.79,
+    "instantDoubleClickHitRate390Pct": 1.79,
+    "instantDoubleClickHitRate1440Pct": 2.39,
+    "edgeRingClipRate360Pct": 2.14,
+    "edgeRingClipRate390Pct": 1.65,
+    "edgeRingClipRate1440Pct": 4.63,
+    "edgeBodyClipRate1440Pct": 3.15
+  },
+  "captures": [
+    {
+      "blindFile": "01.png",
+      "rawFile": "aim-trainer-ab28a1c-before-360-1first.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0",
+      "accuracy": "0",
+      "best": "0",
+      "time": "0.0s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "328x246",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "02.png",
+      "rawFile": "aim-trainer-ab28a1c-before-360-2play-det.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "play",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "7",
+      "accuracy": "88",
+      "best": "0",
+      "time": "1.6s",
+      "targetVisible": true,
+      "targetSize": "40x40",
+      "burstCount": 1,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "328x246",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "03.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-1first.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0",
+      "accuracy": "0",
+      "best": "0",
+      "time": "0.0s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "04.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-2play-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "play",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "7",
+      "accuracy": "88",
+      "best": "0",
+      "time": "1.6s",
+      "targetVisible": true,
+      "targetSize": "42.9x42.9",
+      "burstCount": 1,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "05.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-3hitmiss-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "hitmiss",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "5",
+      "accuracy": "83",
+      "best": "0",
+      "time": "1.0s",
+      "targetVisible": true,
+      "targetSize": "42.9x42.9",
+      "burstCount": 2,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "06.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-4newbest-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "newbest",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30",
+      "accuracy": "100",
+      "best": "4.7",
+      "time": "6.3s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "07.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-5complete-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "complete",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30",
+      "accuracy": "100",
+      "best": "3.5",
+      "time": "10.9s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "Complete!",
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "08.png",
+      "rawFile": "aim-trainer-ab28a1c-before-390-6reduced-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "reduced-play",
+      "reducedMotion": true,
+      "scrollY": 0,
+      "hits": "7",
+      "accuracy": "100",
+      "best": "0",
+      "time": "1.7s",
+      "targetVisible": true,
+      "targetSize": "42.9x42.9",
+      "burstCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "358x268.5",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "09.png",
+      "rawFile": "aim-trainer-ab28a1c-before-1440-1first.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0",
+      "accuracy": "0",
+      "best": "0",
+      "time": "0.0s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "400x300",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "10.png",
+      "rawFile": "aim-trainer-ab28a1c-before-1440-2play-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "play-edge",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "6",
+      "accuracy": "100",
+      "best": "0",
+      "time": "1.5s",
+      "targetVisible": true,
+      "targetSize": "56x56",
+      "burstCount": 1,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "400x300",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "11.png",
+      "rawFile": "aim-trainer-ab28a1c-before-1440-3hitmiss-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "hitmiss",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "5",
+      "accuracy": "83",
+      "best": "0",
+      "time": "1.0s",
+      "targetVisible": true,
+      "targetSize": "56x56",
+      "burstCount": 2,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "aimAreaSize": "400x300",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "12.png",
+      "rawFile": "aim-trainer-ab28a1c-before-1440-4newbest-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "newbest",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30",
+      "accuracy": "100",
+      "best": "4.6",
+      "time": "6.5s",
+      "targetVisible": false,
+      "targetSize": null,
+      "burstCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "aimAreaSize": "400x300",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    }
+  ]
+}
