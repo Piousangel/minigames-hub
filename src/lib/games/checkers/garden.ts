@@ -125,9 +125,12 @@ export const CHECKERS_COLORS = {
   squareDarkHover: '#574332',
   gridBorder: '#2b1e14',
 
-  /** Tactical square highlights (last move amber / simple sage / capture gold / hint teal) */
+  /** Tactical square highlights (last move origin warm slate / destination parchment / simple sage / capture gold / hint teal) */
+  squareLastFromBg: '#524943',
+  squareLastFromBorder: '#c9c0b6',
+  squareLastFromMark: '#d9d0c5',
   squareLastMove: '#5e4722',
-  squareLastMoveBorder: '#ffd452',
+  squareLastMoveBorder: '#e8d5b0',
   squareDestSimple: '#264a32',
   squareDestSimpleDot: '#9cf0a6',
   squareDestCapture: '#5c3618',
@@ -190,9 +193,9 @@ export const CHECKERS_COLORS = {
   btnBg: '#fffdf7',
   btnBorder: '#5b3a1e',
   btnInk: '#3a2410',
-  btnDisabledBg: '#efe6d4',
-  btnDisabledBorder: '#6e5640',
-  btnDisabledInk: '#4d3826',
+  btnDisabledBg: '#e3dcd0',
+  btnDisabledBorder: '#75685c',
+  btnDisabledInk: '#61564c',
 
   /** Fixed-height status banner themes (0px CLS) */
   bannerPlayerBg: '#dff0da',
@@ -220,6 +223,11 @@ export const CHECKERS_COLORS = {
   overlayStatBg: '#fffdf7',
   overlayStatBorder: '#5b3a1e',
   overlayGoalInk: '#7c3b0c',
+  victoryGoldFill: '#e8aa24',
+  victoryGoldStroke: '#4a2e16',
+  victoryLeaf: '#1f6a3b',
+  victorySparkle: '#b3431f',
+  victoryHalo: '#fffaf0',
   focusRing: '#b3431f',
   boardFocusRing: '#ffd966',
   boardFocusOuter: '#1e130b',
@@ -555,6 +563,50 @@ export function getCapturedCounts(board: Board): { capturedByPlayer: number; cap
     capturedByPlayer: Math.max(0, 12 - countPieces(board, 'b')),
     capturedByCpu: Math.max(0, 12 - countPieces(board, 'r')),
   }
+}
+
+/**
+ * Concise end-of-game reason distinguishing elimination from blocked/trapped wins & losses.
+ */
+export function formatEndReason(params: {
+  won: boolean
+  enemyPiecesLeft: number
+  playerPiecesLeft: number
+}): string {
+  const { won, enemyPiecesLeft, playerPiecesLeft } = params
+  if (won) {
+    return enemyPiecesLeft > 0
+      ? 'Opponent blocked — no legal moves left'
+      : 'All enemy pieces defeated'
+  }
+  return playerPiecesLeft > 0
+    ? 'No legal moves left'
+    : 'All your pieces were captured'
+}
+
+/**
+ * Accurate end-of-game status banner copy:
+ * Only says "All enemy pieces defeated" when `enemyPiecesLeft === 0`;
+ * reports "Opponent blocked — no legal moves left" for trapped-piece victories.
+ */
+export function formatEndBannerText(params: {
+  won: boolean
+  viewingBoard: boolean
+  enemyPiecesLeft: number
+  playerPiecesLeft: number
+}): string {
+  const { won, viewingBoard, enemyPiecesLeft, playerPiecesLeft } = params
+  if (viewingBoard) {
+    return won ? 'Victory! Reviewing final board' : 'Computer wins · Reviewing final board'
+  }
+  if (won) {
+    return enemyPiecesLeft > 0
+      ? 'You win! Opponent blocked — no legal moves left'
+      : 'You win! All enemy pieces defeated'
+  }
+  return playerPiecesLeft > 0
+    ? 'Computer wins — no legal moves left'
+    : 'Computer wins — try another round'
 }
 
 /** Keyboard grid navigation within 0..7 bounds. */

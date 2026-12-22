@@ -23,6 +23,8 @@ import {
   DIFFICULTIES,
   DIFFICULTY_CONFIGS,
   formatCoord,
+  formatEndBannerText,
+  formatEndReason,
   getCapturedCounts,
   getForcedCapturePieceKeys,
   getJumpTargetKeys,
@@ -266,6 +268,46 @@ describe('Undo history & forced-capture inspection helpers', () => {
       capturedByCpu: 10,
     })
   })
+
+  it('distinguishes blocked wins/losses from piece-elimination wins/losses', () => {
+    // Elimination win (0 enemy pieces left)
+    expect(
+      formatEndBannerText({ won: true, viewingBoard: false, enemyPiecesLeft: 0, playerPiecesLeft: 3 }),
+    ).toBe('You win! All enemy pieces defeated')
+    expect(formatEndReason({ won: true, enemyPiecesLeft: 0, playerPiecesLeft: 3 })).toBe(
+      'All enemy pieces defeated',
+    )
+
+    // Blocked win (enemy still has pieces left, but zero legal moves)
+    expect(
+      formatEndBannerText({ won: true, viewingBoard: false, enemyPiecesLeft: 2, playerPiecesLeft: 4 }),
+    ).toBe('You win! Opponent blocked — no legal moves left')
+    expect(formatEndReason({ won: true, enemyPiecesLeft: 2, playerPiecesLeft: 4 })).toBe(
+      'Opponent blocked — no legal moves left',
+    )
+
+    // Blocked loss vs elimination loss
+    expect(
+      formatEndBannerText({ won: false, viewingBoard: false, enemyPiecesLeft: 5, playerPiecesLeft: 1 }),
+    ).toBe('Computer wins — no legal moves left')
+    expect(formatEndReason({ won: false, enemyPiecesLeft: 5, playerPiecesLeft: 1 })).toBe(
+      'No legal moves left',
+    )
+    expect(
+      formatEndBannerText({ won: false, viewingBoard: false, enemyPiecesLeft: 5, playerPiecesLeft: 0 }),
+    ).toBe('Computer wins — try another round')
+    expect(formatEndReason({ won: false, enemyPiecesLeft: 5, playerPiecesLeft: 0 })).toBe(
+      'All your pieces were captured',
+    )
+
+    // Reviewing final board
+    expect(
+      formatEndBannerText({ won: true, viewingBoard: true, enemyPiecesLeft: 2, playerPiecesLeft: 4 }),
+    ).toBe('Victory! Reviewing final board')
+    expect(
+      formatEndBannerText({ won: false, viewingBoard: true, enemyPiecesLeft: 2, playerPiecesLeft: 0 }),
+    ).toBe('Computer wins · Reviewing final board')
+  })
 })
 
 describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
@@ -283,6 +325,8 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
     ['inkSoft on pillBg', C.inkSoft, C.pillBg],
     ['redStatInk on pillBg', C.redStatInk, C.pillBg],
     ['blackStatInk on pillBg', C.blackStatInk, C.pillBg],
+    ['redStatInk on panelBg', C.redStatInk, C.panelBg],
+    ['blackStatInk on panelBg', C.blackStatInk, C.panelBg],
     ['segmentActiveInk on segmentActiveBg', C.segmentActiveInk, C.segmentActiveBg],
     ['segmentInactiveInk on segmentInactiveBg', C.segmentInactiveInk, C.segmentInactiveBg],
     ['primaryBtnInk on primaryBtnBg', C.primaryBtnInk, C.primaryBtnBg],
@@ -319,10 +363,19 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
     ['redKingCrown vs redPieceBody', C.redKingCrown, C.redPieceBody],
     ['redKingStroke vs redKingCrown', C.redKingStroke, C.redKingCrown],
     ['blackKingCrown vs blackPieceBody', C.blackKingCrown, C.blackPieceBody],
+    ['squareLastFromBorder vs squareLastFromBg', C.squareLastFromBorder, C.squareLastFromBg],
+    ['squareLastFromMark vs squareLastFromBg', C.squareLastFromMark, C.squareLastFromBg],
     ['squareLastMoveBorder vs squareLastMove', C.squareLastMoveBorder, C.squareLastMove],
     ['squareDestSimpleDot vs squareDestSimple', C.squareDestSimpleDot, C.squareDestSimple],
     ['squareDestCaptureDot vs squareDestCapture', C.squareDestCaptureDot, C.squareDestCapture],
     ['squareHintBorder vs squareHintBg', C.squareHintBorder, C.squareHintBg],
+    ['victoryGoldStroke vs victoryGoldFill', C.victoryGoldStroke, C.victoryGoldFill],
+    ['victoryGoldStroke vs overlayTop', C.victoryGoldStroke, '#fff3dc'],
+    ['victoryGoldStroke vs overlayBottom', C.victoryGoldStroke, '#f3d9aa'],
+    ['victoryLeaf vs overlayTop', C.victoryLeaf, '#fff3dc'],
+    ['victoryLeaf vs overlayBottom', C.victoryLeaf, '#f3d9aa'],
+    ['victorySparkle vs overlayTop', C.victorySparkle, '#fff3dc'],
+    ['victorySparkle vs overlayBottom', C.victorySparkle, '#f3d9aa'],
     ['selectedRing vs squareDark', C.selectedRing, C.squareDark],
     ['forcedJumpRing vs squareDark', C.forcedJumpRing, C.squareDark],
     ['captureTargetRing vs squareDark', C.captureTargetRing, C.squareDark],
@@ -346,7 +399,7 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
     expect(contrast(C.blackPieceRim, C.squareDark)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('maintains >= 3.0:1 Red vs Black and captureTargetRing contrast under Machado Protanopia, Deuteranopia, and Tritanopia', () => {
+  it('maintains >= 3.0:1 Red vs Black, lastMoveFrom, victory crest, and captureTargetRing contrast under Machado Protanopia, Deuteranopia, and Tritanopia', () => {
     const types: readonly CvdType[] = ['protanopia', 'deuteranopia', 'tritanopia']
     for (const t of types) {
       const ratio = cvdContrast(C.redPieceBody, C.blackPieceBody, t)
@@ -355,6 +408,14 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
       expect(capOnDark, `${t} captureTargetRing vs squareDark = ${capOnDark.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
       const capOnLast = cvdContrast(C.captureTargetRing, C.squareLastMove, t)
       expect(capOnLast, `${t} captureTargetRing vs squareLastMove = ${capOnLast.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const fromBorder = cvdContrast(C.squareLastFromBorder, C.squareLastFromBg, t)
+      expect(fromBorder, `${t} squareLastFromBorder vs squareLastFromBg = ${fromBorder.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const fromMark = cvdContrast(C.squareLastFromMark, C.squareLastFromBg, t)
+      expect(fromMark, `${t} squareLastFromMark vs squareLastFromBg = ${fromMark.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const leafBottom = cvdContrast(C.victoryLeaf, '#f3d9aa', t)
+      expect(leafBottom, `${t} victoryLeaf vs overlayBottom = ${leafBottom.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const sparkleBottom = cvdContrast(C.victorySparkle, '#f3d9aa', t)
+      expect(sparkleBottom, `${t} victorySparkle vs overlayBottom = ${sparkleBottom.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
     }
   })
 })
