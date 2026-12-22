@@ -65,7 +65,7 @@
   - **대비 실측 (WCAG 2.1, `390×844`, `[data-garden-board]` `#2e2342` 기준) — 텍스트 1건 + 비텍스트 8건 실패**:
     - 판 vs 바깥 크림 종이 `#fffaf0`: **`14.06:1`** (정원 세계관 단절).
     - **텍스트 실패 (1건, `< 4.5:1`)**: 종료 모달 비활성 `Submit` (`#5f7eab` / `#2e2958`, `14px`) = **`3.21:1`** FAIL *(통과: `stat-label`/`hint-bottom`/`idle-sub` `8.39`, `stat-value` `7.44`, `time-pill`/`idle-title` `13.31`, `header-action-btn`/`idle-start-btn`/`overlay-play-again` `8.90`, `overlay-title` `New best!` `8.77` / `Complete!` `7.52`, `overlay-result-time` `13.45`, `overlay-result-sub`/`overlay-leaderboard` `8.48`, `overlay-next` `10.06`)*.
-    - **비텍스트 실패 (8건, `< 3.0:1`)**: `aim-area` vs `garden-board` **`1.00:1`** (`#2e2342`/`#2e2342`), `stat-pill-bg` **`1.00:1`**, `time-pill-bg` **`1.00:1`**(테두리 자체가 없음), `stat-pill-border` (`#514566`) **`1.67:1`**, `mute-btn-border` (`#514566`) **`1.67:1`**, `aim-target-dot` (`#ffece6`) vs `aim-target` (`#ffa184`) **`1.72:1`**, `overlay-input-border` (`#4d4370` vs `#29214f`) **`1.66:1`**, `overlay-card-border` (`#546c5f` vs `#2e2342`) **`2.57:1`** *(통과: `aim-target` `#ffa184` vs `aim-area` `#2e2342` `7.44:1`)*.
+    - **비텍스트 실패 (8건, `< 3.0:1`)**: `aim-area` vs `garden-board` **`1.00:1`** (`#2e2342`/`#2e2342`), `stat-pill-bg` **`1.00:1`**, `time-pill-bg` **`1.00:1`**(테두리 자체가 없음), `stat-pill-border` (`#514566`) **`1.67:1`**, `mute-btn-border` (`#514566`) **`1.67:1`**, `aim-target-dot` (`#ffece6`) vs `aim-target` (`#ffa184`) **`1.72:1`**, `overlay-input-border` (`#4d4370` vs `#29214f`) **`1.66:1`**, `overlay-card-border` (`doneNewBest` `#546c5f` **`2.57:1`** · `doneComplete` `#82555c` **`2.37:1`** vs `#2e2342`) *(통과: `aim-target` `#ffa184` vs `aim-area` `#2e2342` `7.44:1`)*.
   - **`prefers-reduced-motion: reduce` (`390×844`)**: `aim-target` `computedAnimName: "none"`, 5회 적중 후 `burstDomCount: 0`, `stuckAnimFloatCount: 0` (DOM 누수·고착은 0이나, 적중·미스 정적 시각 피드백도 0).
 
 - **500시드 엔진·스폰·클리핑 프로브 (`src/lib/games/aim/engine.ts`, `500 seeds × 30 targets = 15,000 spawns`)**:
@@ -112,7 +112,7 @@
 
 | 항목 | 점수 | 수치·캡처·코드 근거 (`ab28a1c`) |
 |---|---:|---|
-| 1. 첫 10초 | **1** | 첫 준비 `599~615ms`·30타깃 규칙은 즉시 이해되나, `idle`에서 헤더+보드 `Start` 2중 중복, 상단 GOAL·보드 중앙·하단 힌트 3중 문구 반복, 전 해상도 헤더 2~3행 붕괴(`74~76px`)·무테두리 `Time` 칩이 첫인상을 흐림 (블라인드 전원 `1`). |
+| 1. 첫 10초 | **1** | 첫 준비 `599~611ms`·30타깃 규칙은 즉시 이해되나, `idle`에서 헤더+보드 `Start` 2중 중복, 상단 GOAL·보드 중앙·하단 힌트 3중 문구 반복, 전 해상도 헤더 2~3행 붕괴(`74~76px`)·무테두리 `Time` 칩이 첫인상을 흐림 (블라인드 전원 `1`). |
 | 2. 조작감 | **1** | #744 인보드 `Start` 무미스·SPA 언마운트 오디오/rAF 정리는 정상. 치명 감점: **키보드 포커스 치트(타깃 #1 클릭 후 `Enter`/`Space` 연타로 조준 없이 30타깃 `131.3 t/s` 완주, `:262-282`)**, 모바일 타깃 `<44px`(`360` `40px`·`390` `42.9px`, `:216`) 및 활성 `ux-audit` `small`/`noFeedback` 적발, `1440px` 경계 `4px` 클리핑(`10.png`), **UX #8 실패**(진행 중 `Restart` 1탭 무확인 초기화), `visibilitychange` 미정지, `<44px` CTA 4종 (블라인드 전원 `1`). |
 | 3. 손맛 | **1** | 첫 타깃 `aim-spawn`·적중 버스트 리플·WebAudio `flip`/`error`/`win` 기본 효과는 존재(`긴 프레임 0`). 감점: **`key` 부재로 2~30번 타깃 `aim-spawn` 미재생**, **미스 시 시각 피드백 전무(`:194-200`)**, 리플 경계 절단(`05`/`11.png`), `prefers-reduced-motion`에서 정적 적중/미스 피드백 0(`08.png`), `06`/`12.png` 콘페티 테두리 이탈, 콤보/피치 상승 부재 (블라인드 전원 `1`). |
 | 4. 읽기 쉬움 | **1** | **WCAG 텍스트 1건(`overlay-submit-disabled` `3.21:1`) + 비텍스트 8건(`aim-area`/`stat-pill`/`time-pill` `1.00:1`, 테두리 `1.66~2.57:1`, 타깃 중앙점 `1.72:1`) 실패**. `Hits /30`·`Accuracy %` 단위 누락, 무테두리 `Time`, 데스크톱 시작 시 HUD 2행 리플로우 점프(`09→10.png`), 모바일 `Click` 오표기, 결과 `6.3s` vs `4.7 t/s` 지표 분열 및 `Complete!` 적색 `lose` 오표시 (블라인드 전원 `1`). |
