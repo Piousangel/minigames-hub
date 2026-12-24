@@ -1,0 +1,11 @@
+{
+  "name": "trust-nothing-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Trust Nothing — 15-second betrayal troll platformer for CrazyGames, Poki, itch.io, and short-form video.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "PATH=\"../../node_modules/.bin:$PATH\" vitest run"
+  }
+}
