@@ -1,0 +1,2026 @@
+{
+  "slug": "solitaire",
+  "headSha": "894602dbd0623b2366a296a841e28f67a40f22de",
+  "shortSha": "894602db",
+  "baseUrl": "static-out-bundle",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 402,
+      "cold": {
+        "vpW": 360,
+        "vpH": 740,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "hud": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 301.5
+        },
+        "statPillCount": 4,
+        "distinctStatRows": 2,
+        "distinctHudRows": 4,
+        "board": {
+          "x": 16,
+          "y": 313.5,
+          "w": 328,
+          "h": 370,
+          "bottom": 683.5
+        },
+        "table": {
+          "x": 16,
+          "y": 313.5,
+          "w": 328,
+          "h": 324,
+          "bottom": 637.5
+        },
+        "card": {
+          "x": 24,
+          "y": 321.5,
+          "w": 42.8,
+          "h": 60,
+          "bottom": 381.5
+        },
+        "objective": {
+          "x": 16,
+          "y": 130.5,
+          "w": 328,
+          "h": 60,
+          "bottom": 190.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 695.5,
+          "w": 328,
+          "h": 60,
+          "bottom": 755.5
+        },
+        "hintLines": 3,
+        "undoBtn": {
+          "x": 88.3,
+          "y": 649.5,
+          "w": 60.2,
+          "h": 34,
+          "bottom": 683.5
+        },
+        "endBtn": {
+          "x": 156.5,
+          "y": 649.5,
+          "w": 115.2,
+          "h": 34,
+          "bottom": 683.5
+        },
+        "muteBtn": {
+          "x": 238.3,
+          "y": 241.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 285.5
+        },
+        "newDealBtn": {
+          "x": 290.3,
+          "y": 237.5,
+          "w": 53.7,
+          "h": 52,
+          "bottom": 289.5
+        },
+        "boardBottomClipPx": 0,
+        "hintBottomClipPx": 15.5,
+        "smallControls": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Undo",
+            "w": 60.2,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "testId": "end-round",
+            "label": "No moves left",
+            "w": 115.2,
+            "h": 34
+          }
+        ],
+        "smallCardCount": 33,
+        "smallCardSample": [
+          {
+            "tag": "button",
+            "testId": "stock",
+            "label": "Stock, 24 cards",
+            "w": 42.8,
+            "h": 60
+          },
+          {
+            "tag": "button",
+            "testId": "foundation",
+            "label": "♠ foundation, empty",
+            "w": 42.8,
+            "h": 60
+          },
+          {
+            "tag": "button",
+            "testId": "foundation",
+            "label": "♥ foundation, empty",
+            "w": 42.8,
+            "h": 60
+          },
+          {
+            "tag": "button",
+            "testId": "foundation",
+            "label": "♦ foundation, empty",
+            "w": 42.8,
+            "h": 60
+          }
+        ],
+        "smallOverlay": [],
+        "smallFonts": [],
+        "score": "0",
+        "best": "0",
+        "moves": "0",
+        "time": "0:00",
+        "hasEmojiMute": true
+      },
+      "hudHeightJumpAfter10MovesPx": 0,
+      "rafIdleReady": {
+        "calls": 0,
+        "durationMs": 1500,
+        "fps": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 367,
+      "cold": {
+        "vpW": 390,
+        "vpH": 844,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "hud": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 301.5
+        },
+        "statPillCount": 4,
+        "distinctStatRows": 2,
+        "distinctHudRows": 4,
+        "board": {
+          "x": 16,
+          "y": 313.5,
+          "w": 358,
+          "h": 373.8,
+          "bottom": 687.3
+        },
+        "table": {
+          "x": 16,
+          "y": 313.5,
+          "w": 358,
+          "h": 327.8,
+          "bottom": 641.3
+        },
+        "card": {
+          "x": 24,
+          "y": 321.5,
+          "w": 45.6,
+          "h": 63.8,
+          "bottom": 385.3
+        },
+        "objective": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 60,
+          "bottom": 190.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 699.3,
+          "w": 358,
+          "h": 60,
+          "bottom": 759.3
+        },
+        "hintLines": 3,
+        "undoBtn": {
+          "x": 103.3,
+          "y": 653.3,
+          "w": 60.2,
+          "h": 34,
+          "bottom": 687.3
+        },
+        "endBtn": {
+          "x": 171.5,
+          "y": 653.3,
+          "w": 115.2,
+          "h": 34,
+          "bottom": 687.3
+        },
+        "muteBtn": {
+          "x": 268.3,
+          "y": 241.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 285.5
+        },
+        "newDealBtn": {
+          "x": 320.3,
+          "y": 237.5,
+          "w": 53.7,
+          "h": 52,
+          "bottom": 289.5
+        },
+        "boardBottomClipPx": 0,
+        "hintBottomClipPx": 0,
+        "smallControls": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Undo",
+            "w": 60.2,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "testId": "end-round",
+            "label": "No moves left",
+            "w": 115.2,
+            "h": 34
+          }
+        ],
+        "smallCardCount": 0,
+        "smallCardSample": [],
+        "smallOverlay": [],
+        "smallFonts": [],
+        "score": "0",
+        "best": "0",
+        "moves": "0",
+        "time": "0:00",
+        "hasEmojiMute": true
+      },
+      "hudHeightJumpAfter10MovesPx": 0,
+      "rafIdleReady": {
+        "calls": 0,
+        "durationMs": 1500,
+        "fps": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "768x1024": {
+      "firstReadyMs": 367,
+      "cold": {
+        "vpW": 768,
+        "vpH": 1024,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.02106,
+        "clsEntries": [
+          {
+            "value": 0.01829,
+            "t": 73
+          },
+          {
+            "value": 0.00083,
+            "t": 77
+          },
+          {
+            "value": 0.00194,
+            "t": 317
+          }
+        ],
+        "hud": {
+          "x": 64,
+          "y": 209.4,
+          "w": 640,
+          "h": 44,
+          "bottom": 253.4
+        },
+        "statPillCount": 4,
+        "distinctStatRows": 1,
+        "distinctHudRows": 2,
+        "board": {
+          "x": 64,
+          "y": 265.4,
+          "w": 640,
+          "h": 382.8,
+          "bottom": 648.2
+        },
+        "table": {
+          "x": 64,
+          "y": 265.4,
+          "w": 640,
+          "h": 336.8,
+          "bottom": 602.2
+        },
+        "card": {
+          "x": 76,
+          "y": 277.4,
+          "w": 82,
+          "h": 114.8,
+          "bottom": 392.2
+        },
+        "objective": {
+          "x": 160,
+          "y": 137.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 177.4
+        },
+        "hint": {
+          "x": 64,
+          "y": 660.2,
+          "w": 640,
+          "h": 40,
+          "bottom": 700.2
+        },
+        "hintLines": 2,
+        "undoBtn": {
+          "x": 292.3,
+          "y": 614.2,
+          "w": 60.2,
+          "h": 34,
+          "bottom": 648.2
+        },
+        "endBtn": {
+          "x": 360.5,
+          "y": 614.2,
+          "w": 115.2,
+          "h": 34,
+          "bottom": 648.2
+        },
+        "muteBtn": {
+          "x": 568.3,
+          "y": 209.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 253.4
+        },
+        "newDealBtn": {
+          "x": 620.3,
+          "y": 209.4,
+          "w": 83.7,
+          "h": 44,
+          "bottom": 253.4
+        },
+        "boardBottomClipPx": 0,
+        "hintBottomClipPx": 0,
+        "smallControls": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Undo",
+            "w": 60.2,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "testId": "end-round",
+            "label": "No moves left",
+            "w": 115.2,
+            "h": 34
+          }
+        ],
+        "smallCardCount": 0,
+        "smallCardSample": [],
+        "smallOverlay": [],
+        "smallFonts": [],
+        "score": "0",
+        "best": "0",
+        "moves": "0",
+        "time": "0:00",
+        "hasEmojiMute": true
+      },
+      "hudHeightJumpAfter10MovesPx": 0,
+      "rafIdleReady": {
+        "calls": 0,
+        "durationMs": 1500,
+        "fps": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 364,
+      "cold": {
+        "vpW": 1440,
+        "vpH": 900,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.00237,
+        "clsEntries": [
+          {
+            "value": 0.00194,
+            "t": 78
+          },
+          {
+            "value": 0.00043,
+            "t": 315
+          }
+        ],
+        "hud": {
+          "x": 400,
+          "y": 217.4,
+          "w": 640,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statPillCount": 4,
+        "distinctStatRows": 1,
+        "distinctHudRows": 2,
+        "board": {
+          "x": 400,
+          "y": 273.4,
+          "w": 640,
+          "h": 382.8,
+          "bottom": 656.2
+        },
+        "table": {
+          "x": 400,
+          "y": 273.4,
+          "w": 640,
+          "h": 336.8,
+          "bottom": 610.2
+        },
+        "card": {
+          "x": 412,
+          "y": 285.4,
+          "w": 82,
+          "h": 114.8,
+          "bottom": 400.2
+        },
+        "objective": {
+          "x": 496,
+          "y": 145.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 185.4
+        },
+        "hint": {
+          "x": 400,
+          "y": 668.2,
+          "w": 640,
+          "h": 40,
+          "bottom": 708.2
+        },
+        "hintLines": 2,
+        "undoBtn": {
+          "x": 628.3,
+          "y": 622.2,
+          "w": 60.2,
+          "h": 34,
+          "bottom": 656.2
+        },
+        "endBtn": {
+          "x": 696.5,
+          "y": 622.2,
+          "w": 115.2,
+          "h": 34,
+          "bottom": 656.2
+        },
+        "muteBtn": {
+          "x": 904.3,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "newDealBtn": {
+          "x": 956.3,
+          "y": 217.4,
+          "w": 83.7,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "boardBottomClipPx": 0,
+        "hintBottomClipPx": 0,
+        "smallControls": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Undo",
+            "w": 60.2,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "testId": "end-round",
+            "label": "No moves left",
+            "w": 115.2,
+            "h": 34
+          }
+        ],
+        "smallCardCount": 0,
+        "smallCardSample": [],
+        "smallOverlay": [],
+        "smallFonts": [],
+        "score": "0",
+        "best": "0",
+        "moves": "0",
+        "time": "0:00",
+        "hasEmojiMute": true
+      },
+      "hudHeightJumpAfter10MovesPx": 0,
+      "rafIdleReady": {
+        "calls": 0,
+        "durationMs": 1500,
+        "fps": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "behavioralChecks": {
+    "timerAutoStartsBeforeMove": {
+      "t0": "0:00",
+      "t2": "0:02",
+      "autoStarts": true
+    },
+    "keyboard": {
+      "boardSpaceDraws": true,
+      "arrowAndPNoOpActiveEl": "solitaire-board",
+      "enterOnUndoHijackedToStock": {
+        "before": 1,
+        "after": 2,
+        "hijacked": true
+      },
+      "spaceOnCardHijackedToStock": {
+        "before": 2,
+        "after": 3,
+        "selected": "false",
+        "hijacked": true
+      },
+      "ctrlUTriggeredUndo": {
+        "before": 3,
+        "after": 2,
+        "triggered": true
+      },
+      "enterOnOverlayNewDealHijacked": {
+        "before": 1,
+        "after": 2,
+        "stillOpen": true,
+        "hijacked": true
+      },
+      "uKeyDismissedRoundEnded": true
+    },
+    "ux8ConfirmReset": {
+      "newDealImmediateReset": true,
+      "keyNImmediateReset": true,
+      "endRoundNoConfirm": true
+    },
+    "gameoverShield": {
+      "winResultArmMsCode": 250,
+      "reducedMotionWinShieldMsCode": 0,
+      "manualEndShieldBlockedAt40ms": false
+    },
+    "timerOnRoundEnded": {
+      "time1": "0:01",
+      "time2": "0:03",
+      "stillTicking": true,
+      "overlaySnippetChanged": true
+    },
+    "rafIdleOnGameOver": {
+      "calls": 0,
+      "durationMs": 1500,
+      "fps": 0
+    },
+    "statsAfterEndAndUndo": "{\"plays\":1,\"wins\":0}",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "reducedMotion": {
+      "flyersOnStockDraw": 0,
+      "rafIdle": {
+        "calls": 0,
+        "durationMs": 1500,
+        "fps": 0
+      },
+      "stuckAnimFloat": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "bestStorageDesync": {
+      "scoreHud": 400,
+      "bestHud": 0,
+      "overlayBestShown": 400,
+      "localStorageBest": null,
+      "localStorageStats": "{\"plays\":1,\"wins\":0}",
+      "bestHudAfterNewDeal": 0,
+      "bestDesyncDetected": true
+    }
+  },
+  "naturalGames": [
+    {
+      "movesMade": 45,
+      "foundationMoves": 7,
+      "tableauMoves": 16,
+      "stockDraws": 22,
+      "dragAttempted": false,
+      "dragSucceeded": false,
+      "won": false,
+      "endedManually": true,
+      "finalScore": 700,
+      "finalMoves": 47,
+      "finalTime": "0:14",
+      "bestHud": "0",
+      "bestStorage": null,
+      "statsStorage": "{\"plays\":1,\"wins\":0}",
+      "viewport": "390x844",
+      "gameIndex": 1,
+      "midDragGhostCount": 1,
+      "midDragDropHintCount": 1,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "movesMade": 46,
+      "foundationMoves": 4,
+      "tableauMoves": 12,
+      "stockDraws": 30,
+      "dragAttempted": true,
+      "dragSucceeded": true,
+      "won": false,
+      "endedManually": true,
+      "finalScore": 400,
+      "finalMoves": 46,
+      "finalTime": "0:13",
+      "bestHud": "0",
+      "bestStorage": null,
+      "statsStorage": null,
+      "viewport": "1440x900",
+      "gameIndex": 2,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "movesMade": 28,
+      "foundationMoves": 2,
+      "tableauMoves": 16,
+      "stockDraws": 10,
+      "dragAttempted": false,
+      "dragSucceeded": false,
+      "won": false,
+      "endedManually": true,
+      "finalScore": 200,
+      "finalMoves": 28,
+      "finalTime": "0:09",
+      "bestHud": "0",
+      "bestStorage": null,
+      "statsStorage": null,
+      "viewport": "360x740",
+      "gameIndex": 3,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "captures": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 328,
+        "h": 370,
+        "bottom": 683.5
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 42.8,
+        "h": 60,
+        "bottom": 381.5
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "0",
+      "scene": "360x740 초기 화면(Score 0/Best 0/Moves 0/Time 0:01 선시작·HUD 2행 76px·New deal 2줄·카드 42.8px·힌트 3번째 줄 15.5px 폴드 절단)",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 139640,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "02a055379b6885e8253e0539b00f41f8bc3690a5ca9f54fdd0248f3e2987d542",
+      "postShotDomTime": "0:02",
+      "visibleTimeInPng": "0:01"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 328,
+        "h": 370,
+        "bottom": 683.5
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 42.8,
+        "h": 60,
+        "bottom": 381.5
+      },
+      "overlay": null,
+      "score": "200",
+      "moves": "28",
+      "scene": "360x740 플레이 중(Score 200/Best 0/Moves 28/Time 0:09·기초 A♠/A♣ 적재·1열 5장 런 선택·2열 8장 적층·웨이스트 2장)",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 158462,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "1eb122c1b18d59e3ec2df90715438a1c88b877c4b7ef67b67f7fe97b8948c216",
+      "postShotDomTime": "0:09",
+      "visibleTimeInPng": "0:09"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 220,
+      "hud": {
+        "x": 16,
+        "y": 5.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 81.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 93.5,
+        "w": 328,
+        "h": 370,
+        "bottom": 463.5
+      },
+      "card": {
+        "x": 24,
+        "y": 101.5,
+        "w": 42.8,
+        "h": 60,
+        "bottom": 161.5
+      },
+      "overlay": null,
+      "score": "200",
+      "moves": "28",
+      "scene": "360x740 하단 스크롤(scrollY=220·스티키 헤더가 HUD 1행 투과 겹침/절단·Undo/No moves left·힌트 3줄·PLAY NEXT)",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 204907,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "418ba15b58a0de5ed5d3bdd53147c5d0c0451bc86e07603c2241efdbd63151d0",
+      "postShotDomTime": "0:09",
+      "visibleTimeInPng": "0:09"
+    },
+    {
+      "file": "04.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 328,
+        "h": 370,
+        "bottom": 683.5
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 42.8,
+        "h": 60,
+        "bottom": 381.5
+      },
+      "overlay": {
+        "overlayH": 370,
+        "panelW": 312,
+        "panelH": 296,
+        "panelBottom": 617.5,
+        "panelExceedsOverlayPx": 0
+      },
+      "score": "200",
+      "moves": "28",
+      "scene": "360x740 종료 오버레이(Round ended cozy peek=8px·HUD Best 0 vs 모달 Best 200 모순·배면 Undo 활성 잔존·more? 고아 줄·이중 코랄 New deal)",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 160157,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "cc948b61412d9e613c6f65b490585358d797a1e69505d5ee5ec8428ba6842d36",
+      "postShotDomTime": "0:10",
+      "visibleTimeInPng": "0:10"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 358,
+        "h": 373.8,
+        "bottom": 687.3
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 45.6,
+        "h": 63.8,
+        "bottom": 385.3
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "0",
+      "scene": "390x844 초기 화면(Score 0/Best 0/Moves 0/Time 0:01 선시작·HUD 3+1 비대칭 래핑·OS 이모지 스피커·New deal 2줄·힌트 3줄)",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 157031,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "0885c9974626bbd7797a6f810d80a3c97aa15349460617359baf7c15bafca6e6",
+      "postShotDomTime": "0:02",
+      "visibleTimeInPng": "0:01"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 358,
+        "h": 373.8,
+        "bottom": 687.3
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 45.6,
+        "h": 63.8,
+        "bottom": 385.3
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "1",
+      "scene": "390x844 활성 플레이(Score 0/Moves 1/Time 0:00·웨이스트 3장 팬 무늬 가림·3열 A♦ 선택·합법 대상 하이라이트 부재·스톡 잔여 장수 미표시)",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 160550,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "2001ad4d5f2d2b19e7424b00b4771fb396378a595f26d60eee050c08fc3a93ca",
+      "postShotDomTime": "0:00",
+      "visibleTimeInPng": "0:00"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 358,
+        "h": 373.8,
+        "bottom": 687.3
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 45.6,
+        "h": 63.8,
+        "bottom": 385.3
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "1",
+      "scene": "390x844 드래그 중(Score 0/Moves 1/Time 0:00·3열 A♦ 리프트 고스트·5열 전체 초대형 노란 와이어프레임 박스·타깃 2♣ 가림)",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 167559,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "7fc42524ea3d282cf9ae1d3920d705d8abea1a46d20c117e2ab65ffb69b70fe1",
+      "postShotDomTime": "0:00",
+      "visibleTimeInPng": "0:00"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 301.5
+      },
+      "distinctHudRows": 4,
+      "distinctStatRows": 2,
+      "board": {
+        "x": 16,
+        "y": 313.5,
+        "w": 358,
+        "h": 373.8,
+        "bottom": 687.3
+      },
+      "card": {
+        "x": 24,
+        "y": 321.5,
+        "w": 45.6,
+        "h": 63.8,
+        "bottom": 385.3
+      },
+      "overlay": {
+        "overlayH": 373.8,
+        "panelW": 338,
+        "panelH": 276,
+        "panelBottom": 597.5,
+        "panelExceedsOverlayPx": 0
+      },
+      "score": "700",
+      "moves": "47",
+      "scene": "390x844 종료 오버레이(Round ended·HUD 3+1→2+2 재배치·Score 700/HUD Best 0 vs 모달 Best 700 모순·배면 Undo 활성 잔존·이중 코랄 New deal)",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 169189,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "8d4b9e3d32a4bdcdaf2af6f7f6c14b5a37baaff8754b3bbb80f7701065fe3541",
+      "postShotDomTime": "0:14",
+      "visibleTimeInPng": "0:14"
+    },
+    {
+      "file": "09.png",
+      "viewport": "768x1024",
+      "scrollY": 0,
+      "hud": {
+        "x": 64,
+        "y": 209.4,
+        "w": 640,
+        "h": 44,
+        "bottom": 253.4
+      },
+      "distinctHudRows": 2,
+      "distinctStatRows": 1,
+      "board": {
+        "x": 64,
+        "y": 265.4,
+        "w": 640,
+        "h": 382.8,
+        "bottom": 648.2
+      },
+      "card": {
+        "x": 76,
+        "y": 277.4,
+        "w": 82,
+        "h": 114.8,
+        "bottom": 392.2
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "0",
+      "scene": "768x1024 태블릿 초기 화면(Score 0/Moves 0/Time 0:01 선시작·1행 44px HUD·82px 카드·K♠/K♦ 동일 노란 해바라기·콜드 CLS 0.02106)",
+      "pngWidth": 768,
+      "pngHeight": 1024,
+      "bytes": 122647,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "9cf7aab84246d176f4c87dc12ffbfa6270ef26b814d329c4fa4026ab1a532eba",
+      "postShotDomTime": "0:01",
+      "visibleTimeInPng": "0:01"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "x": 400,
+        "y": 217.4,
+        "w": 640,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "distinctHudRows": 2,
+      "distinctStatRows": 1,
+      "board": {
+        "x": 400,
+        "y": 273.4,
+        "w": 640,
+        "h": 382.8,
+        "bottom": 656.2
+      },
+      "card": {
+        "x": 412,
+        "y": 285.4,
+        "w": 82,
+        "h": 114.8,
+        "bottom": 400.2
+      },
+      "overlay": null,
+      "score": "0",
+      "moves": "0",
+      "scene": "1440x900 데스크톱 초기 화면(Score 0/Moves 0/Time 0:01 선시작·1행 44px HUD·OS 이모지 스피커·K♠/K♥ 동일 노란 해바라기·코랄 New deal)",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 130293,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "dc4cd4132fe1717f9fa23e0a406358e761e4d48ad7ea1debe66a9dce1f1a6495",
+      "postShotDomTime": "0:01",
+      "visibleTimeInPng": "0:01"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "x": 400,
+        "y": 217.4,
+        "w": 640,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "distinctHudRows": 2,
+      "distinctStatRows": 1,
+      "board": {
+        "x": 400,
+        "y": 273.4,
+        "w": 640,
+        "h": 403.6,
+        "bottom": 677
+      },
+      "card": {
+        "x": 412,
+        "y": 285.4,
+        "w": 82,
+        "h": 114.8,
+        "bottom": 400.2
+      },
+      "overlay": null,
+      "score": "400",
+      "moves": "52",
+      "scene": "1440x900 데스크톱 활성 플레이(Score 400/Best 0/Moves 52/Time 0:14·스톡 소진 ↻·빈 1열 점선 2.81:1·웨이스트 3장 팬 무늬 가림·2열 5장 런 선택)",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 133140,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "17f0a9da78b4d5b882839b224d2f04d426cff130fcbf88bc20a71c7558c2f017",
+      "postShotDomTime": "0:14",
+      "visibleTimeInPng": "0:14"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "x": 400,
+        "y": 217.4,
+        "w": 640,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "distinctHudRows": 2,
+      "distinctStatRows": 1,
+      "board": {
+        "x": 400,
+        "y": 273.4,
+        "w": 640,
+        "h": 403.6,
+        "bottom": 677
+      },
+      "card": {
+        "x": 412,
+        "y": 285.4,
+        "w": 82,
+        "h": 114.8,
+        "bottom": 400.2
+      },
+      "overlay": {
+        "overlayH": 403.6,
+        "panelW": 338.2,
+        "panelH": 276.1,
+        "panelBottom": 557.5,
+        "panelExceedsOverlayPx": 0
+      },
+      "score": "400",
+      "moves": "52",
+      "scene": "1440x900 데스크톱 종료 오버레이(Round ended·Score 400/Moves 52/Time 0:14·HUD Best 0 vs 모달 Best 400 및 localStorage null 모순·배면 Undo 활성 잔존)",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 143435,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "sha256": "2d4b4c19a5e9a0e89378834e15ce412e98c1c92d9d90c7bbeeb14dd3de2b14bc",
+      "postShotDomTime": "0:14",
+      "visibleTimeInPng": "0:14"
+    }
+  ],
+  "wcagCvd": {
+    "derived_colors": {
+      "FELT_TOP": "#607643",
+      "FELT_BOT": "#566036",
+      "FACE_PICKED": "#ffebb2",
+      "STAT_PILL_BG_TOP": "#fff0d9",
+      "SLOT_BG_TOP": "#576237",
+      "SLOT_BORDER_TOP": "#c3c3a2",
+      "SLOT_GLYPH_TOP": "#e6ddc3",
+      "SLOT_SUIT_TOP": "#c9c5a7",
+      "BORDER_ON_PAPER": "#dbd0c2",
+      "DISABLED_GHOST_TEXT": "#ad967d"
+    },
+    "total_pairs": 47,
+    "normal_fail_count": 17,
+    "cvd_fail_count": 19,
+    "pairs": [
+      {
+        "id": "card_red_on_paper",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b8283c",
+        "bg": "#fffaf0",
+        "normal": 5.92,
+        "protan": 7.96,
+        "deutan": 5.08,
+        "tritan": 5.63,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:55,82"
+      },
+      {
+        "id": "card_red_on_cream",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b8283c",
+        "bg": "#fff3dc",
+        "normal": 5.61,
+        "protan": 7.46,
+        "deutan": 4.83,
+        "tritan": 5.28,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:55,82"
+      },
+      {
+        "id": "card_black_on_paper",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "normal": 14.02,
+        "protan": 14.49,
+        "deutan": 13.73,
+        "tritan": 13.97,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:56,82"
+      },
+      {
+        "id": "card_black_on_cream",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#3a2410",
+        "bg": "#fff3dc",
+        "normal": 13.27,
+        "protan": 13.58,
+        "deutan": 13.08,
+        "tritan": 13.1,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:56,82"
+      },
+      {
+        "id": "card_red_on_picked",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b8283c",
+        "bg": "#ffebb2",
+        "normal": 5.22,
+        "protan": 6.84,
+        "deutan": 4.54,
+        "tritan": 4.82,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:55,84"
+      },
+      {
+        "id": "card_black_on_picked",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#3a2410",
+        "bg": "#ffebb2",
+        "normal": 12.36,
+        "protan": 12.45,
+        "deutan": 12.29,
+        "tritan": 11.97,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:56,84"
+      },
+      {
+        "id": "card_paper_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#fffaf0",
+        "bg": "#607643",
+        "normal": 4.86,
+        "protan": 4.77,
+        "deutan": 4.92,
+        "tritan": 4.87,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,82"
+      },
+      {
+        "id": "card_cream_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#fff3dc",
+        "bg": "#607643",
+        "normal": 4.6,
+        "protan": 4.47,
+        "deutan": 4.69,
+        "tritan": 4.57,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,82"
+      },
+      {
+        "id": "card_cream_vs_felt_bot",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#fff3dc",
+        "bg": "#566036",
+        "normal": 6.08,
+        "protan": 5.99,
+        "deutan": 6.15,
+        "tritan": 6.04,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,82"
+      },
+      {
+        "id": "card_picked_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffebb2",
+        "bg": "#607643",
+        "normal": 4.28,
+        "protan": 4.1,
+        "deutan": 4.41,
+        "tritan": 4.17,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,84"
+      },
+      {
+        "id": "card_back_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#c65a3a",
+        "bg": "#607643",
+        "normal": 1.18,
+        "protan": 1.06,
+        "deutan": 1.35,
+        "tritan": 1.19,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:64,112"
+      },
+      {
+        "id": "card_back_vs_felt_bot",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#c65a3a",
+        "bg": "#566036",
+        "normal": 1.57,
+        "protan": 1.27,
+        "deutan": 1.77,
+        "tritan": 1.57,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:64,112"
+      },
+      {
+        "id": "card_back_border_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#f9e4cc",
+        "bg": "#607643",
+        "normal": 4.08,
+        "protan": 3.93,
+        "deutan": 4.19,
+        "tritan": 4.08,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,99-100"
+      },
+      {
+        "id": "slot_border_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#c3c3a2",
+        "bg": "#607643",
+        "normal": 2.81,
+        "protan": 2.75,
+        "deutan": 2.85,
+        "tritan": 2.82,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:64,76"
+      },
+      {
+        "id": "slot_border_vs_felt_bot",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#bfbb9d",
+        "bg": "#566036",
+        "normal": 3.45,
+        "protan": 3.41,
+        "deutan": 3.48,
+        "tritan": 3.46,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:64,76"
+      },
+      {
+        "id": "slot_bg_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#576237",
+        "bg": "#607643",
+        "normal": 1.29,
+        "protan": 1.31,
+        "deutan": 1.29,
+        "tritan": 1.29,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:64,77"
+      },
+      {
+        "id": "slot_recycle_glyph_vs_slot_bg",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#e6ddc3",
+        "bg": "#576237",
+        "normal": 4.83,
+        "protan": 4.76,
+        "deutan": 4.89,
+        "tritan": 4.86,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/GameSolitaire.tsx:829,src/components/games/solitaireArt.tsx:78"
+      },
+      {
+        "id": "slot_foundation_suit_vs_slot_bg",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#c9c5a7",
+        "bg": "#576237",
+        "normal": 3.74,
+        "protan": 3.69,
+        "deutan": 3.78,
+        "tritan": 3.75,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/GameSolitaire.tsx:896,src/components/games/solitaireArt.tsx:78"
+      },
+      {
+        "id": "drop_hint_sunflower_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffd966",
+        "bg": "#607643",
+        "normal": 3.7,
+        "protan": 3.43,
+        "deutan": 3.87,
+        "tritan": 3.5,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:72"
+      },
+      {
+        "id": "drop_hint_sunflower_vs_felt_bot",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffd966",
+        "bg": "#566036",
+        "normal": 4.89,
+        "protan": 4.6,
+        "deutan": 5.09,
+        "tritan": 4.63,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:72"
+      },
+      {
+        "id": "picked_ring_sunflower_vs_felt_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffd966",
+        "bg": "#607643",
+        "normal": 3.7,
+        "protan": 3.43,
+        "deutan": 3.87,
+        "tritan": 3.5,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:92"
+      },
+      {
+        "id": "picked_ring_sunflower_vs_card_cream",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffd966",
+        "bg": "#fff3dc",
+        "normal": 1.24,
+        "protan": 1.3,
+        "deutan": 1.21,
+        "tritan": 1.3,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:92"
+      },
+      {
+        "id": "court_leaf_deep_on_cream",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#4f8a3c",
+        "bg": "#fff3dc",
+        "normal": 3.8,
+        "protan": 3.58,
+        "deutan": 3.96,
+        "tritan": 3.78,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:134,144"
+      },
+      {
+        "id": "court_leaf_light_on_cream",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#7cc26a",
+        "bg": "#fff3dc",
+        "normal": 1.95,
+        "protan": 1.84,
+        "deutan": 2.04,
+        "tritan": 1.95,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:135,145"
+      },
+      {
+        "id": "court_sun_petals_on_cream",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffc933",
+        "bg": "#fff3dc",
+        "normal": 1.4,
+        "protan": 1.5,
+        "deutan": 1.34,
+        "tritan": 1.49,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:162"
+      },
+      {
+        "id": "court_sun_petals_on_picked",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ffc933",
+        "bg": "#ffebb2",
+        "normal": 1.3,
+        "protan": 1.38,
+        "deutan": 1.26,
+        "tritan": 1.37,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/games/solitaireArt.tsx:162,84"
+      },
+      {
+        "id": "court_stem_on_cream",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#2f6b4f",
+        "bg": "#fff3dc",
+        "normal": 5.73,
+        "protan": 5.33,
+        "deutan": 6.02,
+        "tritan": 5.67,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/solitaireArt.tsx:136"
+      },
+      {
+        "id": "hud_label_ink_soft_on_pill_top",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#7a5636",
+        "bg": "#fff0d9",
+        "normal": 5.84,
+        "protan": 6.18,
+        "deutan": 5.65,
+        "tritan": 5.78,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameShell.tsx:65,src/components/games/GameSolitaire.tsx:772"
+      },
+      {
+        "id": "hud_value_accent_on_pill_top",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b3431f",
+        "bg": "#fff0d9",
+        "normal": 5.02,
+        "protan": 6.27,
+        "deutan": 4.45,
+        "tritan": 4.96,
+        "pass_normal": true,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameShell.tsx:75,src/components/games/GameSolitaire.tsx:773"
+      },
+      {
+        "id": "hud_value_accent_on_pill_bot",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b3431f",
+        "bg": "#fff4e0",
+        "normal": 5.17,
+        "protan": 6.49,
+        "deutan": 4.57,
+        "tritan": 5.13,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameShell.tsx:75"
+      },
+      {
+        "id": "hud_pill_border_vs_paper_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#dbc0a6",
+        "bg": "#ffe6cc",
+        "normal": 1.44,
+        "protan": 1.45,
+        "deutan": 1.43,
+        "tritan": 1.41,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameShell.tsx:57,src/app/globals.css:1522"
+      },
+      {
+        "id": "hud_pill_border_vs_paper_bot",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#dbd0c2",
+        "bg": "#fffaf0",
+        "normal": 1.46,
+        "protan": 1.48,
+        "deutan": 1.46,
+        "tritan": 1.46,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameShell.tsx:57,src/app/globals.css:1522"
+      },
+      {
+        "id": "hud_pill_bg_vs_paper_top",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#fff0d9",
+        "bg": "#ffe6cc",
+        "normal": 1.08,
+        "protan": 1.09,
+        "deutan": 1.07,
+        "tritan": 1.08,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameShell.tsx:57"
+      },
+      {
+        "id": "btn_accent_cream_on_coral",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#fff3dc",
+        "bg": "#b3431f",
+        "normal": 5.11,
+        "protan": 6.4,
+        "deutan": 4.52,
+        "tritan": 5.06,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameButton.tsx:10,src/app/globals.css:1535"
+      },
+      {
+        "id": "btn_ghost_ink_on_cream",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "normal": 9.24,
+        "protan": 9.75,
+        "deutan": 8.94,
+        "tritan": 9.14,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameButton.tsx:13"
+      },
+      {
+        "id": "btn_ghost_border_vs_paper",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#dbd0c2",
+        "bg": "#fffaf0",
+        "normal": 1.46,
+        "protan": 1.48,
+        "deutan": 1.46,
+        "tritan": 1.46,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameButton.tsx:13,src/app/globals.css:1522"
+      },
+      {
+        "id": "btn_ghost_disabled_text_on_cream",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#ad967d",
+        "bg": "#fff3dc",
+        "normal": 2.56,
+        "protan": 2.61,
+        "deutan": 2.52,
+        "tritan": 2.53,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameButton.tsx:28,src/components/games/GameSolitaire.tsx:977"
+      },
+      {
+        "id": "btn_ghost_disabled_border_vs_paper",
+        "kind": "ui",
+        "req": 3.0,
+        "fg": "#ede5d9",
+        "bg": "#fffaf0",
+        "normal": 1.2,
+        "protan": 1.21,
+        "deutan": 1.2,
+        "tritan": 1.2,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameButton.tsx:28"
+      },
+      {
+        "id": "hint_ink_soft_on_paper",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#7a5636",
+        "bg": "#fffaf0",
+        "normal": 6.28,
+        "protan": 6.73,
+        "deutan": 6.03,
+        "tritan": 6.28,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameShell.tsx:211,src/components/games/GameSolitaire.tsx:767"
+      },
+      {
+        "id": "overlay_title_ink_on_cream",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "normal": 9.24,
+        "protan": 9.75,
+        "deutan": 8.94,
+        "tritan": 9.14,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameOverlay.tsx:160,163"
+      },
+      {
+        "id": "overlay_title_ink_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#5b3a1e",
+        "bg": "#f3d9aa",
+        "normal": 7.4,
+        "protan": 7.64,
+        "deutan": 7.26,
+        "tritan": 7.39,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameOverlay.tsx:160,163"
+      },
+      {
+        "id": "overlay_body_ink_soft_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#7a5636",
+        "bg": "#f3d9aa",
+        "normal": 4.77,
+        "protan": 4.95,
+        "deutan": 4.66,
+        "tritan": 4.77,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/games/GameSolitaire.tsx:1003"
+      },
+      {
+        "id": "overlay_goal_hint_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#a0561b",
+        "bg": "#f3d9aa",
+        "normal": 3.99,
+        "protan": 4.49,
+        "deutan": 3.73,
+        "tritan": 4.0,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/GameOverlay.tsx:169"
+      },
+      {
+        "id": "overlay_run_hint_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#7a5230",
+        "bg": "#f3d9aa",
+        "normal": 4.98,
+        "protan": 5.22,
+        "deutan": 4.84,
+        "tritan": 4.98,
+        "pass_normal": true,
+        "pass_all_cvd": true,
+        "source": "src/components/game-shell/GameOverlay.tsx:178"
+      },
+      {
+        "id": "overlay_submit_disabled_on_cream2",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#ab9375",
+        "bg": "#fbeccc",
+        "normal": 2.51,
+        "protan": 2.56,
+        "deutan": 2.48,
+        "tritan": 2.49,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/OverlayScoreSubmit.tsx:190"
+      },
+      {
+        "id": "overlay_submit_done_leaf_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#2f6b4f",
+        "bg": "#f3d9aa",
+        "normal": 4.59,
+        "protan": 4.18,
+        "deutan": 4.89,
+        "tritan": 4.59,
+        "pass_normal": true,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/OverlayScoreSubmit.tsx:62"
+      },
+      {
+        "id": "overlay_submit_rank_coral_on_shade",
+        "kind": "text",
+        "req": 4.5,
+        "fg": "#b3431f",
+        "bg": "#f3d9aa",
+        "normal": 4.1,
+        "protan": 5.02,
+        "deutan": 3.67,
+        "tritan": 4.1,
+        "pass_normal": false,
+        "pass_all_cvd": false,
+        "source": "src/components/game-shell/OverlayScoreSubmit.tsx:63"
+      }
+    ],
+    "cvd_distinguishability": [
+      {
+        "id": "red_vs_black_suit_direct",
+        "c1": "#b8283c",
+        "c2": "#3a2410",
+        "normal_de76": 55.47,
+        "normal_cr": 2.37,
+        "protan_de76": 18.6,
+        "protan_cr": 1.82,
+        "deutan_de76": 31.04,
+        "deutan_cr": 2.71,
+        "tritan_de76": 64.57,
+        "tritan_cr": 2.48,
+        "source": "src/components/games/solitaireArt.tsx:55-56"
+      },
+      {
+        "id": "red_suit_on_paper_vs_black_suit_on_paper",
+        "c1": "#b8283c",
+        "c2": "#3a2410",
+        "normal_de76": 55.47,
+        "normal_cr": 2.37,
+        "protan_de76": 18.6,
+        "protan_cr": 1.82,
+        "deutan_de76": 31.04,
+        "deutan_cr": 2.71,
+        "tritan_de76": 64.57,
+        "tritan_cr": 2.48,
+        "source": "src/components/games/solitaireArt.tsx:55-56"
+      },
+      {
+        "id": "felt_top_vs_card_back",
+        "c1": "#607643",
+        "c2": "#c65a3a",
+        "normal_de76": 59.87,
+        "normal_cr": 1.18,
+        "protan_de76": 3.4,
+        "protan_cr": 1.06,
+        "deutan_de76": 20.22,
+        "deutan_cr": 1.35,
+        "tritan_de76": 69.91,
+        "tritan_cr": 1.19,
+        "source": "src/components/games/solitaireArt.tsx:64,112"
+      },
+      {
+        "id": "face_paper_vs_face_picked",
+        "c1": "#fffaf0",
+        "c2": "#ffebb2",
+        "normal_de76": 25.44,
+        "normal_cr": 1.13,
+        "protan_de76": 26.02,
+        "protan_cr": 1.16,
+        "deutan_de76": 25.44,
+        "deutan_cr": 1.12,
+        "tritan_de76": 10.55,
+        "tritan_cr": 1.17,
+        "source": "src/components/games/solitaireArt.tsx:82,84"
+      }
+    ]
+  },
+  "blindScoring": {
+    "reviewers": [
+      {
+        "id": "sol-blind-1-1223",
+        "overall": 4.1,
+        "verdict": "출시 불가",
+        "axes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum": 9
+      },
+      {
+        "id": "sol-blind-2-1223",
+        "overall": 4.2,
+        "verdict": "출시 불가",
+        "axes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum": 9
+      },
+      {
+        "id": "sol-blind-3-1223",
+        "overall": 3.9,
+        "verdict": "출시 불가",
+        "axes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum": 9
+      }
+    ],
+    "summary": {
+      "mean": 4.07,
+      "median": 4.1,
+      "spread": 0.3,
+      "axisMedians": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "axisMedianSum": 9,
+      "individualSums": [
+        9,
+        9,
+        9
+      ],
+      "unanimousVerdict": "출시 불가"
+    }
+  }
+}
