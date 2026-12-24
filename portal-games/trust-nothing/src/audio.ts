@@ -79,19 +79,23 @@ export class SoundEngine {
     duration: number,
     gainPeak: number,
   ): void {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = type
-    osc.frequency.setValueAtTime(startFreq, startTime)
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration)
+    try {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = type
+      osc.frequency.setValueAtTime(startFreq, startTime)
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration)
 
-    gain.gain.setValueAtTime(0.0001, startTime)
-    gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration)
+      gain.gain.setValueAtTime(0.0001, startTime)
+      gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration)
 
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(startTime)
-    osc.stop(startTime + duration + 0.01)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(startTime)
+      osc.stop(startTime + duration + 0.01)
+    } catch {
+      // Autoplay-blocked or restricted WebAudio environment — safely ignore
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { STAGES, WORLD_H, WORLD_W } from './stages'
 import type {
+  CalloutKey,
   GameProgress,
   GameState,
   InputState,
@@ -31,7 +32,6 @@ export function createEmptyProgress(): GameProgress {
     clearedStages: [],
     totalDeaths: 0,
     deathsByStage: {},
-    bestTimeMs: null,
   }
 }
 
@@ -105,9 +105,6 @@ export function createStageState(
           oy: stage.mirrorShadow.y,
           w: PLAYER_BASE_SIZE,
           h: PLAYER_BASE_SIZE,
-          vx: 0,
-          vy: 0,
-          onGround: true,
         }
       : null,
     particles: [],
@@ -124,8 +121,6 @@ export function createStageState(
       teleported: false,
       chaseTimer: 0,
       doorRevealedCrown: false,
-      ceilingDropped: false,
-      bannerDropped: false,
     },
     lastDeath,
     progress,
@@ -163,12 +158,12 @@ function spawnBurst(
 
 function addCallout(
   state: GameState,
-  text: string,
+  key: CalloutKey,
   x: number,
   y: number,
   color = '#D93829',
 ): void {
-  state.callouts.push({ text, x, y, life: 1.0, maxLife: 1.0, color })
+  state.callouts.push({ key, x, y, life: 1.0, maxLife: 1.0, color })
 }
 
 export function killPlayer(state: GameState, reasonKey: string): void {
@@ -225,12 +220,6 @@ function completeStage(state: GameState, isFinalVictory = false): void {
 
   if (isFinalVictory || state.stageIndex >= STAGES.length - 1) {
     state.status = 'victory'
-    if (
-      state.progress.bestTimeMs === null ||
-      state.elapsedRunMs < state.progress.bestTimeMs
-    ) {
-      state.progress.bestTimeMs = Math.round(state.elapsedRunMs)
-    }
     pushSound(state, 'victory')
   } else {
     state.status = 'stage-clear'
@@ -592,14 +581,14 @@ function updatePlatforms(
       const targetAlpha = p.onGround ? 0.04 : 0.92
       pl.alpha = (pl.alpha ?? 0) + (targetAlpha - (pl.alpha ?? 0)) * Math.min(1, dt * 12)
     } else if (pl.kind === 'closing-left') {
-      const maxX = 295
+      const maxX = 365
       if (pl.x < maxX) {
-        pl.x = Math.min(maxX, pl.x + 28 * dt)
+        pl.x = Math.min(maxX, pl.x + 26 * dt)
       }
     } else if (pl.kind === 'closing-right') {
-      const minX = 555
+      const minX = 485
       if (pl.x > minX) {
-        pl.x = Math.max(minX, pl.x - 28 * dt)
+        pl.x = Math.max(minX, pl.x - 26 * dt)
       }
     }
   }
@@ -635,7 +624,6 @@ function updateStageMechanics(state: GameState, dt: number): void {
     const spike = state.hazards[0]
     if (spike && !spike.triggered && !p.onGround && p.vy < -60) {
       spike.triggered = true
-      state.stageFlags.ceilingDropped = true
       p.surprisedTimer = 0.6
       pushSound(state, 'trap')
     }
@@ -650,7 +638,6 @@ function updateStageMechanics(state: GameState, dt: number): void {
     const triggerX = mech === 'fake-victory' ? 465 : 445
     if (banner && !banner.triggered && p.x + p.w > triggerX) {
       banner.triggered = true
-      state.stageFlags.bannerDropped = true
       p.surprisedTimer = 0.65
       pushSound(state, 'trap')
     }
@@ -676,7 +663,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       state.stageFlags.skipPressed = true
       if (anvil) anvil.triggered = true
       p.surprisedTimer = 0.65
-      addCallout(state, 'NICE TRY!', sw.x + 20, sw.y - 24, '#D93829')
+      addCallout(state, 'calloutSkip', sw.x + 20, sw.y - 24, '#D93829')
       pushSound(state, 'trap')
     }
     if (anvil && anvil.triggered && !anvil.landed) {
@@ -771,7 +758,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
     if (sw && !sw.pressed && rectsOverlap(state.shadow, sw)) {
       sw.pressed = true
       state.door.locked = false
-      addCallout(state, 'UNLOCKED!', state.door.x - 10, state.door.y - 18, '#2D8A4E')
+      addCallout(state, 'calloutUnlock', state.door.x - 10, state.door.y - 18, '#2D8A4E')
       pushSound(state, 'switch')
     }
   }
@@ -783,7 +770,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       state.door.hasLegs = true
       state.stageFlags.doorRevealedCrown = true
       p.surprisedTimer = 0.65
-      addCallout(state, 'CROWN!', 830, 340, '#F2B705')
+      addCallout(state, 'calloutCrown', 830, 340, '#F2B705')
       pushSound(state, 'trap')
     }
     if (state.door.runTriggered && state.door.targetX !== undefined) {
@@ -820,7 +807,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       if (c.kind === 'coin') {
         p.invertControls = true
         p.surprisedTimer = 0.75
-        addCallout(state, 'INVERTED!', p.x, p.y - 24, '#D93829')
+        addCallout(state, 'calloutInverted', p.x, p.y - 24, '#D93829')
         pushSound(state, 'coin')
       } else if (c.kind === 'mushroom') {
         const oldH = p.h
@@ -829,7 +816,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
         p.h = PLAYER_BASE_SIZE * 2
         p.y -= p.h - oldH
         p.surprisedTimer = 0.75
-        addCallout(state, 'TOO BIG!', p.x, p.y - 24, '#D93829')
+        addCallout(state, 'calloutTooBig', p.x, p.y - 24, '#D93829')
         pushSound(state, 'trap')
       } else if (c.kind === 'crown') {
         completeStage(state, true)
@@ -869,7 +856,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       p.x = state.door.x - p.w - 2
       p.surprisedTimer = 0.5
       if (state.callouts.length === 0) {
-        addCallout(state, 'TOO BIG!', state.door.x - 24, state.door.y - 24, '#D93829')
+        addCallout(state, 'calloutTooBig', state.door.x - 24, state.door.y - 24, '#D93829')
       }
       pushSound(state, 'trap')
     } else {

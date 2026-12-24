@@ -158,12 +158,37 @@ function boot(): void {
   const downloadCardBtn = root.querySelector<HTMLButtonElement>('[data-action="download-card"]')!
   const playAgainBtn = root.querySelector<HTMLButtonElement>('[data-action="play-again"]')!
   const closeBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="close-modals"]')
+  const touchPad = root.querySelector<HTMLElement>('.tn-touch-pad')!
+  const touchLeftBtn = root.querySelector<HTMLButtonElement>('[data-touch="left"]')!
+  const touchRightBtn = root.querySelector<HTMLButtonElement>('[data-touch="right"]')!
+  const touchJumpBtn = root.querySelector<HTMLButtonElement>('[data-touch="jump"]')!
 
   // Input state
   const keys = { left: false, right: false, jump: false }
   const touch = { left: false, right: false, jump: false }
   let queuedJumpPress = false
   let victoryModalShown = false
+
+  function clearInputs(): void {
+    keys.left = false
+    keys.right = false
+    keys.jump = false
+    touch.left = false
+    touch.right = false
+    touch.jump = false
+    queuedJumpPress = false
+    touchLeftBtn.classList.remove('pressed')
+    touchRightBtn.classList.remove('pressed')
+    touchJumpBtn.classList.remove('pressed')
+  }
+
+  function isCompactViewport(): boolean {
+    try {
+      return window.matchMedia('(max-width: 820px), (pointer: coarse)').matches
+    } catch {
+      return false
+    }
+  }
 
   function syncHud(): void {
     const c = COPY[lang]
@@ -174,8 +199,12 @@ function boot(): void {
     muteBtn.textContent = sound.muted ? c.unmuteBtn : c.muteBtn
     stagesBtn.textContent = c.stagesBtn
     cardBtn.textContent = c.cardBtn
-    restartBtn.textContent = c.restartBtn
+    restartBtn.textContent = isCompactViewport() ? c.restartBtnMobile : c.restartBtn
     kbdHint.textContent = c.controlsHint
+    touchPad.setAttribute('aria-label', c.touchControlsAria)
+    touchLeftBtn.setAttribute('aria-label', c.touchLeftAria)
+    touchRightBtn.setAttribute('aria-label', c.touchRightAria)
+    touchJumpBtn.setAttribute('aria-label', c.touchJumpAria)
     stagesTitle.textContent = c.stageSelectTitle
     unlockAllBtn.textContent = c.unlockAllBtn
     copyCardBtn.textContent = c.copyCardBtn
@@ -354,10 +383,14 @@ function boot(): void {
       keys.jump = true
       e.preventDefault()
     } else if (e.code === 'KeyR') {
-      sound.unlock()
-      state = resetCurrentStage(state)
-      syncHud()
-      e.preventDefault()
+      const modalOpen =
+        !stagesModal.classList.contains('hidden') || !cardModal.classList.contains('hidden')
+      if (!modalOpen) {
+        sound.unlock()
+        state = resetCurrentStage(state)
+        syncHud()
+        e.preventDefault()
+      }
     } else if (e.code === 'Escape') {
       closeModals()
     }
@@ -367,6 +400,11 @@ function boot(): void {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false
+  })
+
+  window.addEventListener('blur', clearInputs)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInputs()
   })
 
   // Multi-touch / Pointer mobile controls

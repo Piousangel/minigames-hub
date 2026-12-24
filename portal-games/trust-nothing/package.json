@@ -6,6 +6,6 @@
   "description": "Trust Nothing — 15-second betrayal troll platformer for CrazyGames, Poki, itch.io, and short-form video.",
   "scripts": {
     "build": "node build.mjs",
-    "test": "vitest run portal-games/trust-nothing/src"
+    "test": "PATH=\"../../node_modules/.bin:$PATH\" vitest run"
   }
 }

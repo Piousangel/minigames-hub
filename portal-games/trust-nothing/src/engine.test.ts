@@ -140,6 +140,19 @@ describe('Trust Nothing — Betrayal Trap Verification', () => {
     expect(state.player.scale).toBe(2)
     expect(state.status).toBe('playing')
   })
+
+  it('Stage 19 closing walls genuinely crush an idle player', () => {
+    let state = createStageState(18)
+    let crushed = false
+    for (let i = 0; i < 600; i++) {
+      state = stepGame(state, { left: false, right: false, jump: false, jumpPressed: false })
+      if (state.status === 'respawning' && state.lastDeath?.reasonKey === 'crush') {
+        crushed = true
+        break
+      }
+    }
+    expect(crushed).toBe(true)
+  })
 })
 
 describe('Trust Nothing — Deterministic 20-Stage Solver (All 20 Clearable)', () => {
@@ -283,8 +296,11 @@ describe('Trust Nothing — Deterministic 20-Stage Solver (All 20 Clearable)', (
   })
 
   it('Stage 14: Mirror Shadow', () => {
-    // Walking right automatically moves shadow left across switch at x=650..724, unlocking door!
-    const res = simulateStage(14, () => ({ right: true }))
+    // Must walk LEFT first so mirror shadow walks RIGHT onto the switch at x=845..919 to unlock the door!
+    const res = simulateStage(14, (s) => {
+      if (s.door.locked) return { left: true }
+      return { right: true }
+    })
     expect(res.cleared).toBe(true)
   })
 

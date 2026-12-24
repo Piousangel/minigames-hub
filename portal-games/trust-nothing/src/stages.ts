@@ -379,16 +379,16 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 14. Mirror Shadow
+  // 14. Mirror Shadow (walk LEFT first so your reverse shadow presses the switch on the far right!)
   {
     id: 14,
     slug: 'mirror-shadow',
     mechanic: 'mirror-shadow',
-    spawn: { x: 110, y: 380 },
-    door: { x: 820, y: 360, w: 44, h: 60, locked: true, visible: true, hasLegs: false },
+    spawn: { x: 200, y: 380 },
+    door: { x: 760, y: 360, w: 44, h: 60, locked: true, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
-    switches: [{ id: 'mirror-sw', x: 650, y: FLOOR_Y - 14, w: 74, h: 14, pressed: false }],
-    mirrorShadow: { x: 822, y: 392 },
+    switches: [{ id: 'mirror-sw', x: 845, y: FLOOR_Y - 14, w: 74, h: 14, pressed: false }],
+    mirrorShadow: { x: 732, y: 392 },
     hazards: [],
   },
 
@@ -402,7 +402,7 @@ export const STAGES: StageDefinition[] = [
     platforms: [
       { id: 'start', kind: 'solid', x: 0, y: FLOOR_Y, w: 320, h: 120 },
       { id: 'step', kind: 'solid', x: 225, y: 340, w: 95, h: 80 },
-      { id: 'ui-hud', kind: 'ui-badge', x: 370, y: 262, w: 220, h: 36, label: 'STAGE 15' },
+      { id: 'ui-hud', kind: 'ui-badge', x: 370, y: 262, w: 220, h: 36 },
       { id: 'high-end', kind: 'solid', x: 675, y: 230, w: 285, h: 310 },
     ],
     hazards: [],

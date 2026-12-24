@@ -9,7 +9,7 @@
 | Requirement | Status | Details |
 | --- | --- | --- |
 | Standalone static bundle (`index.html` + relative JS/CSS) | PASS | `portal-games/trust-nothing/build.mjs` outputs self-contained `index.html`, `style.css`, `app.js` with relative `./` paths |
-| Bundle size target (`≤ 500 KB`) | PASS | ~30 KB uncompressed total (~11 KB zipped) — instant cold load on mobile 4G |
+| Bundle size target (`≤ 500 KB`) | PASS | `58.09 KB` uncompressed (`59,488 B`) / `17.83 KB` zipped (`18,259 B`) — instant cold load on mobile 4G |
 | Zero external network requests / fonts / ads / logins | PASS | System font stack, Canvas 2D procedural art, WebAudio procedural SFX, 0 external URLs |
 | Zero outbound links (`target="_blank"` / external nav) | PASS | No outbound links anywhere in HTML/JS |
 | Incognito / sandboxed iframe `localStorage` safety | PASS | All `localStorage` access wrapped in `try/catch` (`src/card.ts`, `src/main.ts`) |
@@ -27,10 +27,12 @@ cd portal-games/trust-nothing/dist && zip -r /Users/hyunseok/projects/sandlab-ga
 ## 3. How to Run Verification Tests
 
 ```bash
-pnpm vitest run portal-games/trust-nothing/src/engine.test.ts
+pnpm --dir portal-games/trust-nothing test
+# or from repo root:
+pnpm vitest run --config portal-games/trust-nothing/vitest.config.ts
 ```
 
-Covers core physics, 0.20s respawn timing, EN/KO death logs & viral card text, betrayal trap triggers, and a **deterministic 60 Hz input-script solver proving all 20/20 stages are clearable**.
+Covers core physics, 0.20s respawn timing, EN/KO death logs & viral card text, betrayal trap triggers (including Stage 19 closing-walls crush), and a **deterministic 60 Hz input-script solver proving all 20/20 stages are clearable** (27 tests total).
 
 ## 4. 20 Handcrafted Betrayal Stages
 

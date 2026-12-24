@@ -1,5 +1,12 @@
 export type Lang = 'en' | 'ko'
 
+export type CalloutKey =
+  | 'calloutInverted'
+  | 'calloutTooBig'
+  | 'calloutSkip'
+  | 'calloutCrown'
+  | 'calloutUnlock'
+
 export interface Rect {
   x: number
   y: number
@@ -22,7 +29,7 @@ export type PlatformKind =
 export interface Platform extends Rect {
   id: string
   kind: PlatformKind
-  /** Trigger X threshold or custom trigger id */
+  /** Trigger X threshold */
   triggerX?: number
   /** Current state for collapsing/vanishing/moving platforms */
   triggered?: boolean
@@ -37,8 +44,6 @@ export interface Platform extends Rect {
   slideSpeed?: number
   /** Visible alpha for invisible bridge */
   alpha?: number
-  /** Label rendered on ui-badge */
-  label?: string
 }
 
 export type HazardKind =
@@ -107,9 +112,6 @@ export interface MirrorShadow extends Rect {
   active: boolean
   ox: number
   oy: number
-  vx: number
-  vy: number
-  onGround: boolean
 }
 
 export interface Particle {
@@ -124,7 +126,7 @@ export interface Particle {
 }
 
 export interface FloatingCallout {
-  text: string
+  key: CalloutKey
   x: number
   y: number
   life: number
@@ -201,7 +203,6 @@ export interface GameProgress {
   clearedStages: number[]
   totalDeaths: number
   deathsByStage: Record<number, number>
-  bestTimeMs: number | null
 }
 
 export type SoundEvent =
@@ -238,8 +239,6 @@ export interface GameState {
     teleported: boolean
     chaseTimer: number
     doorRevealedCrown: boolean
-    ceilingDropped: boolean
-    bannerDropped: boolean
   }
   lastDeath: DeathLogEntry | null
   progress: GameProgress

@@ -8,12 +8,10 @@ const PALETTE = {
   duneFar: '#E3C58D',
   duneNear: '#D9B679',
   terracotta: '#B85D3B',
-  terracottaDark: '#8C3F23',
   terracottaTop: '#D4764E',
   ink: '#231917',
   cream: '#FFF8EB',
   danger: '#D93829',
-  dangerDark: '#8F1E14',
   gold: '#F2B705',
   goldLight: '#FFE066',
   ice: '#9ED8DB',
@@ -43,11 +41,11 @@ export function renderGame(
 
   drawDesertBackdrop(ctx, state)
   drawStageHeaderBadge(ctx, state, lang)
-  drawPlatforms(ctx, state)
+  drawPlatforms(ctx, state, lang, reducedMotion)
   drawSwitches(ctx, state, lang)
   drawCollectibles(ctx, state)
   drawDoor(ctx, state)
-  drawHazards(ctx, state, lang)
+  drawHazards(ctx, state, lang, reducedMotion)
   if (state.shadow && state.shadow.active) {
     drawShadow(ctx, state)
   }
@@ -55,7 +53,7 @@ export function renderGame(
     drawPlayer(ctx, state)
   }
   drawParticles(ctx, state, reducedMotion)
-  drawCallouts(ctx, state)
+  drawCallouts(ctx, state, lang)
 
   // Stage 9 subtle left-wall hint arrow after 3.5s or 1 death on stage 9
   if (
@@ -123,24 +121,35 @@ function drawStageHeaderBadge(
   const meta = COPY[lang].stages[state.stage.id]
   if (!meta) return
   ctx.save()
-  ctx.fillStyle = 'rgba(35, 25, 23, 0.72)'
-  ctx.font = '800 18px system-ui, -apple-system, sans-serif'
+  ctx.fillStyle = 'rgba(35, 25, 23, 0.78)'
+  ctx.font = '800 22px system-ui, -apple-system, sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText(`${COPY[lang].stageLabel} ${state.stage.id} — ${meta.title}`, WORLD_W / 2, 34)
-  ctx.fillStyle = 'rgba(35, 25, 23, 0.5)'
-  ctx.font = '600 13px system-ui, -apple-system, sans-serif'
-  ctx.fillText(meta.hint, WORLD_W / 2, 54)
+  ctx.fillStyle = 'rgba(35, 25, 23, 0.62)'
+  ctx.font = '700 17px system-ui, -apple-system, sans-serif'
+  ctx.fillText(meta.hint, WORLD_W / 2, 58)
   ctx.restore()
 }
 
-function drawPlatforms(ctx: CanvasRenderingContext2D, state: GameState): void {
+function drawPlatforms(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  lang: Lang,
+  reducedMotion: boolean,
+): void {
   for (const pl of state.platforms) {
     if (pl.gone) continue
-    drawPlatform(ctx, pl)
+    drawPlatform(ctx, pl, state.stage.id, lang, reducedMotion)
   }
 }
 
-function drawPlatform(ctx: CanvasRenderingContext2D, pl: Platform): void {
+function drawPlatform(
+  ctx: CanvasRenderingContext2D,
+  pl: Platform,
+  stageId: number,
+  lang: Lang,
+  reducedMotion: boolean,
+): void {
   ctx.save()
   if (pl.kind === 'invisible') {
     const a = pl.alpha ?? 0
@@ -172,7 +181,7 @@ function drawPlatform(ctx: CanvasRenderingContext2D, pl: Platform): void {
     ctx.font = '900 18px system-ui, -apple-system, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(pl.label ?? 'STAGE 15', pl.x + pl.w / 2, pl.y + pl.h / 2 + 1)
+    ctx.fillText(`${COPY[lang].stageLabel} ${stageId}`, pl.x + pl.w / 2, pl.y + pl.h / 2 + 1)
     ctx.restore()
     return
   }
@@ -188,7 +197,7 @@ function drawPlatform(ctx: CanvasRenderingContext2D, pl: Platform): void {
   } else if (pl.kind === 'spring') {
     body = PALETTE.spring
     top = PALETTE.goldLight
-  } else if (pl.kind === 'vanish' && pl.triggered) {
+  } else if (pl.kind === 'vanish' && pl.triggered && !reducedMotion) {
     ctx.translate(Math.sin((pl.timer ?? 0) * 65) * 3, 0)
   }
 
@@ -369,6 +378,7 @@ function drawHazards(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   lang: Lang,
+  reducedMotion: boolean,
 ): void {
   for (const h of state.hazards) {
     if (!h.active && !h.landed) continue
@@ -407,7 +417,9 @@ function drawHazards(
       const cy = h.y + h.h / 2
       const r = h.w / 2
       ctx.translate(cx, cy)
-      ctx.rotate(state.elapsedStageSec * 14)
+      if (!reducedMotion) {
+        ctx.rotate(state.elapsedStageSec * 14)
+      }
       ctx.fillStyle = PALETTE.danger
       ctx.beginPath()
       const teeth = 10
@@ -437,7 +449,7 @@ function drawHazards(
       ctx.fillStyle = PALETTE.cream
       ctx.font = '900 16px system-ui, -apple-system, sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText('NOPE!', h.x + h.w / 2, h.y + h.h / 2 + 5)
+      ctx.fillText(COPY[lang].calloutFakeDoor, h.x + h.w / 2, h.y + h.h / 2 + 5)
     }
 
     ctx.restore()
@@ -572,16 +584,18 @@ function drawParticles(
   }
 }
 
-function drawCallouts(ctx: CanvasRenderingContext2D, state: GameState): void {
+function drawCallouts(ctx: CanvasRenderingContext2D, state: GameState, lang: Lang): void {
+  const c = COPY[lang]
   for (const co of state.callouts) {
+    const label = c[co.key]
     ctx.save()
     ctx.globalAlpha = Math.max(0, Math.min(1, co.life / co.maxLife))
     ctx.font = '900 18px system-ui, -apple-system, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillStyle = PALETTE.ink
-    ctx.fillText(co.text, co.x + 1.5, co.y + 1.5)
+    ctx.fillText(label, co.x + 1.5, co.y + 1.5)
     ctx.fillStyle = co.color
-    ctx.fillText(co.text, co.x, co.y)
+    ctx.fillText(label, co.x, co.y)
     ctx.restore()
   }
 }

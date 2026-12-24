@@ -389,3 +389,15 @@ body {
     font-size: 11px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tn-btn,
+  .tn-touch-btn {
+    transition: none;
+  }
+
+  .tn-btn:active,
+  .tn-touch-btn.pressed {
+    transform: none;
+  }
+}

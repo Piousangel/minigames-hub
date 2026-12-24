@@ -9,7 +9,6 @@ export function loadProgressSafe(): GameProgress {
     clearedStages: [],
     totalDeaths: 0,
     deathsByStage: {},
-    bestTimeMs: null,
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -24,7 +23,6 @@ export function loadProgressSafe(): GameProgress {
         parsed.deathsByStage && typeof parsed.deathsByStage === 'object'
           ? parsed.deathsByStage
           : {},
-      bestTimeMs: typeof parsed.bestTimeMs === 'number' ? parsed.bestTimeMs : null,
     }
   } catch {
     return fallback
@@ -73,10 +71,10 @@ export function renderDeathCardPngDataUrl(
   ctx.fillStyle = '#231917'
   ctx.textAlign = 'center'
   ctx.font = '900 18px system-ui, -apple-system, sans-serif'
-  ctx.fillText(c.cardHeadline, w / 2, 92)
+  ctx.fillText(c.cardHeadline, w / 2, 92, 440)
 
   ctx.font = '900 46px system-ui, -apple-system, sans-serif'
-  ctx.fillText(c.gameTitle, w / 2, 152)
+  ctx.fillText(c.gameTitle, w / 2, 152, 440)
 
   // Cute surprised cube mascot
   const mx = w / 2 - 42
@@ -122,7 +120,7 @@ export function renderDeathCardPngDataUrl(
   const worstLine = worst
     ? `${c.stageLabel} ${worst.stageId} · ${c.stages[worst.stageId]?.title ?? ''} (${worst.count}💀)`
     : c.noDeathsYet
-  ctx.fillText(worstLine, w / 2, 534)
+  ctx.fillText(worstLine, w / 2, 534, 396)
 
   // 20-stage grid (spoiler-free progress tiles)
   const cols = 5

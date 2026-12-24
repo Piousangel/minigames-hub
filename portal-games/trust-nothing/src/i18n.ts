@@ -12,6 +12,7 @@ export interface CopyBundle {
   deathsLabel: string
   clearedLabel: string
   restartBtn: string
+  restartBtnMobile: string
   muteBtn: string
   unmuteBtn: string
   stagesBtn: string
@@ -26,6 +27,10 @@ export interface CopyBundle {
   worstTrapLabel: string
   noDeathsYet: string
   controlsHint: string
+  touchControlsAria: string
+  touchLeftAria: string
+  touchRightAria: string
+  touchJumpAria: string
   stageSelectTitle: string
   unlockAllBtn: string
   cardHeadline: string
@@ -34,6 +39,7 @@ export interface CopyBundle {
   calloutTooBig: string
   calloutSkip: string
   calloutFakeClear: string
+  calloutFakeDoor: string
   calloutCrown: string
   calloutUnlock: string
   stages: Record<number, StageMeta>
@@ -48,6 +54,7 @@ export const COPY: Record<Lang, CopyBundle> = {
     deathsLabel: 'Deaths',
     clearedLabel: 'Cleared',
     restartBtn: 'Retry (R)',
+    restartBtnMobile: 'Retry',
     muteBtn: 'SFX On',
     unmuteBtn: 'Muted',
     stagesBtn: 'Stages',
@@ -62,6 +69,10 @@ export const COPY: Record<Lang, CopyBundle> = {
     worstTrapLabel: 'Worst Trap',
     noDeathsYet: 'None (Suspiciously Clean)',
     controlsHint: 'A/D or Arrows to Move · Space/W/Up to Jump · R to Retry',
+    touchControlsAria: 'Touch Controls',
+    touchLeftAria: 'Move Left',
+    touchRightAria: 'Move Right',
+    touchJumpAria: 'Jump',
     stageSelectTitle: 'Select Stage',
     unlockAllBtn: 'Unlock All',
     cardHeadline: 'SURVIVAL RECEIPT',
@@ -70,6 +81,7 @@ export const COPY: Record<Lang, CopyBundle> = {
     calloutTooBig: 'TOO BIG FOR DOOR!',
     calloutSkip: 'NICE TRY!',
     calloutFakeClear: 'STAGE CLEAR!',
+    calloutFakeDoor: 'NOPE!',
     calloutCrown: 'REAL CROWN!',
     calloutUnlock: 'DOOR UNLOCKED!',
     stages: {
@@ -114,6 +126,7 @@ export const COPY: Record<Lang, CopyBundle> = {
     deathsLabel: '사망',
     clearedLabel: '클리어',
     restartBtn: '재시도 (R)',
+    restartBtnMobile: '재시도',
     muteBtn: '효과음 켬',
     unmuteBtn: '음소거',
     stagesBtn: '스테이지',
@@ -128,6 +141,10 @@ export const COPY: Record<Lang, CopyBundle> = {
     worstTrapLabel: '최악의 함정',
     noDeathsYet: '없음 (의심스러울 정도로 깔끔함)',
     controlsHint: 'A/D·방향키 이동 · Space/W/↑ 점프 · R 즉시 재시도',
+    touchControlsAria: '터치 조작 버튼',
+    touchLeftAria: '왼쪽으로 이동',
+    touchRightAria: '오른쪽으로 이동',
+    touchJumpAria: '점프',
     stageSelectTitle: '스테이지 선택',
     unlockAllBtn: '전체 해금',
     cardHeadline: '생존 영수증',
@@ -135,7 +152,8 @@ export const COPY: Record<Lang, CopyBundle> = {
     calloutInverted: '좌우 조작 반전!',
     calloutTooBig: '문이 너무 작아!',
     calloutSkip: '어림없지!',
-    calloutFakeClear: 'STAGE CLEAR!',
+    calloutFakeClear: '스테이지 클리어!',
+    calloutFakeDoor: '속았지!',
     calloutCrown: '진짜 황금 왕관!',
     calloutUnlock: '문이 열렸다!',
     stages: {
