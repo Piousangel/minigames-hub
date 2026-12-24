@@ -35,7 +35,19 @@ afterEach(() => {
   window.matchMedia = realMatchMedia
 })
 
-const cell = (name: string) => screen.getByRole('gridcell', { name: new RegExp(`^${name},`) })
+const cell = (name: string) => {
+  const el = document.querySelector<HTMLButtonElement>(`[role="gridcell"][data-square="${name}"]`)
+  if (!el) throw new Error(`Missing gridcell ${name}`)
+  return el
+}
+const btn = (name: string | RegExp) => {
+  const match = (s: string) => (typeof name === 'string' ? s === name : name.test(s))
+  const el = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+    (b) => match((b.getAttribute('aria-label') ?? '').trim()) || match((b.textContent ?? '').trim()),
+  )
+  if (!el) throw new Error(`Missing button ${String(name)}`)
+  return el
+}
 const tap = (name: string) => act(() => void fireEvent.click(cell(name)))
 const move = (a: string, b: string) => {
   tap(a)
@@ -44,7 +56,7 @@ const move = (a: string, b: string) => {
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
 const pieceSpan = (name: string) => cell(name).querySelector('svg[data-piece]')!.parentElement!
 const overlays = () => document.querySelectorAll('[data-testid^="chess-result"]')
-const twoPlayer = () => fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+const twoPlayer = () => fireEvent.click(btn('2 Player'))
 /** 2인 판에서 가장 빠른 메이트(흑 퀸 h4) */
 const foolsMate = () => {
   move('f2', 'f3')
@@ -91,12 +103,13 @@ function expectBoard(s: State) {
 }
 
 describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
-  it('2인 메이트: 기록·상태 줄은 바로, 창은 1000ms(1ms 전 없음), 그 사이 왕이 쓰러지고 메이트 말이 빛난다', () => {
+  it('2인 메이트: 로컬 스코어·상태 줄은 바로, best:chess 미오염, 창은 1000ms(1ms 전 없음), 그 사이 왕이 쓰러지고 메이트 말이 빛난다', () => {
     render(<GameChess storageKey={KEY} />)
     twoPlayer()
     foolsMate()
     expect(overlays()).toHaveLength(0)
-    expect(localStorage.getItem(KEY)).toBe('1') // 기록은 창을 기다리지 않는다(예전과 같은 시점)
+    expect(localStorage.getItem(KEY)).toBeNull() // 2인 로컬 대전은 best:chess를 오염시키지 않는다
+    expect(screen.getByTestId('chess-2p-score')).toHaveTextContent('0–1')
     expect(screen.getByTestId('chess-status')).toHaveTextContent('Checkmate — Black wins.')
     expect(cell('e1').querySelector('[data-mark="mate"]')).not.toBeNull()
     expect(pieceSpan('e1').className).toContain('cfx-fall')
@@ -113,33 +126,33 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     twoPlayer()
     foolsMate()
     wait(500)
-    fireEvent.click(screen.getAllByRole('button', { name: 'New Game' })[0])
+    fireEvent.click(btn('New'))
     wait(5000)
     expect(overlays()).toHaveLength(0)
     move('e2', 'e4')
-    expect(cell('e4')).toHaveAccessibleName(/white pawn/)
-    expect(localStorage.getItem(KEY)).toBe('1')
+    expect(cell('e4').getAttribute('aria-label')).toMatch(/white pawn/)
+    expect(localStorage.getItem(KEY)).toBeNull()
   })
 
-  it('지연 중 Undo: 창 없음 → 다시 메이트하면 다시 1000ms 뒤에', () => {
+  it('체크메이트 후 Undo 차단: 지연 중·오버레이 표시 중 Undo 버튼 비활성 + U 단축키 무효(무한 승수 파밍 차단)', () => {
     render(<GameChess storageKey={KEY} />)
     twoPlayer()
     foolsMate()
     wait(300)
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    wait(3000)
-    expect(overlays()).toHaveLength(0)
-    move('d8', 'h4')
-    wait(CHESS_FEEL.resultDelayMs - 1)
-    expect(overlays()).toHaveLength(0)
-    wait(1)
-    expect(overlays()).toHaveLength(1)
+    const undoBtn = screen.getByTestId('chess-undo-btn')
+    expect(undoBtn).toBeDisabled()
+    fireEvent.click(undoBtn)
+    fireEvent.keyDown(window, { key: 'u' })
+    wait(CHESS_FEEL.resultDelayMs)
+    expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'u' })
+    expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
   })
 
   it('vs CPU 승리(쉬움, 진단 수순): 창 제목 아래 "You win.", 1000ms 뒤', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: 'easy' }))
+    fireEvent.click(btn(/^easy$/i))
     for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
       move(a, b)
       wait(400)
@@ -163,7 +176,7 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     move('c3', 'b5')
     wait(380)
     expect(screen.getByTestId('chess-status')).toHaveTextContent('Checkmate — Black wins.')
-    expect(cell('h4')).toHaveAccessibleName(/black queen/)
+    expect(cell('h4').getAttribute('aria-label')).toMatch(/black queen/)
     expect(overlays()).toHaveLength(0)
     wait(CHESS_FEEL.resultDelayMs - 1)
     expect(overlays()).toHaveLength(0)
@@ -184,14 +197,15 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     expect(vi.getTimerCount()).toBe(base)
   })
 
-  it('스테일메이트(비김): 중립 draw 창이 1000ms 뒤에 뜨고, 승수(best:chess)는 오르지 않으며 recordResult(won: false) 유지', () => {
+  it('스테일메이트(비김): 중립 draw 창이 1000ms 뒤에 뜨고, 2P는 best:chess·stats:chess 미오염 + 중립 사운드', () => {
     render(<GameChess storageKey={KEY} />)
     twoPlayer()
     fastestStalemate()
     expect(overlays()).toHaveLength(0)
     expect(screen.getByTestId('chess-status')).toHaveTextContent('Stalemate — the game is a draw.')
     expect(localStorage.getItem(KEY)).toBeNull()
-    expect(loadStats('chess')).toMatchObject({ plays: 1, wins: 0 })
+    expect(loadStats('chess')).toMatchObject({ plays: 0, wins: 0 })
+    expect(sound.play).toHaveBeenLastCalledWith('flip')
     wait(CHESS_FEEL.resultDelayMs - 1)
     expect(overlays()).toHaveLength(0)
     wait(1)
@@ -235,7 +249,7 @@ describe('컴퓨터 수는 예전과 같다(연출이 선택·시간을 바꾸�
     it(`${difficulty}: 같은 입력(Math.random 고정)이면 엔진 bestMove와 같은 수, 380ms 전엔 두지 않는다`, () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.37)
       render(<GameChess storageKey={KEY} />)
-      fireEvent.click(screen.getByRole('button', { name: difficulty }))
+      fireEvent.click(btn(new RegExp(`^${difficulty}$`, 'i')))
       const line: [string, string][] = [['e2', 'e4'], ['g1', 'f3']]
       move(...line[0])
       wait(379)
@@ -290,7 +304,7 @@ describe('말이 움직인다(카드 777 D3)', () => {
     move('e5', 'd6')
     expect(cell('d5').querySelector('.cfx-taken')).not.toBeNull()
     expect(cell('d6').querySelector('.cfx-taken')).toBeNull()
-    expect(cell('d5')).toHaveAccessibleName(/empty/)
+    expect(cell('d5').getAttribute('aria-label')).toMatch(/empty/)
   })
 
   it('캐슬링: 왕과 룩이 함께 미끄러진다 + flip 소리', () => {
@@ -320,10 +334,10 @@ describe('말이 움직인다(카드 777 D3)', () => {
     twoPlayer()
     move('e2', 'e4')
     move('e7', 'e5')
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByTestId('chess-undo-btn'))
     expect(document.querySelectorAll('.cfx-slide')).toHaveLength(0)
     move('d7', 'd5')
-    fireEvent.click(screen.getByRole('button', { name: 'Flip' }))
+    fireEvent.click(screen.getByTestId('chess-flip-btn'))
     expect(document.querySelectorAll('.cfx-slide')).toHaveLength(0)
     expect(cell('d5')).toHaveAttribute('data-last-move', 'to')
   })
@@ -352,9 +366,9 @@ describe('말이 움직인다(카드 777 D3)', () => {
     expect(sound.warm).toHaveBeenLastCalledWith()
     fireEvent.pointerDown(screen.getByTestId('chess-board'))
     expect(sound.warm).toHaveBeenCalledTimes(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Flip' }))
+    fireEvent.click(screen.getByTestId('chess-flip-btn'))
     expect(sound.warm).toHaveBeenCalledTimes(4)
-    fireEvent.click(screen.getAllByRole('button', { name: 'New Game' })[0])
+    fireEvent.click(btn('New'))
     expect(sound.warm).toHaveBeenCalledTimes(5)
   })
 })
@@ -365,7 +379,7 @@ describe('움직임 줄이기', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={KEY} />)
     move('e2', 'e4')
-    expect(cell('e4')).toHaveAccessibleName(/white pawn/)
+    expect(cell('e4').getAttribute('aria-label')).toMatch(/white pawn/)
     expect(document.querySelectorAll('[class*="cfx-slide"],[class*="cfx-taken"],[class*="cfx-pop"]')).toHaveLength(0)
     wait(119)
     expect(cell('e4')).toHaveAttribute('data-last-move', 'to')
@@ -374,7 +388,8 @@ describe('움직임 줄이기', () => {
     expect(cell('e4')).not.toHaveAttribute('data-last-move')
     expect(document.querySelectorAll('[class*="cfx-"]:not(.cfx-piece)')).toHaveLength(0)
 
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
+    fireEvent.click(screen.getByTestId('chess-confirm-yes'))
     foolsMate()
     expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
     expect(cell('e1').querySelector('[data-mark="mate"]')).not.toBeNull()
