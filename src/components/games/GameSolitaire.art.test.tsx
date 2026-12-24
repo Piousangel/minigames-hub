@@ -552,3 +552,159 @@ describe('상태·접근성 버그 4종 완전 해소 & 상용 Klondike UX', () 
     expect(screen.getByTestId('moves')).toHaveTextContent('0')
   })
 })
+
+describe('사후 블라인드 3인 공통 약점 4건 S-폴리시 회귀 검증', () => {
+  it('[P0] Draw-3 웨이스트 오프셋 축소 토큰, 모바일 Home X/52 복원, 10 랭크 좌측 여유, View board 단일행(whitespace-nowrap)', () => {
+    deals.push({
+      ...playableDeal(),
+      tableau: [
+        [up('S', 10)],
+        [up('H', 11)],
+        [up('D', 12)],
+        [up('C', 13)],
+        [],
+        [],
+        [],
+      ],
+      waste: [up('S', 3), up('H', 4), up('D', 5)],
+    })
+    render(<GameSolitaire storageKey={KEY} />)
+
+    // 모바일 Draw-3 웨이스트 오프셋 변수(--sol-waste-step:20%) 및 waste 카드 calc 적용
+    const board = screen.getByTestId('solitaire-board')
+    expect(board.className).toContain('[--sol-waste-step:20%]')
+    const wasteCards = screen.getByTestId('waste').querySelectorAll<HTMLElement>('[data-card]')
+    expect(wasteCards).toHaveLength(3)
+    expect(wasteCards[2].style.left).toContain('var(--sol-waste-step)')
+
+    // Home X/52는 모바일에서도 숨김(hidden) 없이 표시
+    const home = screen.getByTestId('home-progress')
+    expect(home).toHaveTextContent('Home 0/52')
+    expect(home.className).not.toContain('hidden')
+
+    // 10 랭크 카드 좌상단 여백 pl-[5px] 확보
+    const tenCard = screen.getByRole('button', { name: '10 of S' })
+    const tenWrap = tenCard.querySelector('[data-card-rank="10"]')?.parentElement
+    expect(tenWrap?.className).toContain('pl-[5px]')
+
+    // J/Q/K 보태니컬 코트 카드 44x56 포트레이트 메달리온 렌더링
+    expect(screen.getByRole('button', { name: 'J of H' }).querySelector('[data-court-art="J"]')).toHaveAttribute('viewBox', '0 0 44 56')
+    expect(screen.getByRole('button', { name: 'Q of D' }).querySelector('[data-court-art="Q"]')).toHaveAttribute('viewBox', '0 0 44 56')
+    expect(screen.getByRole('button', { name: 'K of C' }).querySelector('[data-court-art="K"]')).toHaveAttribute('viewBox', '0 0 44 56')
+
+    // 모바일 자동완성 라벨은 Auto(접근성 이름 Auto-finish 보존)
+    const autoBtn = screen.getByTestId('solitaire-auto-btn')
+    expect(autoBtn).toHaveAttribute('aria-label', 'Auto-finish')
+    expect(autoBtn.querySelector('.sm\\:hidden')).toHaveTextContent('Auto')
+  })
+
+  it('[P0/P1] 빈 파운데이션 음각 펠트 재설계 (깊은 반투명 배경 + 점선 테두리 + 저채도 워터마크)', () => {
+    deals.push(playableDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    const emptyFoundations = document.querySelectorAll<HTMLElement>('[data-empty-foundation]')
+    expect(emptyFoundations).toHaveLength(4)
+    for (const slot of emptyFoundations) {
+      expect(slot.style.backgroundColor).toBe(SOLITAIRE_COLORS.homeMatBg)
+      expect(slot.style.boxShadow).toContain('inset')
+      expect(slot.className).toContain('border-dashed')
+    }
+  })
+
+  it('[P1] 선택(금색) vs 힌트(시안) 상호 배타성 + 비활성 버튼 실선 통일 + 종료 시 Sound 활성 + Round Ended 사유/점수·View board', () => {
+    deals.push(playableDeal(), deadlockedDeal())
+    const { container } = render(<GameSolitaire storageKey={KEY} />)
+
+    // 비활성 버튼 CSS에 border-style: dashed가 없고 solid로 통일
+    const css = container.querySelector('style')?.textContent ?? ''
+    expect(css).not.toMatch(/:disabled[\s\S]*?border-style:\s*dashed/)
+    expect(css).toContain('border-style: solid;')
+
+    // 카드 선택 → 힌트 실행 시 선택 즉시 해제(금색+시안 동시 활성 0건)
+    const card8H = screen.getByRole('button', { name: '8 of H' })
+    fireEvent.click(card8H)
+    expect(document.querySelectorAll('[data-selected="true"]').length).toBeGreaterThan(0)
+    expect(document.querySelectorAll('.sol-hint-active')).toHaveLength(0)
+
+    fireEvent.click(screen.getByTestId('solitaire-hint-btn'))
+    expect(document.querySelectorAll('[data-selected="true"]')).toHaveLength(0)
+    expect(document.querySelectorAll('.sol-hint-active').length).toBeGreaterThan(0)
+
+    // 힌트 활성 중 새 카드 선택 시 힌트 즉시 해제
+    fireEvent.click(card8H)
+    expect(document.querySelectorAll('[data-selected="true"]').length).toBeGreaterThan(0)
+    expect(document.querySelectorAll('.sol-hint-active')).toHaveLength(0)
+
+    // 교착 판 종료 시 Sound 버튼 활성 유지 + 종료 사유 + Cards +300 (3/52 home) + View board whitespace-nowrap
+    cleanup()
+    render(<GameSolitaire storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('solitaire-finish-deadlock-btn'))
+    expect(screen.getByTestId('solitaire-mute-btn')).toBeEnabled()
+    expect(screen.getByTestId('solitaire-end-reason')).toHaveTextContent('No more moves available')
+    expect(screen.getByTestId('game-over')).toHaveTextContent('Cards +300 (3/52 home)')
+    expect(screen.getByTestId('solitaire-view-board-btn').className).toContain('whitespace-nowrap')
+  })
+
+  it('[P2] 승리 시 순수 CSS/SVG 클래식 카드 바운스 연출 활성화(정상 모션, canvas 0) 및 prefers-reduced-motion 시 애니메이션 0 + 즉시 완료', () => {
+    const oneLeft = (): State => ({
+      foundations: [
+        Array.from({ length: 12 }, (_, i) => up('S', i + 1)),
+        Array.from({ length: 13 }, (_, i) => up('H', i + 1)),
+        Array.from({ length: 13 }, (_, i) => up('D', i + 1)),
+        Array.from({ length: 13 }, (_, i) => up('C', i + 1)),
+      ],
+      tableau: [[up('S', 13)], [], [], [], [], [], []],
+      stock: [],
+      waste: [],
+      status: 'playing',
+      moves: 99,
+    })
+
+    // 1) 정상 모션: 승리 시 순수 CSS/SVG victory cascade 마운트(보드 내 자체 canvas 0) & New deal 시 즉시 해제
+    deals.push(oneLeft(), playableDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'K of S' }))
+    fireEvent.click(screen.getByRole('button', { name: '♠ foundation, top Q' }))
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    const cascade = screen.getByTestId('solitaire-victory-cascade')
+    expect(cascade).toBeInTheDocument()
+    expect(cascade.querySelectorAll('[data-victory-card]').length).toBe(12)
+    expect(cascade.querySelector('canvas')).toBeNull()
+    expect(screen.getByTestId('game-over')).toHaveTextContent('Deal Solved!')
+    expect(screen.getByTestId('solitaire-mute-btn')).toBeEnabled()
+
+    // View board 전환 시 비활성 상단 Draw/Deck 아이콘이 고대비 비활성 스타일로 전환된다
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS)
+    })
+    fireEvent.click(screen.getByTestId('solitaire-view-board-btn'))
+    expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
+    const disabledDrawRect = screen.getByTestId('draw-mode-toggle').querySelector('rect')
+    expect(disabledDrawRect?.getAttribute('fill')).toBe(SOLITAIRE_COLORS.boardDisabledBtnBg)
+    const disabledDeckCircle = screen.getByTestId('deck-color-toggle').querySelector('circle')
+    expect(disabledDeckCircle?.getAttribute('fill')).toBe('currentColor')
+
+    // New deal 시 정상 초기화
+    fireEvent.click(screen.getByTestId('solitaire-viewing-new-btn'))
+    expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
+
+    // 2) prefers-reduced-motion: 승리 시 victory cascade 0건 + rAF 0회 + 즉시 정적 결과
+    cleanup()
+    const origMM = window.matchMedia
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    window.matchMedia = ((q: string) => ({ ...origMM(q), matches: q.includes('reduce') })) as typeof window.matchMedia
+    try {
+      deals.push(oneLeft())
+      render(<GameSolitaire storageKey={KEY} />)
+      fireEvent.click(screen.getByRole('button', { name: 'K of S' }))
+      fireEvent.click(screen.getByRole('button', { name: '♠ foundation, top Q' }))
+      expect(screen.getByTestId('game-over')).toHaveTextContent('Deal Solved!')
+      expect(screen.queryByTestId('solitaire-victory-cascade')).toBeNull()
+      expect(rafSpy).not.toHaveBeenCalled()
+    } finally {
+      window.matchMedia = origMM
+    }
+  })
+})
