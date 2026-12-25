@@ -11,6 +11,14 @@ export type LicenseTierId = 'embed' | 'whitelabel' | 'custom' | 'sponsor'
 
 export type TimelineId = 'asap' | 'month' | 'flexible'
 
+export interface TitleTechSpec {
+  bundleFootprint: string
+  cspOffline: string
+  languages: string
+  performanceA11y: string
+  leadTime: string
+}
+
 export interface CatalogTitle {
   id: string
   name: string
@@ -24,6 +32,7 @@ export interface CatalogTitle {
   demoHref?: string
   flower: string
   wash: string
+  techSpec: TitleTechSpec
 }
 
 export interface LicenseTier {
@@ -78,6 +87,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     demoHref: '/fence-garden',
     flower: 'var(--garden-lavender)',
     wash: '#f1eafd',
+    techSpec: {
+      bundleFootprint: '~88 KB extracted static build',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'sunflower-drop',
@@ -92,6 +108,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     demoHref: '/sunflower-drop',
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
+    techSpec: {
+      bundleFootprint: '~92 KB extracted static build',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'plop-landing',
@@ -106,6 +129,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     demoHref: '/plop-landing',
     flower: 'var(--garden-apricot)',
     wash: '#ffeedd',
+    techSpec: {
+      bundleFootprint: '~76 KB extracted static build',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'slime-slide',
@@ -120,6 +150,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     demoHref: '/slime-slide',
     flower: 'var(--garden-clover)',
     wash: '#eef7e6',
+    techSpec: {
+      bundleFootprint: '~82 KB extracted static build',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'moss-isle',
@@ -134,6 +171,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     demoHref: '/moss-isle',
     flower: 'var(--garden-lavender)',
     wash: '#f1eafd',
+    techSpec: {
+      bundleFootprint: '~86 KB extracted static build',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'packforge',
@@ -147,6 +191,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
       'Arrange weapons, relics, and adjacency buffs inside a compact inventory grid before each wave resolves. Ships with built-in EN/KO toggle, daily seed support, and an offline SVG build proof card.',
     flower: 'var(--garden-apricot)',
     wash: '#ffeedd',
+    techSpec: {
+      bundleFootprint: '52.4 KB verified standalone ZIP',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN / KO built-in · JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
   {
     id: 'sandlab-blitz',
@@ -160,6 +211,13 @@ export const CATALOG_TITLES: CatalogTitle[] = [
       'Trigger cascading granular physics reactions under a brisk round timer. Built for zero-latency cold starts inside embedded webviews, museum screens, and strict corporate firewalls.',
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
+    techSpec: {
+      bundleFootprint: '97.4 KB verified standalone ZIP',
+      cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
+      languages: 'EN built-in · KO / JA reskin-ready',
+      performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
+      leadTime: '48h embed · 1–2 wk whitelabel',
+    },
   },
 ]
 
