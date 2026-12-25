@@ -51,6 +51,42 @@ function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null)
     onQueryGame(gameParam)
   }, [gameParam, onQueryGame])
 
+  // 사용자가 수동으로 타이틀을 바꾼 뒤 같은 `/licensing?game=<slug>` 링크를 다시 눌러도 재반영한다.
+  useEffect(() => {
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (!target) return
+      const href = target.getAttribute('href')
+      if (!href || !href.includes('game=')) return
+      try {
+        const parsed = new URL(href, window.location.origin)
+        if (parsed.pathname !== '/licensing') return
+        const clickedGame = parsed.searchParams.get('game')
+        if (clickedGame) {
+          lastAppliedRef.current = clickedGame
+          onQueryGame(clickedGame)
+        }
+      } catch {
+        // 잘못된 URL은 무시
+      }
+    }
+    const handlePopOrHash = () => {
+      const current = new URLSearchParams(window.location.search).get('game')
+      if (current) {
+        lastAppliedRef.current = current
+        onQueryGame(current)
+      }
+    }
+    document.addEventListener('click', handleClick)
+    window.addEventListener('hashchange', handlePopOrHash)
+    window.addEventListener('popstate', handlePopOrHash)
+    return () => {
+      document.removeEventListener('click', handleClick)
+      window.removeEventListener('hashchange', handlePopOrHash)
+      window.removeEventListener('popstate', handlePopOrHash)
+    }
+  }, [onQueryGame])
+
   return null
 }
 

@@ -88,7 +88,7 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     flower: 'var(--garden-lavender)',
     wash: '#f1eafd',
     techSpec: {
-      bundleFootprint: '~88 KB extracted static build',
+      bundleFootprint: 'Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -109,7 +109,7 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
     techSpec: {
-      bundleFootprint: '~92 KB extracted static build',
+      bundleFootprint: 'Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -130,7 +130,7 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     flower: 'var(--garden-apricot)',
     wash: '#ffeedd',
     techSpec: {
-      bundleFootprint: '~76 KB extracted static build',
+      bundleFootprint: 'Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -151,7 +151,7 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     flower: 'var(--garden-clover)',
     wash: '#eef7e6',
     techSpec: {
-      bundleFootprint: '~82 KB extracted static build',
+      bundleFootprint: 'Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -172,7 +172,7 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     flower: 'var(--garden-lavender)',
     wash: '#f1eafd',
     techSpec: {
-      bundleFootprint: '~86 KB extracted static build',
+      bundleFootprint: 'Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',

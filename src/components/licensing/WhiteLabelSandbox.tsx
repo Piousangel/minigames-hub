@@ -30,6 +30,30 @@ const FOCUS_RING =
 
 const CHIP_BASE = `inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-garden-ink px-3.5 py-2 text-[14px] font-semibold transition-colors ${FOCUS_RING}`
 
+/** PACKFORGE 5x4 백팩 시너지 그리드 미니 비주얼 데이터(순수 정적 UI, 외부 에셋 0건) */
+const PACKFORGE_GRID_CELLS: { label: string; kind: 'weapon' | 'relic' | 'buff' | 'empty'; bonus?: string }[] = [
+  { label: 'SWD', kind: 'weapon', bonus: '+2' },
+  { label: 'SWD', kind: 'weapon' },
+  { label: 'GEM', kind: 'buff', bonus: 'x2' },
+  { label: 'SHD', kind: 'relic' },
+  { label: '', kind: 'empty' },
+  { label: 'ORB', kind: 'buff', bonus: '+3' },
+  { label: 'AXE', kind: 'weapon', bonus: '+4' },
+  { label: 'AXE', kind: 'weapon' },
+  { label: 'SHD', kind: 'relic', bonus: '+2' },
+  { label: 'POT', kind: 'relic' },
+  { label: '', kind: 'empty' },
+  { label: 'RUN', kind: 'buff', bonus: '+1' },
+  { label: 'DAG', kind: 'weapon', bonus: '+2' },
+  { label: '', kind: 'empty' },
+  { label: 'KEY', kind: 'relic' },
+  { label: 'BOW', kind: 'weapon' },
+  { label: 'BOW', kind: 'weapon', bonus: '+3' },
+  { label: '', kind: 'empty' },
+  { label: 'GEM', kind: 'buff' },
+  { label: '', kind: 'empty' },
+]
+
 function formatClock(): string {
   const now = new Date()
   return [now.getHours(), now.getMinutes(), now.getSeconds()]
@@ -148,10 +172,6 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
     } else {
       setLocalTitleId(resolved.id)
     }
-  }
-
-  const handleIframeLoad = () => {
-    pushLogEntry('qg:ready', activeTitle.id, 'iframe')
   }
 
   const handleSimulate = (action: 'play' | 'score' | 'complete' | 'reset') => {
@@ -385,28 +405,34 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
             </div>
           </div>
 
-          {/* Stage: Live Same-Origin Iframe OR Standalone ZIP Interactive Tech Preview */}
+          {/* Stage: Live Same-Origin Iframe (?embed=1) OR Standalone ZIP Interactive Tech Preview */}
           <div
-            className="relative w-full overflow-hidden"
-            style={{
-              backgroundColor: theme.stageBg,
-              height: `${viewport.stageHeightPx}px`,
-            }}
+            className={activeTitle.demoHref ? 'relative w-full overflow-hidden' : 'relative w-full'}
+            style={
+              activeTitle.demoHref
+                ? {
+                    backgroundColor: theme.stageBg,
+                    height: `${viewport.stageHeightPx}px`,
+                  }
+                : {
+                    backgroundColor: theme.stageBg,
+                    minHeight: '360px',
+                  }
+            }
           >
             {activeTitle.demoHref ? (
               <iframe
                 key={activeTitle.id}
                 data-testid="sandbox-live-iframe"
-                src={activeTitle.demoHref}
+                src={`${activeTitle.demoHref}?embed=1`}
                 title={`${activeTitle.name} live whitelabel preview`}
                 loading="lazy"
-                onLoad={handleIframeLoad}
                 className="block h-full w-full border-0"
               />
             ) : (
               <div
                 data-testid="sandbox-zip-preview"
-                className="flex h-full w-full flex-col justify-between p-4 sm:p-6"
+                className="flex w-full flex-col justify-between gap-4 p-4 sm:p-6"
                 style={{ color: theme.headerText }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -424,60 +450,153 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
                   </span>
                 </div>
 
-                <div className="my-auto max-w-xl space-y-3 py-4">
-                  <p
-                    className="text-[12px] font-semibold uppercase tracking-[0.08em]"
-                    style={{ color: theme.mutedText }}
-                  >
-                    {activeTitle.genre} · {activeTitle.sessionLength}
-                  </p>
-                  <h3 className="font-display text-[26px] leading-[32px] font-semibold sm:text-[32px] sm:leading-[38px]">
-                    {activeTitle.name}
-                  </h3>
-                  <p className="text-[14px] leading-[22px]" style={{ color: theme.mutedText }}>
-                    {activeTitle.embedHighlight}
-                  </p>
+                <div className="grid gap-5 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-center">
+                  <div className="min-w-0 space-y-3">
+                    <p
+                      className="text-[12px] font-semibold uppercase tracking-[0.08em]"
+                      style={{ color: theme.mutedText }}
+                    >
+                      {activeTitle.genre} · {activeTitle.sessionLength}
+                    </p>
+                    <h3 className="font-display text-[24px] leading-[30px] font-semibold sm:text-[30px] sm:leading-[36px]">
+                      {activeTitle.name}
+                    </h3>
+                    <p className="text-[14px] leading-[22px]" style={{ color: theme.mutedText }}>
+                      {activeTitle.embedHighlight}
+                    </p>
 
-                  {/* Interactive SDK State Readout for Standalone ZIP */}
+                    {/* Interactive SDK State Readout for Standalone ZIP */}
+                    <div
+                      className="grid grid-cols-3 gap-2 rounded-xl border p-3 text-center"
+                      style={{
+                        backgroundColor: theme.bezelBg,
+                        borderColor: theme.bezelBorder,
+                      }}
+                    >
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
+                          SDK State
+                        </p>
+                        <p className="mt-0.5 text-[14px] font-bold capitalize">{simStage}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
+                          Sim Score
+                        </p>
+                        <p className="mt-0.5 text-[14px] font-bold">{simScore}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
+                          Runtime
+                        </p>
+                        <p className="mt-0.5 text-[14px] font-bold">Offline ZIP</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mini Visual Blueprint Preview (PACKFORGE 5x4 Backpack Synergy Grid / Sandlab Reaction Matrix) */}
                   <div
-                    className="mt-3 grid grid-cols-3 gap-2 rounded-xl border p-3 text-center"
+                    data-testid="sandbox-zip-visual"
+                    className="min-w-0 rounded-2xl border p-3 sm:p-4"
                     style={{
                       backgroundColor: theme.bezelBg,
                       borderColor: theme.bezelBorder,
                     }}
                   >
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
-                        SDK State
-                      </p>
-                      <p className="mt-0.5 text-[14px] font-bold capitalize">{simStage}</p>
+                    <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.06em]">
+                      <span>
+                        {activeTitle.id === 'packforge' ? '5×4 Backpack Synergy Grid' : 'Granular Reaction Matrix'}
+                      </span>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px]"
+                        style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
+                      >
+                        {activeTitle.id === 'packforge' ? 'Adjacency +14' : '60fps Canvas'}
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
-                        Sim Score
-                      </p>
-                      <p className="mt-0.5 text-[14px] font-bold">{simScore}</p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase" style={{ color: theme.mutedText }}>
-                        Runtime
-                      </p>
-                      <p className="mt-0.5 text-[14px] font-bold">Offline ZIP</p>
+                    <div
+                      className="grid grid-cols-5 gap-1.5"
+                      aria-label={
+                        activeTitle.id === 'packforge'
+                          ? 'PACKFORGE 5 by 4 backpack synergy preview'
+                          : 'Sandlab Blitz chain reaction grid preview'
+                      }
+                    >
+                      {PACKFORGE_GRID_CELLS.map((cell, idx) => {
+                        const isFilled = cell.kind !== 'empty'
+                        const cellBg =
+                          cell.kind === 'weapon'
+                            ? theme.accentBg
+                            : cell.kind === 'buff'
+                              ? theme.badgeBg
+                              : cell.kind === 'relic'
+                                ? theme.headerBg
+                                : 'transparent'
+                        const cellColor =
+                          cell.kind === 'weapon'
+                            ? theme.accentText
+                            : cell.kind === 'buff'
+                              ? theme.badgeText
+                              : theme.headerText
+                        return (
+                          <div
+                            key={idx}
+                            className="flex aspect-square flex-col items-center justify-center rounded-lg border text-center"
+                            style={{
+                              backgroundColor: cellBg,
+                              borderColor: isFilled ? theme.bezelBorder : `${theme.bezelBorder}44`,
+                              color: cellColor,
+                            }}
+                          >
+                            {isFilled ? (
+                              <>
+                                <span className="text-[10px] leading-none font-bold">{cell.label}</span>
+                                {cell.bonus && (
+                                  <span className="mt-0.5 text-[9px] leading-none font-semibold opacity-90">
+                                    {cell.bonus}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-[10px] opacity-30">·</span>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3" style={{ borderColor: theme.bezelBorder }}>
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 border-t pt-3.5"
+                  style={{ borderColor: theme.bezelBorder }}
+                >
                   <p className="text-[12px]" style={{ color: theme.mutedText }}>
-                    Delivered as a self-contained static ZIP — no hub dependency required.
+                    Self-contained static ZIP — no hub dependency required.
                   </p>
-                  <a
-                    href="#brief-builder"
-                    className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[13px] font-semibold"
-                    style={{ backgroundColor: theme.accentBg, color: theme.accentText }}
-                  >
-                    Request ZIP build
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="sandbox-try-live-cta"
+                      onClick={() => handleSelectTitle('sunflower-drop')}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border-2 px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
+                      style={{
+                        borderColor: theme.bezelBorder,
+                        backgroundColor: theme.bezelBg,
+                        color: theme.headerText,
+                      }}
+                    >
+                      Try live iframe (Sunflower Drop)
+                    </button>
+                    <a
+                      href="#brief-builder"
+                      data-testid="sandbox-request-zip-cta"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[13px] font-semibold"
+                      style={{ backgroundColor: theme.accentBg, color: theme.accentText }}
+                    >
+                      Request ZIP build
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
@@ -543,6 +662,14 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
               Same-origin · Max {MAX_SDK_LOG_ENTRIES} · In-memory
             </span>
           </div>
+          <p className="mt-1.5 text-[12px] leading-[17px] text-garden-ink-soft">
+            Live <code className="font-mono font-semibold">?embed=1</code> previews emit real{' '}
+            <code className="font-mono font-semibold">qg:ready</code> events. Full{' '}
+            <code className="font-mono">qg:session_start</code> /{' '}
+            <code className="font-mono">qg:score_update</code> /{' '}
+            <code className="font-mono">qg:session_complete</code> hooks ship in the licensed bundle
+            (<strong className="text-garden-ink">QuickGamesBridge</strong> adapter) — test payloads below.
+          </p>
 
           <div className="mt-3 flex flex-wrap gap-2">
             <button

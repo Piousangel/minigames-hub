@@ -1,4 +1,3 @@
-import { siteConfig } from '@/lib/siteConfig'
 import {
   CATALOG_TITLES,
   normalizeLicensingGameSlug,
@@ -32,9 +31,9 @@ export const VIEWPORT_PRESETS: ViewportPreset[] = [
     ratioLabel: '9:16',
     sizeHint: '390px',
     maxWidthPx: 390,
-    stageHeightPx: 540,
+    stageHeightPx: 700,
     iframeWidthAttr: '390',
-    iframeHeightAttr: '693',
+    iframeHeightAttr: '700',
   },
   {
     id: 'tablet',
@@ -42,9 +41,9 @@ export const VIEWPORT_PRESETS: ViewportPreset[] = [
     ratioLabel: '4:3',
     sizeHint: '768px',
     maxWidthPx: 768,
-    stageHeightPx: 500,
+    stageHeightPx: 680,
     iframeWidthAttr: '768',
-    iframeHeightAttr: '576',
+    iframeHeightAttr: '680',
   },
   {
     id: 'desktop',
@@ -52,9 +51,9 @@ export const VIEWPORT_PRESETS: ViewportPreset[] = [
     ratioLabel: '16:9',
     sizeHint: '100%',
     maxWidthPx: null,
-    stageHeightPx: 520,
+    stageHeightPx: 700,
     iframeWidthAttr: '100%',
-    iframeHeightAttr: '540',
+    iframeHeightAttr: '700',
   },
 ]
 
@@ -297,18 +296,16 @@ export function buildEmbedSnippet({
   title,
   theme,
   viewport,
-  origin = siteConfig.url,
+  origin = 'https://your-domain.example',
 }: EmbedSnippetOptions): string {
   const safeTitle = resolveLicensableTitle(title.id) ?? CATALOG_TITLES[0]
   const cleanOrigin = origin.replace(/\/+$/, '')
-  const embedSrc = safeTitle.demoHref
-    ? `${cleanOrigin}${safeTitle.demoHref}`
-    : `https://your-domain.example/games/${safeTitle.id}/index.html`
-  const expectedOrigin = safeTitle.demoHref ? cleanOrigin : 'https://your-domain.example'
+  const embedSrc = `${cleanOrigin}/licensed-bundle/${safeTitle.id}/index.html`
   const maxWidthRule = viewport.maxWidthPx ? `max-width:${viewport.maxWidthPx}px;` : 'width:100%;'
 
   return [
     `<!-- ${safeTitle.name} · ${theme.name} (${viewport.label} ${viewport.ratioLabel}) -->`,
+    `<!-- Self-hosted licensed bundle with QuickGamesBridge postMessage adapter -->`,
     `<div style="${maxWidthRule}margin:0 auto;border:2px solid ${theme.bezelBorder};border-radius:16px;overflow:hidden;background:${theme.bezelBg};">`,
     `  <iframe`,
     `    id="qg-frame-${safeTitle.id}"`,
@@ -322,8 +319,9 @@ export function buildEmbedSnippet({
     `  ></iframe>`,
     `</div>`,
     `<script>`,
+    `  // Live sandbox emits qg:ready; full lifecycle hooks ship in QuickGamesBridge licensed bundles`,
     `  window.addEventListener("message", function (event) {`,
-    `    if (event.origin !== "${expectedOrigin}") return;`,
+    `    if (event.origin !== "${cleanOrigin}") return;`,
     `    var data = event.data;`,
     `    if (!data || typeof data !== "object") return;`,
     `    switch (data.type) {`,
@@ -331,7 +329,7 @@ export function buildEmbedSnippet({
     `      case "qg:session_start":`,
     `      case "qg:score_update":`,
     `      case "qg:session_complete":`,
-    `        console.info("[QuickMiniGames SDK]", data.type, data);`,
+    `        console.info("[QuickGamesBridge SDK]", data.type, data);`,
     `        break;`,
     `    }`,
     `  });`,

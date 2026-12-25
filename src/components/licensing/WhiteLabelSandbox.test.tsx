@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import Link from 'next/link'
 import { WhiteLabelSandbox } from './WhiteLabelSandbox'
 import { LicenseBriefBuilder } from './LicenseBriefBuilder'
 import { LicensingSelectionProvider } from './LicensingSelectionContext'
+import { EmbedModeBridge } from './EmbedModeBridge'
 import {
   MAX_SDK_LOG_ENTRIES,
   buildEmbedSnippet,
@@ -20,14 +22,25 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
       configurable: true,
       value: originalClipboard,
     })
+    document.documentElement.removeAttribute('data-embed')
+    window.history.replaceState({}, '', '/')
   })
 
-  it('renders PACKFORGE standalone ZIP preview by default with tech specs and zero broken iframes or Trust Nothing', () => {
+  it('renders PACKFORGE standalone ZIP preview with 5x4 synergy grid, live CTA, unclipped minHeight stage, and zero Trust Nothing (M1/L2)', () => {
     render(<WhiteLabelSandbox />)
 
     expect(screen.getByTestId('whitelabel-frame').getAttribute('data-game')).toBe('packforge')
-    expect(screen.getByTestId('sandbox-zip-preview')).toBeInTheDocument()
+    const zipPreview = screen.getByTestId('sandbox-zip-preview')
+    expect(zipPreview).toBeInTheDocument()
+    expect(screen.getByTestId('sandbox-zip-visual')).toBeInTheDocument()
+    expect(screen.getByTestId('sandbox-zip-visual').textContent).toContain('5×4 Backpack Synergy Grid')
     expect(screen.queryByTestId('sandbox-live-iframe')).toBeNull()
+
+    // M1: ZIP stage container uses minHeight without fixed height or overflow-hidden clipping
+    const stageWrapper = zipPreview.parentElement!
+    expect(stageWrapper.style.minHeight).toBe('360px')
+    expect(stageWrapper.style.height).toBe('')
+    expect(stageWrapper.className).not.toContain('overflow-hidden')
 
     const specs = screen.getByTestId('sandbox-tech-specs').textContent ?? ''
     expect(specs).toContain('52.4 KB verified standalone ZIP')
@@ -35,16 +48,24 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(specs).toContain('60fps')
     expect(specs).toContain('48h embed')
     expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
+
+    // L2: 1-click "Try live iframe (Sunflower Drop)" CTA switches immediately to live ?embed=1 iframe
+    fireEvent.click(screen.getByTestId('sandbox-try-live-cta'))
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/sunflower-drop?embed=1')
   })
 
-  it('mounts a live same-origin iframe for all 5 hub originals and ZIP preview card for standalone bundles', () => {
+  it('mounts a live ?embed=1 same-origin iframe for all 5 hub originals and never shows unverified ~KB estimates (M2/M3)', () => {
     render(<WhiteLabelSandbox />)
 
     for (const slug of ['sunflower-drop', 'fence-garden', 'plop-landing', 'slime-slide', 'moss-isle']) {
       fireEvent.click(screen.getByTestId(`sandbox-title-${slug}`))
       const iframe = screen.getByTestId('sandbox-live-iframe')
-      expect(iframe.getAttribute('src')).toBe(`/${slug}`)
+      expect(iframe.getAttribute('src')).toBe(`/${slug}?embed=1`)
       expect(screen.queryByTestId('sandbox-zip-preview')).toBeNull()
+
+      const specText = screen.getByTestId('sandbox-tech-specs').textContent ?? ''
+      expect(specText).toContain('Custom standalone build (zero external CDN)')
+      expect(specText).not.toMatch(/~\d+\s*KB/i)
     }
 
     fireEvent.click(screen.getByTestId('sandbox-title-sandlab-blitz'))
@@ -86,6 +107,9 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
 
   it('logs simulated SDK events, caps in-memory log at 20 entries, and enforces strict same-origin postMessage', () => {
     render(<WhiteLabelSandbox initialGame="sunflower-drop" />)
+
+    // Honest SDK adapter notice is displayed
+    expect(screen.getByTestId('sdk-event-console').textContent).toContain('QuickGamesBridge')
 
     fireEvent.click(screen.getByTestId('sdk-sim-play'))
     fireEvent.click(screen.getByTestId('sdk-sim-score'))
@@ -144,7 +168,7 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(resetItems[0].textContent).toContain('qg:ready')
   })
 
-  it('copies the embed snippet to clipboard and handles clipboard unavailability cleanly', async () => {
+  it('copies the honest licensed-bundle embed snippet to clipboard and handles clipboard unavailability cleanly', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -158,7 +182,8 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
       expect(writeText).toHaveBeenCalledTimes(1)
     })
     const copied = writeText.mock.calls[0][0] as string
-    expect(copied).toContain('/fence-garden')
+    expect(copied).toContain('https://your-domain.example/licensed-bundle/fence-garden/index.html')
+    expect(copied).toContain('QuickGamesBridge')
     expect(copied).toContain('window.addEventListener("message"')
     expect(copied).toContain('qg:session_complete')
 
@@ -170,30 +195,75 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(screen.getByRole('status').textContent).toContain('Clipboard unavailable')
   })
 
-  it('synchronizes WhiteLabelSandbox and LicenseBriefBuilder bidirectionally and clears stale Prefilled badge on manual edit', () => {
+  it('synchronizes WhiteLabelSandbox and LicenseBriefBuilder bidirectionally, clears stale Prefilled badge, and re-applies same ?game= link click (L1)', () => {
     render(
       <LicensingSelectionProvider initialGame="sunflower-drop">
         <WhiteLabelSandbox />
         <LicenseBriefBuilder />
+        <Link data-testid="same-game-catalog-link" href="/licensing?game=sunflower-drop#brief-builder">
+          License Sunflower Drop again
+        </Link>
       </LicensingSelectionProvider>,
     )
 
     // Both start synced to Sunflower Drop with Prefilled badge visible
-    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/sunflower-drop')
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/sunflower-drop?embed=1')
     expect(screen.getByTestId('brief-subject').textContent).toContain('— Sunflower Drop')
     expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Prefilled: Sunflower Drop')
 
     // Sandbox -> Brief Builder sync (and clears stale Prefilled badge)
     fireEvent.click(screen.getByTestId('sandbox-title-moss-isle'))
-    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/moss-isle')
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/moss-isle?embed=1')
     expect(screen.getByTestId('brief-subject').textContent).toContain('— Moss Isle')
     expect(decodeURIComponent(screen.getByTestId('brief-mailto').getAttribute('href') ?? '')).toContain('Moss Isle')
     expect(screen.queryByTestId('brief-prefill-note')).toBeNull()
 
+    // L1: Clicking the same ?game=sunflower-drop link after manual switch re-selects Sunflower Drop
+    fireEvent.click(screen.getByTestId('same-game-catalog-link'))
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/sunflower-drop?embed=1')
+    expect(screen.getByTestId('brief-subject').textContent).toContain('— Sunflower Drop')
+    expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Prefilled: Sunflower Drop')
+
     // Brief Builder -> Sandbox sync
     fireEvent.click(screen.getByRole('button', { name: 'Plop Landing' }))
-    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/plop-landing')
-    expect(screen.getByTestId('brief-preview').textContent).toContain('Moss Isle, Plop Landing')
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/plop-landing?embed=1')
+    expect(screen.getByTestId('brief-preview').textContent).toContain('Sunflower Drop, Plop Landing')
+  })
+
+  it('EmbedModeBridge toggles data-embed="1" and posts strict same-origin qg:ready only when ?embed=1 (M2)', () => {
+    const postMessageSpy = vi.fn()
+    const originalParent = window.parent
+    Object.defineProperty(window, 'parent', {
+      configurable: true,
+      value: { postMessage: postMessageSpy },
+    })
+
+    try {
+      // Without ?embed=1: does nothing
+      window.history.replaceState({}, '', '/sunflower-drop')
+      const { unmount } = render(<EmbedModeBridge slug="sunflower-drop" />)
+      expect(document.documentElement.getAttribute('data-embed')).toBeNull()
+      expect(postMessageSpy).not.toHaveBeenCalled()
+      unmount()
+
+      // With ?embed=1: enables data-embed="1" and posts qg:ready to window.location.origin (never "*")
+      window.history.replaceState({}, '', '/sunflower-drop?embed=1')
+      const { unmount: unmountEmbed } = render(<EmbedModeBridge slug="sunflower-drop" />)
+      expect(document.documentElement.getAttribute('data-embed')).toBe('1')
+      expect(postMessageSpy).toHaveBeenCalledTimes(1)
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        { type: 'qg:ready', game: 'sunflower-drop', version: '1.0' },
+        window.location.origin,
+      )
+      expect(postMessageSpy.mock.calls[0][1]).not.toBe('*')
+      unmountEmbed()
+      expect(document.documentElement.getAttribute('data-embed')).toBeNull()
+    } finally {
+      Object.defineProperty(window, 'parent', {
+        configurable: true,
+        value: originalParent,
+      })
+    }
   })
 
   it('pure parseSdkPostMessage and buildEmbedSnippet defend against cross-origin, XSS, and trust-nothing', () => {
@@ -215,7 +285,8 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
       theme: getWhitelabelTheme('dark-brand'),
       viewport: getViewportPreset('mobile'),
     })
-    expect(snippet).toContain('src="https://quickminigames.site/sunflower-drop"')
+    expect(snippet).toContain('src="https://your-domain.example/licensed-bundle/sunflower-drop/index.html"')
+    expect(snippet).toContain('QuickGamesBridge')
     expect(snippet).toContain('max-width:390px')
     expect(snippet).toContain('Dark Brand')
     expect(snippet).not.toMatch(/trust.?nothing/i)
