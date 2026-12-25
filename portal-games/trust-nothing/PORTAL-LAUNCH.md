@@ -9,13 +9,13 @@
 | Requirement | Status | Details |
 | --- | --- | --- |
 | Standalone static bundle (`index.html` + relative JS/CSS) | PASS | `portal-games/trust-nothing/build.mjs` outputs self-contained `index.html`, `style.css`, `app.js` with relative `./` paths |
-| Bundle size target (`≤ 500 KB`) | PASS | `58.09 KB` uncompressed (`59,488 B`) / `17.83 KB` zipped (`18,259 B`) — instant cold load on mobile 4G |
+| Bundle size target (`≤ 500 KB`) | PASS | `96.53 KB` uncompressed (`98,849 B`) / `28.54 KB` zipped (`29,224 B`) — instant cold load on mobile 4G |
 | Zero external network requests / fonts / ads / logins | PASS | System font stack, Canvas 2D procedural art, WebAudio procedural SFX, 0 external URLs |
 | Zero outbound links (`target="_blank"` / external nav) | PASS | No outbound links anywhere in HTML/JS |
 | Incognito / sandboxed iframe `localStorage` safety | PASS | All `localStorage` access wrapped in `try/catch` (`src/card.ts`, `src/main.ts`) |
-| 16:9 desktop (`1280×720`) + 9:16 mobile (`390×844`) responsive | PASS | Fitted 16:9 canvas with `overflow-x: hidden` (`overflowX === 0`) + large `>= 56×56px` mobile touch buttons |
-| Audio mute toggle + `prefers-reduced-motion` | PASS | One-tap SFX mute button in top bar; disables screen shake & trims particles under reduced motion |
-| EN / KO one-tap localization | PASS | Instant toggle in top bar covering all 20 stage names, hints, death logs, and viral card |
+| 16:9 desktop (`1280×720`) + 9:16 mobile (`390×844`) responsive | PASS | 100% full-bleed `100vw × 100dvh` canvas (`overflowX === 0`) with mobile 9:16 `~1.85×` dynamic follow camera + `>= 72×72px` frosted-glass touch controls |
+| Audio mute toggle + `prefers-reduced-motion` | PASS | One-tap circular SFX mute icon (`44×44px`) in corner HUD; disables screen shake/hitstop & trims particles under reduced motion |
+| EN / KO one-tap localization | PASS | Instant corner HUD toggle covering title, all 20 stage names, hints, comic roast popups, stage map, and 9:16 viral death card poster |
 
 ## 2. How to Build & Package
 
@@ -32,7 +32,7 @@ pnpm --dir portal-games/trust-nothing test
 pnpm vitest run --config portal-games/trust-nothing/vitest.config.ts
 ```
 
-Covers core physics, 0.20s respawn timing, EN/KO death logs & viral card text, betrayal trap triggers (including Stage 19 closing-walls crush), and a **deterministic 60 Hz input-script solver proving all 20/20 stages are clearable** (27 tests total).
+Covers core physics, 0.20s respawn timing, 30ms hitstop, 18-shard burst & EN/KO comic roast popups, viral card text, betrayal trap triggers (including Stage 19 closing-walls crush), and a **deterministic 60 Hz input-script solver proving all 20/20 stages are clearable** (28 tests total).
 
 ## 4. 20 Handcrafted Betrayal Stages
 

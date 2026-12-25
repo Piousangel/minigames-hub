@@ -3,6 +3,7 @@ import {
   createEmptyProgress,
   createStageState,
   FIXED_DT,
+  HITSTOP_DURATION,
   RESPAWN_DELAY,
   stepGame,
 } from './engine'
@@ -86,12 +87,32 @@ describe('Trust Nothing — Core & Localization', () => {
     expect(cardKo).toContain('12/20')
     expect(cardKo).toContain('사망 23회')
 
-    // Advance 0.22s -> automatically respawned and playing again
+    // Advance 0.22s -> automatically respawned and playing again, while roast popup lingers!
     for (let i = 0; i < 15; i++) {
       state = stepGame(state, { left: false, right: false, jump: false, jumpPressed: false })
     }
     expect(state.status).toBe('playing')
     expect(state.player.alive).toBe(true)
+    expect(state.roastPopups.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('spawns 18 cube shards, 30ms hitstop, and EN/KO comic roast popups on every death reason', () => {
+    for (const reasonKey of Object.keys(COPY.en.deathReasons)) {
+      expect(COPY.en.deathRoasts[reasonKey]).toBeTruthy()
+      expect(COPY.ko.deathRoasts[reasonKey]).toBeTruthy()
+    }
+
+    let state = createStageState(0, createEmptyProgress())
+    for (let i = 0; i < 300; i++) {
+      state = stepGame(state, { left: false, right: true, jump: false, jumpPressed: false })
+      if (state.status === 'respawning') break
+    }
+    expect(state.hitstopTimer).toBeCloseTo(HITSTOP_DURATION, 3)
+    const shards = state.particles.filter((pt) => pt.shape === 'shard')
+    expect(shards).toHaveLength(18)
+    expect(state.deathGhost).not.toBeNull()
+    expect(state.roastPopups).toHaveLength(1)
+    expect(state.roastPopups[0].reasonKey).toBe('pit')
   })
 })
 

@@ -8,15 +8,14 @@ export interface StageMeta {
 export interface CopyBundle {
   gameTitle: string
   subtitle: string
+  titleBadge: string
+  playBtn: string
+  titlePressHint: string
   stageLabel: string
+  stageShort: string
   deathsLabel: string
   clearedLabel: string
-  restartBtn: string
-  restartBtnMobile: string
-  muteBtn: string
-  unmuteBtn: string
-  stagesBtn: string
-  cardBtn: string
+  clearedStamp: string
   copyCardBtn: string
   downloadCardBtn: string
   copiedToast: string
@@ -24,17 +23,26 @@ export interface CopyBundle {
   playAgainBtn: string
   victoryTitle: string
   victorySub: string
-  worstTrapLabel: string
   noDeathsYet: string
-  controlsHint: string
   touchControlsAria: string
   touchLeftAria: string
   touchRightAria: string
   touchJumpAria: string
+  langAria: string
+  muteAria: string
+  stagesAria: string
+  cardAria: string
+  retryAria: string
   stageSelectTitle: string
+  stageMapSub: string
   unlockAllBtn: string
   cardHeadline: string
   cardFooter: string
+  cardStampWorst: string
+  cardRankClean: string
+  cardRankMild: string
+  cardRankHigh: string
+  cardRankChaos: string
   calloutInverted: string
   calloutTooBig: string
   calloutSkip: string
@@ -44,21 +52,21 @@ export interface CopyBundle {
   calloutUnlock: string
   stages: Record<number, StageMeta>
   deathReasons: Record<string, string>
+  deathRoasts: Record<string, string>
 }
 
 export const COPY: Record<Lang, CopyBundle> = {
   en: {
     gameTitle: 'TRUST NOTHING',
     subtitle: '20 stages. 1 second to betray you.',
+    titleBadge: '20 BETRAYAL STAGES',
+    playBtn: 'PLAY',
+    titlePressHint: 'TAP OR PRESS SPACE',
     stageLabel: 'STAGE',
+    stageShort: 'ST',
     deathsLabel: 'Deaths',
     clearedLabel: 'Cleared',
-    restartBtn: 'Retry (R)',
-    restartBtnMobile: 'Retry',
-    muteBtn: 'SFX On',
-    unmuteBtn: 'Muted',
-    stagesBtn: 'Stages',
-    cardBtn: 'Death Card',
+    clearedStamp: 'CLEAR',
     copyCardBtn: 'Copy Text',
     downloadCardBtn: 'Save 9:16 PNG',
     copiedToast: 'Copied to clipboard!',
@@ -66,17 +74,26 @@ export const COPY: Record<Lang, CopyBundle> = {
     playAgainBtn: 'Play Again',
     victoryTitle: 'CROWN CLAIMED!',
     victorySub: 'You survived all 20 betrayals.',
-    worstTrapLabel: 'Worst Trap',
     noDeathsYet: 'None (Suspiciously Clean)',
-    controlsHint: 'A/D or Arrows to Move · Space/W/Up to Jump · R to Retry',
     touchControlsAria: 'Touch Controls',
     touchLeftAria: 'Move Left',
     touchRightAria: 'Move Right',
     touchJumpAria: 'Jump',
-    stageSelectTitle: 'Select Stage',
+    langAria: 'Switch Language',
+    muteAria: 'Toggle Sound',
+    stagesAria: 'Stage Map',
+    cardAria: 'Death Card Poster',
+    retryAria: 'Retry Stage',
+    stageSelectTitle: 'STAGE MAP',
+    stageMapSub: 'Pick any unlocked chamber to dive right back in.',
     unlockAllBtn: 'Unlock All',
-    cardHeadline: 'SURVIVAL RECEIPT',
+    cardHeadline: 'BETRAYAL RECEIPT',
     cardFooter: 'TRUST NOTHING · 20-STAGE TROLL PLATFORMER',
+    cardStampWorst: 'WORST BETRAYAL',
+    cardRankClean: 'SUSPICIOUSLY CLEAN',
+    cardRankMild: 'TRUST ISSUES UNLOCKED',
+    cardRankHigh: 'CERTIFIED TRAP MAGNET',
+    cardRankChaos: 'EMOTIONAL DAMAGE MAX',
     calloutInverted: 'CONTROLS INVERTED!',
     calloutTooBig: 'TOO BIG FOR DOOR!',
     calloutSkip: 'NICE TRY!',
@@ -118,19 +135,30 @@ export const COPY: Record<Lang, CopyBundle> = {
       crush: 'Sandwiched by closing walls',
       chase: 'Outrun by collapsing floor',
     },
+    deathRoasts: {
+      pit: 'THE FLOOR LIED!',
+      'spike-up': 'SHARP LESSON!',
+      'spike-down': 'WATCH YOUR HEAD!',
+      'ceiling-drop': 'DON’T JUMP!',
+      'fake-banner': 'FAKE VICTORY!',
+      anvil: 'NO FREE SKIPS!',
+      saw: 'FREEZE NEXT TIME!',
+      'fake-door': 'FAKE DOOR!',
+      crush: 'PANCAKED!',
+      chase: 'TOO SLOW!',
+    },
   },
   ko: {
     gameTitle: 'TRUST NOTHING',
     subtitle: '20개의 스테이지. 1초 만에 배신합니다.',
+    titleBadge: '20개 배신 스테이지',
+    playBtn: '플레이',
+    titlePressHint: '탭 또는 스페이스바로 시작',
     stageLabel: '스테이지',
+    stageShort: 'ST',
     deathsLabel: '사망',
     clearedLabel: '클리어',
-    restartBtn: '재시도 (R)',
-    restartBtnMobile: '재시도',
-    muteBtn: '효과음 켬',
-    unmuteBtn: '음소거',
-    stagesBtn: '스테이지',
-    cardBtn: '사망 인증',
+    clearedStamp: '클리어',
     copyCardBtn: '텍스트 복사',
     downloadCardBtn: '9:16 PNG 저장',
     copiedToast: '클립보드에 복사됨!',
@@ -138,17 +166,26 @@ export const COPY: Record<Lang, CopyBundle> = {
     playAgainBtn: '처음부터 다시',
     victoryTitle: '황금 왕관 획득!',
     victorySub: '20번의 배신을 모두 돌파했습니다.',
-    worstTrapLabel: '최악의 함정',
     noDeathsYet: '없음 (의심스러울 정도로 깔끔함)',
-    controlsHint: 'A/D·방향키 이동 · Space/W/↑ 점프 · R 즉시 재시도',
     touchControlsAria: '터치 조작 버튼',
     touchLeftAria: '왼쪽으로 이동',
     touchRightAria: '오른쪽으로 이동',
     touchJumpAria: '점프',
-    stageSelectTitle: '스테이지 선택',
+    langAria: '언어 전환',
+    muteAria: '효과음 켜기/끄기',
+    stagesAria: '스테이지 맵',
+    cardAria: '사망 인증 포스터',
+    retryAria: '스테이지 재시도',
+    stageSelectTitle: '스테이지 맵',
+    stageMapSub: '해금된 스테이지를 선택해 즉시 도전하세요.',
     unlockAllBtn: '전체 해금',
-    cardHeadline: '생존 영수증',
+    cardHeadline: '배신 생존 영수증',
     cardFooter: 'TRUST NOTHING · 15초 배신 트롤 플랫포머',
+    cardStampWorst: '최악의 배신',
+    cardRankClean: '의심스러울 만큼 깔끔함',
+    cardRankMild: '불신 지옥 입문자',
+    cardRankHigh: '함정 자석 공식 인증',
+    cardRankChaos: '멘탈 박살 마스터',
     calloutInverted: '좌우 조작 반전!',
     calloutTooBig: '문이 너무 작아!',
     calloutSkip: '어림없지!',
@@ -189,6 +226,18 @@ export const COPY: Record<Lang, CopyBundle> = {
       'fake-door': '가짜 문에 안겨버림',
       crush: '좁혀오는 벽에 납작해짐',
       chase: '무너지는 바닥에 따라잡힘',
+    },
+    deathRoasts: {
+      pit: '바닥을 믿었네!',
+      'spike-up': '따끔하죠?',
+      'spike-down': '머리 조심!',
+      'ceiling-drop': '점프 금지!',
+      'fake-banner': '가짜 클리어!',
+      anvil: '공짜 스킵은 없다!',
+      saw: '멈췄어야지!',
+      'fake-door': '가짜 문이지롱!',
+      crush: '납작해졌네!',
+      chase: '너무 느려!',
     },
   },
 }
