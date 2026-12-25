@@ -57,23 +57,56 @@ ${both('fgx-flash', '0%{opacity:0}25%{opacity:1}100%{opacity:0}')}
 @keyframes fgx-leak{from{stroke-dashoffset:0}to{stroke-dashoffset:-36}}
 .fgx-blink{animation:fgx-blink 320ms ease-in-out var(--d) 3 both}
 @keyframes fgx-blink{0%,100%{opacity:1}50%{opacity:.15}}
+.fgx-open-in{transform-box:fill-box;transform-origin:center;animation:fgx-open-in 170ms cubic-bezier(.2,.9,.3,1.2) 150ms both}
+@keyframes fgx-open-in{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+.fgx-open-line{animation:fgx-open-line 170ms ease-out 150ms both}
+@keyframes fgx-open-line{0%{opacity:0}100%{opacity:.55}}
+.fgx-preview-glow{animation:fgx-preview-glow 900ms ease-in-out infinite}
+@keyframes fgx-preview-glow{0%,100%{stroke-opacity:.38}50%{stroke-opacity:.78}}
+.fgx-win-thump{transform-box:view-box;transform-origin:center;animation:fgx-win-thump 220ms ease-out 40ms both}
+@keyframes fgx-win-thump{0%{transform:translateY(0px)}35%{transform:translateY(2px)}72%{transform:translateY(-1px)}100%{transform:translateY(0px)}}
+.fgx-idle-bob{transform-box:fill-box;transform-origin:50% 100%;animation:fgx-idle-bob 2.6s ease-in-out infinite}
+@keyframes fgx-idle-bob{0%,100%{transform:translateY(0px) scale(1,1)}50%{transform:translateY(-2px) scale(1.025,.975)}}
+.fgx-sway{transform-box:fill-box;transform-origin:50% 92%;animation:fgx-sway 3.4s ease-in-out var(--d,0ms) infinite}
+@keyframes fgx-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.fgx-bramble{transform-box:fill-box;transform-origin:center;animation:fgx-bramble 4s ease-in-out var(--d,0ms) infinite}
+@keyframes fgx-bramble{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.fgx-finger-ring{transform-box:fill-box;transform-origin:center;animation:fgx-finger-ring 1.6s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes fgx-finger-ring{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(2.35);opacity:0}}
+.fgx-finger-tap{transform-box:fill-box;transform-origin:center;animation:fgx-finger-tap 1.6s ease-in-out infinite}
+@keyframes fgx-finger-tap{0%,100%{transform:translateY(0px) scale(1)}18%{transform:translateY(4px) scale(.94)}36%{transform:translateY(0px) scale(1)}}
+.fgx-finger-drag{animation:fgx-finger-drag 1.9s ease-in-out infinite}
+@keyframes fgx-finger-drag{0%,10%{transform:translate(0px,0px);opacity:.95}55%,75%{transform:translate(var(--fx),var(--fy));opacity:1}90%{transform:translate(var(--fx),var(--fy));opacity:0}95%{transform:translate(0px,0px);opacity:0}100%{transform:translate(0px,0px);opacity:.95}}
+[data-reach]{cursor:pointer;transition:fill-opacity 120ms ease,filter 120ms ease}
+[data-dot]{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform 120ms ease,fill 120ms ease,filter 120ms ease}
+@media (hover:hover) and (pointer:fine){[data-reach]:hover{fill-opacity:1;filter:brightness(1.06)}[data-dot]:hover{transform:scale(1.22);fill:#ffe58a;filter:brightness(1.05)}}
 .fg-sheet-in{animation:fg-sheet-up 300ms cubic-bezier(.2,.9,.3,1.05) both}
 @keyframes fg-sheet-up{from{transform:translate3d(0,100%,0)}to{transform:none}}
 @media (min-width:768px){.fg-sheet-in{animation-name:fg-sheet-pop}}
 @keyframes fg-sheet-pop{from{opacity:0;transform:translate3d(0,14px,0) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-.fgx-move,.fgx-shadow,.fgx-lift,.fgx-squash,.fgx-bump,.fgx-cheer,.fgx-sulk,.fgx-grow-h .fgx-log,.fgx-grow-v .fgx-log,.fgx-post,.fgx-leaf,.fgx-wave,.fgx-pop,.fgx-ribbon,.fgx-leak,.fg-sheet-in{animation:none}
+.fgx-move,.fgx-shadow,.fgx-lift,.fgx-squash,.fgx-bump,.fgx-cheer,.fgx-sulk,.fgx-grow-h .fgx-log,.fgx-grow-v .fgx-log,.fgx-post,.fgx-leaf,.fgx-wave,.fgx-pop,.fgx-ribbon,.fgx-leak,.fgx-open-in,.fgx-open-line,.fgx-preview-glow,.fgx-win-thump,.fgx-idle-bob,.fgx-sway,.fgx-bramble,.fgx-finger-ring,.fgx-finger-tap,.fgx-finger-drag,.fg-sheet-in{animation:none}
 .fgx-dust,.fgx-petal,.fgx-ring{display:none}}
 `
 
 type Vars = CSSProperties & Record<`--${string}`, string>
 
-/** 울타리 흙먼지(판 좌표의 변 양끝·가운데). key로 다시 만든다 — 원뿐이라 깜빡임 없음. */
+/** 울타리 흙먼지(판 좌표의 변 양끝·가운데, #b8844c + #fff3dc 2톤 대비). key로 다시 만든다 — 원뿐이라 깜빡임 없음. */
 export function Dust({ seg }: { seg: { x1: number; y1: number; x2: number; y2: number } }) {
   return (
     <g aria-hidden pointerEvents="none" data-fx="dust">
       {dustPuffs(seg).map((p, i) => (
-        <circle key={i} className="fgx-dust" cx={p.x} cy={p.y} r={p.r} fill="#c9a56a" fillOpacity={0.8} style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--d': `${p.delay}ms` } as Vars} />
+        <g key={i} className="fgx-dust" style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--d': `${p.delay}ms` } as Vars}>
+          <circle
+            cx={p.x}
+            cy={p.y}
+            r={p.r + 0.8}
+            fill={i % 2 === 0 ? '#b8844c' : '#fff3dc'}
+            stroke={i % 2 === 0 ? '#fff3dc' : '#b8844c'}
+            strokeWidth={1.5}
+            fillOpacity={0.95}
+          />
+        </g>
       ))}
     </g>
   )

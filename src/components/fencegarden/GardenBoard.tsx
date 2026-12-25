@@ -14,6 +14,8 @@ export const F = 14
 export const B = F + N * C + F
 
 const ART = '/art/'
+/** SVG2 `<image decoding="sync">` — 화면 전환·표정 전환 시 비동기 디코드로 인한 1프레임 깜빡임 방지 */
+const SYNC_IMG = { decoding: 'sync' } as Record<string, string>
 const px = (x: number) => F + x * C
 export const cellCx = (c: Cell) => F + (c % N) * C + C / 2
 export const cellCy = (c: Cell) => F + Math.floor(c / N) * C + C / 2
@@ -242,14 +244,17 @@ export type BoardFx = {
   finale?: { kind: 'win' | 'lose'; fewest: boolean; wave?: ReadonlyMap<Cell, number> }
 }
 
-/** 시범 그림용 손가락: 닿은 점 + 문턱 고리(12px 실선 = 탭, 24px 점선 = 끌기 시작), 끌기면 궤적 화살표. */
-function FingerMark({ x, y, rings, drag }: Finger) {
+/** 시범 그림용 손가락: 닿은 점 + 문턱 고리(12px 실선 = 탭, 24px 점선 = 끌기 시작), 끌기면 궤적 화살표. calm이 아니면 펄스 링/드래그 슬라이드 모션. */
+function FingerMark({ x, y, rings, drag, calm = true }: Finger & { calm?: boolean }) {
   let ex = x
   let ey = y
   const parts: ReactNode[] = []
   if (rings) {
     parts.push(<circle key="r24" cx={x} cy={y} r={24} fill="none" stroke="#7a4bd6" strokeWidth={2} strokeDasharray="4 3" />)
     parts.push(<circle key="r12" cx={x} cy={y} r={12} fill="#7a4bd622" stroke="#7a4bd6" strokeWidth={2} />)
+    if (!calm) {
+      parts.push(<circle key="rp" cx={x} cy={y} r={12} fill="none" stroke="#7a4bd6" strokeWidth={2.4} className="fgx-finger-ring" />)
+    }
   }
   if (drag) {
     const [dx, dy] = drag
@@ -266,8 +271,8 @@ function FingerMark({ x, y, rings, drag }: Finger) {
     )
     parts.push(<circle key="ds" cx={x} cy={y} r={6} fill="#5b3a1e" opacity={0.45} />)
   }
-  parts.push(
-    <g key="f" transform={`translate(${ex} ${ey})`}>
+  const fingerShape = (
+    <>
       <path
         d="M-9 4 C-10 -10 -6 -24 0 -24 C6 -24 9 -12 9 4 C14 10 14 26 4 34 L-6 34 C-14 26 -14 12 -9 4Z"
         fill="#fff"
@@ -277,8 +282,23 @@ function FingerMark({ x, y, rings, drag }: Finger) {
         transform="translate(4 14) rotate(-14)"
       />
       <circle r={5} fill="#5b3a1e" />
-    </g>,
+    </>
   )
+  if (drag && !calm) {
+    parts.push(
+      <g key="f" transform={`translate(${x} ${y})`}>
+        <g className="fgx-finger-drag" style={{ '--fx': `${drag[0]}px`, '--fy': `${drag[1]}px` } as CSSProperties}>
+          {fingerShape}
+        </g>
+      </g>,
+    )
+  } else {
+    parts.push(
+      <g key="f" transform={`translate(${ex} ${ey})`}>
+        <g className={rings && !calm ? 'fgx-finger-tap' : undefined}>{fingerShape}</g>
+      </g>,
+    )
+  }
   return <g aria-hidden>{parts}</g>
 }
 
@@ -329,6 +349,7 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
       ? { '--bx': `${BUMP_DIR[bump.side][0]}px`, '--by': `${BUMP_DIR[bump.side][1]}px` }
       : undefined) as CSSProperties | undefined
   const popAt = (c: Cell) => (wave && !calm && wave.has(c) ? ({ '--d': `${waveDelay(wave.get(c)!) + 40}ms` } as CSSProperties) : undefined)
+  const delayOpen = !calm && hop !== null
   return (
     <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} overflow="visible" {...rest}>
       <style>{FENCE_FX_CSS}</style>
@@ -338,6 +359,7 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
           <line x1={0} y1={0} x2={0} y2={10} stroke="#f2b705" strokeWidth={3} strokeOpacity={0.55} />
         </pattern>
       </defs>
+      <g className={fin?.kind === 'win' && !calm ? 'fgx-win-thump' : undefined}>
       <Frame />
       <Cells bad={bad} />
       {(view.mine ?? []).map((c) => (
@@ -435,15 +457,34 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
       {(view.open ?? []).map((side) => {
         const [x1, y1, x2, y2] = sideLine(pos, side)
         return view.preview === side ? null : (
-          <line key={`ds${side}`} x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#5b3a1e" strokeWidth={3} strokeDasharray="6 6" strokeLinecap="round" opacity={0.55} />
+          <line
+            key={`ds${side}`}
+            className={delayOpen ? 'fgx-open-line' : undefined}
+            x1={px(x1)}
+            y1={px(y1)}
+            x2={px(x2)}
+            y2={px(y2)}
+            stroke="#5b3a1e"
+            strokeWidth={3}
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+            opacity={0.55}
+          />
         )
       })}
       {view.preview != null && (() => {
         const [x1, y1, x2, y2] = sideLine(pos, view.preview)
+        const X1 = px(x1)
+        const Y1 = px(y1)
+        const X2 = px(x2)
+        const Y2 = px(y2)
         return (
           <g data-preview={view.preview}>
-            <line x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#5b3a1e" strokeWidth={14} strokeLinecap="round" />
-            <line x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#ffc933" strokeWidth={9} strokeLinecap="round" />
+            <line className={calm ? undefined : 'fgx-preview-glow'} x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffe58a" strokeOpacity={0.55} strokeWidth={20} strokeLinecap="round" />
+            <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={14} strokeLinecap="round" />
+            <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={9} strokeLinecap="round" />
+            <circle data-preview-post="0" cx={X1} cy={Y1} r={6} fill="#ffc933" stroke="#5b3a1e" strokeWidth={2.2} />
+            <circle data-preview-post="1" cx={X2} cy={Y2} r={6} fill="#ffc933" stroke="#5b3a1e" strokeWidth={2.2} />
           </g>
         )
       })()}
@@ -468,11 +509,25 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
       })()}
       {p.flowers
         .filter((f) => f !== pos)
-        .map((f) => (
-          <image key={`fl${f}`} data-flower={f} className={popAt(f) ? 'fgx-pop' : undefined} style={popAt(f)} href={`${ART}plop-flower.webp`} x={cellCx(f) - 24} y={cellCy(f) - 26} width={48} height={52} />
-        ))}
+        .map((f) => {
+          const pop = popAt(f)
+          const cls = pop ? 'fgx-pop' : !calm ? 'fgx-sway' : undefined
+          const st = pop ?? (!calm ? ({ '--d': `${(f % 5) * -420}ms` } as CSSProperties) : undefined)
+          return <image key={`fl${f}`} data-flower={f} className={cls} style={st} href={`${ART}plop-flower.webp`} {...SYNC_IMG} x={cellCx(f) - 24} y={cellCy(f) - 26} width={48} height={52} />
+        })}
       {p.weeds.map((w) => (
-        <image key={`w${w}`} data-weed={w} href={`${ART}bramble.webp`} x={cellCx(w) - 26} y={cellCy(w) - 26} width={52} height={52} />
+        <image
+          key={`w${w}`}
+          data-weed={w}
+          className={!calm ? 'fgx-bramble' : undefined}
+          style={!calm ? ({ '--d': `${(w % 4) * -650}ms` } as CSSProperties) : undefined}
+          href={`${ART}bramble.webp`}
+          {...SYNC_IMG}
+          x={cellCx(w) - 26}
+          y={cellCy(w) - 26}
+          width={52}
+          height={52}
+        />
       ))}
       <g data-mallang={pos}>
         <g
@@ -484,7 +539,9 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
           <g className={hop ? 'fgx-lift' : undefined} data-k={hk} style={hop ? ({ '--lift': `${-hop.lift}px` } as CSSProperties) : undefined}>
             <g className={hop ? 'fgx-squash' : undefined} data-k={hk}>
               <g className={moodCls} data-k={bump ? String(bump.key % 2) : undefined} style={moodStyle} data-mood={moodCls ? moodCls.slice(4) : undefined}>
-                <image href={`${ART}mallang-${face}.webp`} x={cellCx(pos) - 27} y={cellCy(pos) - 30} width={54} height={58} />
+                <g className={!calm && !fin ? 'fgx-idle-bob' : undefined}>
+                  <image href={`${ART}mallang-${face}.webp`} {...SYNC_IMG} x={cellCx(pos) - 27} y={cellCy(pos) - 30} width={54} height={58} />
+                </g>
               </g>
             </g>
           </g>
@@ -495,18 +552,23 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
         .map((f) => (
           <g key={`badge${f}`} data-flower={f} className={popAt(f) ? 'fgx-pop' : undefined} style={popAt(f)}>
             <circle cx={cellCx(f) + 20} cy={cellCy(f) - 20} r={14} fill="#fff3dc" stroke="#5b3a1e" strokeWidth={2} />
-            <image href={`${ART}plop-flower.webp`} x={cellCx(f) + 8} y={cellCy(f) - 33} width={24} height={26} />
+            <image href={`${ART}plop-flower.webp`} {...SYNC_IMG} x={cellCx(f) + 8} y={cellCy(f) - 33} width={24} height={26} />
           </g>
         ))}
       {(view.open ?? []).map((side) => {
         const [x, y] = sideMid(pos, side)
         const on = view.preview === side
-        return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 9 : 7} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
+        return (
+          <g key={`h${side}`} className={delayOpen ? 'fgx-open-in' : undefined}>
+            <circle data-dot={side} cx={x} cy={y} r={on ? 9 : 7} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
+          </g>
+        )
       })}
-      {view.finger && <FingerMark {...view.finger} />}
+      {view.finger && <FingerMark {...view.finger} calm={calm} />}
       {fin?.kind === 'win' && !calm && <Ring x={cellCx(pos)} y={cellCy(pos)} at={end - 60} gold={fin.fewest} />}
       {fin?.kind === 'win' && !calm && <Petals seed={pos * 31 + p.flowers.length} size={B} at={end} />}
       {fin?.kind === 'win' && fin.fewest && <FewestRibbon cx={B / 2} at={end + 220} calm={calm} />}
+      </g>
     </svg>
   )
 })

@@ -12,7 +12,7 @@
  *   뿅·도토리·Sprout Sums·Tetris와 같은 규칙)을 남긴다. 홈 오늘 호 카드가 이걸 보고 정원 다음 칸으로 넘어간다(#643). Today ✓(완료 표시)는 그대로 풀었을 때만.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
@@ -308,9 +308,15 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   // 소리(카드 768): 음소거는 공용 useGameSound(다른 게임과 같은 값), 효과음은 이 게임 것 — 첫 누름 전에는 소리를 내지 않는다
   const { muted, toggleMuted } = useGameSound()
   const sfx = useFenceAudio(muted)
+  const { reduced } = useReducedMotion()
   // 소리 장치 만들기가 첫 누름 프레임을 멈췄다(audioContext.ts). 화면을 여는 동안 쉬는 틈에 소리 없이 미리 만들고, 첫 누름의 unlock이 깨운다
   useIdleWarm(sfx.warm, !muted)
-  const sound = useMemo<PlaySound>(() => ({ muted, onMute: toggleMuted, sfx }), [muted, toggleMuted, sfx])
+  const onMute = useCallback(() => {
+    const unmuting = muted
+    toggleMuted()
+    if (unmuting) sfx.confirmUnmute()
+  }, [muted, toggleMuted, sfx])
+  const sound = useMemo<PlaySound>(() => ({ muted, onMute, sfx }), [muted, onMute, sfx])
   const streakDays = storageKey ? currentStreak(streak, today) : 0
   // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
   const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
@@ -319,8 +325,14 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   return (
     // 소리 장치는 쉬는 틈(warm) 또는 이 게임 안의 첫 누름(시범 버튼 포함)에서 연다 — 만드는 데 드는 한 프레임이 판 위 첫 뛰기와 겹치지 않게(카드 768 성능)
     <div ref={rootRef} className="mx-auto w-full max-w-[440px] text-garden-ink md:max-w-[736px]" data-testid="fence-garden" onPointerDownCapture={sfx.unlock}>
-      {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
-      {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
+      {(screen === 'demo1' || screen === 'demo2') && (
+        <DemoStep
+          step={screen === 'demo1' ? 1 : 2}
+          calm={reduced}
+          onSkip={toPlay}
+          onNext={() => setScreen(screen === 'demo1' ? 'demo2' : 'trial')}
+        />
+      )}
       {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" toDaily={trialToDaily} onHelp={showHelp} onDone={toPlay} sound={sound} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
@@ -328,6 +340,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
             key={i}
             puzzle={puzzle}
             mode="play"
+            active={screen === 'play'}
             no={garden.no}
             prog={prog}
             onHelp={showHelp}
@@ -364,7 +377,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
 
 function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: string; right?: React.ReactNode; strip?: React.ReactNode; onTitle?: () => void }) {
   return (
-    <div className={`pb-1 pt-2 ${AT_HEAD}`}>
+    <div className={`pb-0.5 pt-0.5 ${AT_HEAD}`}>
       <div className="flex min-h-11 items-start justify-between gap-2">
         <div className="min-w-0">
         {onTitle ? (
@@ -378,10 +391,10 @@ function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: str
           <h2 className="text-[22px] font-black leading-tight">{title}</h2>
         )}
         </div>
-        <div className="flex shrink-0 gap-2">{right}</div>
+        <div className="flex shrink-0 gap-1.5 sm:gap-2">{right}</div>
       </div>
-      {/* 목표·상태 줄: 폰은 12px 한 줄(14px면 두 줄이 되어 360×740에서 판이 줄어든다), md 이상은 14px(카드 768 D6) */}
-      <p className="text-xs font-bold text-garden-ink-soft md:text-sm" data-testid="fg-goal">
+      {/* 목표·상태 줄: 폰 13px 한 줄 가독성 확보(좁은 360px에서도 넘침 없이 유지), md 이상 14px */}
+      <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-garden-ink-soft md:text-sm md:tracking-normal" data-testid="fg-goal">
         {sub}
       </p>
       {strip}
@@ -407,13 +420,12 @@ function Guide({ n, text, sub, inline }: { n: 1 | 2; text: string; sub?: string;
   )
 }
 
-/** 턴 점: 쓴 턴 = 채움(최소 안 잎색, 최소 넘김 살구색) · 남은 턴 = 빈 점 · 점선 = 최소를 넘는 턴. 오른쪽 끝 = 소리 켜기/끄기(카드 768). */
-function TurnDots({ used, limit, min, label, sound }: { used: number; limit: number; min: number; label: string; sound?: PlaySound }) {
+/** 턴 점: 쓴 턴 = 채움(최소 안 잎색, 최소 넘김 살구색) · 남은 턴 = 빈 점 · 점선 = 최소를 넘는 턴. 소리 버튼은 TopBar 우측 44px PILL로 분리(카드 768). */
+function TurnDots({ used, limit, min, label }: { used: number; limit: number; min: number; label: string }) {
   return (
-    <div className={`mt-2.5 md:mt-0 ${AT_TURNS}`}>
-      {/* 폰은 한 줄 고정(소리 버튼이 다음 줄로 떨어지면 판·Restart가 첫 화면 밖으로 밀린다 — 글꼴이 넓은 환경 포함), 400px 미만은 점 16px.
-          md 이상 오른쪽 칸(296px)은 자리가 있어 접는다. */}
-      <div className="flex flex-nowrap items-center gap-1 min-[400px]:gap-[5px] md:flex-wrap">
+    <div className={`mt-2 md:mt-0 ${AT_TURNS}`}>
+      {/* 폰·데스크톱 모두 깔끔한 1줄(1366 데일리 6턴 포함) */}
+      <div className="flex flex-nowrap items-center gap-1 min-[400px]:gap-[5px] md:gap-1">
         {Array.from({ length: limit }, (_, i) => {
           const on = i < used
           const over = i >= min
@@ -425,16 +437,15 @@ function TurnDots({ used, limit, min, label, sound }: { used: number; limit: num
             />
           )
         })}
-        <span className="ml-1.5 min-w-0 truncate text-sm font-extrabold md:whitespace-normal" data-testid="fg-turns">
+        <span className="ml-1.5 min-w-0 truncate text-sm font-extrabold" data-testid="fg-turns">
           {label}
         </span>
-        {sound && <SoundToggle muted={sound.muted} onClick={sound.onMute} />}
       </div>
     </div>
   )
 }
 
-/** 소리 버튼(32px, 위아래 -6px — 턴 줄을 2px만 늘린다. 위 진행 띠의 Today 칩과 4px 띄운다). 음소거면 진동도 0. */
+/** 소리 버튼(TopBar 우측 PILL 그룹, 44×44px 터치 타겟). 음소거면 진동도 0. */
 function SoundToggle({ muted, onClick }: { muted: boolean; onClick: () => void }) {
   return (
     <button
@@ -443,9 +454,9 @@ function SoundToggle({ muted, onClick }: { muted: boolean; onClick: () => void }
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}
       data-testid="fg-sound"
-      className="-my-1.5 ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
     >
-      <svg aria-hidden viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+      <svg aria-hidden viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
         {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.6 6.4a8 8 0 0 1 0 11.2" />}
       </svg>
@@ -459,65 +470,61 @@ function SoundToggle({ muted, onClick }: { muted: boolean; onClick: () => void }
 
 const TRIAL = HOP_PROTO_PUZZLES[0]
 
-function DemoHop({ onSkip, onNext }: { onSkip: () => void; onNext: () => void }) {
+/** 시범 1/2(뛰기) · 2/2(울타리)를 같은 GardenBoard 트리에서 전환해 WebP 이미지 1프레임 깜빡임을 방지한다. */
+function DemoStep({ step, calm, onSkip, onNext }: { step: 1 | 2; calm: boolean; onSkip: () => void; onNext: () => void }) {
   const s = initialState(TRIAL)
-  const view: BoardView = {
-    puzzle: TRIAL,
-    pos: s.pos,
-    fences: s.fences,
-    reach: reachable(TRIAL, s),
-    finger: { x: cellCx(s.pos) + 6, y: cellCy(s.pos) + 8, rings: true },
-  }
+  const isHop = step === 1
+  const view: BoardView = isHop
+    ? {
+        puzzle: TRIAL,
+        pos: s.pos,
+        fences: s.fences,
+        reach: reachable(TRIAL, s),
+        finger: { x: cellCx(s.pos) + 6, y: cellCy(s.pos) + 8, rings: true },
+        fx: { calm },
+      }
+    : (() => {
+        // 1턴 해 = 제자리 + 오른 변(가운데 담의 빈 칸). 맨 아래 줄에서 → 수평 끌기 그림.
+        const done = applyMove(s, { to: s.pos, fence: cellSides(N, s.pos)[1]! })
+        const reg = regions(N, done.fences)
+        const mine = Array.from({ length: N * N }, (_, c) => c).filter((c) => reg[c] === reg[s.pos])
+        return {
+          puzzle: TRIAL,
+          pos: s.pos,
+          fences: s.fences,
+          mine,
+          open: openSides(TRIAL, s, s.pos),
+          preview: 1 as Side,
+          finger: { x: cellCx(21) - 10, y: cellCy(21), drag: [56, 0] as [number, number] },
+          fx: { calm },
+        }
+      })()
   return (
-    <section tabIndex={-1} aria-label="How to play 1 of 2" data-testid="fg-demo1" className={`${PLAY_GRID} focus:outline-none`}>
-      <TopBar title="How to play · 1 of 2" sub={GOAL_LINE} />
-      <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Mallang hops up to 2 tiles, then builds one fence." />
-      <GardenBoard view={view} label="Demo garden: hop step" className={`${BOARD_FIT} ${AT_BOARD}`} />
+    <section
+      tabIndex={-1}
+      aria-label={isHop ? 'How to play 1 of 2' : 'How to play 2 of 2'}
+      data-testid={isHop ? 'fg-demo1' : 'fg-demo2'}
+      className={`${PLAY_GRID} focus:outline-none`}
+    >
+      <TopBar title={isHop ? 'How to play · 1 of 2' : 'How to play · 2 of 2'} sub={GOAL_LINE} />
+      {isHop ? (
+        <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Mallang hops up to 2 tiles, then builds one fence." />
+      ) : (
+        <Guide n={2} text="Drag toward a side, let go to build" sub="Press anywhere — the drag direction picks the side. Slide back to where you pressed to cancel." />
+      )}
+      <GardenBoard view={view} label={isHop ? 'Demo garden: hop step' : 'Demo garden: fence step'} className={`${BOARD_FIT} ${AT_BOARD}`} />
       <div className={AT_RESTART}>
-      <p className="mx-2 mt-2 text-center text-[17px] font-black md:mx-0 md:text-left">This garden: stay here, then fence.</p>
-      <div className="mt-3 flex justify-center gap-2.5 md:justify-start">
-        <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
-          Skip
-        </button>
-        <button type="button" className={`${BTN_MAIN} min-w-[160px]`} onClick={onNext}>
-          Next: fence →
-        </button>
-      </div>
-      </div>
-    </section>
-  )
-}
-
-function DemoFence({ onSkip, onNext }: { onSkip: () => void; onNext: () => void }) {
-  const s = initialState(TRIAL)
-  // 1턴 해 = 제자리 + 오른 변(가운데 담의 빈 칸). 맨 아래 줄에서 → 수평 끌기 그림.
-  const done = applyMove(s, { to: s.pos, fence: cellSides(N, s.pos)[1]! })
-  const reg = regions(N, done.fences)
-  const mine = Array.from({ length: N * N }, (_, c) => c).filter((c) => reg[c] === reg[s.pos])
-  const view: BoardView = {
-    puzzle: TRIAL,
-    pos: s.pos,
-    fences: s.fences,
-    mine,
-    open: openSides(TRIAL, s, s.pos),
-    preview: 1,
-    finger: { x: cellCx(21) - 10, y: cellCy(21), drag: [56, 0] },
-  }
-  return (
-    <section tabIndex={-1} aria-label="How to play 2 of 2" data-testid="fg-demo2" className={`${PLAY_GRID} focus:outline-none`}>
-      <TopBar title="How to play · 2 of 2" sub={GOAL_LINE} />
-      <Guide n={2} text="Drag toward a side, let go to build" sub="Press anywhere — the drag direction picks the side. Slide back to where you pressed to cancel." />
-      <GardenBoard view={view} label="Demo garden: fence step" className={`${BOARD_FIT} ${AT_BOARD}`} />
-      <div className={AT_RESTART}>
-      <p className="mx-2 mt-2 text-center text-[17px] font-black md:mx-0 md:text-left">Drag → = right side. Gap closed: flowers in, burrs out.</p>
-      <div className="mt-3 flex justify-center gap-2.5 md:justify-start">
-        <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
-          Skip
-        </button>
-        <button type="button" className={`${BTN_MAIN} min-w-[160px]`} onClick={onNext}>
-          Try it (1 turn)
-        </button>
-      </div>
+        <p className="mx-2 mt-2 text-center text-[17px] font-black md:mx-0 md:text-left">
+          {isHop ? 'This garden: stay here, then fence.' : 'Drag → = right side. Gap closed: flowers in, burrs out.'}
+        </p>
+        <div className="mt-3 flex justify-center gap-2.5 md:justify-start">
+          <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
+            Skip
+          </button>
+          <button type="button" className={`${BTN_MAIN} min-w-[160px]`} onClick={onNext}>
+            {isHop ? 'Next: fence →' : 'Try it (1 turn)'}
+          </button>
+        </div>
       </div>
     </section>
   )
@@ -543,6 +550,8 @@ type Press =
 type PlayProps = {
   puzzle: HopPuzzle
   mode: 'trial' | 'play' | 'daily'
+  /** 숨겨진 화면(hidden play)에서는 전역 키보드 단축키를 끄기 위한 플래그 */
+  active?: boolean
   no?: number
   prog?: GardenProgress
   onHelp: () => void
@@ -565,7 +574,7 @@ type PlayProps = {
 /** 연출 상태(카드 768) — 엔진 상태(hist·pending)와 따로 둔다. '어떻게 보여 줄지'만 담고, 판정·기록은 이 값을 읽지 않는다. */
 type Feel = { hop?: { from: Cell; key: number }; grow?: { edge: EdgeId; key: number }; bump?: { side: Side; key: number } }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, sound, note, toDaily }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, active = true, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, sound, note, toDaily }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -668,6 +677,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
       setBlocked(side)
     } else {
       if (side !== null && side !== preview) sfx?.play('aim')
+      setFeel((f) => (f.bump ? { ...f, bump: undefined } : f))
       setPreview(side)
       setBlocked(null)
     }
@@ -789,6 +799,45 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
   const canUndo = !won && (pending !== null || hist.length > 1)
+  // 데스크톱 키보드 단축키(비침투형): 입력 필드 포커스 무시, 모달/피커 열림 시 Escape만 처리.
+  const keyActions = useRef({ undo, reset, sound, canUndo, lost, over, picker, showSheet })
+  keyActions.current = { undo, reset, sound, canUndo, lost, over, picker, showSheet }
+  useEffect(() => {
+    if (!active || typeof window === 'undefined') return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return
+      const a = keyActions.current
+      if (a.picker) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          setPicker(false)
+        }
+        return
+      }
+      if (a.showSheet || document.querySelector('[aria-modal="true"]')) return
+      if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
+        if (a.canUndo && !a.lost) {
+          e.preventDefault()
+          a.sound?.sfx.unlock()
+          a.undo()
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (!a.over) {
+          e.preventDefault()
+          a.reset()
+        }
+      } else if (e.key === 'm' || e.key === 'M') {
+        if (a.sound) {
+          e.preventDefault()
+          a.sound.onMute()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active])
   const share = no === undefined ? '' : mode === 'daily' ? dailyHintShareLine(no, used, min, hintUsed) : resultLine(no, used, min)
   let strip: React.ReactNode
   if (mode === 'play' && prog) strip = <GardenStrip prog={prog} cur={idx} extra={extra} />
@@ -825,13 +874,14 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                 ↶ Undo
               </button>
             )}
+            {sound && <SoundToggle muted={sound.muted} onClick={sound.onMute} />}
             <button type="button" className={PILL} onClick={onHelp} aria-label="How to play">
               ?
             </button>
           </>
         }
       />
-      <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} sound={sound} />
+      <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} />
       {!over &&
         (activeHint ? (
           <DailyHintStatus hint={activeHint} start={p.start} className={AT_GUIDE} />
@@ -926,7 +976,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                   <span className="text-lg text-garden-ink"> {used === 1 ? 'turn' : 'turns'}</span>
                 </p>
               </div>
-              <p className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 font-mono text-sm font-bold" data-testid="fg-share">
+              <p className="my-2.5 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2 font-mono text-sm font-bold" data-testid="fg-share">
                 {share}
               </p>
               <div className="flex flex-wrap gap-2.5">
@@ -1015,7 +1065,7 @@ function GardenStrip({ prog, cur, extra }: { prog: GardenProgress; cur: number; 
     </span>
   )
   return (
-    <div className="mt-1.5 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
+    <div className="mt-1 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
       {bars}
       {extra}
     </div>
@@ -1075,7 +1125,7 @@ function shortDate(date: string): string {
 /** 오늘의 정원 머리 띠(D-1202-04 ⑥): 'Daily · Dec 3' 리본으로 세트 판과 구분 + 세트로 돌아가기. 연속은 여기 두지 않는다(①). */
 function DailyStrip({ date, best, onBack }: { date: string; best: number | null; onBack: () => void }) {
   return (
-    <div className="mt-1.5 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
+    <div className="mt-1 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2 text-[13px] font-extrabold">
         <span
           data-testid="fg-daily-ribbon"
@@ -1231,7 +1281,7 @@ function Sheet({ label, children, board, calm = false }: { label: string; childr
       ref={ref}
       role="dialog"
       aria-label={label}
-      className={`fg-sheet-in fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-2 md:self-start md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island ${AT_RESULT}`}
+      className={`fg-sheet-in fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-4 pt-3.5 shadow-garden-sheet md:static md:mt-2 md:self-start md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island ${AT_RESULT}`}
     >
       {children}
     </div>
