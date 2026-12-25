@@ -1,13 +1,16 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   CATALOG_TITLES,
+  DEFAULT_BRIEF_TITLE_ID,
   LICENSE_TIERS,
   SPONSOR_SLOT_OPTIONS,
   TIMELINES,
   buildLicenseBrief,
   buildMailtoHref,
+  resolveLicensableTitle,
   type LicenseTierId,
   type TimelineId,
 } from '@/lib/licensing/catalog'
@@ -28,20 +31,35 @@ const TITLE_CHOICES = [
   { id: 'recommend', label: 'Recommend best fit' },
 ]
 
+export interface LicenseBriefBuilderProps {
+  /** `/licensing?game=<slug>` 쿼리에서 넘어온 게임 슬러그(미지원·차단 값은 기본값 폴백) */
+  initialGame?: string | null
+}
+
 /**
  * 무저장·무외부요청 원클릭 B2B 문의 브리프 빌더.
  * 브라우저 저장소나 외부 폼 SaaS를 전혀 쓰지 않고, 클라이언트 메모리 상태로만
  * mailto: 링크와 클립보드 복사 텍스트를 실시간 조립한다.
  */
-export function LicenseBriefBuilder() {
+export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderProps = {}) {
+  const prefilledTitle = resolveLicensableTitle(initialGame)
+  const prefilledId = prefilledTitle?.id ?? null
+
   const [tier, setTier] = useState<LicenseTierId>('embed')
-  const [titles, setTitles] = useState<string[]>(['packforge'])
+  const [titles, setTitles] = useState<string[]>(() => [prefilledId ?? DEFAULT_BRIEF_TITLE_ID])
   const [sponsorSlot, setSponsorSlot] = useState<string>(SPONSOR_SLOT_OPTIONS[0].id)
   const [timeline, setTimeline] = useState<TimelineId>('month')
   const [company, setCompany] = useState('')
   const [domain, setDomain] = useState('')
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (prefilledId) {
+      setTier((prev) => (prev === 'sponsor' ? 'embed' : prev))
+      setTitles([prefilledId])
+    }
+  }, [prefilledId])
 
   useEffect(() => {
     return () => {
@@ -240,7 +258,16 @@ export function LicenseBriefBuilder() {
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-leaf-text">
               Ready-to-Send Email Brief
             </p>
-            <p className="text-[12px] font-medium text-garden-ink-soft">No form submission · No tracking</p>
+            {prefilledTitle ? (
+              <span
+                data-testid="brief-prefill-note"
+                className="inline-flex items-center rounded-full border border-garden-ink/40 bg-garden-sun px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep"
+              >
+                Prefilled: {prefilledTitle.name}
+              </span>
+            ) : (
+              <p className="text-[12px] font-medium text-garden-ink-soft">No form submission · No tracking</p>
+            )}
           </div>
 
           <dl className="mt-3 space-y-1.5 text-[13px] leading-5">
@@ -289,4 +316,14 @@ export function LicenseBriefBuilder() {
       </div>
     </div>
   )
+}
+
+/**
+ * Next.js 정적 내보내기(`output: 'export'`) 안전 래퍼.
+ * 반드시 `<Suspense fallback={<LicenseBriefBuilder />}>` 안에서 렌더해 prerender 에러를 방지한다.
+ */
+export function LicenseBriefBuilderWithQuery() {
+  const searchParams = useSearchParams()
+  const gameParam = searchParams?.get('game') ?? null
+  return <LicenseBriefBuilder initialGame={gameParam} />
 }

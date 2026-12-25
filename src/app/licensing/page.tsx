@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ogImage } from '@/lib/og/ogImage'
@@ -13,7 +14,7 @@ import {
   gardenPlayButton,
   gardenRing,
 } from '@/components/garden-hub/GardenHub'
-import { LicenseBriefBuilder } from '@/components/licensing/LicenseBriefBuilder'
+import { LicenseBriefBuilder, LicenseBriefBuilderWithQuery } from '@/components/licensing/LicenseBriefBuilder'
 import {
   CATALOG_TITLES,
   LICENSE_TIERS,
@@ -235,18 +236,18 @@ export default function LicensingPage() {
               </dl>
 
               <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-                <a
-                  href="#brief-builder"
+                <Link
+                  href={`/licensing?game=${item.id}#brief-builder`}
                   className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`}
                 >
                   Request ZIP demo
-                </a>
-                <a
-                  href="#brief-builder"
+                </Link>
+                <Link
+                  href={`/licensing?game=${item.id}#brief-builder`}
                   className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
                 >
                   License this
-                </a>
+                </Link>
               </div>
             </li>
           ))}
@@ -301,12 +302,12 @@ export default function LicensingPage() {
                 >
                   Play live demo
                 </Link>
-                <a
-                  href="#brief-builder"
+                <Link
+                  href={`/licensing?game=${item.id}#brief-builder`}
                   className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
                 >
                   License this
-                </a>
+                </Link>
               </div>
             </li>
           ))}
@@ -443,7 +444,9 @@ export default function LicensingPage() {
         </div>
 
         <div className="mt-6">
-          <LicenseBriefBuilder />
+          <Suspense fallback={<LicenseBriefBuilder />}>
+            <LicenseBriefBuilderWithQuery />
+          </Suspense>
         </div>
       </section>
 
