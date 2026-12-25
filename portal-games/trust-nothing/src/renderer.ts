@@ -29,16 +29,13 @@ const PALETTE = {
   skyMid: '#F6CF8C',
   skyHorizon: '#EBBA72',
   sunCore: '#FFFDF5',
-  sunGlow: 'rgba(255, 244, 210, 0.55)',
   ruinFar: '#DDA966',
   ruinMid: '#CC914F',
   duneNear: '#BE7F40',
   chasmTop: '#4A241A',
   chasmBottom: '#1F0E0A',
   terracotta: '#B85432',
-  terracottaDark: '#8E3B21',
   terracottaLight: '#D97349',
-  terracottaMortar: '#6E2A16',
   bedrockDeep: '#7A301B',
   bedrockDarker: '#5A2112',
   sandTrim: '#F3D192',
@@ -60,7 +57,6 @@ const PALETTE = {
   stickyTop: '#884774',
   spring: '#DF6E1E',
   doorWood: '#5E2B19',
-  doorWoodLight: '#854229',
   doorGlow: '#FFF4D4',
   switchGreen: '#2E9652',
 }
@@ -85,7 +81,7 @@ export function renderGame(
   camera.ambientTime += reducedMotion ? dt * 0.2 : dt
 
   const aspect = viewW / Math.max(1, viewH)
-  const isPortrait = aspect < 1.15
+  const isPortrait = aspect < 0.85
 
   let scale = 1
   let offsetX = 0
@@ -93,7 +89,7 @@ export function renderGame(
   let visibleWorldW = WORLD_W
 
   if (!isPortrait) {
-    // Desktop / Landscape: 100% of 960x540 stage visible, seamless full-bleed sky & bedrock!
+    // Desktop / Landscape / Square embeds (aspect >= 0.85): full 960x540 stage visible with seamless sky & bedrock!
     scale = Math.min(viewW / WORLD_W, viewH / WORLD_H)
     offsetX = (viewW - WORLD_W * scale) / 2
     offsetY = (viewH - WORLD_H * scale) / 2
@@ -102,9 +98,11 @@ export function renderGame(
     camera.initialized = true
     camera.stageId = state.stage.id
   } else {
-    // Mobile 9:16: ~1.85x dynamic zoomed camera with smooth lookahead & 0% empty margins!
-    visibleWorldW = Math.min(WORLD_W, Math.max(460, Math.min(540, WORLD_W * aspect * 1.12)))
-    scale = viewW / visibleWorldW
+    // Mobile 9:16 portrait (aspect < 0.85): ~1.85x dynamic zoomed camera with smooth lookahead & 0% empty margins!
+    const rawVisibleW = Math.min(WORLD_W, Math.max(460, Math.min(540, WORLD_W * aspect * 1.12)))
+    const maxPortraitScale = Math.max(viewW / WORLD_W, (viewH * 0.655 - 68) / FLOOR_Y)
+    scale = Math.min(viewW / rawVisibleW, maxPortraitScale)
+    visibleWorldW = Math.min(WORLD_W, viewW / scale)
     const halfVis = visibleWorldW / 2
 
     let targetCamX = WORLD_W / 2
@@ -136,10 +134,12 @@ export function renderGame(
       const blend = 1 - Math.exp(-8.5 * Math.max(dt, 1 / 120))
       camera.x += (targetCamX - camera.x) * blend
     }
+    // Always re-clamp after lerp or viewport resize so camera never drifts past world bounds
+    camera.x = Math.max(halfVis, Math.min(WORLD_W - halfVis, camera.x))
 
     offsetX = viewW / 2 - camera.x * scale
-    // Place FLOOR_Y at ~65.5% height so sky/action fills upper 2/3 and rich bedrock fills lower 1/3
-    offsetY = viewH * 0.655 - FLOOR_Y * scale
+    // Place FLOOR_Y at ~65.5% height while guaranteeing Stage 11 ceiling (y=52) never clips above top HUD
+    offsetY = Math.max(viewH * 0.655 - FLOOR_Y * scale, 68 - 52 * scale)
   }
 
   // Screen-space shake offset

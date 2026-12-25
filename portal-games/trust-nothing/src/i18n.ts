@@ -16,12 +16,6 @@ export interface CopyBundle {
   deathsLabel: string
   clearedLabel: string
   clearedStamp: string
-  restartBtn: string
-  restartBtnMobile: string
-  muteBtn: string
-  unmuteBtn: string
-  stagesBtn: string
-  cardBtn: string
   copyCardBtn: string
   downloadCardBtn: string
   copiedToast: string
@@ -29,9 +23,7 @@ export interface CopyBundle {
   playAgainBtn: string
   victoryTitle: string
   victorySub: string
-  worstTrapLabel: string
   noDeathsYet: string
-  controlsHint: string
   touchControlsAria: string
   touchLeftAria: string
   touchRightAria: string
@@ -75,12 +67,6 @@ export const COPY: Record<Lang, CopyBundle> = {
     deathsLabel: 'Deaths',
     clearedLabel: 'Cleared',
     clearedStamp: 'CLEAR',
-    restartBtn: 'Retry (R)',
-    restartBtnMobile: 'Retry',
-    muteBtn: 'SFX On',
-    unmuteBtn: 'Muted',
-    stagesBtn: 'Stages',
-    cardBtn: 'Death Card',
     copyCardBtn: 'Copy Text',
     downloadCardBtn: 'Save 9:16 PNG',
     copiedToast: 'Copied to clipboard!',
@@ -88,9 +74,7 @@ export const COPY: Record<Lang, CopyBundle> = {
     playAgainBtn: 'Play Again',
     victoryTitle: 'CROWN CLAIMED!',
     victorySub: 'You survived all 20 betrayals.',
-    worstTrapLabel: 'Worst Trap',
     noDeathsYet: 'None (Suspiciously Clean)',
-    controlsHint: 'A/D or Arrows to Move · Space/W/Up to Jump · R to Retry',
     touchControlsAria: 'Touch Controls',
     touchLeftAria: 'Move Left',
     touchRightAria: 'Move Right',
@@ -175,12 +159,6 @@ export const COPY: Record<Lang, CopyBundle> = {
     deathsLabel: '사망',
     clearedLabel: '클리어',
     clearedStamp: '클리어',
-    restartBtn: '재시도 (R)',
-    restartBtnMobile: '재시도',
-    muteBtn: '효과음 켬',
-    unmuteBtn: '음소거',
-    stagesBtn: '스테이지',
-    cardBtn: '사망 인증',
     copyCardBtn: '텍스트 복사',
     downloadCardBtn: '9:16 PNG 저장',
     copiedToast: '클립보드에 복사됨!',
@@ -188,9 +166,7 @@ export const COPY: Record<Lang, CopyBundle> = {
     playAgainBtn: '처음부터 다시',
     victoryTitle: '황금 왕관 획득!',
     victorySub: '20번의 배신을 모두 돌파했습니다.',
-    worstTrapLabel: '최악의 함정',
     noDeathsYet: '없음 (의심스러울 정도로 깔끔함)',
-    controlsHint: 'A/D·방향키 이동 · Space/W/↑ 점프 · R 즉시 재시도',
     touchControlsAria: '터치 조작 버튼',
     touchLeftAria: '왼쪽으로 이동',
     touchRightAria: '오른쪽으로 이동',

@@ -208,7 +208,7 @@ function boot(): void {
           </div>
           <p class="tn-victory-banner hidden" data-el="victory-banner"></p>
           <div class="tn-card-layout">
-            <img class="tn-card-poster-img" data-el="card-poster-img" alt="9:16 Death Card Poster" />
+            <img class="tn-card-poster-img" data-el="card-poster-img" alt="" />
             <div class="tn-card-side">
               <pre class="tn-card-preview-text" data-el="card-text"></pre>
               <div class="tn-card-actions">
@@ -330,6 +330,7 @@ function boot(): void {
 
   function syncHud(): void {
     const c = COPY[lang]
+    document.documentElement.lang = lang
     syncStagePillText()
     deathsCountEl.textContent = String(state.progress.totalDeaths)
     langBtn.textContent = lang === 'en' ? 'KO' : 'EN'
@@ -338,6 +339,7 @@ function boot(): void {
     muteBtn.setAttribute('aria-label', c.muteAria)
     stagesBtn.setAttribute('aria-label', c.stagesAria)
     cardBtn.setAttribute('aria-label', c.cardAria)
+    cardPosterImg.alt = c.cardAria
     restartBtn.setAttribute('aria-label', c.retryAria)
 
     titleBadge.textContent = c.titleBadge
@@ -541,8 +543,20 @@ function boot(): void {
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault()
         startGame()
+        return
       }
-      return
+      if (
+        e.code === 'ArrowLeft' ||
+        e.code === 'KeyA' ||
+        e.code === 'ArrowRight' ||
+        e.code === 'KeyD' ||
+        e.code === 'ArrowUp' ||
+        e.code === 'KeyW'
+      ) {
+        startGame()
+      } else {
+        return
+      }
     }
 
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
