@@ -40,8 +40,13 @@ const PALETTE = {
   bedrockDarker: '#5A2112',
   sandTrim: '#F3D192',
   sandTrimShade: '#D7A35B',
-  ink: '#231613',
-  cream: '#FFF8EB',
+  ink: '#24130C',
+  cream: '#FFF9EC',
+  cloudTop: '#FFF9E8',
+  cloudShade: '#F2D29B',
+  plaqueTop: '#FFF8E2',
+  plaqueBot: '#EDD098',
+  plaqueTrim: '#C97A2E',
   danger: '#E03726',
   dangerDark: '#9A1F14',
   gold: '#F5B807',
@@ -297,6 +302,9 @@ function drawFullBleedDesertBackdrop(
   ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2)
   ctx.fill()
 
+  // Stylized drifting cartoon desert clouds (high sky, soft warm shading)
+  drawCartoonClouds(ctx, viewW, horizonY, t, parallaxShift, isPortrait, reducedMotion)
+
   // Far parallax layer: distant pyramids & sandstone mesas
   const farShift = -parallaxShift * 0.16
   ctx.fillStyle = PALETTE.ruinFar
@@ -318,12 +326,12 @@ function drawFullBleedDesertBackdrop(
   ctx.closePath()
   ctx.fill()
 
-  // Mid parallax layer: weathered desert ruin arches & broken pillars
+  // Mid parallax layer: weathered desert ruin arches, broken pillars & fluttering flags
   const midShift = -parallaxShift * 0.34
   ctx.fillStyle = PALETTE.ruinMid
-  drawRuinArch(ctx, viewW * 0.12 + midShift, horizonY - 6, isPortrait ? 0.72 : 0.95)
+  drawRuinArch(ctx, viewW * 0.12 + midShift, horizonY - 6, isPortrait ? 0.72 : 0.95, t, reducedMotion, true)
   drawBrokenPillar(ctx, viewW * 0.56 + midShift, horizonY - 4, isPortrait ? 0.68 : 0.9)
-  drawRuinArch(ctx, viewW * 0.87 + midShift, horizonY - 8, isPortrait ? 0.64 : 0.84)
+  drawRuinArch(ctx, viewW * 0.87 + midShift, horizonY - 8, isPortrait ? 0.64 : 0.84, t, reducedMotion, true)
 
   // Near dune ridge with golden sunlit crest
   ctx.fillStyle = PALETTE.duneNear
@@ -401,11 +409,117 @@ function drawPyramid(
   ctx.fill()
 }
 
+function drawCartoonClouds(
+  ctx: CanvasRenderingContext2D,
+  viewW: number,
+  horizonY: number,
+  t: number,
+  parallaxShift: number,
+  isPortrait: boolean,
+  reducedMotion: boolean,
+): void {
+  const clouds = [
+    { baseX: 0.14, yFrac: 0.24, w: isPortrait ? 102 : 148, speed: 6.5 },
+    { baseX: 0.48, yFrac: 0.18, w: isPortrait ? 86 : 124, speed: 4.8 },
+    { baseX: 0.64, yFrac: 0.42, w: isPortrait ? 88 : 126, speed: 5.4 },
+  ]
+  const wrapW = viewW + 240
+  ctx.save()
+  for (let i = 0; i < clouds.length; i++) {
+    const cl = clouds[i]
+    const drift = reducedMotion ? 0 : t * cl.speed
+    const rawX = cl.baseX * viewW + drift - parallaxShift * 0.08
+    const cx = (((rawX + 120) % wrapW) + wrapW) % wrapW - 120
+    const cy = Math.max(88, horizonY * cl.yFrac)
+    const cw = cl.w
+    const ch = cw * 0.27
+
+    ctx.save()
+    ctx.translate(cx, cy)
+
+    // Cartoon flat-bottomed desert cloud silhouette
+    ctx.beginPath()
+    ctx.moveTo(-cw * 0.44, ch * 0.45)
+    ctx.arc(-cw * 0.28, ch * 0.14, ch * 0.46, Math.PI * 0.6, Math.PI * 1.65)
+    ctx.arc(-cw * 0.04, -ch * 0.08, ch * 0.62, Math.PI * 1.05, Math.PI * 1.92)
+    ctx.arc(cw * 0.22, ch * 0.06, ch * 0.5, Math.PI * 1.15, Math.PI * 1.95)
+    ctx.arc(cw * 0.36, ch * 0.22, ch * 0.32, Math.PI * 1.4, Math.PI * 0.45)
+    ctx.closePath()
+
+    ctx.globalAlpha = 0.72
+    ctx.fillStyle = PALETTE.cloudTop
+    ctx.fill()
+
+    // Warm sunlit flat bottom rim shadow
+    ctx.clip()
+    ctx.fillStyle = PALETTE.cloudShade
+    ctx.fillRect(-cw * 0.55, ch * 0.26, cw * 1.1, ch * 0.4)
+
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
+function drawDesertPennant(
+  ctx: CanvasRenderingContext2D,
+  poleX: number,
+  poleBaseY: number,
+  poleH: number,
+  t: number,
+  reducedMotion: boolean,
+): void {
+  const topY = poleBaseY - poleH
+  const wave1 = reducedMotion ? 2 : Math.sin(t * 4.2 + poleX * 0.05) * 4.5
+  const wave2 = reducedMotion ? -1.5 : Math.cos(t * 4.8 + poleX * 0.05) * 5.2
+
+  // Wooden flagpole with golden finial
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 3
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(poleX, poleBaseY)
+  ctx.lineTo(poleX, topY)
+  ctx.stroke()
+
+  ctx.fillStyle = PALETTE.gold
+  ctx.beginPath()
+  ctx.arc(poleX, topY - 2, 3.8, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 1.6
+  ctx.stroke()
+
+  // Fluttering crimson swallowtail pennant
+  ctx.fillStyle = PALETTE.danger
+  ctx.beginPath()
+  ctx.moveTo(poleX + 1.5, topY + 2)
+  ctx.quadraticCurveTo(poleX + 18, topY + 2 + wave1, poleX + 35, topY + 6 + wave2)
+  ctx.lineTo(poleX + 27, topY + 11.5 + wave2 * 0.7)
+  ctx.lineTo(poleX + 34, topY + 17 + wave2)
+  ctx.quadraticCurveTo(poleX + 17, topY + 17 + wave1 * 0.8, poleX + 1.5, topY + 17)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 1.8
+  ctx.stroke()
+
+  // Gold pennant accent stripe
+  ctx.strokeStyle = PALETTE.goldLight
+  ctx.lineWidth = 2.4
+  ctx.beginPath()
+  ctx.moveTo(poleX + 4, topY + 9.5)
+  ctx.quadraticCurveTo(poleX + 16, topY + 9.5 + wave1 * 0.8, poleX + 25, topY + 11.5 + wave2 * 0.65)
+  ctx.stroke()
+}
+
 function drawRuinArch(
   ctx: CanvasRenderingContext2D,
   x: number,
   baseY: number,
   s: number,
+  t: number,
+  reducedMotion: boolean,
+  withFlag = false,
 ): void {
   ctx.save()
   ctx.translate(x, baseY)
@@ -423,10 +537,44 @@ function drawRuinArch(
   ctx.closePath()
   ctx.fill()
   // Sunlit edge
-  ctx.fillStyle = '#DFA766'
+  ctx.fillStyle = '#E1AA6B'
   ctx.fillRect(-38, -72, 5, 72)
   ctx.fillRect(22, -72, 5, 72)
-  ctx.fillRect(-46, -84, 90, 4)
+  ctx.fillRect(-46, -84, 90, 4.5)
+  // Shaded right edge
+  ctx.fillStyle = '#B0743A'
+  ctx.fillRect(-26, -72, 4, 72)
+  ctx.fillRect(34, -72, 4, 72)
+  ctx.fillRect(-44, -72, 86, 4)
+
+  // Subtle cartoon stone seams & weathered cracks
+  ctx.strokeStyle = 'rgba(72, 34, 16, 0.34)'
+  ctx.lineWidth = 1.8
+  ctx.beginPath()
+  ctx.moveTo(-38, -48)
+  ctx.lineTo(-22, -48)
+  ctx.moveTo(-38, -24)
+  ctx.lineTo(-22, -24)
+  ctx.moveTo(22, -52)
+  ctx.lineTo(38, -52)
+  ctx.moveTo(22, -28)
+  ctx.lineTo(38, -28)
+  // Small lintel crack
+  ctx.moveTo(8, -84)
+  ctx.lineTo(4, -76)
+  ctx.lineTo(10, -68)
+  ctx.stroke()
+
+  // Warm cartoon outer contour
+  ctx.strokeStyle = 'rgba(72, 34, 16, 0.36)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(-38, -72, 16, 72)
+  ctx.strokeRect(22, -72, 16, 72)
+  ctx.strokeRect(-45, -84, 89, 16)
+
+  if (withFlag) {
+    drawDesertPennant(ctx, 30, -84, 34, t, reducedMotion)
+  }
   ctx.restore()
 }
 
@@ -449,8 +597,23 @@ function drawBrokenPillar(
   ctx.lineTo(12, 0)
   ctx.closePath()
   ctx.fill()
-  ctx.fillStyle = '#DCA363'
-  ctx.fillRect(-12, -56, 4, 56)
+  ctx.fillStyle = '#E0A869'
+  ctx.fillRect(-12, -56, 4.5, 56)
+  ctx.fillStyle = '#AE7238'
+  ctx.fillRect(8, -58, 4, 58)
+
+  // Stone block seams & diagonal fracture line
+  ctx.strokeStyle = 'rgba(72, 34, 16, 0.35)'
+  ctx.lineWidth = 1.8
+  ctx.beginPath()
+  ctx.moveTo(-12, -34)
+  ctx.lineTo(12, -34)
+  ctx.moveTo(-12, -16)
+  ctx.lineTo(12, -16)
+  ctx.moveTo(-2, -58)
+  ctx.lineTo(3, -44)
+  ctx.lineTo(-3, -36)
+  ctx.stroke()
   ctx.restore()
 }
 
@@ -739,12 +902,23 @@ function drawMasonryBlock(
   ctx.fillStyle = PALETTE.sandTrim
   ctx.fillRect(x, y, w, Math.min(6, h))
 
-  // Organic sandy overhang tufts along top edge
+  // Organic sandy overhang tufts & world-aligned sunlit sand powder grains (100% seamless across traps!)
   ctx.fillStyle = PALETTE.sandTrimShade
   for (let sx = Math.floor(x / 28) * 28; sx < x + w; sx += 28) {
     const tuftW = 10 + (Math.abs(sx) % 9)
     const tuftH = 3 + (Math.abs(sx * 3) % 4)
     ctx.fillRect(sx + 4, y + 5, tuftW, tuftH)
+  }
+  ctx.fillStyle = 'rgba(255, 250, 232, 0.72)'
+  for (let gx = Math.floor(x / 20) * 20; gx < x + w; gx += 20) {
+    const seed = Math.abs((gx * 17) % 13)
+    const pw = 3 + (seed % 4)
+    ctx.fillRect(gx + (seed % 9), y + 1.5, pw, 2)
+    if (seed % 3 === 0) {
+      ctx.fillStyle = 'rgba(138, 62, 24, 0.34)'
+      ctx.fillRect(gx + 11, y + 6.5, 2.5, 2)
+      ctx.fillStyle = 'rgba(255, 250, 232, 0.72)'
+    }
   }
 
   // Left highlight & right/bottom bevel shadows (skip internal seamless joins!)
@@ -1927,34 +2101,145 @@ function drawFloatingStageTitle(
   if (!meta) return
 
   const cx = viewW / 2
-  const titleY = isPortrait ? 86 : 36
-  const hintY = isPortrait ? 112 : 60
+  const compactTopRow = viewW < 780 || isPortrait
+  const titleText = `${COPY[lang].stageLabel} ${state.stage.id} · ${meta.title}`
+  const displayTitle = lang === 'en' ? titleText.toUpperCase() : titleText
+  const hintText = meta.hint
 
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
-  // Bold expressive title with subtle warm outline (high contrast over golden sky!)
-  const titleText = `${COPY[lang].stageLabel} ${state.stage.id} — ${meta.title}`
-  ctx.font = isPortrait
-    ? '900 18px system-ui, -apple-system, sans-serif'
-    : '900 22px system-ui, -apple-system, sans-serif'
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = 4
-  ctx.strokeStyle = 'rgba(255, 248, 235, 0.85)'
-  ctx.strokeText(titleText, cx, titleY, viewW - 40)
-  ctx.fillStyle = PALETTE.ink
-  ctx.fillText(titleText, cx, titleY, viewW - 40)
+  const titleFontSize = compactTopRow ? 14 : 16
+  const hintFontSize = compactTopRow ? 11.5 : 12.5
+  const titleFont = `900 ${titleFontSize}px "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif`
+  const hintFont = `800 ${hintFontSize}px "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif`
 
-  // Subtle witty hint below
-  ctx.font = isPortrait
-    ? '800 13px system-ui, -apple-system, sans-serif'
-    : '800 15px system-ui, -apple-system, sans-serif'
+  ctx.font = titleFont
+  const measuredTitleW = ctx.measureText(displayTitle).width
+  const maxPlaqueW = compactTopRow
+    ? Math.min(350, viewW - 24)
+    : Math.min(460, Math.max(240, viewW - 540))
+  const plaqueW = Math.min(maxPlaqueW, Math.max(196, measuredTitleW + 42))
+  const plaqueH = compactTopRow ? 32 : 35
+  const plaqueY = compactTopRow ? 62 : 10
+  const plaqueX = cx - plaqueW / 2
+
+  ctx.font = hintFont
+  const measuredHintW = ctx.measureText(hintText).width
+  const maxRibbonW = Math.min(plaqueW - 14, viewW - 44)
+  const ribbonW = Math.min(maxRibbonW, Math.max(150, measuredHintW + 30))
+  const ribbonH = compactTopRow ? 23 : 24
+  const ribbonY = plaqueY + plaqueH + 1
+  const ribbonX = cx - ribbonW / 2
+
+  // 1. Hanging Crimson Subtitle Ribbon (drawn tucked behind bottom edge of plaque)
+  const tailW = 13
+  // Left & right folded swallowtail ribbon ends
+  ctx.fillStyle = PALETTE.dangerDark
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.5
+  ctx.lineJoin = 'round'
+
+  // Left tail
+  ctx.beginPath()
+  ctx.moveTo(ribbonX + 4, ribbonY + 4)
+  ctx.lineTo(ribbonX - tailW, ribbonY + 4)
+  ctx.lineTo(ribbonX - tailW + 5, ribbonY + ribbonH / 2 + 2)
+  ctx.lineTo(ribbonX - tailW, ribbonY + ribbonH + 2)
+  ctx.lineTo(ribbonX + 4, ribbonY + ribbonH + 2)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  // Right tail
+  ctx.beginPath()
+  ctx.moveTo(ribbonX + ribbonW - 4, ribbonY + 4)
+  ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + 4)
+  ctx.lineTo(ribbonX + ribbonW + tailW - 5, ribbonY + ribbonH / 2 + 2)
+  ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + ribbonH + 2)
+  ctx.lineTo(ribbonX + ribbonW - 4, ribbonY + ribbonH + 2)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  // Ribbon 3D shadow
+  ctx.fillStyle = PALETTE.ink
+  ctx.beginPath()
+  ctx.roundRect(ribbonX, ribbonY + 3, ribbonW, ribbonH, 7)
+  ctx.fill()
+
+  // Ribbon face
+  const ribGrad = ctx.createLinearGradient(0, ribbonY, 0, ribbonY + ribbonH)
+  ribGrad.addColorStop(0, '#E84632')
+  ribGrad.addColorStop(1, PALETTE.dangerDark)
+  ctx.fillStyle = ribGrad
+  ctx.beginPath()
+  ctx.roundRect(ribbonX, ribbonY, ribbonW, ribbonH, 7)
+  ctx.fill()
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.5
+  ctx.stroke()
+
+  // Subtitle text on ribbon
+  ctx.font = hintFont
+  ctx.fillStyle = PALETTE.ink
+  ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 2, ribbonW - 18)
+  ctx.fillStyle = PALETTE.cream
+  ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 0.5, ribbonW - 18)
+
+  // 2. Main Sculpted Parchment & Gold-Wood Stage Plaque
+  // Hard 3D ink thickness shadow
+  ctx.fillStyle = PALETTE.ink
+  ctx.beginPath()
+  ctx.roundRect(plaqueX, plaqueY + 4, plaqueW, plaqueH, 11)
+  ctx.fill()
+
+  // Warm parchment board gradient
+  const boardGrad = ctx.createLinearGradient(0, plaqueY, 0, plaqueY + plaqueH)
+  boardGrad.addColorStop(0, PALETTE.plaqueTop)
+  boardGrad.addColorStop(1, PALETTE.plaqueBot)
+  ctx.fillStyle = boardGrad
+  ctx.beginPath()
+  ctx.roundRect(plaqueX, plaqueY, plaqueW, plaqueH, 11)
+  ctx.fill()
+
+  // Inner carved amber-wood trim & top gloss shine
+  ctx.strokeStyle = PALETTE.plaqueTrim
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.roundRect(plaqueX + 3.5, plaqueY + 3.5, plaqueW - 7, plaqueH - 7, 8)
+  ctx.stroke()
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
+  ctx.beginPath()
+  ctx.roundRect(plaqueX + 12, plaqueY + 4, plaqueW - 24, 4, 2)
+  ctx.fill()
+
+  // Thick dark ink outline
+  ctx.strokeStyle = PALETTE.ink
   ctx.lineWidth = 3
-  ctx.strokeStyle = 'rgba(255, 248, 235, 0.8)'
-  ctx.strokeText(meta.hint, cx, hintY, viewW - 48)
-  ctx.fillStyle = '#5B3220'
-  ctx.fillText(meta.hint, cx, hintY, viewW - 48)
+  ctx.beginPath()
+  ctx.roundRect(plaqueX, plaqueY, plaqueW, plaqueH, 11)
+  ctx.stroke()
+
+  // Tiny brass corner rivets
+  ctx.fillStyle = PALETTE.gold
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 1.4
+  for (const rx of [plaqueX + 10, plaqueX + plaqueW - 10]) {
+    ctx.beginPath()
+    ctx.arc(rx, plaqueY + plaqueH / 2, 2.8, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+  }
+
+  // Bold cartoon stage title inside plaque
+  ctx.font = titleFont
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
+  ctx.fillText(displayTitle, cx, plaqueY + plaqueH / 2 + 2, plaqueW - 34)
+  ctx.fillStyle = PALETTE.ink
+  ctx.fillText(displayTitle, cx, plaqueY + plaqueH / 2 + 0.5, plaqueW - 34)
 
   ctx.restore()
   void viewH

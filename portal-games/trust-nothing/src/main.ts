@@ -24,45 +24,62 @@ declare global {
 }
 
 const ICONS = {
+  flag: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+    <path d="M5 3.5v17" stroke="#24130C" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M6.5 4.5h12l-2.6 4.5 2.6 4.5h-12V4.5Z" fill="#D93221" stroke="#24130C" stroke-width="2.2" stroke-linejoin="round"/>
+  </svg>`,
   skull: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-    <path d="M12 3C7.58 3 4 6.22 4 10.2c0 2.4 1.28 4.52 3.25 5.82V19a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5v-2.98C18.72 14.72 20 12.6 20 10.2 20 6.22 16.42 3 12 3Z" fill="currentColor"/>
-    <circle cx="9.2" cy="10.8" r="1.8" fill="#231613"/>
-    <circle cx="14.8" cy="10.8" r="1.8" fill="#231613"/>
-    <path d="M10 17v2.5M12 17v2.5M14 17v2.5" stroke="#231613" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M12 2.8C7.4 2.8 3.8 6.1 3.8 10.2c0 2.4 1.25 4.5 3.2 5.8v2.8a1.6 1.6 0 0 0 1.6 1.6h6.8a1.6 1.6 0 0 0 1.6-1.6V16c1.95-1.3 3.2-3.4 3.2-5.8 0-4.1-3.6-7.4-8.2-7.4Z" fill="currentColor" stroke="#24130C" stroke-width="2.1" stroke-linejoin="round"/>
+    <circle cx="9" cy="10.8" r="1.9" fill="#24130C"/>
+    <circle cx="15" cy="10.8" r="1.9" fill="#24130C"/>
+    <path d="M9.8 17v3M12 17v3M14.2 17v3" stroke="#24130C" stroke-width="1.8" stroke-linecap="round"/>
   </svg>`,
-  soundOn: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-    <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/>
-    <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  skullMini: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
+    <path d="M12 3C7.6 3 4 6.2 4 10.2c0 2.4 1.2 4.5 3.2 5.8v2.8c0 .9.7 1.6 1.6 1.6h6.4c.9 0 1.6-.7 1.6-1.6V16c2-1.3 3.2-3.4 3.2-5.8C20 6.2 16.4 3 12 3Z" fill="currentColor"/>
+    <circle cx="9.2" cy="10.8" r="1.8" fill="#FFF9EC"/>
+    <circle cx="14.8" cy="10.8" r="1.8" fill="#FFF9EC"/>
   </svg>`,
-  soundOff: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-    <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor" opacity="0.7"/>
-    <path d="m16.5 9 5 6m0-6-5 6" stroke="#FF7B6B" stroke-width="2.4" stroke-linecap="round"/>
+  lock: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+    <path d="M7.5 10.5V7.8a4.5 4.5 0 1 1 9 0v2.7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>
+    <circle cx="12" cy="15.5" r="1.6" fill="#E6D2B5"/>
   </svg>`,
-  map: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-    <rect x="3.5" y="4" width="7" height="7" rx="1.6" fill="currentColor"/>
-    <rect x="13.5" y="4" width="7" height="7" rx="1.6" fill="currentColor"/>
-    <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/>
-    <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="#F5B807"/>
+  check: `<svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
+    <path d="M3 8.5 6.4 12 13 4.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
-  card: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-    <rect x="5" y="3" width="14" height="18" rx="2.5" stroke="currentColor" stroke-width="2.2"/>
-    <path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  soundOn: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+    <path d="M4 9.2h4.2L13.8 4.6v14.8l-5.6-4.6H4a1.2 1.2 0 0 1-1.2-1.2v-3.2A1.2 1.2 0 0 1 4 9.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M16.8 8.4a5 5 0 0 1 0 7.2M19.4 5.8a8.6 8.6 0 0 1 0 12.4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`,
-  retry: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-    <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M20 4.5v5h-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  soundOff: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+    <path d="M4 9.2h4.2L13.8 4.6v14.8l-5.6-4.6H4a1.2 1.2 0 0 1-1.2-1.2v-3.2A1.2 1.2 0 0 1 4 9.2Z" fill="currentColor" opacity="0.55"/>
+    <path d="m16.2 8.8 5.4 6.4m0-6.4-5.4 6.4" stroke="#D93221" stroke-width="2.9" stroke-linecap="round"/>
   </svg>`,
-  left: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" aria-hidden="true">
-    <path d="M15.5 5 8.5 12l7 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  map: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+    <rect x="3" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor"/>
+    <rect x="13.5" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor"/>
+    <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/>
+    <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="#D93221" stroke="currentColor" stroke-width="1.6"/>
   </svg>`,
-  right: `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" aria-hidden="true">
-    <path d="m8.5 5 7 7-7 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  card: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+    <rect x="4.5" y="2.8" width="15" height="18.4" rx="2.8" fill="#FFF9EC" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M8.2 8h7.6M8.2 12h7.6M8.2 16h4.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
   </svg>`,
-  jump: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" aria-hidden="true">
-    <path d="M5 14.5 12 7.5l7 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  retry: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+    <path d="M19.8 12a7.8 7.8 0 1 1-2.3-5.5L20.2 9.2" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20.2 4v5.5h-5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  left: `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true">
+    <path d="M16 4.5 7 12l9 7.5V4.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>`,
+  right: `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true">
+    <path d="m8 4.5 9 7.5-9 7.5V4.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>`,
+  jump: `<svg viewBox="0 0 24 24" width="42" height="42" fill="none" aria-hidden="true">
+    <path d="M4 16.5 12 6l8 10.5H4Z" fill="currentColor" stroke="#24130C" stroke-width="2" stroke-linejoin="round"/>
   </svg>`,
   play: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
-    <path d="M7 5.2v13.6L19.2 12 7 5.2Z" fill="currentColor"/>
+    <path d="M6.5 4.8v14.4L19.5 12 6.5 4.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
   </svg>`,
 }
 
@@ -131,10 +148,13 @@ function boot(): void {
     <div class="tn-viewport">
       <canvas class="tn-canvas" data-el="canvas"></canvas>
 
-      <!-- Slim translucent diegetic corner HUD (zero webpage navbar!) -->
-      <div class="tn-hud" data-el="hud">
+      <!-- v3 Cartoon-Ink 3D Physical Game HUD -->
+      <div class="tn-hud ${titleMode ? 'tn-title-mode' : ''}" data-el="hud">
         <div class="tn-hud-left ${titleMode ? 'tn-title-hidden' : ''}" data-el="hud-left">
-          <div class="tn-hud-pill tn-hud-stage" data-el="stage-pill"></div>
+          <div class="tn-hud-pill tn-hud-stage">
+            <span class="tn-stage-icon">${ICONS.flag}</span>
+            <span data-el="stage-pill"></span>
+          </div>
           <div class="tn-hud-pill tn-hud-deaths" data-el="deaths-pill">
             <span class="tn-skull-icon">${ICONS.skull}</span>
             <span data-el="deaths-count">0</span>
@@ -143,13 +163,13 @@ function boot(): void {
         <div class="tn-hud-right">
           <button type="button" class="tn-icon-btn tn-icon-lang" data-action="lang">KO</button>
           <button type="button" class="tn-icon-btn" data-action="mute">${ICONS.soundOn}</button>
-          <button type="button" class="tn-icon-btn" data-action="stages">${ICONS.map}</button>
-          <button type="button" class="tn-icon-btn tn-icon-gold" data-action="card">${ICONS.card}</button>
-          <button type="button" class="tn-icon-btn" data-action="restart">${ICONS.retry}</button>
+          <button type="button" class="tn-icon-btn tn-gameplay-only" data-action="stages">${ICONS.map}</button>
+          <button type="button" class="tn-icon-btn tn-icon-gold tn-gameplay-only" data-action="card">${ICONS.card}</button>
+          <button type="button" class="tn-icon-btn tn-icon-retry tn-gameplay-only" data-action="restart">${ICONS.retry}</button>
         </div>
       </div>
 
-      <!-- 0.5-Second Hook Live Title Screen Overlay -->
+      <!-- v3 Commercial Indie Live Title Screen Overlay -->
       <div class="tn-title-overlay ${titleMode ? '' : 'hidden'}" data-el="title-overlay">
         <div class="tn-title-stack">
           <div class="tn-title-badge" data-el="title-badge"></div>
@@ -161,6 +181,7 @@ function boot(): void {
 
           <div class="tn-mascot-cta">
             <div class="tn-mascot-cube" aria-hidden="true">
+              <span class="tn-mascot-sweat"></span>
               <div class="tn-mascot-eye"><span class="tn-mascot-pupil"></span></div>
               <div class="tn-mascot-eye"><span class="tn-mascot-pupil"></span></div>
             </div>
@@ -173,7 +194,7 @@ function boot(): void {
         </div>
       </div>
 
-      <!-- Mobile Frosted-Glass Touch Controls Floating Over Lower Bedrock Strata -->
+      <!-- v3 Mobile 9:16 Authentic Arcade Physical Controls -->
       <div class="tn-touch-layer ${titleMode ? 'hidden' : ''}" data-el="touch-pad">
         <div class="tn-touch-left-group">
           <button type="button" class="tn-touch-btn" data-touch="left">${ICONS.left}</button>
@@ -182,7 +203,7 @@ function boot(): void {
         <button type="button" class="tn-touch-btn tn-touch-jump" data-touch="jump">${ICONS.jump}</button>
       </div>
 
-      <!-- Illustrated 4x5 Stage Map Modal -->
+      <!-- v3 Desert Parchment & Stone Tablet 4x5 Stage Map Modal -->
       <div class="tn-modal hidden" data-el="stages-modal" role="dialog" aria-modal="true">
         <div class="tn-modal-box tn-map-box">
           <div class="tn-modal-head">
@@ -191,7 +212,7 @@ function boot(): void {
               <p class="tn-modal-sub" data-el="stages-sub"></p>
             </div>
             <div class="tn-modal-head-actions">
-              <button type="button" class="tn-chip-btn" data-action="unlock-all"></button>
+              <button type="button" class="tn-chip-btn tn-chip-gold" data-action="unlock-all"></button>
               <button type="button" class="tn-chip-btn tn-chip-close" data-action="close-modals"></button>
             </div>
           </div>
@@ -199,7 +220,7 @@ function boot(): void {
         </div>
       </div>
 
-      <!-- Viral 9:16 Death Card Poster Modal -->
+      <!-- v3 Desert Parchment Viral 9:16 Death Card Poster Modal -->
       <div class="tn-modal hidden" data-el="card-modal" role="dialog" aria-modal="true">
         <div class="tn-modal-box tn-card-box">
           <div class="tn-modal-head">
@@ -213,8 +234,8 @@ function boot(): void {
               <pre class="tn-card-preview-text" data-el="card-text"></pre>
               <div class="tn-card-actions">
                 <button type="button" class="tn-chip-btn tn-chip-accent" data-action="copy-card"></button>
-                <button type="button" class="tn-chip-btn" data-action="download-card"></button>
-                <button type="button" class="tn-chip-btn tn-chip-gold hidden" data-action="play-again"></button>
+                <button type="button" class="tn-chip-btn tn-chip-gold" data-action="download-card"></button>
+                <button type="button" class="tn-chip-btn tn-chip-emerald hidden" data-action="play-again"></button>
               </div>
               <div class="tn-toast" data-el="toast"></div>
             </div>
@@ -226,6 +247,7 @@ function boot(): void {
 
   const canvas = root.querySelector<HTMLCanvasElement>('[data-el="canvas"]')!
   const ctx = canvas.getContext('2d')!
+  const hud = root.querySelector<HTMLElement>('[data-el="hud"]')!
   const hudLeft = root.querySelector<HTMLElement>('[data-el="hud-left"]')!
   const stagePill = root.querySelector<HTMLElement>('[data-el="stage-pill"]')!
   const deathsPill = root.querySelector<HTMLElement>('[data-el="deaths-pill"]')!
@@ -309,6 +331,7 @@ function boot(): void {
     sound.unlock()
     titleMode = false
     titleOverlay.classList.add('hidden')
+    hud.classList.remove('tn-title-mode')
     hudLeft.classList.remove('tn-title-hidden')
     touchPad.classList.remove('hidden')
     camera.initialized = false
@@ -318,6 +341,7 @@ function boot(): void {
     clearInputs()
     titleMode = true
     titleOverlay.classList.remove('hidden')
+    hud.classList.add('tn-title-mode')
     hudLeft.classList.add('tn-title-hidden')
     touchPad.classList.add('hidden')
   }
@@ -336,6 +360,7 @@ function boot(): void {
     langBtn.textContent = lang === 'en' ? 'KO' : 'EN'
     langBtn.setAttribute('aria-label', c.langAria)
     muteBtn.innerHTML = sound.muted ? ICONS.soundOff : ICONS.soundOn
+    muteBtn.classList.toggle('tn-icon-muted', sound.muted)
     muteBtn.setAttribute('aria-label', c.muteAria)
     stagesBtn.setAttribute('aria-label', c.stagesAria)
     cardBtn.setAttribute('aria-label', c.cardAria)
@@ -379,10 +404,18 @@ function boot(): void {
       return `<button type="button" class="tn-stage-cell ${cleared ? 'cleared' : ''} ${active ? 'active' : ''}" data-stage-idx="${idx}" ${locked ? 'disabled' : ''}>
         <div class="tn-stage-cell-top">
           <span class="tn-stage-num">${String(st.id).padStart(2, '0')}</span>
-          ${cleared ? `<span class="tn-gold-stamp">★ ${c.clearedStamp}</span>` : ''}
+          ${cleared ? `<span class="tn-gold-stamp">${ICONS.check} ${c.clearedStamp}</span>` : ''}
         </div>
         <span class="tn-stage-name">${meta?.title ?? st.slug}</span>
-        <span class="tn-stage-deaths">${deaths > 0 ? `💀 ${deaths}` : locked ? '🔒' : '·'}</span>
+        <span class="tn-stage-footer">
+          ${
+            deaths > 0
+              ? `<span class="tn-stage-death-chip">${ICONS.skullMini} ${deaths}</span>`
+              : locked
+                ? `<span class="tn-stage-lock-icon">${ICONS.lock}</span>`
+                : '<span class="tn-stage-ready-dot"></span>'
+          }
+        </span>
       </button>`
     }).join('')
   }

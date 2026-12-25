@@ -9,13 +9,13 @@
 | Requirement | Status | Details |
 | --- | --- | --- |
 | Standalone static bundle (`index.html` + relative JS/CSS) | PASS | `portal-games/trust-nothing/build.mjs` outputs self-contained `index.html`, `style.css`, `app.js` with relative `./` paths |
-| Bundle size target (`≤ 500 KB`) | PASS | `96.53 KB` uncompressed (`98,849 B`) / `28.54 KB` zipped (`29,224 B`) — instant cold load on mobile 4G |
+| Bundle size target (`≤ 500 KB`) | PASS | `114.01 KB` uncompressed (`116,746 B`) / `31.87 KB` zipped (`32,639 B`) — instant cold load on mobile 4G |
 | Zero external network requests / fonts / ads / logins | PASS | System font stack, Canvas 2D procedural art, WebAudio procedural SFX, 0 external URLs |
 | Zero outbound links (`target="_blank"` / external nav) | PASS | No outbound links anywhere in HTML/JS |
 | Incognito / sandboxed iframe `localStorage` safety | PASS | All `localStorage` access wrapped in `try/catch` (`src/card.ts`, `src/main.ts`) |
-| 16:9 desktop (`1280×720`) + 9:16 mobile (`390×844`) responsive | PASS | 100% full-bleed `100vw × 100dvh` canvas (`overflowX === 0`) with mobile 9:16 `~1.85×` dynamic follow camera + `>= 72×72px` frosted-glass touch controls |
-| Audio mute toggle + `prefers-reduced-motion` | PASS | One-tap circular SFX mute icon (`44×44px`) in corner HUD; disables screen shake/hitstop & trims particles under reduced motion |
-| EN / KO one-tap localization | PASS | Instant corner HUD toggle covering title, all 20 stage names, hints, comic roast popups, stage map, and 9:16 viral death card poster |
+| 16:9 desktop (`1280×720`) + 9:16 mobile (`390×844`) responsive | PASS | 100% full-bleed `100vw × 100dvh` canvas (`overflowX === 0`) with mobile 9:16 `~1.85×` dynamic follow camera + `>= 72×72px` chunky 3D cartoon-ink arcade controls |
+| Audio mute toggle + `prefers-reduced-motion` | PASS | One-tap chunky 3D cartoon-ink SFX mute button (`>= 44×44px`) in corner HUD; disables screen shake/hitstop & trims particles under reduced motion |
+| EN / KO one-tap localization | PASS | Instant corner HUD toggle covering title, all 20 stage plaques & ribbons, comic roast popups, parchment 4×5 stage map, and 9:16 viral death card poster |
 
 ## 2. How to Build & Package
 

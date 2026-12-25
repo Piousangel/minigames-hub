@@ -4,6 +4,23 @@
   box-sizing: border-box;
 }
 
+:root {
+  --tn-ink: #24130c;
+  --tn-cream: #fff9ec;
+  --tn-parchment-top: #fff9e8;
+  --tn-parchment-mid: #f6e1b4;
+  --tn-parchment-bot: #e3be7d;
+  --tn-gold-top: #ffeb8a;
+  --tn-gold-mid: #f5b807;
+  --tn-gold-bot: #d4830b;
+  --tn-crimson-top: #f65b45;
+  --tn-crimson-mid: #d93221;
+  --tn-crimson-bot: #a61e12;
+  --tn-terra-top: #ff9c66;
+  --tn-terra-mid: #e66637;
+  --tn-terra-bot: #bf451e;
+}
+
 html,
 body {
   margin: 0;
@@ -12,8 +29,16 @@ body {
   height: 100%;
   overflow: hidden;
   background: #f6cf8c;
-  color: #fff8eb;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--tn-ink);
+  font-family:
+    'Arial Rounded MT Bold',
+    'Fredoka',
+    'Nunito',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   touch-action: none;
@@ -43,12 +68,14 @@ body {
   height: 100%;
 }
 
-/* Slim Translucent Diegetic Corner HUD */
+/* =====================================================================
+   v3 Cartoon-Ink 3D Physical Game HUD (Zero Translucent Web Buttons!)
+   ===================================================================== */
 .tn-hud {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  left: max(10px, env(safe-area-inset-left));
-  right: max(10px, env(safe-area-inset-right));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -61,81 +88,155 @@ body {
 .tn-hud-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   pointer-events: auto;
 }
 
+.tn-hud-right {
+  margin-left: auto;
+}
+
+/* On title screen, hide gameplay-only HUD controls for a clean commercial splash */
+.tn-hud.tn-title-mode .tn-hud-left,
+.tn-hud.tn-title-mode .tn-gameplay-only {
+  display: none;
+}
+
+.tn-hud-left.tn-title-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Carved Gold-Wood Stage Plaque & Crimson 3D Skull Badge */
 .tn-hud-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 44px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: rgba(35, 22, 19, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2px solid rgba(255, 240, 200, 0.45);
-  box-shadow: 0 4px 14px rgba(35, 22, 19, 0.28);
-  color: #fff8eb;
-  font-size: 13px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 3px solid var(--tn-ink);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 7px 14px rgba(36, 19, 12, 0.28),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -2px 0 rgba(120, 56, 18, 0.28);
+  font-size: 13.5px;
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
+.tn-hud-stage {
+  background: linear-gradient(180deg, var(--tn-gold-top) 0%, var(--tn-gold-mid) 58%, var(--tn-gold-bot) 100%);
+  color: var(--tn-ink);
+  text-shadow: 0 1px 0 rgba(255, 252, 232, 0.72);
+}
+
+.tn-stage-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c3512;
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 224, 0.6));
+}
+
 .tn-hud-deaths {
-  border-color: rgba(240, 102, 82, 0.65);
-  color: #ffdcd2;
+  background: linear-gradient(
+    180deg,
+    var(--tn-crimson-top) 0%,
+    var(--tn-crimson-mid) 62%,
+    var(--tn-crimson-bot) 100%
+  );
+  color: var(--tn-cream);
+  text-shadow: 0 2px 0 var(--tn-ink);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 7px 14px rgba(36, 19, 12, 0.3),
+    inset 0 2.5px 0 rgba(255, 210, 190, 0.55),
+    inset 0 -2px 0 rgba(90, 14, 8, 0.42);
 }
 
 .tn-skull-icon {
   display: inline-flex;
   align-items: center;
-  color: #ff8e7b;
+  color: var(--tn-cream);
+  filter: drop-shadow(0 1.5px 0 var(--tn-ink));
 }
 
 .tn-death-pulse {
-  animation: tn-pulse-red 0.28s ease-out;
+  animation: tn-death-bounce 0.32s cubic-bezier(0.22, 1.3, 0.36, 1);
 }
 
-@keyframes tn-pulse-red {
+@keyframes tn-death-bounce {
   0% {
-    transform: scale(1.22);
-    background: rgba(224, 55, 38, 0.92);
+    transform: scale(1) rotate(0deg);
+  }
+  20% {
+    transform: scale(1.26) rotate(-7deg);
+    filter: brightness(1.22);
+  }
+  45% {
+    transform: scale(1.18) rotate(6deg);
+  }
+  70% {
+    transform: scale(1.08) rotate(-3deg);
   }
   100% {
-    transform: scale(1);
-    background: rgba(35, 22, 19, 0.72);
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
   }
 }
 
+/* Chunky 3D Square-Rounded Cartoon Physical HUD Buttons */
 .tn-icon-btn {
+  position: relative;
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 240, 200, 0.5);
-  background: rgba(35, 22, 19, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(35, 22, 19, 0.28);
-  color: #fff8eb;
+  border-radius: 13px;
+  border: 3px solid var(--tn-ink);
+  background: linear-gradient(
+    180deg,
+    var(--tn-parchment-top) 0%,
+    var(--tn-parchment-mid) 66%,
+    var(--tn-parchment-bot) 100%
+  );
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 7px 14px rgba(36, 19, 12, 0.28),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -2px 0 rgba(140, 88, 36, 0.26);
+  color: var(--tn-ink);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 900;
+  letter-spacing: 0.03em;
   cursor: pointer;
-  transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+}
+
+.tn-icon-btn::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  right: 7px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
 }
 
 .tn-icon-btn:hover {
-  background: rgba(62, 37, 29, 0.88);
-  border-color: #ffe678;
+  filter: brightness(1.05);
 }
 
 .tn-icon-btn:focus {
@@ -148,20 +249,35 @@ body {
 }
 
 .tn-icon-btn:active {
-  transform: scale(0.92);
-}
-
-.tn-hud-left.tn-title-hidden {
-  opacity: 0;
-  pointer-events: none;
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--tn-ink),
+    0 3px 6px rgba(36, 19, 12, 0.24),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
 }
 
 .tn-icon-gold {
-  border-color: rgba(245, 184, 7, 0.85);
-  color: #ffe678;
+  background: linear-gradient(180deg, var(--tn-gold-top) 0%, var(--tn-gold-mid) 60%, var(--tn-gold-bot) 100%);
+  color: var(--tn-ink);
 }
 
-/* 0.5-Second Hook Live Title Screen Overlay */
+.tn-icon-retry {
+  background: linear-gradient(180deg, var(--tn-terra-top) 0%, var(--tn-terra-mid) 60%, var(--tn-terra-bot) 100%);
+  color: var(--tn-cream);
+}
+
+.tn-icon-retry svg {
+  filter: drop-shadow(0 1.5px 0 var(--tn-ink));
+}
+
+.tn-icon-muted {
+  background: linear-gradient(180deg, #ecd8bc 0%, #cfb08a 100%);
+  color: #6b4534;
+}
+
+/* =====================================================================
+   v3 Sculpted Commercial Indie Title Screen Overlay
+   ===================================================================== */
 .tn-title-overlay {
   position: absolute;
   inset: 0;
@@ -169,11 +285,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 20px 140px;
+  padding: 52px 20px 136px;
   background: radial-gradient(
     ellipse at 50% 38%,
-    rgba(255, 246, 220, 0.18) 0%,
-    rgba(35, 18, 12, 0.24) 100%
+    rgba(255, 249, 224, 0.16) 0%,
+    rgba(36, 19, 12, 0.18) 100%
   );
   cursor: pointer;
 }
@@ -188,101 +304,137 @@ body {
   align-items: center;
   text-align: center;
   gap: 10px;
-  max-width: 560px;
+  max-width: 580px;
 }
 
 .tn-title-badge {
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: #231613;
-  border: 2px solid #f5b807;
+  position: relative;
+  padding: 6px 18px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4b2a1e 0%, #2a160f 100%);
+  border: 3px solid var(--tn-ink);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 8px 16px rgba(36, 19, 12, 0.34),
+    inset 0 2px 0 rgba(255, 226, 130, 0.35);
   color: #ffe678;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  box-shadow: 0 4px 12px rgba(35, 22, 19, 0.35);
+  text-transform: uppercase;
 }
 
 .tn-title-logo {
-  margin: 0;
+  margin: 2px 0 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 0.88;
+  line-height: 0.87;
   letter-spacing: -0.02em;
-  transform: rotate(-2deg);
+  transform: rotate(-2.2deg);
 }
 
 .tn-title-line {
   display: block;
   font-weight: 900;
-  -webkit-text-stroke: 3.5px #231613;
+  -webkit-text-stroke: 4px var(--tn-ink);
   paint-order: stroke fill;
   text-shadow:
-    0 6px 0 #231613,
-    0 12px 24px rgba(35, 22, 19, 0.42);
+    0 4px 0 var(--tn-ink),
+    0 8px 0 var(--tn-ink),
+    0 15px 26px rgba(36, 19, 12, 0.44);
 }
 
 .tn-title-top {
-  font-size: clamp(54px, 11vw, 94px);
-  color: #fff8eb;
+  font-size: clamp(54px, 11vw, 96px);
+  color: #fffaf0;
 }
 
 .tn-title-bottom {
-  font-size: clamp(58px, 12vw, 102px);
-  color: #f5b807;
+  font-size: clamp(58px, 12vw, 104px);
+  color: #ffc524;
 }
 
+/* Folded Crimson Ribbon Subtitle */
 .tn-title-sub {
-  margin: 4px 0 8px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: rgba(35, 22, 19, 0.65);
-  color: #fff5db;
-  font-size: clamp(13px, 2.8vw, 16px);
-  font-weight: 800;
+  position: relative;
+  margin: 6px 0 8px;
+  padding: 7px 20px;
+  border-radius: 11px;
+  background: linear-gradient(
+    180deg,
+    var(--tn-crimson-top) 0%,
+    var(--tn-crimson-mid) 60%,
+    var(--tn-crimson-bot) 100%
+  );
+  border: 3px solid var(--tn-ink);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 10px 18px rgba(36, 19, 12, 0.34),
+    inset 0 2px 0 rgba(255, 220, 195, 0.5);
+  color: var(--tn-cream);
+  font-size: clamp(13px, 2.7vw, 16px);
+  font-weight: 900;
   letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 var(--tn-ink);
+  transform: rotate(-0.8deg);
 }
 
 .tn-mascot-cta {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 6px;
+  gap: 18px;
+  margin-top: 8px;
 }
 
 .tn-mascot-cube {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #3c2620 0%, #231613 100%);
-  border: 3.5px solid #fff8eb;
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #422921 0%, #24130c 100%);
+  border: 3.5px solid var(--tn-cream);
   box-shadow:
-    0 6px 0 #231613,
-    0 12px 22px rgba(35, 22, 19, 0.42);
+    0 0 0 3px var(--tn-ink),
+    0 7px 0 3px var(--tn-ink),
+    0 14px 24px rgba(36, 19, 12, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   animation: tn-mascot-bob 2.2s ease-in-out infinite;
 }
 
+.tn-mascot-sweat {
+  position: absolute;
+  top: -11px;
+  left: -9px;
+  width: 13px;
+  height: 17px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: linear-gradient(180deg, #b8f3ff 0%, #4dd2ff 100%);
+  border: 2.5px solid var(--tn-ink);
+  transform: rotate(-16deg);
+  animation: tn-sweat-drop 2.2s ease-in-out infinite;
+}
+
 .tn-mascot-eye {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background: #fff8eb;
+  background: var(--tn-cream);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border: 1.5px solid rgba(36, 19, 12, 0.25);
 }
 
 .tn-mascot-pupil {
-  width: 7px;
-  height: 7px;
+  width: 7.5px;
+  height: 7.5px;
   border-radius: 50%;
-  background: #231613;
+  background: var(--tn-ink);
   animation: tn-eye-roll 3.2s ease-in-out infinite;
 }
 
@@ -293,6 +445,16 @@ body {
   }
   50% {
     transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+@keyframes tn-sweat-drop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-16deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(-12deg);
   }
 }
 
@@ -314,29 +476,46 @@ body {
   }
 }
 
+/* Giant Chunky 3D Golden Arcade PLAY Button */
 .tn-play-btn {
+  position: relative;
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-width: 196px;
-  height: 66px;
-  padding: 0 34px;
-  border-radius: 18px;
-  border: 4px solid #231613;
-  background: linear-gradient(180deg, #ffe066 0%, #f5b807 52%, #dc8916 100%);
+  gap: 11px;
+  min-width: 212px;
+  height: 70px;
+  padding: 0 36px;
+  border-radius: 20px;
+  border: 4px solid var(--tn-ink);
+  background: linear-gradient(180deg, #ffed8a 0%, #f7be16 52%, #dc880c 100%);
   box-shadow:
-    0 7px 0 #231613,
-    0 14px 28px rgba(35, 22, 19, 0.45),
-    inset 0 3px 0 rgba(255, 255, 255, 0.65);
-  color: #231613;
-  font-size: 26px;
+    0 8px 0 var(--tn-ink),
+    0 16px 30px rgba(36, 19, 12, 0.44),
+    inset 0 4px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -4px 0 rgba(154, 78, 8, 0.34);
+  color: var(--tn-ink);
+  font-family: inherit;
+  font-size: 28px;
   font-weight: 900;
   letter-spacing: 0.08em;
+  text-shadow: 0 1.5px 0 rgba(255, 252, 232, 0.75);
   cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
   animation: tn-play-pulse 2.2s ease-in-out infinite;
+}
+
+.tn-play-btn::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 16px;
+  right: 16px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  pointer-events: none;
 }
 
 .tn-play-btn:hover {
@@ -344,10 +523,11 @@ body {
 }
 
 .tn-play-btn:active {
-  transform: translateY(4px);
+  transform: translateY(5px);
   box-shadow:
-    0 3px 0 #231613,
-    0 8px 16px rgba(35, 22, 19, 0.4);
+    0 3px 0 var(--tn-ink),
+    0 8px 16px rgba(36, 19, 12, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
 }
 
 .tn-play-icon {
@@ -359,35 +539,43 @@ body {
   0%,
   100% {
     box-shadow:
-      0 7px 0 #231613,
-      0 14px 28px rgba(35, 22, 19, 0.45),
-      0 0 0 0 rgba(255, 230, 120, 0.45),
-      inset 0 3px 0 rgba(255, 255, 255, 0.65);
+      0 8px 0 var(--tn-ink),
+      0 16px 30px rgba(36, 19, 12, 0.44),
+      0 0 0 0 rgba(255, 235, 130, 0.52),
+      inset 0 4px 0 rgba(255, 255, 255, 0.78),
+      inset 0 -4px 0 rgba(154, 78, 8, 0.34);
   }
   50% {
     box-shadow:
-      0 7px 0 #231613,
-      0 14px 32px rgba(35, 22, 19, 0.5),
-      0 0 0 8px rgba(255, 230, 120, 0),
-      inset 0 3px 0 rgba(255, 255, 255, 0.8);
+      0 8px 0 var(--tn-ink),
+      0 18px 34px rgba(36, 19, 12, 0.48),
+      0 0 0 9px rgba(255, 235, 130, 0),
+      inset 0 4px 0 rgba(255, 255, 255, 0.86),
+      inset 0 -4px 0 rgba(154, 78, 8, 0.34);
   }
 }
 
 .tn-title-hint {
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 249, 232, 0.78);
+  border: 2px solid var(--tn-ink);
+  box-shadow: 0 2px 0 var(--tn-ink);
+  font-size: 11.5px;
   font-weight: 900;
-  letter-spacing: 0.16em;
-  color: #231613;
-  text-shadow: 0 1px 0 rgba(255, 248, 235, 0.85);
+  letter-spacing: 0.14em;
+  color: var(--tn-ink);
 }
 
-/* Mobile Frosted-Glass Touch Controls Over Textured Lower Bedrock */
+/* =====================================================================
+   v3 Mobile 9:16 Authentic Arcade Physical Controller
+   ===================================================================== */
 .tn-touch-layer {
   position: absolute;
-  left: max(18px, env(safe-area-inset-left));
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(24px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
   display: none;
   align-items: flex-end;
   justify-content: space-between;
@@ -406,60 +594,113 @@ body {
 }
 
 .tn-touch-btn {
+  position: relative;
   appearance: none;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  min-width: 64px;
-  min-height: 64px;
-  border-radius: 22px;
-  border: 2.5px solid rgba(255, 236, 186, 0.52);
-  background: rgba(35, 20, 15, 0.46);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  width: 76px;
+  height: 76px;
+  min-width: 72px;
+  min-height: 72px;
+  border-radius: 21px;
+  border: 3.5px solid var(--tn-ink);
+  background: linear-gradient(
+    180deg,
+    var(--tn-parchment-top) 0%,
+    var(--tn-parchment-mid) 58%,
+    var(--tn-parchment-bot) 100%
+  );
   box-shadow:
-    0 6px 0 rgba(24, 12, 9, 0.55),
-    0 12px 24px rgba(15, 7, 5, 0.35),
-    inset 0 2px 0 rgba(255, 244, 212, 0.25);
-  color: #fff8eb;
+    0 6px 0 var(--tn-ink),
+    0 12px 24px rgba(18, 8, 4, 0.5),
+    inset 0 4px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -4px 0 rgba(154, 96, 38, 0.36);
+  color: var(--tn-ink);
   touch-action: none;
   cursor: pointer;
-  transition: transform 0.06s ease, background 0.08s ease;
+  transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.08s ease;
+}
+
+.tn-touch-btn::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  pointer-events: none;
 }
 
 .tn-touch-jump {
-  width: 84px;
-  height: 84px;
+  width: 88px;
+  height: 88px;
+  min-width: 82px;
+  min-height: 82px;
   border-radius: 50%;
-  border-color: rgba(255, 224, 102, 0.82);
-  background: linear-gradient(
-    180deg,
-    rgba(224, 110, 42, 0.72) 0%,
-    rgba(168, 56, 30, 0.78) 100%
+  border: 3.5px solid var(--tn-ink);
+  background: radial-gradient(
+    circle at 38% 24%,
+    #ffe47a 0%,
+    #f68329 36%,
+    #dc3321 72%,
+    #a81d12 100%
   );
+  box-shadow:
+    0 7px 0 var(--tn-ink),
+    0 14px 26px rgba(18, 8, 4, 0.54),
+    inset 0 4px 0 rgba(255, 248, 210, 0.78),
+    inset 0 -5px 0 rgba(105, 16, 10, 0.48);
+  color: var(--tn-cream);
+}
+
+.tn-touch-jump::before {
+  top: 7px;
+  left: 20px;
+  right: 20px;
+  height: 8px;
+  background: rgba(255, 252, 232, 0.54);
+}
+
+.tn-touch-jump svg {
+  filter: drop-shadow(0 2.5px 0 var(--tn-ink));
 }
 
 .tn-touch-btn.pressed {
-  transform: translateY(3px) scale(0.94);
-  background: rgba(245, 184, 7, 0.88);
-  color: #231613;
-  border-color: #fff8eb;
+  transform: translateY(5px) scale(0.95);
+  box-shadow:
+    0 1px 0 var(--tn-ink),
+    0 4px 10px rgba(18, 8, 4, 0.42),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, #ffeb8a 0%, #f5b807 100%);
+  color: var(--tn-ink);
 }
 
-/* Modals (Illustrated 4x5 Stage Map & Viral 9:16 Death Card Poster) */
+.tn-touch-jump.pressed {
+  background: radial-gradient(circle at 38% 24%, #fff3a8 0%, #f7b818 55%, #de6e12 100%);
+  color: var(--tn-ink);
+}
+
+.tn-touch-jump.pressed svg {
+  filter: none;
+}
+
+/* =====================================================================
+   v3 Carved Desert Parchment & Stone Tablet Modals (Stage Map & Card)
+   ===================================================================== */
 .tn-modal {
   position: fixed;
   inset: 0;
-  background: rgba(20, 11, 8, 0.76);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(24, 12, 7, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 16px;
   z-index: 40;
 }
 
@@ -469,80 +710,146 @@ body {
 
 .tn-modal-box {
   width: 100%;
-  max-width: 660px;
-  max-height: 88dvh;
+  max-width: 688px;
+  max-height: 89dvh;
   overflow-y: auto;
-  background: linear-gradient(180deg, #33211b 0%, #231613 100%);
-  border: 3.5px solid #f5b807;
-  border-radius: 18px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, #fff8e4 0%, #f4dcac 58%, #e5c180 100%);
+  border: 4px solid var(--tn-ink);
+  border-radius: 22px;
+  box-shadow:
+    0 9px 0 var(--tn-ink),
+    0 24px 48px rgba(14, 6, 3, 0.62),
+    inset 0 4px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -4px 0 rgba(160, 102, 42, 0.35);
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  color: var(--tn-ink);
 }
 
+/* Sculpted Crimson & Gold Ribbon Header */
 .tn-modal-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 3px solid var(--tn-ink);
+  background: linear-gradient(
+    180deg,
+    var(--tn-crimson-top) 0%,
+    var(--tn-crimson-mid) 62%,
+    var(--tn-crimson-bot) 100%
+  );
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    inset 0 2.5px 0 rgba(255, 224, 184, 0.45),
+    inset 0 -2px 0 rgba(96, 16, 10, 0.38);
 }
 
 .tn-modal-head h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #ffe678;
+  letter-spacing: 0.05em;
+  color: #ffe98a;
+  text-shadow: 0 2.5px 0 var(--tn-ink);
 }
 
 .tn-modal-sub {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #dfbe95;
+  font-weight: 800;
+  color: #fff3db;
+  text-shadow: 0 1.5px 0 rgba(36, 19, 12, 0.72);
 }
 
 .tn-modal-head-actions {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
+/* Chunky 3D Modal Action Buttons */
 .tn-chip-btn {
+  position: relative;
   appearance: none;
-  border: 2px solid #6b4336;
-  background: #3d2822;
-  color: #fff8eb;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 8px 12px;
-  min-height: 36px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 3px solid var(--tn-ink);
+  background: linear-gradient(
+    180deg,
+    var(--tn-parchment-top) 0%,
+    var(--tn-parchment-mid) 68%,
+    var(--tn-parchment-bot) 100%
+  );
+  box-shadow:
+    0 3.5px 0 var(--tn-ink),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  color: var(--tn-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 12px;
   cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
 }
 
 .tn-chip-btn:hover {
-  background: #52352d;
-  border-color: #f5b807;
+  filter: brightness(1.06);
+}
+
+.tn-chip-btn:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    0 1px 0 var(--tn-ink),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .tn-chip-accent {
-  background: #c85a32;
-  border-color: #ffe678;
+  background: linear-gradient(
+    180deg,
+    var(--tn-crimson-top) 0%,
+    var(--tn-crimson-mid) 62%,
+    var(--tn-crimson-bot) 100%
+  );
+  color: var(--tn-cream);
+  text-shadow: 0 1.5px 0 var(--tn-ink);
+  box-shadow:
+    0 3.5px 0 var(--tn-ink),
+    inset 0 2px 0 rgba(255, 210, 185, 0.5);
 }
 
 .tn-chip-gold {
-  background: #f5b807;
-  border-color: #fff8eb;
-  color: #231613;
+  background: linear-gradient(180deg, var(--tn-gold-top) 0%, var(--tn-gold-mid) 60%, var(--tn-gold-bot) 100%);
+  color: var(--tn-ink);
+  text-shadow: 0 1px 0 rgba(255, 250, 224, 0.72);
 }
 
-/* Illustrated 4x5 Stage Map Grid */
+.tn-chip-emerald {
+  background: linear-gradient(180deg, #56d67f 0%, #2ca354 62%, #1d7a3c 100%);
+  color: var(--tn-cream);
+  text-shadow: 0 1.5px 0 var(--tn-ink);
+}
+
+.tn-chip-close {
+  background: linear-gradient(180deg, #fff4d6 0%, #f0ca86 100%);
+  color: var(--tn-ink);
+}
+
+/* Carved Stone & Gold-Embossed 4x5 Stage Map Grid */
 .tn-stage-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .tn-stage-cell {
@@ -550,35 +857,61 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
-  min-height: 76px;
-  padding: 8px 9px;
-  border-radius: 11px;
-  border: 2.5px solid #5e3b2f;
-  background: linear-gradient(180deg, #422b23 0%, #311f19 100%);
-  color: #fff8eb;
+  gap: 5px;
+  min-height: 82px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 3px solid var(--tn-ink);
+  background: linear-gradient(180deg, #fffdf5 0%, #f4ddb0 70%, #e5c384 100%);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 0 rgba(154, 102, 44, 0.28);
+  color: var(--tn-ink);
+  font-family: inherit;
   cursor: pointer;
   text-align: left;
-  transition: transform 0.08s ease, border-color 0.12s ease;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.1s ease;
 }
 
 .tn-stage-cell:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: #ffe678;
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 var(--tn-ink),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.9);
+  filter: brightness(1.03);
 }
 
+.tn-stage-cell:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tn-ink);
+}
+
+/* Cleared stage: Embossed Gold-Leaf Tablet */
 .tn-stage-cell.cleared {
-  border-color: #f5b807;
-  background: linear-gradient(180deg, #4f3a1c 0%, #342512 100%);
+  background: linear-gradient(180deg, #ffef99 0%, #f6c229 65%, #da9210 100%);
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -2.5px 0 rgba(145, 76, 8, 0.34);
 }
 
+/* Current active stage: Bright Terracotta-Gold Focus Halo */
 .tn-stage-cell.active {
-  border-color: #fff8eb;
-  box-shadow: 0 0 0 2px #f5b807;
+  box-shadow:
+    0 4px 0 var(--tn-ink),
+    0 0 0 3px #e03726,
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.9);
 }
 
+/* Locked stage: Weathered Carved Clay Tablet (clear contrast, never washed-out) */
 .tn-stage-cell:disabled {
-  opacity: 0.42;
+  background: linear-gradient(180deg, #cbb392 0%, #b19672 100%);
+  border-color: #4f3526;
+  box-shadow:
+    0 3px 0 #4f3526,
+    inset 0 2px 0 rgba(255, 245, 224, 0.32);
+  color: #5b3e2d;
   cursor: not-allowed;
 }
 
@@ -590,55 +923,109 @@ body {
 }
 
 .tn-stage-num {
-  font-size: 14px;
-  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--tn-ink);
   color: #ffe678;
-}
-
-.tn-gold-stamp {
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: #f5b807;
-  color: #231613;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.04em;
 }
 
+.tn-stage-cell:disabled .tn-stage-num {
+  background: #6c4d3a;
+  color: #e6d2b5;
+}
+
+/* Crimson Wax / Gold Check Clear Stamp */
+.tn-gold-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--tn-crimson-top) 0%, var(--tn-crimson-mid) 100%);
+  border: 2px solid var(--tn-ink);
+  box-shadow: 0 1.5px 0 var(--tn-ink);
+  color: var(--tn-cream);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+}
+
 .tn-stage-name {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 900;
   line-height: 1.2;
-  color: #fff3da;
+  color: var(--tn-ink);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tn-stage-deaths {
-  font-size: 10px;
-  font-weight: 800;
-  color: #e8a791;
+.tn-stage-cell:disabled .tn-stage-name {
+  color: #5a3e2d;
 }
 
-/* Death Card Poster Modal */
+.tn-stage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  color: #8f2d1b;
+}
+
+.tn-stage-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #5b3e2d;
+}
+
+.tn-stage-death-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #9e2214;
+}
+
+.tn-stage-ready-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2e9652;
+  border: 1.5px solid var(--tn-ink);
+}
+
+/* =====================================================================
+   Viral 9:16 Death Card Poster Modal (Parchment & Stamp Receipt)
+   ===================================================================== */
 .tn-card-box {
-  max-width: 620px;
+  max-width: 650px;
 }
 
 .tn-card-layout {
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  gap: 18px;
+  align-items: center;
 }
 
 .tn-card-poster-img {
-  width: 190px;
+  width: 196px;
   aspect-ratio: 9 / 16;
-  border-radius: 12px;
-  border: 2.5px solid #f5b807;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 14px;
+  border: 3.5px solid var(--tn-ink);
+  box-shadow:
+    0 5px 0 var(--tn-ink),
+    0 12px 24px rgba(24, 10, 5, 0.35);
   flex-shrink: 0;
-  background: #231613;
+  background: var(--tn-ink);
 }
 
 .tn-card-side {
@@ -646,17 +1033,18 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .tn-victory-banner {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #473412;
-  border: 1.5px solid #f5b807;
-  color: #ffe678;
-  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffeb8a 0%, #f5b807 100%);
+  border: 3px solid var(--tn-ink);
+  box-shadow: 0 3px 0 var(--tn-ink);
+  color: var(--tn-ink);
+  font-weight: 900;
   font-size: 14px;
 }
 
@@ -667,14 +1055,16 @@ body {
 
 .tn-card-preview-text {
   margin: 0;
-  padding: 12px;
-  border-radius: 10px;
-  background: #1a100e;
-  border: 1.5px solid #5e3b2f;
-  color: #f7e9c8;
+  padding: 13px;
+  border-radius: 12px;
+  background: #fffdf6;
+  border: 2.5px dashed #8a5530;
+  box-shadow: inset 0 2px 6px rgba(96, 52, 22, 0.1);
+  color: var(--tn-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
-  line-height: 1.48;
+  font-weight: 700;
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -682,24 +1072,26 @@ body {
 .tn-card-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 
 .tn-toast {
   min-height: 18px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #ffe678;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #a61e12;
 }
 
-/* Responsive Mobile Portrait / Touch */
+/* =====================================================================
+   Responsive Mobile Portrait / Square / Touch
+   ===================================================================== */
 @media (max-width: 820px), (pointer: coarse) {
   .tn-touch-layer {
     display: flex;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .tn-hud {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
@@ -713,9 +1105,57 @@ body {
   }
 
   .tn-hud-pill {
-    padding: 0 9px;
-    font-size: 12px;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 11px;
+    font-size: 11.5px;
     gap: 4px;
+  }
+
+  .tn-stage-icon {
+    display: none;
+  }
+
+  .tn-icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 11px;
+    font-size: 12px;
+  }
+
+  .tn-title-overlay {
+    padding: 64px 14px 128px;
+  }
+
+  .tn-mascot-cta {
+    gap: 12px;
+  }
+
+  .tn-mascot-cube {
+    width: 58px;
+    height: 58px;
+  }
+
+  .tn-play-btn {
+    min-width: 186px;
+    height: 64px;
+    padding: 0 26px;
+    font-size: 24px;
+  }
+
+  .tn-modal-box {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .tn-modal-head {
+    padding: 9px 11px;
+  }
+
+  .tn-modal-head h2 {
+    font-size: 17px;
   }
 
   .tn-card-layout {
@@ -724,7 +1164,7 @@ body {
   }
 
   .tn-card-poster-img {
-    width: 168px;
+    width: 164px;
   }
 
   .tn-stage-grid {
@@ -732,12 +1172,12 @@ body {
   }
 
   .tn-stage-cell {
-    min-height: 66px;
-    padding: 6px;
+    min-height: 70px;
+    padding: 6px 7px;
   }
 
   .tn-stage-name {
-    font-size: 10px;
+    font-size: 10.5px;
   }
 }
 
@@ -747,6 +1187,7 @@ body {
   .tn-touch-btn,
   .tn-stage-cell,
   .tn-mascot-cube,
+  .tn-mascot-sweat,
   .tn-mascot-pupil,
   .tn-death-pulse {
     animation: none !important;
@@ -755,6 +1196,7 @@ body {
 
   .tn-icon-btn:active,
   .tn-play-btn:active,
+  .tn-chip-btn:active,
   .tn-touch-btn.pressed {
     transform: none !important;
   }
