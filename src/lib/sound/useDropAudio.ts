@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { closeAudioContext, createAudioContext, hasBeenActivated, resumeIfActivated, settleWarm, type WarmOptions } from './audioContext'
+import { closeAudioContext, createAudioContext, hasBeenActivated, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * Sunflower Drop 효과음·진동(카드 761 D2). Web Audio 합성 — 소리 파일 0. 말랑 미끄럼길(useSlimeAudio)·뿅 착지(usePlopAudio)와 같은 규칙:
@@ -59,8 +59,9 @@ function noise(ctx: AudioContext, dest: AudioNode, o: { start?: number; dur: num
 /** @internal 테스트용 export — 효과음 하나를 그린다. */
 export function renderDropSfx(ctx: AudioContext, dest: AudioNode, sfx: DropSfx, arg: SfxArg = {}) {
   switch (sfx) {
-    case 'pull': // 고무줄이 늘어나는 짧은 '뿌잉'
+    case 'pull': // 고무줄이 늘어나는 짧은 '뿌잉' + 탄성 배음
       tone(ctx, dest, { freq: 200, glideTo: 340, type: 'sine', dur: 0.12, gain: 0.22 })
+      tone(ctx, dest, { freq: 400, glideTo: 560, type: 'triangle', start: 0.015, dur: 0.09, gain: 0.07 })
       break
     case 'tick': // 세기 한 단계 — 당길수록 높아진다
       tone(ctx, dest, { freq: tickFreq(arg.power ?? 3), type: 'triangle', dur: 0.035, gain: 0.16 })
@@ -106,13 +107,15 @@ export function renderDropSfx(ctx: AudioContext, dest: AudioNode, sfx: DropSfx, 
       tone(ctx, dest, { freq: 140, glideTo: 60, type: 'sine', dur: 0.13, gain: 0.55 })
       noise(ctx, dest, { dur: 0.08, gain: 0.25, freq: 420, type: 'lowpass' })
       break
-    case 'bloom': // 핌: 퐁 + 올라가는 아르페지오 + 반짝
+    case 'bloom': // 핌: 퐁 + 올라가는 아르페지오 + 반짝 화음 차임
       tone(ctx, dest, { freq: 330, glideTo: 700, type: 'sine', dur: 0.12, gain: 0.4 })
-      ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, dest, { freq: f, type: 'triangle', start: 0.08 + i * 0.08, dur: 0.26, gain: 0.45 }))
-      tone(ctx, dest, { freq: 2093, type: 'sine', start: 0.4, dur: 0.4, gain: 0.14 })
+      ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, dest, { freq: f, type: 'triangle', start: 0.08 + i * 0.08, dur: 0.28, gain: 0.45 }))
+      tone(ctx, dest, { freq: 1567.98, type: 'sine', start: 0.34, dur: 0.38, gain: 0.16 })
+      tone(ctx, dest, { freq: 2093, type: 'sine', start: 0.4, dur: 0.45, gain: 0.14 })
       break
-    case 'wilt': // 시듦: 풀 죽은 내려가는 세 음
+    case 'wilt': // 시듦: 풀 죽은 내려가는 세 음 + 여운 탄식
       ;[392, 330, 262].forEach((f, i) => tone(ctx, dest, { freq: f, type: 'sine', start: i * 0.16, dur: 0.26, gain: 0.3 }))
+      tone(ctx, dest, { freq: 220, glideTo: 175, type: 'sine', start: 0.42, dur: 0.32, gain: 0.15 })
       break
     case 'lost': // 판 밖으로: 아래로 사라지는 소리
       tone(ctx, dest, { freq: 520, glideTo: 90, type: 'sine', dur: 0.5, gain: 0.4 })
@@ -120,6 +123,15 @@ export function renderDropSfx(ctx: AudioContext, dest: AudioNode, sfx: DropSfx, 
     case 'miss': // 빗나감: 낮은 톡
       tone(ctx, dest, { freq: 230, glideTo: 180, type: 'sine', dur: 0.14, gain: 0.3 })
       break
+  }
+}
+
+function safeResume(ctx: AudioContext): void {
+  if (ctx.state === 'closed' || !hasBeenActivated() || typeof ctx.resume !== 'function') return
+  try {
+    void Promise.resolve(ctx.resume()).catch(() => {})
+  } catch {
+    // AudioContext resume 예외 안전
   }
 }
 
@@ -134,16 +146,20 @@ export function useDropAudio(muted: boolean) {
     mutedRef.current = muted
   }, [muted])
 
-  /** 컨텍스트·마스터 게인을 한 번만 만든다(이 훅에서 만드는 곳은 여기뿐). */
+  /** 컨텍스트·마스터 게인을 한 번만 만든다(이 훅에서 만드는 곳은 여기뿐). 미지원·제한 환경에서는 조용히 null. */
   const ensure = useCallback((): AudioContext | null => {
     if (!ctxRef.current) {
-      const ctx = createAudioContext()
-      if (!ctx) return null
-      const master = ctx.createGain()
-      master.gain.value = MASTER
-      master.connect(ctx.destination)
-      ctxRef.current = ctx
-      masterRef.current = master
+      try {
+        const ctx = createAudioContext()
+        if (!ctx) return null
+        const master = ctx.createGain()
+        master.gain.value = MASTER
+        master.connect(ctx.destination)
+        ctxRef.current = ctx
+        masterRef.current = master
+      } catch {
+        return null
+      }
     }
     return ctxRef.current
   }, [])
@@ -154,7 +170,7 @@ export function useDropAudio(muted: boolean) {
     const ctx = ensure()
     if (!ctx) return
     unlockedRef.current = true
-    resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다. 활성화 전(터치 pointerdown)이면 막힐 resume을 부르지 않는다
+    safeResume(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다. 활성화 전(터치 pointerdown)이면 막힐 resume을 부르지 않는다
   }, [ensure])
 
   /** opt-in: 소리 없이 컨텍스트만 미리 만든다. 음소거면 아무것도 하지 않고, 사용자 입력 전이면 suspended로 둔다. resume: false(쉬는 틈)면 만들어서 멈춰 둔다(settleWarm). */
@@ -163,7 +179,14 @@ export function useDropAudio(muted: boolean) {
       if (mutedRef.current) return
       const created = !ctxRef.current
       const ctx = ensure()
-      if (ctx) settleWarm(ctx, created, opts)
+      if (ctx) {
+        try {
+          if (opts?.resume !== false) safeResume(ctx)
+          else settleWarm(ctx, created, opts)
+        } catch {
+          // warm 중 suspended/제한 환경 예외 안전
+        }
+      }
     },
     [ensure],
   )
@@ -177,22 +200,34 @@ export function useDropAudio(muted: boolean) {
     if (!ctx || !master || ctx.state === 'closed') return
     // 사용자 활성화 전(터치는 pointerdown이 활성화가 아님)이면 깨울 수 없다 — 멈춘 컨텍스트에 쌓지 않고 버린다
     if (ctx.state === 'suspended' && !hasBeenActivated()) return
-    resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다
-    renderDropSfx(ctx, master, sfx, arg)
+    safeResume(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다
+    try {
+      renderDropSfx(ctx, master, sfx, arg)
+    } catch {
+      // WebAudio 노드 생성·재생 중 예외 안전
+    }
   }, [])
 
-  /** 진동(지원 기기만). 음소거면 진동도 0 — 지뢰찾기·2048과 같은 규칙. */
+  /** 진동(지원 기기만). 음소거면 진동도 0 — 지뢰찾기·2048과 같은 규칙. 권한/브라우저 예외 안전. */
   const buzz = useCallback((pattern: Buzz) => {
-    if (mutedRef.current || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function' || document.hidden) return
-    navigator.vibrate(pattern)
+    if (mutedRef.current || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function' || (typeof document !== 'undefined' && document.hidden)) return
+    try {
+      navigator.vibrate(pattern)
+    } catch {
+      // 진동 미지원·권한 제한 환경 예외 안전
+    }
   }, [])
 
   useEffect(() => {
     const onVis = () => {
       const ctx = ctxRef.current
       if (!ctx) return
-      if (document.hidden) void ctx.suspend()
-      else if (!mutedRef.current && unlockedRef.current) void ctx.resume() // warm만 한 컨텍스트는 첫 입력 전이라 깨우지 않는다
+      try {
+        if (document.hidden) void Promise.resolve(ctx.suspend()).catch(() => {})
+        else if (!mutedRef.current && unlockedRef.current) void Promise.resolve(ctx.resume()).catch(() => {}) // warm만 한 컨텍스트는 첫 입력 전이라 깨우지 않는다
+      } catch {
+        // visibilitychange 전환 예외 안전
+      }
     }
     document.addEventListener('visibilitychange', onVis)
     return () => {

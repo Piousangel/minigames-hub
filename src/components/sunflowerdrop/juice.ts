@@ -17,14 +17,17 @@ export interface Cue {
   buzz?: Buzz
 }
 
-/** 화면 타이밍: flightMs = 비행 표시 시간(맞는 순간), stepMs = 밀림·떨어짐 한 단계 */
+/** 화면 타이밍: flightMs = 비행 표시 시간(맞는 순간), stepMs = 밀림·떨어짐 한 단계, hitStopMs = 맞은 순간 히트스톱 */
 export interface Timing {
   flightMs: number
   stepMs: number
+  hitStopMs?: number
 }
 
 /** 줄인 움직임: 결과를 바로 보여 주므로 소리만 짧게 이어 준다 */
 export const REDUCED_TIMING: Timing = { flightMs: 0, stepMs: 70 }
+/** 블록 충돌 시 시각·음향 동기용 짧은 히트스톱(ms) */
+export const HIT_STOP_MS = 50
 /** 착지 소리 뒤 판정 소리까지 */
 export const VERDICT_GAP_MS = 60
 
@@ -71,14 +74,15 @@ export function shotCues(r: ShotResult, t: Timing, last = false): Cue[] {
   const cues: Cue[] = [{ at: 0, sfx: 'launch' }]
   const mat = hitMat(r)
   const hitAt = t.flightMs
+  const stop = t.hitStopMs ?? 0
   if (mat) cues.push({ at: hitAt, sfx: 'hit', mat, buzz: HIT_BUZZ[mat] })
   const [f0, f1, f2] = r.frames
-  if (r.log.some((l) => l.e === 'break')) cues.push({ at: hitAt + 30, sfx: 'break', buzz: 20 })
-  else if (movedIds(f0, f1).length > 0) cues.push({ at: hitAt + 30, sfx: 'slide' })
-  const end = t.flightMs + 2 * t.stepMs
+  if (r.log.some((l) => l.e === 'break')) cues.push({ at: hitAt + stop + 30, sfx: 'break', buzz: 20 })
+  else if (movedIds(f0, f1).length > 0) cues.push({ at: hitAt + stop + 30, sfx: 'slide' })
+  const end = t.flightMs + stop + 2 * t.stepMs
   const fell = fellIds(f1, f2).length > 0
   if (fell) {
-    cues.push({ at: t.flightMs + t.stepMs, sfx: 'fall' })
+    cues.push({ at: t.flightMs + stop + t.stepMs, sfx: 'fall' })
     cues.push({ at: end, sfx: 'land', buzz: 12 })
   }
   const at = end + VERDICT_GAP_MS

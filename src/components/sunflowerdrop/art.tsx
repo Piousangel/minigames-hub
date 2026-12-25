@@ -27,7 +27,11 @@ export const ART_CSS = `
 @keyframes sfa-bob{from{transform:translate(0,0)}to{transform:translate(.35px,-.45px)}}
 .sfa-flap{transform-box:fill-box;transform-origin:left center;animation:sfa-flap .42s ease-in-out infinite alternate}
 @keyframes sfa-flap{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
-@media (prefers-reduced-motion: reduce){.sfa-drift,.sfa-bob,.sfa-flap{animation:none}}
+.sfa-mote{transform-box:fill-box;transform-origin:center;animation:sfa-mote 2.8s ease-in-out infinite}
+@keyframes sfa-mote{0%,100%{transform:translateY(.16px) scale(.85);opacity:.48}50%{transform:translateY(-.24px) scale(1.15);opacity:1}}
+.sfa-aura{transform-box:fill-box;transform-origin:center;animation:sfa-aura 2.4s ease-in-out infinite}
+@keyframes sfa-aura{0%,100%{transform:scale(.94);opacity:.2}50%{transform:scale(1.08);opacity:.38}}
+@media (prefers-reduced-motion: reduce){.sfa-drift,.sfa-bob,.sfa-flap,.sfa-mote,.sfa-aura{animation:none}}
 `
 
 const OUT = BLOCK_OUTLINE
@@ -250,9 +254,10 @@ export const GardenStage = memo(function GardenStage({ board }: { board: Board }
         <g key={b.px} data-pot={b.px}>
           <polygon points={b.outer} fill="url(#sf-beam)" />
           <polygon points={b.core} fill="url(#sf-core)" />
-          <ellipse cx={b.px + 0.5} cy={POT_TOP + 0.04} rx={0.78} ry={0.2} fill={C.beam} opacity={0.45} />
+          <ellipse cx={b.px + 0.5} cy={POT_TOP + 0.04} rx={0.82} ry={0.22} fill={C.beam} opacity={0.5} />
+          <ellipse cx={b.px + 0.5} cy={POT_TOP + 0.02} rx={0.54} ry={0.11} fill={C.beamCore} opacity={0.62} />
           {b.sparkles.map((d, i) => (
-            <path key={i} d={d} fill={C.spark} opacity={0.9} />
+            <path key={i} d={d} fill={C.spark} opacity={0.9} className="sfa-mote" style={{ animationDelay: `${i * 0.7}s` }} />
           ))}
         </g>
       ))}
@@ -511,10 +516,11 @@ export const SunflowerSprite = memo(function SunflowerSprite({ x, top, stage, al
       </g>
     )
   }
-  // 피기 전 봉오리
+  // 피기 전 봉오리 (배경 빛무리 타원 — circle 0 유지로 art.test 계약 준수)
   const hy = top + 0.46
   return (
     <g opacity={alpha} transform={transform} className={cls} data-kind="sun" data-stage="bud">
+      <ellipse cx={cx} cy={hy + 0.02} rx={0.64} ry={0.58} fill={C.beam} opacity={0.24} className="sfa-aura" />
       <Stem d={`M${cx} ${hy + 0.28}L${cx} ${bottom - 0.05}`} color={C.stem} />
       <Leaf cx={cx + 0.03} cy={bottom - 0.12} a={-20} len={0.32} w={0.14} />
       <g stroke={C.outline} strokeWidth={0.04} strokeLinejoin="round">

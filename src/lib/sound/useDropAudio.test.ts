@@ -51,4 +51,18 @@ describe('Sunflower Drop 효과음(카드 761 D2)', () => {
     renderDropSfx(f.ctx, {} as AudioNode, 'tick', { power: 9 })
     expect(f.freqs[0]).toBeCloseTo(tickFreq(9), 5)
   })
+
+  it('개화 팡파르·시듦 탄식음은 여러 음이 겹친 화음·하강 시퀀스를 만든다', () => {
+    const bloom = fakeCtx()
+    renderDropSfx(bloom.ctx, {} as AudioNode, 'bloom')
+    expect(bloom.freqs).toContain(330)
+    expect(bloom.freqs).toContain(523.25)
+    expect(bloom.freqs).toContain(1046.5)
+    expect(bloom.freqs).toContain(1567.98)
+    expect(bloom.freqs).toContain(2093)
+    const wilt = fakeCtx()
+    renderDropSfx(wilt.ctx, {} as AudioNode, 'wilt')
+    expect(wilt.freqs.slice(0, 3)).toEqual([392, 330, 262])
+    expect(wilt.freqs.length).toBeGreaterThanOrEqual(4)
+  })
 })

@@ -217,3 +217,93 @@ describe('SunflowerDrop 핌 연출과 줄인 움직임(카드 761 D1)', () => {
     expect(screen.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '1 of 3 jumps left')
   })
 })
+
+describe('SunflowerDrop 리마스터: 직접 드래그·히트스톱·예외 안전 오디오(카드 761)', () => {
+  it('판 위 말랑이 근처(drop-mallang-grab)에서 직접 당겨 조준(고무줄·각도/세기 배지·틱 소리) 및 발사 가능, 저장 키 0', () => {
+    vi.useFakeTimers()
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ x: 0, y: 0, width: 390, height: 364, top: 0, left: 0, right: 390, bottom: 364, toJSON: () => ({}) }) as DOMRect,
+    )
+    render(<SunflowerDrop />)
+    const grab = screen.getByTestId('drop-mallang-grab')
+    fireEvent.pointerDown(grab, { pointerId: 11, pointerType: 'mouse', clientX: 120, clientY: 300 })
+    fireEvent.pointerMove(grab, { pointerId: 11, pointerType: 'mouse', clientX: 100, clientY: 390 })
+    expect(screen.getByTestId('drop-sling')).toBeInTheDocument()
+    expect(screen.getByTestId('drop-aim-pill')).toHaveTextContent(/\d+° · \d+/)
+    expect(FakeCtx.freqs).toContain(200) // pull
+    fireEvent.pointerMove(grab, { pointerId: 11, pointerType: 'mouse', clientX: 98, clientY: 420 })
+    fireEvent.pointerUp(grab, { pointerId: 11, pointerType: 'mouse', clientX: 98, clientY: 420 })
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(FakeCtx.freqs).toContain(240) // launch
+    expect(screen.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '2 of 3 jumps left')
+    expect(localStorage.length).toBe(0)
+    vi.restoreAllMocks()
+  })
+
+  it('AudioContext 미지원·예외·vibrate 예외 환경에서도 100% 무오류로 플레이·개화한다', () => {
+    delete (window as unknown as { AudioContext?: unknown }).AudioContext
+    Object.defineProperty(navigator, 'vibrate', {
+      value: () => {
+        throw new Error('blocked')
+      },
+      configurable: true,
+      writable: true,
+    })
+    vi.useFakeTimers()
+    render(<SunflowerDrop />)
+    expect(() => {
+      bloomGardenOne()
+      act(() => void vi.advanceTimersByTime(1000))
+    }).not.toThrow()
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Planted in 1 jump!')
+  })
+
+  it('AudioContext 생성·오실레이터·resume이 예외/reject를 던져도 게임 진행과 개화가 끊기지 않는다', () => {
+    class BrokenCtx {
+      currentTime = 0
+      sampleRate = 8000
+      state = 'running'
+      destination = {}
+      createGain() {
+        return { gain: { value: 0 }, connect: () => ({}) }
+      }
+      createOscillator() {
+        throw new Error('oscillator failed')
+      }
+      resume() {
+        return Promise.reject(new Error('resume blocked'))
+      }
+      suspend() {
+        return Promise.reject(new Error('suspend blocked'))
+      }
+      close() {
+        return Promise.resolve()
+      }
+    }
+    ;(window as unknown as { AudioContext: unknown }).AudioContext = BrokenCtx
+    vi.useFakeTimers()
+    render(<SunflowerDrop />)
+    expect(() => {
+      bloomGardenOne()
+      act(() => void vi.advanceTimersByTime(1000))
+    }).not.toThrow()
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Planted in 1 jump!')
+  })
+
+  it('움직임 켬: 블록 충돌 순간 ImpactBurst가 뜨고 개화 후 리본·선버스트·빛기둥 플레어·여운 결과 버튼이 붙는다', () => {
+    setReduced(false)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    const { container } = render(<SunflowerDrop />)
+    bloomGardenOne()
+    let sawImpact = false
+    for (let i = 0; i < 180; i++) {
+      act(() => void vi.advanceTimersByTime(16))
+      if (container.querySelector('[data-testid="drop-impact"]')) sawImpact = true
+    }
+    expect(sawImpact).toBe(true)
+    expect(container.querySelector('.dfx-beam-flare')).not.toBeNull()
+    expect(container.querySelector('.dfx-sunburst')).not.toBeNull()
+    expect(container.querySelector('.dfx-ribbon')).not.toBeNull()
+    expect(screen.getByTestId('drop-result')).toHaveClass('dfx-result-in')
+  })
+})

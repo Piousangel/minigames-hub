@@ -33,9 +33,9 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ART_CSS, BlockSprite, CloudDrift, GardenDecor, GardenStage, MallangFigure, SkyBackdrop, SunflowerSprite } from './art'
 import { GRASS_TOP } from './artShapes'
 import { CAM_BOTTOM, camAt, facesLeft, flightCams, restCam, viewBoxOf } from './camera'
-import { FX_CSS, Particles, SettleFx, type SettleFxProps } from './DropFx'
+import { FX_CSS, ImpactBurst, Particles, SettleFx, type SettleFxProps } from './DropFx'
 import { GardenCurtain, GardenFinale, SCENE_CSS } from './DropScenes'
-import { burst, cheerText, dustColor, fellIds, hitMat, missWord, movedIds, REDUCED_TIMING, shotCues, type Cue, type Particle } from './juice'
+import { burst, cheerText, dustColor, fellIds, HIT_STOP_MS, hitMat, missWord, movedIds, REDUCED_TIMING, shotCues, type Cue, type Particle } from './juice'
 import { BOARD_MAX_W, pullUnit, VIEW_ROWS } from './layout'
 import { aimPose, arrival, FLY_SIZE, flyPose, hitPose, HOME_SIZE, restPose, spriteHref } from './mallang'
 import { completes, CURTAIN_MS, curtainFor, emptyRecord, recordBloom, type BloomRecord, type Curtain } from './scenes'
@@ -69,7 +69,7 @@ const REBOUND_MS = 360
 const HIT_FX_MS = 320
 const NO_PARTICLES: readonly Particle[] = []
 
-type Anim = { r: ShotResult; t0: number; flightMs: number }
+type Anim = { r: ShotResult; t0: number; flightMs: number; hitStopMs: number }
 type Squash = { sx: number; sy: number; ox: number; oy: number; flash: number }
 type Drawn = { b: Body; cells: [number, number][]; alpha: number; fx?: Squash }
 
@@ -135,6 +135,7 @@ export function SunflowerDrop() {
   const keyAim = useRef<Shot>(KEY_AIM)
   const svgRef = useRef<SVGSVGElement>(null)
   const padRef = useRef<HTMLDivElement>(null)
+  const grabRef = useRef<SVGGElement>(null)
   const { reduced, reducedRef } = useReducedMotion()
   const { muted, toggleMuted } = useGameSound()
   const { unlock, play, buzz, warm } = useDropAudio(muted)
@@ -220,7 +221,7 @@ export function SunflowerDrop() {
     let raf = 0
     const loop = (t: number) => {
       setNow(t)
-      if (t - anim.t0 >= anim.flightMs + 2 * STEP_MS) {
+      if (t - anim.t0 >= anim.flightMs + anim.hitStopMs + 2 * STEP_MS) {
         setShown(game)
         setAnim(null)
         return
@@ -249,10 +250,11 @@ export function SunflowerDrop() {
       }
       setGhosts((g) => [r.trace.slice(0, cut + 1), ...g].slice(0, GHOSTS))
       const flightMs = Math.min(cut, 240) * TICK_MS
+      const hitStopMs = r.hit?.type === 'body' ? HIT_STOP_MS : 0
       const t0 = performance.now()
       if (reducedRef.current) setShown(next)
-      else setAnim({ r, t0, flightMs })
-      runCues(shotCues(r, reducedRef.current ? REDUCED_TIMING : { flightMs, stepMs: STEP_MS }, next.status !== 'aim'))
+      else setAnim({ r, t0, flightMs, hitStopMs })
+      runCues(shotCues(r, reducedRef.current ? REDUCED_TIMING : { flightMs, stepMs: STEP_MS, hitStopMs }, next.status !== 'aim'))
     },
     [anim, bi, game, record, reducedRef, run, runCues],
   )
@@ -269,14 +271,20 @@ export function SunflowerDrop() {
     return pullUnit(w, e.pointerType === 'mouse', e.clientY, bottom)
   }
   useEffect(() => {
-    const el = padRef.current
-    if (!el) return
-    const stop = (e: TouchEvent) => e.cancelable && e.preventDefault()
-    el.addEventListener('touchstart', stop, { passive: false })
-    el.addEventListener('touchmove', stop, { passive: false })
+    const els: Element[] = [padRef.current, grabRef.current].filter((el): el is HTMLDivElement | SVGGElement => el !== null)
+    if (els.length === 0) return
+    const stop: EventListener = (e) => {
+      if (e.cancelable) e.preventDefault()
+    }
+    for (const el of els) {
+      el.addEventListener('touchstart', stop, { passive: false })
+      el.addEventListener('touchmove', stop, { passive: false })
+    }
     return () => {
-      el.removeEventListener('touchstart', stop)
-      el.removeEventListener('touchmove', stop)
+      for (const el of els) {
+        el.removeEventListener('touchstart', stop)
+        el.removeEventListener('touchmove', stop)
+      }
     }
   }, [])
   const ready = !anim && game.status === 'aim'
@@ -306,6 +314,12 @@ export function SunflowerDrop() {
     tickP.current = 0
     setAim(null)
     if (s) jump(s)
+  }
+  const onCancel = (e: React.PointerEvent) => {
+    if (drag.current && drag.current.id !== e.pointerId) return
+    drag.current = null
+    tickP.current = 0
+    setAim(null)
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (!ready) return
@@ -368,24 +382,26 @@ export function SunflowerDrop() {
   const drawBodies = useMemo((): Drawn[] => {
     if (!anim || !animFx) return shown.bodies.map((b) => ({ b, cells: b.cells.map((c) => [c[0], c[1]] as [number, number]), alpha: 1 }))
     const t = now - anim.t0 - anim.flightMs
+    const u = Math.max(0, t - anim.hitStopMs)
     const [f0, f1, f2] = anim.r.frames
     let out: Drawn[]
-    if (t < 0) out = blend(f0, f0, 0, easeInOut)
-    else if (t < STEP_MS) out = blend(f0, f1, t / STEP_MS, easeInOut)
-    else out = blend(f1, f2, Math.min(1, (t - STEP_MS) / STEP_MS), easeIn)
+    if (t < anim.hitStopMs) out = blend(f0, f0, 0, easeInOut)
+    else if (u < STEP_MS) out = blend(f0, f1, u / STEP_MS, easeInOut)
+    else out = blend(f1, f2, Math.min(1, (u - STEP_MS) / STEP_MS), easeIn)
     const h = anim.r.hit
     if (t < 0) return out
     return out.map((d) => {
       const { x0, x1, top, bottom } = boxOf(d.cells)
-      // 맞은 블록: 번쩍이고 맞은 쪽으로 찌그러졌다 출렁이며 돌아온다
-      if (h && h.type === 'body' && d.b.id === h.id && t < HIT_FX_MS) {
-        const amt = 0.2 * Math.exp(-t / 80) * Math.cos(t / 40)
+      // 맞은 블록: 히트스톱 동안 최대 번쩍임·찌그러짐 → 출렁이며 돌아온다
+      if (h && h.type === 'body' && d.b.id === h.id && t < anim.hitStopMs + HIT_FX_MS) {
+        const amt = t < anim.hitStopMs ? 0.22 : 0.2 * Math.exp(-u / 80) * Math.cos(u / 40)
         const side = h.face === 'side'
-        return { ...d, fx: { sx: side ? 1 - amt : 1 + amt * 0.5, sy: side ? 1 + amt * 0.5 : 1 - amt, ox: (x0 + x1) / 2, oy: bottom, flash: clamp01(1 - t / 160) } }
+        const flash = t < anim.hitStopMs ? 1 : clamp01(1 - u / 160)
+        return { ...d, fx: { sx: side ? 1 - amt : 1 + amt * 0.5, sy: side ? 1 + amt * 0.5 : 1 - amt, ox: (x0 + x1) / 2, oy: bottom, flash } }
       }
       // 밀린 몸: 감속해 멈추는 순간 툭(가로로 살짝 눌림)
-      if (animFx.moved.has(d.b.id) && t >= STEP_MS && t < STEP_MS + 140) {
-        const amt = 0.09 * Math.exp(-(t - STEP_MS) / 45)
+      if (animFx.moved.has(d.b.id) && u >= STEP_MS && u < STEP_MS + 140) {
+        const amt = 0.09 * Math.exp(-(u - STEP_MS) / 45)
         return { ...d, fx: { sx: 1 - amt, sy: 1 + amt * 0.6, ox: (x0 + x1) / 2, oy: (top + bottom) / 2, flash: 0 } }
       }
       return d
@@ -504,18 +520,25 @@ export function SunflowerDrop() {
     const tipX = cx + ux * a1
     const tipY = cy + uy * a1
     const head = 0.26
+    const kScale = rest.w / W
+    const pillW = 2.65 * kScale
+    const pillH = 0.72 * kScale
+    const pillX = Math.min(rest.x + rest.w - pillW / 2 - 0.25 * kScale, Math.max(rest.x + pillW / 2 + 0.25 * kScale, kx))
+    const pillY = Math.min(CAM_BOTTOM - pillH / 2 - 0.1 * kScale, ky + 0.55 * kScale)
     return {
       bands: [
         [cx + px, cy + py],
         [cx - px, cy - py],
       ] as const,
       knob: [kx, ky] as const,
-      bandW: 0.17 - k * 0.08,
+      bandW: 0.17 - k * 0.075,
       shaft: [cx + ux * a0, cy + uy * a0, tipX - ux * head * 0.6, tipY - uy * head * 0.6] as const,
       head: `${tipX},${tipY} ${tipX - ux * head + px * 0.55},${tipY - uy * head + py * 0.55} ${tipX - ux * head - px * 0.55},${tipY - uy * head - py * 0.55}`,
       color: mixHex(C.arrowLow, C.arrowHigh, k),
+      pct: Math.round(k * 100),
+      pill: { x: pillX, y: pillY, w: pillW, h: pillH, k: kScale, label: `${aim.a}° · ${aim.p}` },
     }
-  }, [aim, pull.dx, squish])
+  }, [aim, pull.dx, rest, squish])
 
   const status =
     shown.status === 'bloom' && settled
@@ -596,15 +619,22 @@ export function SunflowerDrop() {
               return <BlockSprite key={key} mat={b.mat} kind={b.kind} x={x0} y={top} w={x1 - x0} h={bottom - top} alpha={alpha} transform={squash} flash={fx?.flash ?? 0} cls={cls} />
             })}
             {settleFx && <SettleFx key={settleFx.key} {...settleFx.props} />}
+            {dustOn && animFx && animFx.mat && <ImpactBurst x={sx(animFx.at.x)} y={sy(animFx.at.y)} big={animFx.big} color={dustColor(animFx.mat)} />}
             <Particles list={dustOn && animFx ? animFx.dust : NO_PARTICLES} />
           </g>
           {previewPts.map((p, i) => (i % 2 === 0 ? <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={0.09} fill={C.trail} /> : null))}
           {sling && (
             <g aria-hidden="true" data-testid="drop-sling">
               {sling.bands.map(([bx, by], i) => (
-                <line key={i} x1={bx} y1={by} x2={sling.knob[0]} y2={sling.knob[1]} stroke={C.rubber} strokeWidth={sling.bandW} strokeLinecap="round" />
+                <g key={i}>
+                  <line x1={bx} y1={by} x2={sling.knob[0]} y2={sling.knob[1]} stroke={C.ink} strokeWidth={sling.bandW + 0.07} strokeLinecap="round" opacity={0.6} />
+                  <line x1={bx} y1={by} x2={sling.knob[0]} y2={sling.knob[1]} stroke={C.rubber} strokeWidth={sling.bandW} strokeLinecap="round" />
+                  <line x1={bx} y1={by} x2={sling.knob[0]} y2={sling.knob[1]} stroke={C.rubberLight} strokeWidth={Math.max(0.03, sling.bandW * 0.34)} strokeLinecap="round" opacity={0.75} />
+                </g>
               ))}
-              <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.15} fill={C.shine} stroke={C.rubber} strokeWidth={0.06} />
+              <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.22} fill={sling.color} opacity={0.32} />
+              <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.15} fill={C.shine} stroke={C.ink} strokeWidth={0.055} />
+              <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.08} fill={sling.color} />
             </g>
           )}
           {/* 말랑이 발밑 그림자(집 자리에 있을 때만) — 땅에 붙어 보이게. 떨어지는 동안은 작게 */}
@@ -616,6 +646,21 @@ export function SunflowerDrop() {
               ry={0.09}
               fill={C.outline}
               opacity={0.28 * homeAlpha}
+            />
+          )}
+          {/* 판 위 직접 드래그 가능 안내 펄스(조준 대기·움직임 켬일 때만) */}
+          {ready && !aim && !reduced && (
+            <ellipse
+              cx={sx(LAUNCH_X)}
+              cy={GRASS_TOP - 0.02}
+              rx={0.92}
+              ry={0.24}
+              fill="none"
+              stroke={C.grabRing}
+              strokeWidth={0.06}
+              className="dfx-grab-cue"
+              aria-hidden="true"
+              pointerEvents="none"
             />
           )}
           {!flyer && (
@@ -633,10 +678,46 @@ export function SunflowerDrop() {
           )}
           {sling && (
             <g aria-hidden="true">
+              <line x1={sling.shaft[0]} y1={sling.shaft[1]} x2={sling.shaft[2]} y2={sling.shaft[3]} stroke={C.ink} strokeWidth={0.22} strokeLinecap="round" opacity={0.75} />
               <line x1={sling.shaft[0]} y1={sling.shaft[1]} x2={sling.shaft[2]} y2={sling.shaft[3]} stroke={sling.color} strokeWidth={0.14} strokeLinecap="round" />
-              <polygon points={sling.head} fill={sling.color} />
+              <polygon points={sling.head} fill={sling.color} stroke={C.ink} strokeWidth={0.06} strokeLinejoin="round" paintOrder="stroke" />
+              <g data-testid="drop-aim-pill">
+                <rect
+                  x={sling.pill.x - sling.pill.w / 2}
+                  y={sling.pill.y - sling.pill.h / 2}
+                  width={sling.pill.w}
+                  height={sling.pill.h}
+                  rx={sling.pill.h / 2}
+                  fill={C.aimPillBg}
+                  stroke={sling.color}
+                  strokeWidth={0.055 * sling.pill.k}
+                />
+                <text
+                  x={sling.pill.x}
+                  y={sling.pill.y}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize={0.42 * sling.pill.k}
+                  fontWeight={800}
+                  fill={C.word}
+                >
+                  {sling.pill.label}
+                </text>
+              </g>
             </g>
           )}
+          {/* 판 위 말랑이 근처 직접 드래그 히트 타겟(카드 761 D5) — 하단 띠와 동일한 unitFor 환산(카메라 무관) */}
+          <g
+            ref={grabRef}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onCancel}
+            data-testid="drop-mallang-grab"
+            style={{ touchAction: 'none', cursor: ready ? (aim ? 'grabbing' : 'grab') : 'default' }}
+          >
+            <circle cx={sx(LAUNCH_X)} cy={HOME_Y - HOME_SIZE / 2} r={2.6} fill="transparent" />
+          </g>
           {flyer && flyerPose && <MallangFigure pose={flyerPose} x={sx(flyer.x)} y={sy(flyer.y)} size={FLY_SIZE} anchor="center" testId="drop-flyer" />}
           {rebound && <MallangFigure pose={rebound.pose} x={rebound.x} y={rebound.y} size={FLY_SIZE} anchor="center" alpha={rebound.alpha} />}
           {offTop !== null && <path d={`M${offTop} ${cam.y + 0.12} l0.22 0.32 h-0.44 z`} fill={C.trail} />}
@@ -665,11 +746,7 @@ export function SunflowerDrop() {
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
-          onPointerCancel={() => {
-            drag.current = null
-            tickP.current = 0
-            setAim(null)
-          }}
+          onPointerCancel={onCancel}
           onKeyDown={onKey}
           onBlur={() => setAim(null)}
           tabIndex={0}
@@ -677,16 +754,25 @@ export function SunflowerDrop() {
           aria-label="Pull pad. Drag back and let go to jump. Keyboard: arrow keys aim, Enter jumps."
           aria-describedby="drop-status"
           data-testid="drop-pad"
-          className={`flex h-24 touch-none select-none justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${done ? 'items-start pt-1 text-xs leading-4' : 'items-center text-sm'}`}
+          className={`relative flex h-24 touch-none select-none justify-center overflow-hidden rounded-lg border-2 border-dashed bg-surface px-3 text-center text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${aim ? 'border-accent' : 'border-border'} ${done ? 'items-start pt-1 text-xs leading-4' : 'items-center text-sm'}`}
         >
           <p id="drop-status" aria-live="polite" data-testid="drop-status">
             {status}
           </p>
+          {sling && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-border/35"
+            >
+              <span className="block h-full bg-accent transition-[width] duration-75" style={{ width: `${Math.max(8, sling.pct)}%` }} />
+            </span>
+          )}
         </div>
         {/* 버튼은 줄지도 접히지도 않는다(shrink-0·whitespace-nowrap) — 결과 줄에 flex-wrap이 없어 옆 글·좁은 줄이 'Try / again' 두 줄로 접었다(리뷰 #689 ②).
-            360×640 띄운 줄 폭 209px < 두 버튼 213px(px-4)이라 lg 미만은 px-3(197px). */}
+            360×640 띄운 줄 폭 209px < 두 버튼 213px(px-4)이라 lg 미만은 px-3(197px).
+            움직임 켬이면 핌·시듦 직후 여운을 보존하기 위해 짧은 페이드인으로 올라온다(dfx-result-in, DOM 클릭·접근성 즉시 유지). */}
         {done && (
-          <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-center gap-2 text-sm" data-testid="drop-result">
+          <div className={`absolute inset-x-2 bottom-1.5 flex items-center justify-center gap-2 text-sm ${reduced ? '' : 'dfx-result-in'}`} data-testid="drop-result">
             <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-md border-2 border-border bg-surface px-3 font-semibold lg:px-4" onClick={() => reset(bi)}>
               Try again
             </button>
