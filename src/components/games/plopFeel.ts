@@ -43,23 +43,33 @@ export function nextCenterX(dist: number): number {
 }
 
 // ── 바람 깃발 자리 ──
-/** 깃발 크기(px): 바람이 셀수록 크고, 작은 섬(반폭 70 미만)은 0.8배 */
+/** 깃발 크기(px): 바람이 셀수록 크고, 작은 섬(반폭 70 미만)은 0.72배 */
 export function flagSize(wind: number, halfW: number): number {
   const strength = Math.min(1, Math.abs(wind) / 0.15)
-  return (64 + 12 * strength) * (halfW < 70 ? 0.8 : 1)
+  return (64 + 12 * strength) * (halfW < 70 ? 0.72 : 1)
 }
 /** 깃대 화면 x. 천은 깃대에서 바람 방향으로 0.82·크기만큼 펄럭인다. */
 export const FLAG_CLOTH = 0.82
+/** 맞바람 깃발 천·바람줄이 침범하지 않아야 하는 왼쪽 캐릭터 안전 경계(화면 x) */
+export const FLAG_SAFE_LEFT = READY_X + 42
 /**
  * 기본: 바람이 부는 쪽 가장자리(반폭 0.86)에 세워 천이 섬 바깥으로 — 가운데 꽃과 겹치지 않는다.
- * 그 자리면 천이 판 밖으로 나가는 경우(먼 순풍 섬)엔 반대쪽 가장자리에 세운다. 이때 천은 꽃 뒤로 지나간다(꽃을 나중에 그림).
+ * 그 자리면 천이 판 밖으로 나가거나(먼 순풍 섬), 맞바람(wind < 0) 깃발 천/바람줄이 왼쪽 캐릭터 영역(FLAG_SAFE_LEFT)이나
+ * 직전 섬 가장자리(prevRightX)를 침범할 위험이 있으면 반대쪽 가장자리로 전환한다(단, 반대쪽이 화면 안일 때).
+ * 이때 천은 꽃 뒤로 지나간다(꽃을 나중에 그림).
  */
-export function flagPoleX(centerX: number, halfW: number, wind: number): number {
+export function flagPoleX(centerX: number, halfW: number, wind: number, prevRightX?: number): number {
   const dir = wind > 0 ? 1 : -1
   const reach = FLAG_CLOTH * flagSize(wind, halfW)
   const out = centerX + dir * halfW * 0.86
+  const alt = centerX - dir * halfW * 0.86
   const tip = out + dir * reach
-  return tip > VW - 4 || tip < 4 ? centerX - dir * halfW * 0.86 : out
+  if (tip > VW - 4 || tip < 4) return alt
+  if (dir < 0) {
+    const minLeft = prevRightX !== undefined ? Math.max(FLAG_SAFE_LEFT, prevRightX) : FLAG_SAFE_LEFT
+    if (tip < minLeft && alt <= VW - 4) return alt
+  }
+  return out
 }
 
 // ── 1366 첫 화면: 판 폭 = 위쪽 실제 높이를 뺀 세로 공간에 맞춘다 ──

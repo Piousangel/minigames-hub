@@ -12,14 +12,21 @@ import { READY_X, RING_R, SURF_Y, VH, VW, boardWidthCss } from './plopFeel'
  */
 
 export const PLOP_PILL =
-  'whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-center @max-[400px]:px-2 @max-[400px]:py-0 @max-[400px]:leading-4 text-xs font-bold text-[#5b3a1e] shadow-[0_2px_0_#3a2410]'
+  'whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-center @max-[400px]:px-2 @max-[400px]:py-0 @max-[400px]:leading-4 text-xs font-bold text-[#5b3a1e] shadow-[0_2px_0_#3a2410] md:border-0 md:bg-transparent md:px-1.5 md:py-0 md:text-[11px] md:leading-none md:shadow-none'
 export const PLOP_BTN =
-  'btn-press flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-[#5b3a1e] px-2 text-sm font-bold shadow-[0_3px_0_#3a2410] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]'
-export const PLOP_ROOT = '@container mx-auto w-full max-w-100 select-none'
-export const PLOP_TOP_ROW = 'mb-2 flex flex-wrap items-center justify-between gap-2'
+  'btn-press flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-[#5b3a1e] px-3 text-sm font-bold shadow-[0_3px_0_#3a2410] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]'
+export const PLOP_TOP_BTN =
+  'btn-press flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-[#5b3a1e] px-2 text-sm font-bold shadow-[0_3px_0_#3a2410] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] md:h-5 md:min-w-[24px] md:border-2 md:px-1.5 md:text-xs md:shadow-none'
+export const PLOP_ROOT = '@container mx-auto w-full max-w-100 md:max-w-[440px] md:-mt-3 select-none'
+export const PLOP_TOP_ROW =
+  'mb-2 flex flex-wrap items-center justify-between gap-2 md:mx-auto md:mb-1 md:h-[26px] md:max-w-[388px] md:flex-nowrap md:gap-1.5 md:rounded-full md:border-2 md:border-[#5b3a1e] md:bg-[#fff3dc] md:px-2 md:shadow-[0_2px_0_#3a2410]'
 export const PLOP_PILLS =
-  'flex items-center gap-1.5 transition-opacity duration-300 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5'
-export const PLOP_BUTTONS = 'ml-auto flex shrink-0 items-center gap-1.5 @max-[400px]:gap-1'
+  'flex items-center gap-1.5 transition-opacity duration-300 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5 md:flex-row md:items-center md:gap-0.5'
+export const PLOP_BUTTONS = 'ml-auto flex shrink-0 items-center gap-1.5 @max-[400px]:gap-1 md:gap-1'
+export const PLOP_MODE_GROUP =
+  'flex overflow-hidden rounded-full border-[3px] border-[#5b3a1e] shadow-[0_3px_0_#3a2410] transition-opacity duration-300 md:border-2 md:shadow-none'
+export const PLOP_MODE_BTN =
+  'flex h-11 min-w-11 items-center justify-center px-3 text-xs font-bold capitalize @max-[400px]:px-2 md:h-[18px] md:min-w-0 md:px-2 md:text-[11px]'
 /** @container/plop: HUD가 판 폭(높이에 맞춰 줄어드는 판)에 따라 글자·시간대 표시를 고른다 */
 export const PLOP_BOARD =
   '@container/plop relative z-[41] select-none overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#ff9d7a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] [-webkit-touch-callout:none] [-webkit-user-select:none]'
@@ -32,10 +39,66 @@ export const PLOP_HUD_STYLE: CSSProperties = { background: 'linear-gradient(#fff
  * 판 240px 미만(320×568)에선 시간대 이름을 숨긴다(하늘 색이 같은 정보).
  */
 export const PLOP_HUD_SMALL = 'text-xs @min-[300px]/plop:text-sm font-bold uppercase tracking-wide text-[#6b4a28]'
-export const PLOP_HUD_COUNT = 'flex min-w-16 shrink-0 items-baseline gap-1 whitespace-nowrap text-lg font-bold tabular-nums'
+export const PLOP_HUD_COUNT = 'flex min-w-16 shrink-0 items-center gap-1 whitespace-nowrap text-lg font-bold tabular-nums'
 export const PLOP_HUD_TINT = `min-w-16 @max-[300px]/plop:min-w-0 text-right ${PLOP_HUD_SMALL} @max-[240px]/plop:hidden`
 /** 첫 화면 안내 알약 자리(실제 화면의 'Hold, then let go'와 같은 곳) */
 export const PLOP_HINT_POS: CSSProperties = { left: 'max(64px, 18%)', top: `${((SURF_Y - 188) / VH) * 100}%` }
+
+/** OS 이모지 대신 쓰는 통일 손그림 SVG 아이콘(#5b3a1e 둥근 스트로크, 서버·클라이언트 공용). */
+export function PlopSoundIcon({ muted = false }: { muted?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" fill="none" stroke="#5b3a1e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M11 6.5 6.8 10H4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2.8L11 17.5V6.5Z" fill="#f3d9aa" />
+      {muted ? (
+        <>
+          <path d="M15.5 9.5 20.5 14.5" />
+          <path d="M20.5 9.5 15.5 14.5" />
+        </>
+      ) : (
+        <>
+          <path d="M15.2 9.2a4 4 0 0 1 0 5.6" />
+          <path d="M18.2 6.8a7.4 7.4 0 0 1 0 10.4" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export function PlopRestartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" fill="none" stroke="#5b3a1e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+      <path d="M19.5 4.8v4.4h-4.4" />
+    </svg>
+  )
+}
+
+export function PlopIslandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="#5b3a1e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M5.5 15.2c1.2 3.4 3.8 5.6 6.5 6.3 2.7-.7 5.3-2.9 6.5-6.3Z" fill="#9a7244" />
+      <path d="M3.5 14.2c0-1.6 1.5-2.6 3.5-2.6h10c2 0 3.5 1 3.5 2.6 0 1.4-1.3 2.1-3.1 2.1H6.6c-1.8 0-3.1-.7-3.1-2.1Z" fill="#79b955" />
+      <path d="M12 11.5V6.8" />
+      <path d="M12 7.2c-1.8-2.2-4.6-2-5.8-.5 2.1-.1 3.9.5 5.8 1.4" fill="#6fb24a" />
+      <path d="M12 7.2c1.8-2.2 4.6-2 5.8-.5-2.1-.1-3.9.5-5.8 1.4" fill="#89c95f" />
+    </svg>
+  )
+}
+
+export function PlopHandIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 34" className={`h-8 w-8 ${className}`} fill="none" stroke="#5b3a1e" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {/* 손바닥 + 왼쪽 엄지 + 오른쪽 접힌 손가락 + 아래로 뻗은 검지 */}
+      <path
+        d="M9.5 6.5A4.5 4.5 0 0 1 14 2h5.2A5.3 5.3 0 0 1 24.5 7.3v5.4a3.3 3.3 0 0 1-3.3 3.3H16v11.2a2.8 2.8 0 0 1-5.6 0V15.5l-2.6 1.4a2.2 2.2 0 0 1-3-1 2.2 2.2 0 0 1 .7-2.9l4-2.6V6.5Z"
+        fill="#fff3dc"
+      />
+      <path d="M16 11.5v4.5" />
+      <path d="M19.5 11.5v4.3" />
+      <path d="M22.5 11.8v3.2" />
+    </svg>
+  )
+}
 
 /** 판 윗변 문서 y를 아직 못 잰 서버 HTML에서 쓰는 값: 390×844(189px)·1366×768(196px)에서 잰 판 윗변. 마운트 뒤엔 실제로 잰 값을 쓴다. */
 export const POSTER_TOP_GUESS = 196
@@ -195,13 +258,18 @@ export function PlopPoster({ boardRef, top }: { boardRef?: Ref<HTMLDivElement>; 
           <span className={PLOP_PILL}>
             Score <b>0</b>
           </span>
+          <span aria-hidden="true" className="hidden h-3 w-px bg-[#5b3a1e]/25 md:inline-block" />
           <span className={PLOP_PILL}>
             Best <b>–</b>
           </span>
         </div>
         <div className={PLOP_BUTTONS}>
-          <span className={`${PLOP_BTN} bg-[#fff3dc] text-[#5b3a1e]`}>🔊</span>
-          <span className={`${PLOP_BTN} bg-[#ffc933] text-[#5b3a1e]`}>↻</span>
+          <span className={`${PLOP_TOP_BTN} bg-[#fff3dc] text-[#5b3a1e]`}>
+            <PlopSoundIcon />
+          </span>
+          <span className={`${PLOP_TOP_BTN} bg-[#ffc933] text-[#5b3a1e]`}>
+            <PlopRestartIcon />
+          </span>
         </div>
       </div>
       <div
@@ -215,7 +283,9 @@ export function PlopPoster({ boardRef, top }: { boardRef?: Ref<HTMLDivElement>; 
         <Scene />
         <div className={PLOP_HUD} style={PLOP_HUD_STYLE} aria-hidden="true">
           <span className={PLOP_HUD_COUNT}>
-            🏝 0<span className={PLOP_HUD_SMALL}>islands</span>
+            <PlopIslandIcon />
+            <span>0</span>
+            <span className={PLOP_HUD_SMALL}>islands</span>
           </span>
           <span className="shrink-0 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums text-[#8a6a44]">×1</span>
           <span className={PLOP_HUD_TINT} />
