@@ -36,7 +36,12 @@ export function hasBeenActivated(): boolean {
  * 건너뛴 깨우기 뒤에 suspend가 끝나 첫 소리가 묻히므로. 돌고 있는 컨텍스트의 resume()은 아무 일도 하지 않는다.
  */
 export function resumeIfActivated(ctx: AudioContext): void {
-  if (ctx.state !== 'closed' && hasBeenActivated()) void ctx.resume()
+  if (ctx.state === 'closed' || !hasBeenActivated() || typeof ctx.resume !== 'function') return
+  try {
+    void ctx.resume()?.catch?.(() => {})
+  } catch {
+    // ignore
+  }
 }
 
 /**

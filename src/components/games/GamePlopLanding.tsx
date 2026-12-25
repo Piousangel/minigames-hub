@@ -31,6 +31,7 @@ import {
   CHAR_S,
   FAIL_SHAKE,
   FeelClock,
+  READY_X,
   RING_R,
   SEA_SHAKE,
   SEA_Y,
@@ -40,7 +41,7 @@ import {
   boardWidthCss,
   charScreenX,
   failFall,
-  flagPoleX,
+  flagPoleOffset,
   flagSize,
   landFeel,
   missLabel,
@@ -68,7 +69,29 @@ import {
   trailDot,
   type TrailPt,
 } from './plopProgress'
-import { PLOP_BOARD, PLOP_BTN, PLOP_BUTTONS, PLOP_HINT_POS, PLOP_HUD, PLOP_HUD_COUNT, PLOP_HUD_SMALL, PLOP_HUD_STYLE, PLOP_HUD_TINT, PLOP_PILL, PLOP_PILLS, PLOP_ROOT, PLOP_TOP_ROW, PlopPoster } from './PlopPoster'
+import {
+  PLOP_BOARD,
+  PLOP_BTN,
+  PLOP_BUTTONS,
+  PLOP_HINT_POS,
+  PLOP_HUD,
+  PLOP_HUD_COUNT,
+  PLOP_HUD_SMALL,
+  PLOP_HUD_STYLE,
+  PLOP_HUD_TINT,
+  PLOP_MODE_BTN,
+  PLOP_MODE_GROUP,
+  PLOP_PILL,
+  PLOP_PILLS,
+  PLOP_ROOT,
+  PLOP_TOP_BTN,
+  PLOP_TOP_ROW,
+  PlopHandIcon,
+  PlopIslandIcon,
+  PlopPoster,
+  PlopRestartIcon,
+  PlopSoundIcon,
+} from './PlopPoster'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { usePlopAudio } from '@/lib/sound/usePlopAudio'
@@ -271,6 +294,11 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
   const playedRef = useRef(false)
   const lastScore = useRef(0)
   const mutedRef = useRef(muted)
+  const readyRef = useRef(false)
+  const overRef = useRef(false)
+  const resultShownRef = useRef(false)
+  const armedRef = useRef(true)
+  const sheetOpenRef = useRef(false)
   /** 판 번호: 예약된 결과 창이 다른(새) 판 위로 뜨지 않게 */
   const genRef = useRef(0)
   /** 처음 바람 말풍선은 이 페이지에서 한 번만(메모리만, 저장 안 함) */
@@ -368,7 +396,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         } else if (e === 'perfect' || e === 'good') {
           const perfect = e === 'perfect'
           const feel = landFeel(e, s.streak, reducedNow)
-          play(perfect ? 'perfect' : 'good')
+          if (perfect) play('perfect', s.streak)
+          else play('good')
           v.landAt = now
           v.happyUntil = perfect ? now + 650 : 0
           v.sinkTotal = s.sinkLeftMs
@@ -440,7 +469,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           setAnnounce(head + extra)
           lastScore.current = s.score
         } else if (e === 'star') {
-          // 착지음(good/perfect)은 같은 틱에 이미 재생됐다 — 겹쳐 울리지 않게 별 전용 소리는 따로 없다
+          play('star')
           sendHit('plop-landing', 'star_hit')
           if (f) {
             fx.current.push({ kind: 'pop', x: f.landX, y: 172, vx: 0, vy: 40, born: now, life: 1100, text: `⭐ Star +${STAR_BONUS}` })
@@ -448,8 +477,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           }
           setAnnounce(`Star island! Plus ${STAR_BONUS}, ${s.score} points${landedExtra}`)
         } else if (e === 'miss') {
-          // 실패 장면(P1): 흔들림 → 떨어져 물보라(draw에서 물에 닿는 순간) → ✕·% → RESULT_DELAY_MS 뒤 결과 창
-          play('splash')
+          // 실패 장면(P1): t=0ms엔 짧은 미끄럼음('slip'), 실제 수면 충돌(~260ms) 시점에 'splash'를 재생해 시청각 싱크를 맞춘다
+          play('slip')
           v.overAt = now
           v.shakeAt = now
           v.shake = reducedNow ? 0 : FAIL_SHAKE.amp
@@ -519,8 +548,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.fillStyle = '#ff9d7a'
         ctx.fillRect(0, 0, VW, VH)
       }
-      // 하늘 레이어(2차): 10섬마다 하나씩 더해진다(구름 → 무지개 → 별 → 오로라). 시간대 틴트(tintOf)는 그대로 — 구름·무지개는 틴트 아래(같은 시간대 색),
-      // 스스로 빛나는 별·오로라는 틴트 위에 그린다.
+      // 첫 3초(섬 0~9)부터 살아 있는 원경 구름 + 10섬마다 열리는 하늘 레이어(구름·무지개는 틴트 아래, 별·오로라·수면 파동은 틴트 위)
+      drawAmbientUnder(ctx, now, cam, reducedNow)
       if (v.skyTier > 0) drawSky(ctx, 'under', v.skyTier, now - v.skyAt, now, cam, reducedNow)
       const tint = tintOf(st.seed)
       if (tint > 0) {
@@ -530,11 +559,13 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.fillRect(0, 0, VW, VH)
         ctx.restore()
       }
+      drawAmbientOver(ctx, now, tint, reducedNow)
       if (v.skyTier > 2) drawSky(ctx, 'over', v.skyTier, now - v.skyAt, now, cam, reducedNow)
 
-      // 실패하면 물에 닿는 순간 물보라·물결·작은 흔들림(한 번)
+      // 실패하면 물에 닿는 순간 물보라·첨벙 소리·물결·작은 흔들림(한 번, 시청각 0ms 싱크)
       if (fall?.under && f && !v.seaSplash) {
         v.seaSplash = true
+        play('splash')
         parts.calm = reducedNow
         splashDrops(parts, f.landX, SEA_Y, 22)
         if (!reducedNow) {
@@ -569,8 +600,12 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         if (x < -260 || x > VW + 260) continue
         const dip = i === st.cur ? sinkDip + landDip : 0
         drawIsland(ctx, im, isl, x, SURF_Y + dip)
-        // 바람 깃발(P5): 섬 가장자리 바깥쪽으로 펄럭이게 두고 꽃보다 먼저(뒤에) 그려 목표를 가리지 않는다
-        if (i === st.cur + 1 && isl.wind !== 0 && st.phase !== 'over') drawFlag(ctx, im, isl, x, SURF_Y, now, reducedNow)
+        // 바람 깃발(P5): 좌/우 판정은 카메라와 무관한 대기 기준 화면 좌표(standingX)로 고정해 비행 중 스냅을 막고, 꽃보다 먼저(뒤에) 그려 목표를 가리지 않는다
+        if (i === st.cur + 1 && isl.wind !== 0 && st.phase !== 'over') {
+          const standingX = READY_X + (isl.cx - cur.cx)
+          const poleOffset = flagPoleOffset(standingX, isl.halfW, isl.wind, READY_X + cur.halfW)
+          drawFlag(ctx, im, isl, x + poleOffset, SURF_Y, now, reducedNow)
+        }
         if (isl.star && i > st.cur) {
           // 별 섬 표시: 섬 위에 떠서 살짝 오르내리는 별(건너뛰기 보너스 +4)
           const sp = im['star']
@@ -808,17 +843,21 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           ctx.fill()
           ctx.stroke()
         } else if (e.kind === 'dust') {
-          // 착지 먼지: 양옆으로 빠르게 퍼졌다가 멈추며 부풀고 사라진다
+          // 착지 먼지: 외곽선 없는 부드러운 크림 반투명 구름 퍼프로 퍼지며 사라진다
           const damp = (1 - Math.exp(-4.5 * ts)) / 4.5
-          const r = (e.size ?? 6) * (1 + 1.2 * (t / e.life))
-          ctx.globalAlpha = Math.max(0, a) * 0.9
-          ctx.fillStyle = '#efd6a8'
-          ctx.strokeStyle = 'rgba(91,58,30,0.55)'
-          ctx.lineWidth = 1.5
+          const r = (e.size ?? 6) * (1 + 1.15 * (t / e.life))
+          const px = sx(e.x + e.vx * damp)
+          const py = sy(e.y + e.vy * damp)
+          const alpha = Math.max(0, a) * 0.72
+          const g = ctx.createRadialGradient(px, py, r * 0.12, px, py, r)
+          g.addColorStop(0, `rgba(255,246,228,${alpha.toFixed(3)})`)
+          g.addColorStop(0.62, `rgba(255,246,228,${(alpha * 0.65).toFixed(3)})`)
+          g.addColorStop(1, 'rgba(255,246,228,0)')
+          ctx.globalAlpha = 1
+          ctx.fillStyle = g
           ctx.beginPath()
-          ctx.arc(sx(e.x + e.vx * damp), sy(e.y + e.vy * damp), r, 0, Math.PI * 2)
+          ctx.arc(px, py, r, 0, Math.PI * 2)
           ctx.fill()
-          ctx.stroke()
         } else if (e.kind === 'pop' && e.text) {
           ctx.font = `700 ${Math.round(e.size ?? 25)}px ${font}`
           const half = ctx.measureText(e.text).width / 2 + 10 // 큰 콤보 글자도 판 밖으로 잘리지 않게
@@ -860,7 +899,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           ctx.lineTo(-11, 11)
           ctx.stroke()
         }
-        pillPath(ctx, -w / 2, 22, w, 30)
+        // 실패 알약은 ✕ 위쪽(SURF_Y - 34 중심)에 두어 SEA_Y 물보라와 가라앉는 말랑이 실루엣을 100% 가리지 않는다
+        pillPath(ctx, -w / 2, -71, w, 30)
         ctx.fillStyle = '#fff3dc'
         ctx.fill()
         ctx.lineWidth = 3
@@ -868,7 +908,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.stroke()
         ctx.textAlign = 'center'
         ctx.fillStyle = '#5b3a1e'
-        ctx.fillText(label, 0, 43)
+        ctx.fillText(label, 0, -50)
         ctx.restore()
       }
 
@@ -910,10 +950,10 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
       // 10섬 배너(2차): 흔들림·펀치 밖, 판 위쪽. 움직임 줄이기면 내려오기·튕김 없이 나타났다 사라지기만.
       const bp = bannerAt(now - v.bannerAt, reducedNow)
       if (bp && v.bannerM) drawBanner(ctx, milestoneLine(v.bannerM), bp, font)
-      // 10섬 효과음: 오디오 훅의 기존 'charge' 소리로 올라가는 네 음(화면 시계 기준, 새 판이면 vis와 함께 사라진다)
+      // 10섬 효과음: 전용 마림바/벨 화음('milestone') 네 단계(화면 시계 기준, 새 판이면 vis와 함께 사라진다)
       if (v.chimeN < MILESTONE_CHIME.length) {
         const due = chimeDue(now - v.chimeAt)
-        while (v.chimeN < due) play('charge', MILESTONE_CHIME[v.chimeN++].p)
+        while (v.chimeN < due) play('milestone', v.chimeN++)
       }
     },
     [play, reducedRef, parts],
@@ -989,6 +1029,13 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
   // 끝났을 때 1회: 기록
   const over = ui?.phase === 'over'
   useEffect(() => {
+    readyRef.current = ready
+    overRef.current = over
+    resultShownRef.current = resultShown
+    armedRef.current = armed
+    sheetOpenRef.current = sheetOpen
+  }, [ready, over, resultShown, armed, sheetOpen])
+  useEffect(() => {
     const s = stRef.current
     if (!s || s.phase !== 'over' || doneRef.current) return
     doneRef.current = true
@@ -1048,30 +1095,60 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
     input.current.cancel = false
   }, [])
 
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
-      const t = e.target
-      if (t !== e.currentTarget && t instanceof Element && t.closest('button, a, input, select, textarea, [role="button"]')) return
+  // 전역 키보드(window 레벨): 캔버스 포커스 전에도 Space/Enter 충전·발사(페이지 스크롤 방지), Game Over Space/Enter 즉시 재시작, M 음소거, R 재시작
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!readyRef.current) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (isTypingTarget(e.target) || (e.target instanceof HTMLElement && e.target.isContentEditable)) return
+      if (sheetOpenRef.current || document.querySelector('[role="dialog"][aria-modal="true"]')) return
       if (e.key === ' ' || e.key === 'Enter') {
+        const t = e.target
+        if (t instanceof Element && t !== wrapRef.current && t.closest('button, a, input, select, textarea, [role="button"]')) return
         e.preventDefault()
+        if (overRef.current) {
+          if (!e.repeat && resultShownRef.current && armedRef.current) deal(modeRef.current)
+          return
+        }
         if (!e.repeat && !input.current.keyDown && startCharge(e.timeStamp)) input.current.keyDown = true
       } else if (e.key === 'Escape') {
-        endCharge(e.timeStamp, true)
-        input.current.keyDown = false
-      } else if (e.key === 'r' || e.key === 'R') deal(modeRef.current)
-    },
-    [startCharge, endCharge, deal],
-  )
-  const onKeyUp = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (input.current.keyDown || stRef.current?.phase === 'charging') {
+          endCharge(e.timeStamp, true)
+          input.current.keyDown = false
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (!e.repeat) {
+          e.preventDefault()
+          deal(modeRef.current)
+        }
+      } else if (e.key === 'm' || e.key === 'M') {
+        if (!e.repeat) {
+          e.preventDefault()
+          toggleMuted()
+        }
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => {
       if ((e.key === ' ' || e.key === 'Enter') && input.current.keyDown) {
         input.current.keyDown = false
         endCharge(e.timeStamp, false)
       }
-    },
-    [endCharge],
-  )
+    }
+    const onBlur = () => {
+      if (input.current.keyDown) {
+        input.current.keyDown = false
+        endCharge(performance.now(), true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [startCharge, endCharge, deal, toggleMuted])
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1148,7 +1225,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
   // 위 줄·판·HUD 클래스는 로딩 중 첫 판 그림(PlopPoster)과 같은 상수 — 바뀌는 순간 자리가 그대로다
   const pill = PLOP_PILL
   const btn = PLOP_BTN
-  const combo = 1 + 0.25 * Math.max(0, ui.streak - 1)
+  const combo = Math.min(3, 1 + 0.25 * Math.max(0, ui.streak - 1))
   const tint = tintOf(st.seed)
 
   return (
@@ -1160,13 +1237,14 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           <span className={pill}>
             Score <b data-testid="score">{ui.score}</b>
           </span>
+          <span aria-hidden="true" className="hidden h-3 w-px bg-[#5b3a1e]/25 md:inline-block" />
           <span className={pill}>
             Best <b data-testid="best">{best}</b>
           </span>
         </div>
         <div className={PLOP_BUTTONS}>
           {firstDone && (
-            <div className={`flex overflow-hidden rounded-full border-[3px] border-[#5b3a1e] shadow-[0_3px_0_#3a2410] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
+            <div className={`${PLOP_MODE_GROUP} ${playing ? 'opacity-25' : ''}`}>
               {(['daily', 'practice'] as Mode[]).map((x) => (
                 <button
                   key={x}
@@ -1175,18 +1253,18 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
                     deal(x)
                   }}
                   aria-pressed={mode === x}
-                  className={`h-11 px-3 text-xs font-bold capitalize @max-[400px]:px-2 ${mode === x ? 'bg-[#ffc933] text-[#5b3a1e]' : 'bg-[#fff3dc] text-[#8a6a44]'}`}
+                  className={`${PLOP_MODE_BTN} ${mode === x ? 'bg-[#ffc933] text-[#5b3a1e]' : 'bg-[#fff3dc] text-[#8a6a44]'}`}
                 >
                   {x}
                 </button>
               ))}
             </div>
           )}
-          <button onClick={toggleMuted} aria-label={muted ? 'Unmute sound' : 'Mute sound'} aria-pressed={muted} className={`${btn} bg-[#fff3dc] text-[#5b3a1e]`}>
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+          <button onClick={toggleMuted} aria-label={muted ? 'Unmute sound' : 'Mute sound'} aria-pressed={muted} className={`${PLOP_TOP_BTN} bg-[#fff3dc] text-[#5b3a1e]`}>
+            <PlopSoundIcon muted={muted} />
           </button>
-          <button onClick={() => deal(modeRef.current)} aria-label={over ? 'Play again' : 'Restart'} className={`${btn} bg-[#ffc933] text-[#5b3a1e] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
-            <span aria-hidden="true">↻</span>
+          <button onClick={() => deal(modeRef.current)} aria-label={over ? 'Play again' : 'Restart'} className={`${PLOP_TOP_BTN} bg-[#ffc933] text-[#5b3a1e] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
+            <PlopRestartIcon />
           </button>
         </div>
       </div>
@@ -1197,8 +1275,6 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         role="group"
         aria-label="Plop Landing islands. Press and hold to charge, release to jump."
         tabIndex={0}
-        onKeyDown={onKeyDown}
-        onKeyUp={onKeyUp}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -1217,7 +1293,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         {/* 단순 HUD: 착지 수, 콤보, 시간대. 작은 글자 14px(2차, 예전 12px), 1이면 단수 */}
         <div className={PLOP_HUD} style={PLOP_HUD_STYLE}>
           <span className={PLOP_HUD_COUNT} data-testid="plop-landed" aria-label={`${ui.landed} ${islandsWord(ui.landed)}`}>
-            🏝 {ui.landed}
+            <PlopIslandIcon />
+            <span>{ui.landed}</span>
             <span className={PLOP_HUD_SMALL}>{islandsWord(ui.landed)}</span>
           </span>
           <span
@@ -1229,13 +1306,13 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           <span className={PLOP_HUD_TINT}>{TINT_NAME[tint]}</span>
         </div>
 
-        {/* 첫 화면 조작 안내: 글자 없이 손가락 아이콘만(첫 누름 뒤 사라진다) */}
+        {/* 첫 화면 조작 안내: 글자 + 손가락 SVG(첫 누름 뒤 사라진다). gap-1.5로 바운스 시 테두리 침범 방지 */}
         {ui.phase === 'ready' && ui.landed === 0 && st.holds.length === 0 && (
           <div className="pointer-events-none absolute z-[5] -translate-x-1/2" style={PLOP_HINT_POS} aria-hidden="true">
-            <div className="flex flex-col items-center gap-0.5">
+            <div className="flex flex-col items-center gap-1.5">
               <span className="whitespace-nowrap rounded-full border-2 border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-xs font-bold text-[#5b3a1e]">Hold, then let go</span>
-              <span className={`text-3xl ${reduced ? '' : 'animate-bounce'}`} style={{ filter: 'drop-shadow(0 2px 0 #3a2410)' }}>
-                👇
+              <span className={`inline-flex ${reduced ? '' : 'animate-bounce'}`} style={{ filter: 'drop-shadow(0 2px 0 #3a2410)' }}>
+                <PlopHandIcon />
               </span>
             </div>
           </div>
@@ -1317,16 +1394,15 @@ function drawIsland(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HT
 }
 
 /**
- * 바람 깃발(카드 759 P5). centerX = 섬 중심의 화면 x. 자리는 plopFeel.flagPoleX — 천이 섬 바깥으로 펄럭이는 가장자리가 기본이고,
- * 그 자리가 판 밖이면 반대쪽 가장자리. 어느 쪽이든 꽃보다 먼저(뒤에) 그려 목표 꽃을 덮지 않는다. 작은 섬은 깃발도 줄인다.
+ * 바람 깃발(카드 759 P5). x = 깃대의 화면 x(대기 기준 오프셋을 실시간 섬 중심 x에 더한 값 — 비행 중 카메라가 전진해도 좌/우가 바뀌지 않는다).
+ * 꽃보다 먼저(뒤에) 그려 목표 꽃을 덮지 않는다. 작은 섬은 깃발도 줄인다.
  */
-function drawFlag(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HTMLImageElement>>, isl: Island, centerX: number, surfY: number, now: number, reduced: boolean) {
+function drawFlag(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HTMLImageElement>>, isl: Island, x: number, surfY: number, now: number, reduced: boolean) {
   const spr = im['plop-flag']
   if (!spr?.complete || !spr.naturalWidth) return
   const strength = Math.min(1, Math.abs(isl.wind) / 0.15)
   const size = flagSize(isl.wind, isl.halfW)
   const dir = isl.wind > 0 ? 1 : -1 // 순풍(+)이면 오른쪽으로 펄럭
-  const x = flagPoleX(centerX, isl.halfW, isl.wind)
   const sway = reduced ? 0 : Math.sin(now / (260 - 120 * strength)) * (0.06 + 0.08 * strength)
   ctx.save()
   ctx.translate(x, surfY + 2)
@@ -1406,11 +1482,30 @@ function drawWindTip(ctx: CanvasRenderingContext2D, x: number, wind: number, t: 
   ctx.restore()
 }
 
-// ── 하늘 레이어·10섬 배너(카드 759 2차) ──
+// ── 하늘 레이어·원경 생동감·10섬 배너(카드 759) ──
 const SKY_CLOUDS = [
   [70, 116, 1],
   [250, 176, 0.8],
   [420, 136, 1.1],
+] as const
+const AMBIENT_CLOUDS = [
+  [112, 132, 0.72],
+  [310, 184, 0.58],
+] as const
+const AMBIENT_MOTES = [
+  [48, 128, 1.6, 0.9],
+  [136, 98, 1.9, 2.1],
+  [224, 152, 1.5, 3.4],
+  [318, 114, 1.8, 0.5],
+  [84, 218, 1.4, 4.2],
+  [272, 224, 1.7, 1.6],
+  [352, 190, 1.5, 5.1],
+] as const
+const NIGHT_STARS = [
+  [28, 76, 1.3], [82, 108, 1.7], [134, 82, 1.2], [188, 96, 1.6],
+  [244, 74, 1.4], [296, 104, 1.8], [348, 86, 1.3], [372, 136, 1.2],
+  [54, 168, 1.4], [118, 184, 1.2], [216, 158, 1.5], [322, 164, 1.4],
+  [164, 212, 1.1], [274, 206, 1.3],
 ] as const
 const CLOUD_PUFFS = [
   [-26, 6, 15],
@@ -1418,6 +1513,134 @@ const CLOUD_PUFFS = [
   [14, -2, 17],
   [30, 7, 12],
 ] as const
+const CLOUD_CW = 104
+const CLOUD_CH = 58
+const CLOUD_DPR = 2
+let cachedCloudSprite: HTMLCanvasElement | null | undefined
+
+/** 단일 union 구름 스프라이트(Retina 2× 오프스크린 캔버스에 alpha=1로 1회 합성 → DPR 2 선명도 유지·원 겹침 이음새 0%). */
+function getCloudSprite(): HTMLCanvasElement | null {
+  if (cachedCloudSprite !== undefined) return cachedCloudSprite
+  if (typeof document === 'undefined') return (cachedCloudSprite = null)
+  const cv = document.createElement('canvas')
+  cv.width = CLOUD_CW * CLOUD_DPR
+  cv.height = CLOUD_CH * CLOUD_DPR
+  const c = cv.getContext('2d')
+  if (!c) return (cachedCloudSprite = null)
+  c.scale(CLOUD_DPR, CLOUD_DPR)
+  const ox = CLOUD_CW / 2
+  const oy = CLOUD_CH / 2 + 4
+  // 1) 바깥 테두리 실루엣(alpha=1 불투명 — 겹침 경계 없음)
+  c.fillStyle = '#c59272'
+  for (const [dx, dy, r] of CLOUD_PUFFS) {
+    c.beginPath()
+    c.arc(ox + dx, oy + dy, r + 2.2, 0, Math.PI * 2)
+    c.fill()
+  }
+  pillPath(c, ox - 28, oy + 4, 58, 19)
+  c.fill()
+  // 2) 안쪽 크림 몸통을 alpha=1로 덮어 내부 원 선을 완전히 제거
+  c.fillStyle = '#fff4de'
+  for (const [dx, dy, r] of CLOUD_PUFFS) {
+    c.beginPath()
+    c.arc(ox + dx, oy + dy, r, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.fillRect(ox - 26, oy + 4, 54, 16)
+  // 3) 위쪽 은은한 빛 하이라이트
+  c.fillStyle = '#fffaf0'
+  c.beginPath()
+  c.ellipse(ox - 5, oy - 8, 16, 8, -0.1, 0, Math.PI * 2)
+  c.fill()
+  c.beginPath()
+  c.ellipse(ox + 14, oy - 5, 11, 6, 0.1, 0, Math.PI * 2)
+  c.fill()
+  cachedCloudSprite = cv
+  return cv
+}
+
+function stampCloud(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, alpha: number) {
+  const sp = getCloudSprite()
+  ctx.save()
+  ctx.globalAlpha = alpha
+  if (sp) {
+    const w = CLOUD_CW * s
+    const h = CLOUD_CH * s
+    ctx.drawImage(sp, x - w / 2, y - h / 2 - 4 * s, w, h)
+  } else {
+    ctx.fillStyle = '#fff4de'
+    ctx.beginPath()
+    ctx.ellipse(x, y, 36 * s, 18 * s, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+/** 섬 0~9에서도 하늘이 살아 숨 쉬도록 은은한 원경 구름(틴트 아래). */
+function drawAmbientUnder(ctx: CanvasRenderingContext2D, now: number, cam: number, reduced: boolean) {
+  for (const [bx, by, s] of AMBIENT_CLOUDS) {
+    const x = skyDriftX(bx, now * 0.55, cam * 0.5, reduced)
+    stampCloud(ctx, x, by, s, 0.34)
+  }
+}
+
+/** 첫 3초 살아 있는 수평선 반짝임·수면 파동·대기 빛입자 + Night(tint===2) 원경 별빛(틴트 위). */
+function drawAmbientOver(ctx: CanvasRenderingContext2D, now: number, tint: 0 | 1 | 2, reduced: boolean) {
+  ctx.save()
+  const t = reduced ? 0 : now / 1000
+  // Night 틴트: 은은한 원경 별빛을 기본 배치해 탁한 갈자색 완화
+  if (tint === 2) {
+    ctx.fillStyle = '#fff8e2'
+    for (let i = 0; i < NIGHT_STARS.length; i++) {
+      const [sx0, sy0, r] = NIGHT_STARS[i]
+      const tw = reduced ? 0.65 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.9 + i * 1.7))
+      ctx.globalAlpha = tw
+      ctx.beginPath()
+      ctx.arc(sx0, sy0, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  // 대기 빛입자(잔잔한 햇빛/별빛 가루)
+  ctx.fillStyle = tint === 2 ? '#e6ecff' : '#fff8e4'
+  for (const [mx, my, r, ph] of AMBIENT_MOTES) {
+    const dx = Math.sin(t * 0.65 + ph) * 8
+    const dy = Math.cos(t * 0.5 + ph * 1.3) * 5
+    const a = reduced ? 0.24 : 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(t * 1.4 + ph))
+    ctx.globalAlpha = a
+    ctx.beginPath()
+    ctx.arc(mx + dx, my + dy, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  // 수평선 은은한 반짝임
+  const gleam = reduced ? 0.22 : 0.18 + 0.08 * Math.sin(t * 1.6)
+  ctx.globalAlpha = gleam
+  ctx.fillStyle = tint === 2 ? '#dce6ff' : '#fff6dc'
+  ctx.beginPath()
+  ctx.ellipse(200, 444, 72 + (reduced ? 0 : Math.sin(t * 1.1) * 8), 5.5, 0, 0, Math.PI * 2)
+  ctx.fill()
+  // SEA_Y 부근 4개 부드러운 사인 수면 하이라이트 파동 라인
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = tint === 2 ? '#d8e3ff' : '#fff7e6'
+  const waves = [
+    { y: 468, amp: 2.2, len: 68, speed: 0.9, x0: 26, x1: 364, w: 2.2, a: 0.28 },
+    { y: 496, amp: 2.6, len: 82, speed: -0.75, x0: 14, x1: 376, w: 2.4, a: 0.24 },
+    { y: 526, amp: 2.8, len: 74, speed: 0.65, x0: 22, x1: 368, w: 2.2, a: 0.22 },
+    { y: 556, amp: 2.4, len: 88, speed: -0.55, x0: 36, x1: 354, w: 2.0, a: 0.18 },
+  ]
+  for (let i = 0; i < waves.length; i++) {
+    const wv = waves[i]
+    ctx.globalAlpha = wv.a
+    ctx.lineWidth = wv.w
+    ctx.beginPath()
+    for (let x = wv.x0; x <= wv.x1; x += 12) {
+      const yy = wv.y + Math.sin((x / wv.len) * Math.PI * 2 + t * wv.speed + i * 1.4) * wv.amp
+      if (x === wv.x0) ctx.moveTo(x, yy)
+      else ctx.lineTo(x, yy)
+    }
+    ctx.stroke()
+  }
+  ctx.restore()
+}
 const SKY_STARS = [
   [34, 92], [96, 150], [150, 84], [210, 128], [268, 78], [330, 110], [372, 170],
   [58, 228], [122, 262], [186, 206], [246, 244], [304, 214], [356, 268], [20, 300],
@@ -1487,24 +1710,12 @@ function drawSkyUnder(ctx: CanvasRenderingContext2D, tier: number, since: number
       ctx.stroke()
     })
   }
-  // 1 구름(가장 가까이): 천천히 흐르고, 앞으로 나아가면 아주 조금 뒤로 밀린다
+  // 1 구름(가장 가까이): 단일 union 오프스크린 스프라이트를 1회 블렌딩(원 겹침 이음새 0%)
   const a1 = skyLayerAlpha(1, tier, since)
   if (a1 > 0) {
     for (const [bx, by, s] of SKY_CLOUDS) {
       const x = skyDriftX(bx, now, cam, reduced)
-      ctx.globalAlpha = a1 * 0.9
-      ctx.fillStyle = 'rgba(140,90,60,0.55)'
-      for (const [dx, dy, r] of CLOUD_PUFFS) {
-        ctx.beginPath()
-        ctx.arc(x + dx * s, by + dy * s, r * s + 2, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      ctx.fillStyle = '#fff3dc'
-      for (const [dx, dy, r] of CLOUD_PUFFS) {
-        ctx.beginPath()
-        ctx.arc(x + dx * s, by + dy * s, r * s, 0, Math.PI * 2)
-        ctx.fill()
-      }
+      stampCloud(ctx, x, by, s, a1 * 0.92)
     }
   }
 }

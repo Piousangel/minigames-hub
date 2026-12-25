@@ -21,7 +21,9 @@ import {
   boardWidthPx,
   charScreenX,
   FLAG_CLOTH,
+  FLAG_SAFE_LEFT,
   failFall,
+  flagPoleOffset,
   flagPoleX,
   flagSize,
   landFeel,
@@ -160,17 +162,51 @@ describe('구도(화면 좌표만)', () => {
     }
     // 먼 순풍 섬(진단 1366에서 깃발이 판 밖으로 사라질 뻔): 반대쪽 가장자리
     expect(flagPoleX(nextCenterX(280), 104, 0.1)).toBeLessThan(nextCenterX(280))
+    // 작은 섬 스케일 0.72 확인
+    expect(flagSize(0.15, 40)).toBeCloseTo(76 * 0.72, 6)
+    expect(flagSize(0.15, 80)).toBeCloseTo(76, 6)
+    // 작은 별 섬 맞바람: 왼쪽 가장자리에 두면 천이 왼쪽 캐릭터 영역(FLAG_SAFE_LEFT)을 침범 → 오른쪽 가장자리로 자동 전환
+    const starHeadwindX = flagPoleX(150, 24, -0.15)
+    expect(starHeadwindX).toBeGreaterThan(150)
+    expect(starHeadwindX).toBeLessThanOrEqual(VW - 4)
+    expect(starHeadwindX - FLAG_CLOTH * flagSize(-0.15, 24)).toBeGreaterThanOrEqual(FLAG_SAFE_LEFT)
+    // prevRightX(이전 섬 오른쪽 끝) 침범 위험 시에도 오른쪽 가장자리로 전환
+    expect(flagPoleX(191, 40, -0.096, READY_X + 50)).toBeGreaterThan(191)
     for (const seed of [1, 7, 42, 20261217, 99999]) {
       const st = newGame(seed)
       ensureIslands(st, 40)
       for (let i = 0; i < 39; i++) {
+        const cur = st.islands[i]
         const nx = st.islands[i + 1]
         if (nx.wind === 0) continue
-        const x = flagPoleX(nextCenterX(nx.cx - st.islands[i].cx), nx.halfW, nx.wind)
+        const cx = nextCenterX(nx.cx - cur.cx)
+        const x = flagPoleX(cx, nx.halfW, nx.wind, READY_X + cur.halfW)
         expect(x).toBeGreaterThanOrEqual(4)
         expect(x).toBeLessThanOrEqual(VW - 4)
+        // 작은 별 섬 맞바람은 전환 후 천 끝이 왼쪽 캐릭터 몸체(READY_X + CHAR_S/2)에 침범하지 않는다
+        if (nx.star && nx.wind < 0) {
+          const outTip = cx - nx.halfW * 0.86 - FLAG_CLOTH * flagSize(nx.wind, nx.halfW)
+          if (outTip < Math.max(FLAG_SAFE_LEFT, READY_X + cur.halfW)) expect(x).toBeGreaterThan(cx)
+          expect(x - FLAG_CLOTH * flagSize(nx.wind, nx.halfW)).toBeGreaterThan(READY_X + CHAR_S / 2)
+        }
       }
     }
+  })
+
+  it('바람 깃발 비행 중 위치 고정: 대기 기준 standingX로 계산한 flagPoleOffset은 카메라가 전진해도 좌/우 스냅이 없다', () => {
+    const curHalfW = 48
+    const nxHalfW = 40
+    const wind = -0.1
+    const dist = 200
+    const standingX = READY_X + dist // 266 → 대기 중엔 왼쪽 가장자리(충돌 없음)
+    const offset = flagPoleOffset(standingX, nxHalfW, wind, READY_X + curHalfW)
+    expect(offset).toBeLessThan(0) // 대기 중 왼쪽 가장자리
+    // 비행 중 카메라가 앞으로 110px 이동해 섬의 실시간 화면 x가 156이 되어도(이전 방식이면 오른쪽으로 스냅됨) 오프셋은 일정하다
+    const liveCenterX = standingX - 110
+    expect(flagPoleX(liveCenterX, nxHalfW, wind, READY_X + curHalfW)).toBeGreaterThan(liveCenterX)
+    const stablePoleX = liveCenterX + offset
+    expect(stablePoleX - liveCenterX).toBe(offset)
+    expect(stablePoleX).toBeLessThan(liveCenterX) // 스냅 없이 왼쪽 가장자리 유지
   })
 
   it('섬 윗면을 내려 아래 빈자리를 줄였고(예전 380), 가장 높은 점프도 HUD 아래에 머문다', () => {
@@ -187,7 +223,12 @@ describe('구도(화면 좌표만)', () => {
     // 진단: 1366×768에서 판 윗변 197px, 예전 식(80svh)이면 아래끝 810px
     expect(top0(1366, 768, 197)).toBeGreaterThan(768)
     expect(fit(1366, 768, 197, 400).bottom).toBeLessThanOrEqual(768)
-    expect(fit(1440, 900, 197, 400).bottom).toBeLessThanOrEqual(900)
+    // 데스크톱 컴팩트 1줄 툴바로 boardTop을 ~160px까지 끌어올리면 1366×768 보드 폭이 360~380px로 확대되고 bottom ≤ 752
+    const compact1366 = fit(1366, 768, 160, 440)
+    expect(compact1366.bw).toBeGreaterThanOrEqual(360)
+    expect(compact1366.bw).toBeLessThanOrEqual(380)
+    expect(compact1366.bottom).toBeLessThanOrEqual(752)
+    expect(fit(1440, 900, 160, 440).bottom).toBeLessThanOrEqual(900)
     // 폰: 컨테이너 폭(≈358) 그대로
     expect(fit(390, 844, 189, 358).bw).toBe(358)
     // 아주 낮은 가로 화면에서도 판이 50svh 아래로 쪼그라들지 않는다

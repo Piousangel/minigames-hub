@@ -257,6 +257,63 @@ describe('GamePlopLanding — 2차(카드 759)', () => {
     expect(screen.getByTestId('plop-landed')).toHaveAttribute('aria-label', '10 islands')
     expect(live()).toMatch(/^Star island! Plus \d+, \d+ points\. .*10 islands! Clouds roll in$/)
   })
+
+  it('HUD 콤보 배수는 엔진과 동일하게 ×3 상한을 지킨다(10연속 Perfect에도 ×3.25/×4가 되지 않는다)', () => {
+    const st = startFixed()
+    // 10연속 정중앙 착지 → streak 10 (엔진 mult(10) = Math.min(3, 3.25) = 3)
+    landTo(st, 0, 10)
+    const comboEl = screen.getByLabelText(/^Combo /)
+    expect(comboEl).toHaveTextContent('×3')
+    expect(comboEl).toHaveAttribute('aria-label', 'Combo 3')
+    expect(comboEl.textContent).not.toMatch(/×3\.25|×3\.5|×4/)
+  })
+
+  it('전역 키보드: 포커스 전 Space(스크롤 방지)·M 음소거·R 재시작·GameOver Space 즉시 재시작·입력창/모달 안전 무시', () => {
+    startFixed()
+    // 1) OS 이모지(🔊/🔇/↻/🏝/👇) 대신 SVG 아이콘 사용
+    expect(document.body.textContent).not.toMatch(/[🔊🔇↻🏝👇]/)
+
+    // 2) M 키로 음소거 토글
+    const muteBtn = screen.getByRole('button', { name: 'Mute sound' })
+    expect(muteBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getByRole('button', { name: 'Unmute sound' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.keyDown(window, { key: 'M' })
+    expect(screen.getByRole('button', { name: 'Mute sound' })).toHaveAttribute('aria-pressed', 'false')
+
+    // 3) 입력창 안에서는 Space/M/R이 무시된다
+    const inp = document.createElement('input')
+    document.body.appendChild(inp)
+    const inpEv = new KeyboardEvent('keydown', { key: 'm', bubbles: true, cancelable: true })
+    inp.dispatchEvent(inpEv)
+    expect(screen.getByRole('button', { name: 'Mute sound' })).toHaveAttribute('aria-pressed', 'false')
+    inp.remove()
+
+    // 4) 음소거 버튼 클릭 후에도 캔버스 포커스 없이 window Space로 스크롤 방지 + 충전/발사
+    fireEvent.click(screen.getByRole('button', { name: 'Mute sound' }))
+    const spDown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    act(() => {
+      window.dispatchEvent(spDown)
+    })
+    expect(spDown.defaultPrevented).toBe(true)
+    wait(510)
+    fireEvent.keyUp(window, { key: ' ' })
+    const live = document.querySelector('p[aria-live]')
+    for (let i = 0; i < 120 && !/Splash/.test(live?.textContent ?? ''); i++) frames(1)
+    expect(live?.textContent).toMatch(/Splash/)
+
+    // 5) 실패 지연(RESULT_DELAY_MS + RESULT_ARM_MS) 전에는 Space로 재시작되지 않고, 이후 Space 1키로 즉시 재시작
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    wait(RESULT_DELAY_MS)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: ' ' }) // 아직 armed=false
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    wait(RESULT_ARM_MS)
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    expect(screen.getByTestId('plop-landed')).toHaveAttribute('aria-label', '0 islands')
+  })
 })
 
 describe('첫 판 그림의 자리(카드 759 2차)', () => {
