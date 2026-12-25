@@ -88,4 +88,13 @@ export const C = {
   wingRose: '#c45c8a',
   wingAmber: '#b8662f',
   flyBody: '#3f2440',
+  // 리마스터 연출(카드 761): 배너 리본·말풍선 칩·고무줄 하이라이트·충돌 쇼크웨이브
+  ribbonBg: 'rgba(74,42,18,0.82)',
+  ribbonBorder: '#ffe27a',
+  wordBg: 'rgba(54,31,58,0.84)',
+  wordWarnBg: 'rgba(92,38,32,0.88)',
+  rubberLight: '#ffd9e8',
+  aimPillBg: 'rgba(43,35,80,0.86)',
+  impactRing: '#fff8d6',
+  grabRing: 'rgba(255,244,194,0.72)',
 }
