@@ -211,19 +211,18 @@ export function renderGame(
   drawCallouts(ctx, state, lang)
   drawRoastPopups(ctx, state, lang)
 
-  // Stage 9 subtle left-wall hint arrow
-  if (
-    !titleMode &&
-    state.stage.mechanic === 'backwards-exit' &&
-    (state.elapsedStageSec > 2.2 || (state.progress.deathsByStage[9] ?? 0) > 0)
-  ) {
-    ctx.save()
-    const pulse = reducedMotion ? 0.55 : 0.4 + Math.sin(camera.ambientTime * 5) * 0.25
-    ctx.globalAlpha = pulse
-    ctx.fillStyle = PALETTE.ink
-    ctx.font = '900 22px system-ui, -apple-system, sans-serif'
-    ctx.fillText('←', 14, 396)
-    ctx.restore()
+  // Stage 9 cheeky misdirection "EXIT ->" wooden signpost + post-death/delayed left-wall arrow
+  if (!titleMode && state.stage.mechanic === 'backwards-exit') {
+    drawMisdirectionSign(ctx, lang, 585, FLOOR_Y)
+    if (state.elapsedStageSec > 2.2 || (state.progress.deathsByStage[9] ?? 0) > 0) {
+      ctx.save()
+      const pulse = reducedMotion ? 0.55 : 0.4 + Math.sin(camera.ambientTime * 5) * 0.25
+      ctx.globalAlpha = pulse
+      ctx.fillStyle = PALETTE.ink
+      ctx.font = '900 22px system-ui, -apple-system, sans-serif'
+      ctx.fillText('←', 14, 396)
+      ctx.restore()
+    }
   }
 
   ctx.restore()
@@ -250,10 +249,17 @@ function drawFullBleedDesertBackdrop(
   titleMode: boolean,
 ): void {
   const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH)
-  skyGrad.addColorStop(0, PALETTE.skyZenith)
-  skyGrad.addColorStop(0.45, PALETTE.skyMid)
-  skyGrad.addColorStop(0.74, PALETTE.skyHorizon)
-  skyGrad.addColorStop(1, '#C9894C')
+  if (state.mode === 'zero-trust') {
+    skyGrad.addColorStop(0, '#FAD4A2')
+    skyGrad.addColorStop(0.42, '#E89264')
+    skyGrad.addColorStop(0.74, '#C85E40')
+    skyGrad.addColorStop(1, '#842E25')
+  } else {
+    skyGrad.addColorStop(0, PALETTE.skyZenith)
+    skyGrad.addColorStop(0.45, PALETTE.skyMid)
+    skyGrad.addColorStop(0.74, PALETTE.skyHorizon)
+    skyGrad.addColorStop(1, '#C9894C')
+  }
   ctx.fillStyle = skyGrad
   ctx.fillRect(0, 0, viewW, viewH)
 
@@ -305,12 +311,13 @@ function drawFullBleedDesertBackdrop(
   // Stylized drifting cartoon desert clouds (high sky, soft warm shading)
   drawCartoonClouds(ctx, viewW, horizonY, t, parallaxShift, isPortrait, reducedMotion)
 
-  // Far parallax layer: distant pyramids & sandstone mesas
+  // Far parallax layer: distant pyramids & sandstone canyon mesas (matching AAA key art!)
   const farShift = -parallaxShift * 0.16
   ctx.fillStyle = PALETTE.ruinFar
-  drawPyramid(ctx, viewW * 0.17 + farShift, horizonY - 12, isPortrait ? 135 : 195, isPortrait ? 84 : 118)
-  drawPyramid(ctx, viewW * 0.31 + farShift, horizonY - 6, isPortrait ? 90 : 130, isPortrait ? 56 : 78)
-  drawPyramid(ctx, viewW * 0.84 + farShift, horizonY - 10, isPortrait ? 120 : 170, isPortrait ? 72 : 102)
+  drawPyramid(ctx, viewW * 0.15 + farShift, horizonY - 10, isPortrait ? 135 : 205, isPortrait ? 86 : 126)
+  drawPyramid(ctx, viewW * 0.29 + farShift, horizonY - 6, isPortrait ? 92 : 142, isPortrait ? 58 : 86)
+  drawSandstoneMesa(ctx, viewW * 0.77 + farShift, horizonY - 8, isPortrait ? 78 : 118, isPortrait ? 64 : 92)
+  drawSandstoneMesa(ctx, viewW * 0.92 + farShift, horizonY - 12, isPortrait ? 86 : 132, isPortrait ? 52 : 76)
 
   // Far rolling dune ridge
   ctx.fillStyle = '#E2B472'
@@ -407,6 +414,76 @@ function drawPyramid(
   ctx.lineTo(cx + w * 0.52, baseY)
   ctx.closePath()
   ctx.fill()
+}
+
+function drawSandstoneMesa(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  baseY: number,
+  w: number,
+  h: number,
+): void {
+  // Stepped canyon mesa silhouette matching the key art desert horizon
+  ctx.fillStyle = '#D99E5D'
+  ctx.beginPath()
+  ctx.moveTo(cx - w * 0.52, baseY)
+  ctx.lineTo(cx - w * 0.42, baseY - h * 0.46)
+  ctx.lineTo(cx - w * 0.3, baseY - h * 0.5)
+  ctx.lineTo(cx - w * 0.24, baseY - h)
+  ctx.lineTo(cx + w * 0.22, baseY - h)
+  ctx.lineTo(cx + w * 0.3, baseY - h * 0.56)
+  ctx.lineTo(cx + w * 0.44, baseY - h * 0.48)
+  ctx.lineTo(cx + w * 0.52, baseY)
+  ctx.closePath()
+  ctx.fill()
+
+  // Shaded right face of mesa
+  ctx.fillStyle = '#C48546'
+  ctx.beginPath()
+  ctx.moveTo(cx + w * 0.05, baseY - h)
+  ctx.lineTo(cx + w * 0.22, baseY - h)
+  ctx.lineTo(cx + w * 0.3, baseY - h * 0.56)
+  ctx.lineTo(cx + w * 0.44, baseY - h * 0.48)
+  ctx.lineTo(cx + w * 0.52, baseY)
+  ctx.lineTo(cx + w * 0.08, baseY)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function drawMisdirectionSign(
+  ctx: CanvasRenderingContext2D,
+  lang: Lang,
+  x: number,
+  groundY: number,
+): void {
+  ctx.save()
+  // Wooden signpost stake
+  ctx.fillStyle = '#6E3921'
+  ctx.fillRect(x - 4, groundY - 58, 8, 58)
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.5
+  ctx.strokeRect(x - 4, groundY - 58, 8, 58)
+
+  // Pointed arrow board pointing right toward fake door
+  ctx.fillStyle = '#F5B807'
+  ctx.beginPath()
+  ctx.moveTo(x - 38, groundY - 64)
+  ctx.lineTo(x + 28, groundY - 64)
+  ctx.lineTo(x + 44, groundY - 50)
+  ctx.lineTo(x + 28, groundY - 36)
+  ctx.lineTo(x - 38, groundY - 36)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.8
+  ctx.stroke()
+
+  ctx.fillStyle = PALETTE.ink
+  ctx.font = '900 13px system-ui, -apple-system, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(COPY[lang].exitSignText, x - 2, groundY - 49)
+  ctx.restore()
 }
 
 function drawCartoonClouds(
@@ -1243,6 +1320,38 @@ function drawCollectibles(
       ctx.arc(c.x + c.w * 0.34, c.y + 9, 3.2, 0, Math.PI * 2)
       ctx.arc(c.x + c.w * 0.66, c.y + 10, 2.6, 0, Math.PI * 2)
       ctx.fill()
+    } else if (c.kind === 'shrink') {
+      const cx = c.x + c.w / 2
+      const cy = c.y + c.h / 2 + bob * 0.8
+      // Azure aura
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.32)'
+      ctx.beginPath()
+      ctx.arc(cx, cy, c.w * 0.82, 0, Math.PI * 2)
+      ctx.fill()
+      // Cork & neck
+      ctx.fillStyle = '#C98A4B'
+      ctx.fillRect(cx - 4, cy - 16, 8, 6)
+      ctx.strokeStyle = PALETTE.ink
+      ctx.lineWidth = 2.2
+      ctx.strokeRect(cx - 4, cy - 16, 8, 6)
+      // Glowing blue shrink potion flask
+      const flaskGrad = ctx.createRadialGradient(cx - 3, cy - 2, 2, cx, cy + 2, 13)
+      flaskGrad.addColorStop(0, '#BAE6FD')
+      flaskGrad.addColorStop(0.55, '#38BDF8')
+      flaskGrad.addColorStop(1, '#0284C7')
+      ctx.fillStyle = flaskGrad
+      ctx.beginPath()
+      ctx.arc(cx, cy + 2, 11.5, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = PALETTE.ink
+      ctx.lineWidth = 2.6
+      ctx.stroke()
+      // Mini downward arrow inside flask
+      ctx.fillStyle = PALETTE.cream
+      ctx.font = '900 12px system-ui, -apple-system, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('↓', cx, cy + 3)
     } else if (c.kind === 'crown') {
       const cy = c.y + bob
       // Radiant victory aura
@@ -1406,6 +1515,22 @@ function drawDoor(ctx: CanvasRenderingContext2D, state: GameState, ambientTime: 
   ctx.lineWidth = 3
   ctx.strokeRect(d.x, d.y, d.w, d.h)
 
+  // Stage 17 cracked doorframe feedback on bonk 1-2, or wide-open smashed splinters on bonk 3!
+  if (d.bonkCount && d.bonkCount > 0 && !d.smashed) {
+    ctx.strokeStyle = PALETTE.ink
+    ctx.lineWidth = 2.4
+    ctx.beginPath()
+    ctx.moveTo(d.x, d.y + 10)
+    ctx.lineTo(d.x + 12, d.y + 16)
+    ctx.lineTo(d.x + 7, d.y + 26)
+    if (d.bonkCount >= 2) {
+      ctx.moveTo(d.x + d.w, d.y + 14)
+      ctx.lineTo(d.x + d.w - 13, d.y + 22)
+      ctx.lineTo(d.x + d.w - 8, d.y + 34)
+    }
+    ctx.stroke()
+  }
+
   // Golden brass knob with specular highlight (or lock padlock!)
   if (d.locked) {
     // Iron lock chain bar
@@ -1476,7 +1601,7 @@ function drawHazards(
     if (!h.active && !h.landed) continue
     ctx.save()
 
-    if (h.kind === 'spike-up') {
+    if (h.kind === 'spike-up' || h.kind === 'decoy-spike') {
       drawMetallicSpikeRow(ctx, h.x, h.y, h.w, h.h, 'up')
     } else if (h.kind === 'spike-down' || h.kind === 'spike-ceiling-drop') {
       drawMetallicSpikeRow(ctx, h.x, h.y, h.w, h.h, 'down')
@@ -1534,6 +1659,20 @@ function drawFakeVictoryBanner(
   const bx = -h.w / 2
   const by = -h.h / 2
 
+  // Twin steel suspension rods/chains extending upward (matching AAA key art!)
+  if (!h.landed || h.triggered) {
+    const rodH = Math.max(240, cy + 120)
+    for (const rx of [bx + 20, bx + h.w - 28]) {
+      ctx.fillStyle = PALETTE.steelMid
+      ctx.fillRect(rx, by - rodH, 8, rodH + 4)
+      ctx.fillStyle = PALETTE.steelLight
+      ctx.fillRect(rx + 1.5, by - rodH, 2.5, rodH + 4)
+      ctx.strokeStyle = PALETTE.ink
+      ctx.lineWidth = 2.4
+      ctx.strokeRect(rx, by - rodH, 8, rodH + 4)
+    }
+  }
+
   // Heavy cast shadow
   ctx.fillStyle = 'rgba(35, 22, 19, 0.35)'
   ctx.beginPath()
@@ -1574,12 +1713,13 @@ function drawFakeVictoryBanner(
     }
   }
 
-  // Bold celebratory text
+  // Bold celebratory text ("STAGE CLEAR!" or "NOT YET!")
+  const textKey = h.labelKey ?? 'calloutFakeClear'
   ctx.fillStyle = PALETTE.ink
-  ctx.font = '900 22px system-ui, -apple-system, sans-serif'
+  ctx.font = `900 ${h.w < 140 ? 18 : 22}px system-ui, -apple-system, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(COPY[lang].calloutFakeClear, 0, 1, h.w - 28)
+  ctx.fillText(COPY[lang][textKey], 0, 1, h.w - 22)
 }
 
 function drawHeavyAnvil(ctx: CanvasRenderingContext2D, h: GameState['hazards'][number]): void {
@@ -1877,34 +2017,135 @@ function drawPlayer(
   const rx = -p.w / 2
   const ry = -p.h
 
-  // Chunky espresso cube hero with warm 3D top bevel
-  const bodyGrad = ctx.createLinearGradient(rx, ry, rx, 0)
-  bodyGrad.addColorStop(0, '#36241F')
-  bodyGrad.addColorStop(1, PALETTE.ink)
-  ctx.fillStyle = bodyGrad
+  // 1. Flowing crimson scarf/muffler tail trailing behind the hero!
+  const scarfDir = -p.facing
+  const scarfWave1 = reducedMotion ? 0 : Math.sin(ambientTime * 14 + p.x * 0.05) * (2.5 + Math.abs(speedRatio) * 3.2)
+  const scarfWave2 = reducedMotion ? 0 : Math.cos(ambientTime * 16 + p.x * 0.05) * (3.2 + Math.abs(speedRatio) * 3.8)
+  const tailLen = p.w * (0.48 + Math.abs(speedRatio) * 0.34)
+  const neckY = ry + p.h * 0.72
+  const neckX = scarfDir > 0 ? rx + p.w - 2 : rx + 2
+
+  ctx.save()
+  ctx.fillStyle = PALETTE.danger
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.2
+  ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.roundRect(rx, ry, p.w, p.h, 6)
+  ctx.moveTo(neckX, neckY - 3)
+  ctx.quadraticCurveTo(
+    neckX + scarfDir * tailLen * 0.5,
+    neckY - 4 + scarfWave1,
+    neckX + scarfDir * tailLen,
+    neckY - 1 + scarfWave2,
+  )
+  ctx.lineTo(neckX + scarfDir * (tailLen * 0.86), neckY + 4 + scarfWave2 * 0.8)
+  ctx.quadraticCurveTo(
+    neckX + scarfDir * tailLen * 0.45,
+    neckY + 5 + scarfWave1 * 0.8,
+    neckX,
+    neckY + 4,
+  )
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.restore()
+
+  // 2. Cute cartoon stubby running feet (and panicked waving arms matching AAA key art!)
+  const stridePhase = reducedMotion ? 0 : ambientTime * 20
+  const running = Math.abs(p.vx) > 25 && p.onGround
+  const leftFootY = running ? Math.sin(stridePhase) * 2.4 : !p.onGround ? -2 : 0
+  const rightFootY = running ? -Math.sin(stridePhase) * 2.4 : !p.onGround ? 1.5 : 0
+  ctx.fillStyle = PALETTE.ink
+  ctx.beginPath()
+  ctx.ellipse(rx + p.w * 0.28, leftFootY, p.w * 0.14, 3.2, 0, 0, Math.PI * 2)
+  ctx.ellipse(rx + p.w * 0.72, rightFootY, p.w * 0.14, 3.2, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  // Crisp cream inner rim highlight
+  if (p.surprisedTimer > 0) {
+    const wave = reducedMotion ? 0 : Math.sin(ambientTime * 34) * 4
+    ctx.strokeStyle = PALETTE.ink
+    ctx.lineWidth = 3.2
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(rx + 1, ry + p.h * 0.56)
+    ctx.lineTo(rx - 7, ry + p.h * 0.34 + wave)
+    ctx.moveTo(rx + p.w - 1, ry + p.h * 0.56)
+    ctx.lineTo(rx + p.w + 7, ry + p.h * 0.34 - wave)
+    ctx.stroke()
+  }
+
+  // 3. Chunky glossy charcoal-obsidian cube hero matching AAA key art!
+  const bodyGrad = ctx.createLinearGradient(rx, ry, rx + p.w, 0)
+  bodyGrad.addColorStop(0, '#444650')
+  bodyGrad.addColorStop(0.55, '#25262C')
+  bodyGrad.addColorStop(1, '#14151A')
+  ctx.fillStyle = bodyGrad
+  ctx.beginPath()
+  ctx.roundRect(rx, ry, p.w, p.h, 6.5)
+  ctx.fill()
+
+  // Diagonal glossy highlight bevel on top-left corner
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'
+  ctx.beginPath()
+  ctx.roundRect(rx + 3, ry + 3, p.w * 0.58, p.h * 0.24, 3.5)
+  ctx.fill()
+
+  // Crisp cream inner rim & bold ink outline
   ctx.strokeStyle = PALETTE.cream
-  ctx.lineWidth = 2.2
+  ctx.lineWidth = 2
   ctx.beginPath()
   ctx.roundRect(rx + 2, ry + 2, p.w - 4, p.h - 4, 4.5)
   ctx.stroke()
 
-  // Expressive eyes (rolling on title, curious tracking on run, wide O_O + sweat on trap!)
-  const lookX = titleMode
-    ? Math.sin(ambientTime * 2.2) * 3.2
-    : p.facing * 2.8
-  const lookY = titleMode ? Math.cos(ambientTime * 1.7) * 1.4 : Math.max(-2, Math.min(2, p.vy * 0.004))
-  const eyeY = ry + p.h * 0.38
-  const leftEyeX = rx + p.w * 0.31 + lookX
-  const rightEyeX = rx + p.w * 0.69 + lookX
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 2.6
+  ctx.beginPath()
+  ctx.roundRect(rx, ry, p.w, p.h, 6.5)
+  ctx.stroke()
+
+  // Snug crimson muffler collar wrap near bottom of cube
+  ctx.fillStyle = PALETTE.danger
+  ctx.fillRect(rx + 1.5, neckY - 2, p.w - 3, 5.5)
+  ctx.fillStyle = PALETTE.goldLight
+  ctx.fillRect(rx + 4, neckY, p.w - 8, 1.5)
+  ctx.strokeStyle = PALETTE.ink
+  ctx.lineWidth = 1.6
+  ctx.strokeRect(rx + 1.5, neckY - 2, p.w - 3, 5.5)
+
+  // 4. Smart eye pupil tracking (tracks nearby active hazards, or door/velocity!)
+  let targetDx = p.facing * 60
+  let targetDy = p.vy * 0.08
+  if (titleMode) {
+    targetDx = Math.sin(ambientTime * 2.2) * 80
+    targetDy = Math.cos(ambientTime * 1.7) * 35
+  } else {
+    let closestDist = 210
+    for (const h of state.hazards) {
+      if (!h.active || (h.solidWhenLanded && h.landed)) continue
+      const hx = h.x + h.w / 2 - cx
+      const hy = h.y + h.h / 2 - (p.y + p.h / 2)
+      const dist = Math.hypot(hx, hy)
+      if (dist < closestDist) {
+        closestDist = dist
+        targetDx = hx
+        targetDy = hy
+      }
+    }
+    if (closestDist >= 210 && state.door.visible) {
+      targetDx = state.door.x + state.door.w / 2 - cx
+      targetDy = state.door.y + state.door.h / 2 - (p.y + p.h / 2)
+    }
+  }
+  const len = Math.max(1, Math.hypot(targetDx, targetDy))
+  const lookX = (targetDx / len) * 2.8
+  const lookY = (targetDy / len) * 2.2
+  const eyeY = ry + p.h * 0.36
+  const leftEyeX = rx + p.w * 0.31 + lookX * 0.55
+  const rightEyeX = rx + p.w * 0.69 + lookX * 0.55
 
   if (p.surprisedTimer > 0) {
-    // Surprised O_O eyes + tiny trembling pupils + gasped mouth + comic sweat drop!
-    const eyeR = p.w * 0.165
+    // Surprised O_O eyes + raised panic brows + gasped mouth + flying comic sweat drops!
+    const eyeR = p.w * 0.17
     ctx.fillStyle = PALETTE.cream
     ctx.beginPath()
     ctx.arc(leftEyeX, eyeY, eyeR, 0, Math.PI * 2)
@@ -1913,16 +2154,27 @@ function drawPlayer(
 
     ctx.fillStyle = PALETTE.ink
     ctx.beginPath()
-    ctx.arc(leftEyeX, eyeY + 0.5, p.w * 0.055, 0, Math.PI * 2)
-    ctx.arc(rightEyeX, eyeY + 0.5, p.w * 0.055, 0, Math.PI * 2)
+    ctx.arc(leftEyeX + lookX * 0.35, eyeY + lookY * 0.35, p.w * 0.055, 0, Math.PI * 2)
+    ctx.arc(rightEyeX + lookX * 0.35, eyeY + lookY * 0.35, p.w * 0.055, 0, Math.PI * 2)
     ctx.fill()
+
+    // Raised panicked eyebrows
+    ctx.strokeStyle = PALETTE.cream
+    ctx.lineWidth = 2
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(leftEyeX - 4, eyeY - eyeR - 1.5)
+    ctx.lineTo(leftEyeX + 3, eyeY - eyeR - 3.5)
+    ctx.moveTo(rightEyeX - 3, eyeY - eyeR - 3.5)
+    ctx.lineTo(rightEyeX + 4, eyeY - eyeR - 1.5)
+    ctx.stroke()
 
     // Open O gasp mouth
     ctx.fillStyle = PALETTE.danger
     ctx.strokeStyle = PALETTE.cream
-    ctx.lineWidth = 2
+    ctx.lineWidth = 1.8
     ctx.beginPath()
-    ctx.ellipse(rx + p.w / 2 + lookX * 0.4, ry + p.h * 0.72, p.w * 0.11, p.w * 0.13, 0, 0, Math.PI * 2)
+    ctx.ellipse(rx + p.w / 2 + lookX * 0.35, ry + p.h * 0.61, p.w * 0.11, p.w * 0.1, 0, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
 
@@ -1941,7 +2193,6 @@ function drawPlayer(
     ctx.fill()
     ctx.stroke()
   } else {
-    // Periodic natural blink
     const blinkCycle = ambientTime % 3.4
     const isBlinking = !reducedMotion && blinkCycle > 3.28
 
@@ -1958,21 +2209,21 @@ function drawPlayer(
     } else {
       ctx.fillStyle = PALETTE.cream
       ctx.beginPath()
-      ctx.arc(leftEyeX, eyeY, p.w * 0.125, 0, Math.PI * 2)
-      ctx.arc(rightEyeX, eyeY, p.w * 0.125, 0, Math.PI * 2)
+      ctx.arc(leftEyeX, eyeY, p.w * 0.13, 0, Math.PI * 2)
+      ctx.arc(rightEyeX, eyeY, p.w * 0.13, 0, Math.PI * 2)
       ctx.fill()
 
       ctx.fillStyle = PALETTE.ink
       ctx.beginPath()
-      ctx.arc(leftEyeX + lookX * 0.45, eyeY + lookY, p.w * 0.06, 0, Math.PI * 2)
-      ctx.arc(rightEyeX + lookX * 0.45, eyeY + lookY, p.w * 0.06, 0, Math.PI * 2)
+      ctx.arc(leftEyeX + lookX * 0.5, eyeY + lookY * 0.45, p.w * 0.06, 0, Math.PI * 2)
+      ctx.arc(rightEyeX + lookX * 0.5, eyeY + lookY * 0.45, p.w * 0.06, 0, Math.PI * 2)
       ctx.fill()
 
       // Tiny specular eye glint
       ctx.fillStyle = '#FFFFFF'
       ctx.beginPath()
-      ctx.arc(leftEyeX + lookX * 0.45 - 1.2, eyeY + lookY - 1.2, 1.1, 0, Math.PI * 2)
-      ctx.arc(rightEyeX + lookX * 0.45 - 1.2, eyeY + lookY - 1.2, 1.1, 0, Math.PI * 2)
+      ctx.arc(leftEyeX + lookX * 0.5 - 1.2, eyeY + lookY * 0.45 - 1.2, 1.1, 0, Math.PI * 2)
+      ctx.arc(rightEyeX + lookX * 0.5 - 1.2, eyeY + lookY * 0.45 - 1.2, 1.1, 0, Math.PI * 2)
       ctx.fill()
     }
   }
@@ -2101,9 +2352,12 @@ function drawFloatingStageTitle(
   if (!meta) return
 
   const cx = viewW / 2
-  const compactTopRow = viewW < 780 || isPortrait
-  const titleText = `${COPY[lang].stageLabel} ${state.stage.id} · ${meta.title}`
+  const compactTopRow = viewW < 880 || isPortrait
+  const titleText = `1-${state.stage.id} · ${meta.title}`
   const displayTitle = lang === 'en' ? titleText.toUpperCase() : titleText
+  // Spoiler-free design: reveal witty roast/clue ribbon ONLY after 1+ deaths on this stage!
+  const stageDeaths = state.progress.deathsByStage[state.stage.id] ?? 0
+  const showHintRibbon = stageDeaths >= 1
   const hintText = meta.hint
 
   ctx.save()
@@ -2119,74 +2373,70 @@ function drawFloatingStageTitle(
   const measuredTitleW = ctx.measureText(displayTitle).width
   const maxPlaqueW = compactTopRow
     ? Math.min(350, viewW - 24)
-    : Math.min(460, Math.max(240, viewW - 540))
-  const plaqueW = Math.min(maxPlaqueW, Math.max(196, measuredTitleW + 42))
+    : Math.min(430, Math.max(220, viewW - 600))
+  const plaqueW = Math.min(maxPlaqueW, Math.max(190, measuredTitleW + 42))
   const plaqueH = compactTopRow ? 32 : 35
   const plaqueY = compactTopRow ? 62 : 10
   const plaqueX = cx - plaqueW / 2
 
-  ctx.font = hintFont
-  const measuredHintW = ctx.measureText(hintText).width
-  const maxRibbonW = Math.min(plaqueW - 14, viewW - 44)
-  const ribbonW = Math.min(maxRibbonW, Math.max(150, measuredHintW + 30))
-  const ribbonH = compactTopRow ? 23 : 24
-  const ribbonY = plaqueY + plaqueH + 1
-  const ribbonX = cx - ribbonW / 2
+  if (showHintRibbon) {
+    ctx.font = hintFont
+    const measuredHintW = ctx.measureText(hintText).width
+    const maxRibbonW = Math.min(Math.max(plaqueW + 40, 260), viewW - 44)
+    const ribbonW = Math.min(maxRibbonW, Math.max(150, measuredHintW + 30))
+    const ribbonH = compactTopRow ? 23 : 24
+    const ribbonY = plaqueY + plaqueH + 1
+    const ribbonX = cx - ribbonW / 2
 
-  // 1. Hanging Crimson Subtitle Ribbon (drawn tucked behind bottom edge of plaque)
-  const tailW = 13
-  // Left & right folded swallowtail ribbon ends
-  ctx.fillStyle = PALETTE.dangerDark
-  ctx.strokeStyle = PALETTE.ink
-  ctx.lineWidth = 2.5
-  ctx.lineJoin = 'round'
+    // 1. Hanging Crimson Subtitle Ribbon (revealed ONLY after 1+ deaths!)
+    const tailW = 13
+    ctx.fillStyle = PALETTE.dangerDark
+    ctx.strokeStyle = PALETTE.ink
+    ctx.lineWidth = 2.5
+    ctx.lineJoin = 'round'
 
-  // Left tail
-  ctx.beginPath()
-  ctx.moveTo(ribbonX + 4, ribbonY + 4)
-  ctx.lineTo(ribbonX - tailW, ribbonY + 4)
-  ctx.lineTo(ribbonX - tailW + 5, ribbonY + ribbonH / 2 + 2)
-  ctx.lineTo(ribbonX - tailW, ribbonY + ribbonH + 2)
-  ctx.lineTo(ribbonX + 4, ribbonY + ribbonH + 2)
-  ctx.closePath()
-  ctx.fill()
-  ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(ribbonX + 4, ribbonY + 4)
+    ctx.lineTo(ribbonX - tailW, ribbonY + 4)
+    ctx.lineTo(ribbonX - tailW + 5, ribbonY + ribbonH / 2 + 2)
+    ctx.lineTo(ribbonX - tailW, ribbonY + ribbonH + 2)
+    ctx.lineTo(ribbonX + 4, ribbonY + ribbonH + 2)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
 
-  // Right tail
-  ctx.beginPath()
-  ctx.moveTo(ribbonX + ribbonW - 4, ribbonY + 4)
-  ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + 4)
-  ctx.lineTo(ribbonX + ribbonW + tailW - 5, ribbonY + ribbonH / 2 + 2)
-  ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + ribbonH + 2)
-  ctx.lineTo(ribbonX + ribbonW - 4, ribbonY + ribbonH + 2)
-  ctx.closePath()
-  ctx.fill()
-  ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(ribbonX + ribbonW - 4, ribbonY + 4)
+    ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + 4)
+    ctx.lineTo(ribbonX + ribbonW + tailW - 5, ribbonY + ribbonH / 2 + 2)
+    ctx.lineTo(ribbonX + ribbonW + tailW, ribbonY + ribbonH + 2)
+    ctx.lineTo(ribbonX + ribbonW - 4, ribbonY + ribbonH + 2)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
 
-  // Ribbon 3D shadow
-  ctx.fillStyle = PALETTE.ink
-  ctx.beginPath()
-  ctx.roundRect(ribbonX, ribbonY + 3, ribbonW, ribbonH, 7)
-  ctx.fill()
+    ctx.fillStyle = PALETTE.ink
+    ctx.beginPath()
+    ctx.roundRect(ribbonX, ribbonY + 3, ribbonW, ribbonH, 7)
+    ctx.fill()
 
-  // Ribbon face
-  const ribGrad = ctx.createLinearGradient(0, ribbonY, 0, ribbonY + ribbonH)
-  ribGrad.addColorStop(0, '#E84632')
-  ribGrad.addColorStop(1, PALETTE.dangerDark)
-  ctx.fillStyle = ribGrad
-  ctx.beginPath()
-  ctx.roundRect(ribbonX, ribbonY, ribbonW, ribbonH, 7)
-  ctx.fill()
-  ctx.strokeStyle = PALETTE.ink
-  ctx.lineWidth = 2.5
-  ctx.stroke()
+    const ribGrad = ctx.createLinearGradient(0, ribbonY, 0, ribbonY + ribbonH)
+    ribGrad.addColorStop(0, '#E84632')
+    ribGrad.addColorStop(1, PALETTE.dangerDark)
+    ctx.fillStyle = ribGrad
+    ctx.beginPath()
+    ctx.roundRect(ribbonX, ribbonY, ribbonW, ribbonH, 7)
+    ctx.fill()
+    ctx.strokeStyle = PALETTE.ink
+    ctx.lineWidth = 2.5
+    ctx.stroke()
 
-  // Subtitle text on ribbon
-  ctx.font = hintFont
-  ctx.fillStyle = PALETTE.ink
-  ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 2, ribbonW - 18)
-  ctx.fillStyle = PALETTE.cream
-  ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 0.5, ribbonW - 18)
+    ctx.font = hintFont
+    ctx.fillStyle = PALETTE.ink
+    ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 2, ribbonW - 18)
+    ctx.fillStyle = PALETTE.cream
+    ctx.fillText(hintText, cx, ribbonY + ribbonH / 2 + 0.5, ribbonW - 18)
+  }
 
   // 2. Main Sculpted Parchment & Gold-Wood Stage Plaque
   // Hard 3D ink thickness shadow

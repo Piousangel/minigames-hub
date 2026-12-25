@@ -1,7 +1,9 @@
-import type { Lang } from './types'
+import type { ChallengeMode, GameProgress, Lang, MedalTier, RankGrade } from './types'
 
 export interface StageMeta {
+  /** Innocent, deadpan, 100% spoiler-free title */
   title: string
+  /** Witty roast / subtle clue revealed ONLY after 1+ deaths on this stage */
   hint: string
 }
 
@@ -15,7 +17,11 @@ export interface CopyBundle {
   stageShort: string
   deathsLabel: string
   clearedLabel: string
+  timeLabel: string
+  rankLabel: string
   clearedStamp: string
+  goldMedalLabel: string
+  silverMedalLabel: string
   copyCardBtn: string
   downloadCardBtn: string
   copiedToast: string
@@ -36,6 +42,11 @@ export interface CopyBundle {
   stageSelectTitle: string
   stageMapSub: string
   unlockAllBtn: string
+  modeNormalBtn: string
+  modeZeroTrustBtn: string
+  modeZeroTrustLocked: string
+  modeZeroTrustBadge: string
+  bestRunLabel: string
   cardHeadline: string
   cardFooter: string
   cardStampWorst: string
@@ -47,9 +58,16 @@ export interface CopyBundle {
   calloutTooBig: string
   calloutSkip: string
   calloutFakeClear: string
+  calloutNotYet: string
   calloutFakeDoor: string
   calloutCrown: string
   calloutUnlock: string
+  calloutAgain: string
+  calloutShrink: string
+  calloutSmash: string
+  calloutFakeJump: string
+  calloutRetryBanter: string
+  exitSignText: string
   stages: Record<number, StageMeta>
   deathReasons: Record<string, string>
   deathRoasts: Record<string, string>
@@ -58,15 +76,19 @@ export interface CopyBundle {
 export const COPY: Record<Lang, CopyBundle> = {
   en: {
     gameTitle: 'TRUST NOTHING',
-    subtitle: '20 stages. 1 second to betray you.',
-    titleBadge: '20 BETRAYAL STAGES',
+    subtitle: '20 innocent rooms. Zero promises kept.',
+    titleBadge: '20-STAGE TROLL PLATFORMER',
     playBtn: 'PLAY',
     titlePressHint: 'TAP OR PRESS SPACE',
     stageLabel: 'STAGE',
     stageShort: 'ST',
     deathsLabel: 'Deaths',
     clearedLabel: 'Cleared',
+    timeLabel: 'Time',
+    rankLabel: 'Rank',
     clearedStamp: 'CLEAR',
+    goldMedalLabel: 'CROWN',
+    silverMedalLabel: 'SILVER',
     copyCardBtn: 'Copy Text',
     downloadCardBtn: 'Save 9:16 PNG',
     copiedToast: 'Copied to clipboard!',
@@ -85,55 +107,67 @@ export const COPY: Record<Lang, CopyBundle> = {
     cardAria: 'Death Card Poster',
     retryAria: 'Retry Stage',
     stageSelectTitle: 'STAGE MAP',
-    stageMapSub: 'Pick any unlocked chamber to dive right back in.',
+    stageMapSub: 'Chase Gold Crowns or unlock Zero-Trust Mode.',
     unlockAllBtn: 'Unlock All',
-    cardHeadline: 'BETRAYAL RECEIPT',
+    modeNormalBtn: 'Normal Mode',
+    modeZeroTrustBtn: 'Zero-Trust 1.2x',
+    modeZeroTrustLocked: 'Clear 20/20 to Unlock',
+    modeZeroTrustBadge: 'ZERO-TRUST',
+    bestRunLabel: 'Best Run',
+    cardHeadline: 'BETRAYAL SPEEDRUN RECEIPT',
     cardFooter: 'TRUST NOTHING · 20-STAGE TROLL PLATFORMER',
-    cardStampWorst: 'WORST BETRAYAL',
+    cardStampWorst: 'MOST BETRAYED',
     cardRankClean: 'SUSPICIOUSLY CLEAN',
     cardRankMild: 'TRUST ISSUES UNLOCKED',
     cardRankHigh: 'CERTIFIED TRAP MAGNET',
     cardRankChaos: 'EMOTIONAL DAMAGE MAX',
     calloutInverted: 'CONTROLS INVERTED!',
-    calloutTooBig: 'TOO BIG FOR DOOR!',
+    calloutTooBig: 'TOO BIG! RAM IT OR SHRINK!',
     calloutSkip: 'NICE TRY!',
     calloutFakeClear: 'STAGE CLEAR!',
+    calloutNotYet: 'NOT YET!',
     calloutFakeDoor: 'NOPE!',
     calloutCrown: 'REAL CROWN!',
     calloutUnlock: 'DOOR UNLOCKED!',
+    calloutAgain: 'AGAIN?!',
+    calloutShrink: 'SHRUNK!',
+    calloutSmash: 'DOOR SMASHED!',
+    calloutFakeJump: 'MADE YOU FLINCH!',
+    calloutRetryBanter: 'RETRY ACTUALLY WORKS!',
+    exitSignText: 'EXIT →',
     stages: {
-      1: { title: 'The Floor Lies', hint: 'Walk to the door. Simple.' },
-      2: { title: 'Runaway Door', hint: 'Almost there...' },
-      3: { title: 'Ceiling Betrayal', hint: 'Keep your feet on the ground.' },
-      4: { title: 'Fake Victory', hint: 'Celebrate carefully.' },
-      5: { title: 'Greedy Coin', hint: 'Shiny things have strings attached.' },
-      6: { title: 'Vanishing Steps', hint: 'Don’t linger on the stones.' },
-      7: { title: 'The Skip Button', hint: 'Press to skip? Sure.' },
-      8: { title: 'Delayed Spikes', hint: 'Going back is harder.' },
-      9: { title: 'Backwards Exit', hint: 'Forward is overrated.' },
-      10: { title: 'Stop-To-Live', hint: 'Freeze when it rushes.' },
-      11: { title: 'Gravity Flip', hint: 'Jump flips the world.' },
-      12: { title: 'Invisible Bridge', hint: 'Jump to see the path.' },
-      13: { title: 'Moving Goalpost', hint: 'So close, yet so far.' },
-      14: { title: 'Mirror Shadow', hint: 'Your shadow holds the key.' },
-      15: { title: 'UI Platform', hint: 'Read the HUD closely.' },
-      16: { title: 'Slick & Stick', hint: 'Ice meets glue.' },
-      17: { title: 'Too Big For Door', hint: 'Not every power-up helps.' },
-      18: { title: 'Bounce Trap', hint: 'Steer after the boing.' },
-      19: { title: 'Closing Walls', hint: 'Wall-jump before the squish.' },
-      20: { title: 'The Final Troll', hint: 'Claim the golden crown.' },
+      1: { title: 'Easy Walk', hint: 'Wait… the floor drops twice.' },
+      2: { title: 'Open Door', hint: 'Chase it down—and hop the return trap.' },
+      3: { title: 'Low Ceiling', hint: 'Who told you to jump? Walk right through.' },
+      4: { title: 'You Win!', hint: 'Dodge both banners, then climb them.' },
+      5: { title: 'Free Gold', hint: 'Skip the shiny coin—greed flips your controls.' },
+      6: { title: 'Stepping Stones', hint: 'Keep hopping—the last stone slides left.' },
+      7: { title: 'Helpful Button', hint: 'Press it, dodge the 10T gift, then climb it.' },
+      8: { title: 'Round Trip', hint: 'The trip back sprouts three spike traps.' },
+      9: { title: 'Dead End?', hint: 'Ignore the sign. Walk into the left wall.' },
+      10: { title: 'Red Light', hint: 'Freeze! The blade only rushes when you move.' },
+      11: { title: 'Light Feet', hint: 'Every jump flips gravity upside down.' },
+      12: { title: 'Leap of Faith', hint: 'Stones only appear while you are airborne.' },
+      13: { title: 'Just Hold Right', hint: 'Outrun the floor AND jump the pop-up spikes!' },
+      14: { title: 'Twin Room', hint: 'Walk left so your shadow steps on the switch.' },
+      15: { title: 'High Exit', hint: 'Even the STAGE banner is a solid platform.' },
+      16: { title: 'Smooth Floor', hint: 'Ice slides fast, tar stops dead—time the leap.' },
+      17: { title: 'Power-Up!', hint: 'Jump over the mushroom—or smash/shrink if huge!' },
+      18: { title: 'Trampoline', hint: 'Steer hard right right after the bounce.' },
+      19: { title: 'Cozy Hallway', hint: 'Wall-jump up before you become a pancake.' },
+      20: { title: 'The Grand Finale', hint: 'Pit → Banner → Runaway Door → Spike → Crown!' },
     },
     deathReasons: {
       pit: 'Trusted the floor',
       'spike-up': 'Stepped on sharp geometry',
       'spike-down': 'Headbutted ceiling spikes',
-      'ceiling-drop': 'Jumped into ceiling betrayal',
+      'ceiling-drop': 'Flinched and jumped',
       'fake-banner': 'Crushed by "STAGE CLEAR!"',
       anvil: 'Pressed "SKIP STAGE"',
       saw: 'Refused to stand still',
       'fake-door': 'Hugged a fake door',
-      crush: 'Sandwiched by closing walls',
-      chase: 'Outrun by collapsing floor',
+      crush: 'Sandwiched by cozy walls',
+      chase: 'Caught by the floor chase',
     },
     deathRoasts: {
       pit: 'THE FLOOR LIED!',
@@ -150,15 +184,19 @@ export const COPY: Record<Lang, CopyBundle> = {
   },
   ko: {
     gameTitle: 'TRUST NOTHING',
-    subtitle: '20개의 스테이지. 1초 만에 배신합니다.',
-    titleBadge: '20개 배신 스테이지',
+    subtitle: '20개의 순진한 방. 믿는 순간 배신당합니다.',
+    titleBadge: '20스테이지 트롤 플랫포머',
     playBtn: '플레이',
     titlePressHint: '탭 또는 스페이스바로 시작',
     stageLabel: '스테이지',
     stageShort: 'ST',
     deathsLabel: '사망',
     clearedLabel: '클리어',
+    timeLabel: '기록',
+    rankLabel: '랭크',
     clearedStamp: '클리어',
+    goldMedalLabel: '왕관',
+    silverMedalLabel: '실버',
     copyCardBtn: '텍스트 복사',
     downloadCardBtn: '9:16 PNG 저장',
     copiedToast: '클립보드에 복사됨!',
@@ -172,59 +210,71 @@ export const COPY: Record<Lang, CopyBundle> = {
     touchRightAria: '오른쪽으로 이동',
     touchJumpAria: '점프',
     langAria: '언어 전환',
-    muteAria: '효과음 켜기/끄기',
+    muteAria: '사운드 켜기/끄기',
     stagesAria: '스테이지 맵',
     cardAria: '사망 인증 포스터',
     retryAria: '스테이지 재시도',
     stageSelectTitle: '스테이지 맵',
-    stageMapSub: '해금된 스테이지를 선택해 즉시 도전하세요.',
+    stageMapSub: '황금 왕관 메달에 도전하고 제로트러스트 모드를 여세요.',
     unlockAllBtn: '전체 해금',
-    cardHeadline: '배신 생존 영수증',
-    cardFooter: 'TRUST NOTHING · 15초 배신 트롤 플랫포머',
-    cardStampWorst: '최악의 배신',
+    modeNormalBtn: '노멀 모드',
+    modeZeroTrustBtn: '제로트러스트 1.2x',
+    modeZeroTrustLocked: '20/20 클리어 시 해금',
+    modeZeroTrustBadge: '제로트러스트',
+    bestRunLabel: '최고 기록',
+    cardHeadline: '스피드런 배신 영수증',
+    cardFooter: 'TRUST NOTHING · 20스테이지 트롤 플랫포머',
+    cardStampWorst: '가장 많이 당한 방',
     cardRankClean: '의심스러울 만큼 깔끔함',
     cardRankMild: '불신 지옥 입문자',
     cardRankHigh: '함정 자석 공식 인증',
     cardRankChaos: '멘탈 박살 마스터',
     calloutInverted: '좌우 조작 반전!',
-    calloutTooBig: '문이 너무 작아!',
+    calloutTooBig: '문이 너무 작아! 부수거나 작아지세요!',
     calloutSkip: '어림없지!',
     calloutFakeClear: '스테이지 클리어!',
+    calloutNotYet: '아직 멀었지!',
     calloutFakeDoor: '속았지!',
     calloutCrown: '진짜 황금 왕관!',
     calloutUnlock: '문이 열렸다!',
+    calloutAgain: '다시 처음부터?!',
+    calloutShrink: '작아졌다!',
+    calloutSmash: '문짝 박살!',
+    calloutFakeJump: '움찔했죠?!',
+    calloutRetryBanter: '리스타트는 진짜입니다!',
+    exitSignText: '출구 →',
     stages: {
-      1: { title: '거짓말하는 바닥', hint: '문까지 걸어가세요. 쉽죠?' },
-      2: { title: '도망치는 문', hint: '다 왔는데...' },
-      3: { title: '천장의 배신', hint: '발을 땅에 붙이고 가세요.' },
-      4: { title: '가짜 클리어', hint: '축하 배너를 조심하세요.' },
-      5: { title: '탐욕의 코인', hint: '반짝이는 건 대가가 따릅니다.' },
-      6: { title: '사라지는 발판', hint: '발판 위에서 꾸물대지 마세요.' },
-      7: { title: '스킵 버튼', hint: '누르면 스킵될까요?' },
-      8: { title: '지연 가시', hint: '돌아오는 길이 진짜입니다.' },
-      9: { title: '뒤로 가는 출구', hint: '앞만 보고 가지 마세요.' },
-      10: { title: '멈춰야 산다', hint: '움직이면 톱날이 가속합니다.' },
-      11: { title: '중력 반전', hint: '점프할 때마다 세상이 뒤집힙니다.' },
-      12: { title: '투명 다리', hint: '공중에 떠야 길이 보입니다.' },
-      13: { title: '움직이는 골대', hint: '다 온 줄 알았죠?' },
-      14: { title: '거울 그림자', hint: '그림자로 스위치를 밟으세요.' },
-      15: { title: 'UI 발판', hint: '상단 HUD를 잘 보세요.' },
-      16: { title: '얼음과 접착제', hint: '미끄러지다 딱 멈춥니다.' },
-      17: { title: '너무 커진 몸', hint: '버섯이 꼭 좋은 건 아닙니다.' },
-      18: { title: '스프링 함정', hint: '튕긴 뒤 공중에서 피하세요.' },
-      19: { title: '좁혀오는 벽', hint: '벽 점프로 천장 문까지!' },
-      20: { title: '최후의 배신', hint: '3단 콤보를 뚫고 왕관을 잡으세요.' },
+      1: { title: '가벼운 산책', hint: '어라… 바닥이 두 번 꺼집니다.' },
+      2: { title: '열려 있는 문', hint: '쫓아가세요—돌아가는 길 함정도 조심!' },
+      3: { title: '낮은 천장', hint: '누가 점프하래요? 가짜 가시는 그냥 밟으세요.' },
+      4: { title: '클리어 축하!', hint: '축하 배너 두 개를 피한 뒤 밟고 넘어가세요.' },
+      5: { title: '공짜 코인', hint: '반짝이는 코인은 건너뛰세요—좌우가 뒤집힙니다.' },
+      6: { title: '징검다리', hint: '멈추지 마세요—마지막 돌은 왼쪽으로 튑니다.' },
+      7: { title: '친절한 버튼', hint: '버튼을 누르고 10톤 선물을 밟고 벽을 넘으세요.' },
+      8: { title: '왕복 산책', hint: '돌아오는 길에 가시 3개가 솟아오릅니다.' },
+      9: { title: '막다른 길?', hint: '표지판에 속지 마세요. 왼쪽 벽으로 나가세요.' },
+      10: { title: '무궁화 꽃', hint: '움직일 때만 톱날이 덤벼듭니다. 멈추세요!' },
+      11: { title: '가벼운 발걸음', hint: '점프할 때마다 중력이 뒤집힙니다.' },
+      12: { title: '믿음의 도약', hint: '공중에 떠 있을 때만 투명 발판이 보입니다.' },
+      13: { title: '오른쪽만 누르세요', hint: '무너지는 바닥 위에서 솟아나는 가시를 점프!' },
+      14: { title: '쌍둥이의 방', hint: '왼쪽으로 걸어가 그림자가 스위치를 밟게 하세요.' },
+      15: { title: '높은 출구', hint: '상단 STAGE 배너도 밟을 수 있는 발판입니다.' },
+      16: { title: '매끈한 바닥', hint: '얼음은 미끄럽고 타르는 끈적합니다. 타이밍!' },
+      17: { title: '파워업 버섯!', hint: '버섯을 뛰어넘거나, 커졌다면 문을 3번 박으세요!' },
+      18: { title: '트램펄린', hint: '튕기자마자 공중에서 오른쪽으로 꺾으세요.' },
+      19: { title: '아늑한 복도', hint: '납작해지기 전에 벽 점프로 천장 문까지!' },
+      20: { title: '대망의 피날레', hint: '함정 → 가짜 클리어 → 도망 문 → 가시 → 왕관!' },
     },
     deathReasons: {
       pit: '바닥을 믿어버림',
       'spike-up': '뾰족한 가시에 찔림',
       'spike-down': '천장 가시에 박음',
-      'ceiling-drop': '점프했다가 천장에 배신당함',
+      'ceiling-drop': '움찔해서 점프해버림',
       'fake-banner': '"STAGE CLEAR!"에 깔림',
       anvil: '"SKIP STAGE"를 눌러버림',
       saw: '가만히 있지를 못함',
       'fake-door': '가짜 문에 안겨버림',
-      crush: '좁혀오는 벽에 납작해짐',
+      crush: '아늑한 벽에 납작해짐',
       chase: '무너지는 바닥에 따라잡힘',
     },
     deathRoasts: {
@@ -240,6 +290,41 @@ export const COPY: Record<Lang, CopyBundle> = {
       chase: '너무 느려!',
     },
   },
+}
+
+export function formatDurationMs(ms: number): string {
+  const safe = Math.max(0, Math.floor(ms))
+  const mins = Math.floor(safe / 60000)
+  const secs = Math.floor((safe % 60000) / 1000)
+  const centis = Math.floor((safe % 1000) / 10)
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`
+}
+
+export function formatSecondsShort(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(2)}s`
+}
+
+export function medalScore(tier: MedalTier): number {
+  if (tier === 'gold') return 3
+  if (tier === 'silver') return 2
+  if (tier === 'bronze') return 1
+  return 0
+}
+
+export function computeRankGrade(progress: GameProgress, elapsedRunMs: number): RankGrade {
+  const cleared = progress.clearedStages.length
+  const deaths = progress.totalDeaths
+  const goldCount = Object.values(progress.medalByStage).filter((m) => m === 'gold').length
+  if (cleared >= 20 && (deaths <= 5 || goldCount >= 14 || (elapsedRunMs > 0 && elapsedRunMs <= 110000 && deaths <= 12))) {
+    return 'S'
+  }
+  if (cleared >= 15 || (cleared >= 10 && deaths <= 12)) {
+    return 'A'
+  }
+  if (cleared >= 6) {
+    return 'B'
+  }
+  return 'C'
 }
 
 export function formatDeathLog(
@@ -273,6 +358,9 @@ export function formatViralCardText(
   totalStages: number,
   totalDeaths: number,
   deathsByStage: Record<number, number>,
+  elapsedRunMs = 0,
+  rank: RankGrade = 'C',
+  mode: ChallengeMode = 'normal',
 ): string {
   const c = COPY[lang]
   const worst = getWorstTrap(deathsByStage)
@@ -280,8 +368,10 @@ export function formatViralCardText(
   const worstText = worst
     ? `${stageWord} ${worst.stageId} (${c.stages[worst.stageId]?.title ?? ''})`
     : c.noDeathsYet
+  const timeText = formatDurationMs(elapsedRunMs)
+  const modeTag = mode === 'zero-trust' ? ` [${c.modeZeroTrustBadge}]` : ''
   if (lang === 'ko') {
-    return `💀 Trust Nothing — ${clearedCount}/${totalStages} 클리어 · 사망 ${totalDeaths}회 · 최악의 함정: ${worstText}`
+    return `💀 Trust Nothing${modeTag} — 랭크 ${rank} · ${clearedCount}/${totalStages} 클리어 · 기록 ${timeText} · 사망 ${totalDeaths}회 · 최악의 방: ${worstText}`
   }
-  return `💀 Trust Nothing — ${clearedCount}/${totalStages} Cleared · ${totalDeaths} Deaths · Worst Trap: ${worstText}`
+  return `💀 Trust Nothing${modeTag} — Rank ${rank} · ${clearedCount}/${totalStages} Cleared · Time ${timeText} · ${totalDeaths} Deaths · Worst Room: ${worstText}`
 }

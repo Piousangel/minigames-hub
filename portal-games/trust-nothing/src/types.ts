@@ -1,11 +1,23 @@
 export type Lang = 'en' | 'ko'
 
+export type MedalTier = 'none' | 'bronze' | 'silver' | 'gold'
+
+export type RankGrade = 'S' | 'A' | 'B' | 'C'
+
+export type ChallengeMode = 'normal' | 'zero-trust'
+
 export type CalloutKey =
   | 'calloutInverted'
   | 'calloutTooBig'
   | 'calloutSkip'
   | 'calloutCrown'
   | 'calloutUnlock'
+  | 'calloutAgain'
+  | 'calloutNotYet'
+  | 'calloutShrink'
+  | 'calloutSmash'
+  | 'calloutFakeJump'
+  | 'calloutRetryBanter'
 
 export interface Rect {
   x: number
@@ -54,6 +66,7 @@ export type HazardKind =
   | 'anvil'
   | 'saw'
   | 'fake-door-trap'
+  | 'decoy-spike'
 
 export interface Hazard extends Rect {
   id: string
@@ -64,6 +77,10 @@ export interface Hazard extends Rect {
   oy: number
   vx: number
   vy: number
+  /** Optional trigger X threshold for multi-twist falling traps */
+  triggerX?: number
+  /** Optional label key for falling banner variants */
+  labelKey?: 'calloutFakeClear' | 'calloutNotYet'
   /** When true, the hazard becomes a solid platform once landed (e.g. anvil!) */
   solidWhenLanded?: boolean
   landed?: boolean
@@ -77,7 +94,7 @@ export interface Hazard extends Rect {
 
 export interface Collectible extends Rect {
   id: string
-  kind: 'coin' | 'mushroom' | 'crown'
+  kind: 'coin' | 'mushroom' | 'crown' | 'shrink'
   collected: boolean
   ox: number
   oy: number
@@ -106,6 +123,10 @@ export interface DoorEntity extends Rect {
   secretLeftExit?: boolean
   /** Stage 20: door runs away to reveal crown instead of clearing */
   revealsCrown?: boolean
+  /** Stage 17: number of times giant player rammed the tiny door */
+  bonkCount?: number
+  /** Stage 17: doorframe shattered open */
+  smashed?: boolean
 }
 
 export interface MirrorShadow extends Rect {
@@ -161,6 +182,8 @@ export interface InputState {
   jump: boolean
   /** Edge-triggered jump press for this tick */
   jumpPressed: boolean
+  /** Optional fresh input edge to 0ms-skip remaining respawn delay */
+  skipRespawn?: boolean
 }
 
 export interface PlayerState extends Rect {
@@ -183,8 +206,10 @@ export interface PlayerState extends Rect {
 export interface StageDefinition {
   id: number
   slug: string
+  parTimeSec: number
+  parDeaths: number
   spawn: { x: number; y: number }
-  door: Omit<DoorEntity, 'ox' | 'oy' | 'legPhase' | 'runTriggered'>
+  door: Omit<DoorEntity, 'ox' | 'oy' | 'legPhase' | 'runTriggered' | 'bonkCount' | 'smashed'>
   platforms: Array<Omit<Platform, 'ox' | 'oy'>>
   hazards: Array<Omit<Hazard, 'ox' | 'oy'>>
   collectibles?: Array<Omit<Collectible, 'ox' | 'oy'>>
@@ -224,21 +249,34 @@ export interface GameProgress {
   clearedStages: number[]
   totalDeaths: number
   deathsByStage: Record<number, number>
+  bestTimeByStage: Record<number, number>
+  medalByStage: Record<number, MedalTier>
+  bestRunMs: number | null
+  bestRunDeaths: number | null
+  zeroTrustUnlocked: boolean
+  zeroTrustBestStreak: number
+  zeroTrustBestRunMs: number | null
 }
 
 export type SoundEvent =
   | 'jump'
+  | 'land'
   | 'trap'
+  | 'fake-victory'
+  | 'slam'
   | 'death'
   | 'clear'
   | 'victory'
   | 'coin'
   | 'spring'
   | 'switch'
+  | 'shrink'
+  | 'smash'
 
 export interface GameState {
   stageIndex: number // 0..19
   stage: StageDefinition
+  mode: ChallengeMode
   player: PlayerState
   platforms: Platform[]
   hazards: Hazard[]
@@ -252,6 +290,8 @@ export interface GameState {
   deathGhost: DeathGhost | null
   elapsedStageSec: number
   elapsedRunMs: number
+  stageAttemptDeaths: number
+  zeroTrustStreak: number
   respawnTimer: number
   respawnPopTimer: number
   clearTimer: number
@@ -264,6 +304,11 @@ export interface GameState {
     teleported: boolean
     chaseTimer: number
     doorRevealedCrown: boolean
+    returnCollapseTriggered: boolean
+    decoyTriggered: boolean
+    shrinkSpawned: boolean
+    crownSpikeTriggered: boolean
+    thirdSpikeTriggered: boolean
   }
   lastDeath: DeathLogEntry | null
   progress: GameProgress
