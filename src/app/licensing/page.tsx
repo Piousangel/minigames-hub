@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ogImage } from '@/lib/og/ogImage'
@@ -14,7 +13,9 @@ import {
   gardenPlayButton,
   gardenRing,
 } from '@/components/garden-hub/GardenHub'
-import { LicenseBriefBuilder, LicenseBriefBuilderWithQuery } from '@/components/licensing/LicenseBriefBuilder'
+import { LicenseBriefBuilder } from '@/components/licensing/LicenseBriefBuilder'
+import { LicensingSelectionProvider } from '@/components/licensing/LicensingSelectionContext'
+import { WhiteLabelSandbox } from '@/components/licensing/WhiteLabelSandbox'
 import {
   CATALOG_TITLES,
   LICENSE_TIERS,
@@ -151,7 +152,10 @@ export default function LicensingPage() {
           brokers, no surprise trackers, and no bloated runtime overhead.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <a href="#brief-builder" className={`${gardenPlayButton} px-5`}>
+          <a href="#sandbox" className={`${gardenPlayButton} px-5`}>
+            Try whitelabel sandbox
+          </a>
+          <a href="#brief-builder" className={gardenChip}>
             Build an inquiry brief
           </a>
           <a href="#catalog" className={gardenChip}>
@@ -171,6 +175,33 @@ export default function LicensingPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <LicensingSelectionProvider>
+      {/* 1.5 Interactive Whitelabel Container Simulator */}
+      <section id="sandbox" aria-labelledby="sandbox-heading" className="scroll-mt-20 pb-14">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            Live Whitelabel Container Simulator
+          </p>
+          <h2
+            id="sandbox-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Preview Games in Your Brand Frame, Viewport &amp; postMessage SDK
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
+            Evaluate how our zero-bloat HTML5 builds look inside your own product before sending an
+            email. Switch between live same-origin hub embeds and sub-100KB standalone ZIP specs,
+            test mobile 9:16 through desktop 16:9 containers, toggle four whitelabel brand themes,
+            and inspect the standard postMessage event stream—all synced live with the inquiry brief
+            builder below.
+          </p>
+        </div>
+
+        <div className="mt-6">
+          <WhiteLabelSandbox />
+        </div>
       </section>
 
       {/* 2. Licensable Catalog Showcase */}
@@ -444,11 +475,10 @@ export default function LicensingPage() {
         </div>
 
         <div className="mt-6">
-          <Suspense fallback={<LicenseBriefBuilder />}>
-            <LicenseBriefBuilderWithQuery />
-          </Suspense>
+          <LicenseBriefBuilder />
         </div>
       </section>
+      </LicensingSelectionProvider>
 
       {/* 5. Direct Sponsor Media Spec Card */}
       <section id="sponsor" aria-labelledby="sponsor-heading" className="scroll-mt-20 pb-14">

@@ -15,6 +15,7 @@ import {
   type TimelineId,
 } from '@/lib/licensing/catalog'
 import { siteConfig } from '@/lib/siteConfig'
+import { useLicensingSelection } from '@/components/licensing/LicensingSelectionContext'
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-paper'
@@ -42,11 +43,15 @@ export interface LicenseBriefBuilderProps {
  * mailto: 링크와 클립보드 복사 텍스트를 실시간 조립한다.
  */
 export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderProps = {}) {
-  const prefilledTitle = resolveLicensableTitle(initialGame)
-  const prefilledId = prefilledTitle?.id ?? null
+  const shared = useLicensingSelection()
+  const prefilledTitleFromProp = resolveLicensableTitle(initialGame)
+  const prefilledIdFromProp = prefilledTitleFromProp?.id ?? null
 
-  const [tier, setTier] = useState<LicenseTierId>('embed')
-  const [titles, setTitles] = useState<string[]>(() => [prefilledId ?? DEFAULT_BRIEF_TITLE_ID])
+  const [localTier, setLocalTier] = useState<LicenseTierId>('embed')
+  const [localTitles, setLocalTitles] = useState<string[]>(() => [
+    prefilledIdFromProp ?? DEFAULT_BRIEF_TITLE_ID,
+  ])
+  const [localPrefillCleared, setLocalPrefillCleared] = useState(false)
   const [sponsorSlot, setSponsorSlot] = useState<string>(SPONSOR_SLOT_OPTIONS[0].id)
   const [timeline, setTimeline] = useState<TimelineId>('month')
   const [company, setCompany] = useState('')
@@ -55,11 +60,12 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (prefilledId) {
-      setTier((prev) => (prev === 'sponsor' ? 'embed' : prev))
-      setTitles([prefilledId])
+    if (!shared && prefilledIdFromProp) {
+      setLocalTier((prev) => (prev === 'sponsor' ? 'embed' : prev))
+      setLocalTitles([prefilledIdFromProp])
+      setLocalPrefillCleared(false)
     }
-  }, [prefilledId])
+  }, [shared, prefilledIdFromProp])
 
   useEffect(() => {
     return () => {
@@ -67,8 +73,30 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
     }
   }, [])
 
+  const tier = shared ? shared.briefTier : localTier
+  const titles = shared ? shared.briefTitles : localTitles
+  const prefilledTitle = shared
+    ? resolveLicensableTitle(shared.prefilledTitleId)
+    : localPrefillCleared
+      ? null
+      : prefilledTitleFromProp
+
+  const handleSetTier = (nextTier: LicenseTierId) => {
+    if (shared) {
+      shared.setTierFromBrief(nextTier)
+    } else {
+      setLocalTier(nextTier)
+      if (nextTier === 'sponsor') setLocalPrefillCleared(true)
+    }
+  }
+
   const toggleTitle = (id: string) => {
-    setTitles((prev) => {
+    if (shared) {
+      shared.toggleTitleFromBrief(id)
+      return
+    }
+    setLocalPrefillCleared(true)
+    setLocalTitles((prev) => {
       if (id === 'recommend') return ['recommend']
       const withoutRecommend = prev.filter((item) => item !== 'recommend')
       if (withoutRecommend.includes(id)) {
@@ -126,7 +154,7 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
                     key={opt.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setTier(opt.id)}
+                    onClick={() => handleSetTier(opt.id)}
                     className={`${chipBase} flex-col items-start gap-0.5 ${
                       active
                         ? 'bg-garden-sun text-garden-ink shadow-[var(--garden-shadow-button)]'
