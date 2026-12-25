@@ -123,6 +123,10 @@ export interface Particle {
   color: string
   life: number
   maxLife: number
+  shape?: 'shard' | 'dust' | 'spark' | 'ring'
+  rot?: number
+  vrot?: number
+  gravity?: number
 }
 
 export interface FloatingCallout {
@@ -132,6 +136,23 @@ export interface FloatingCallout {
   life: number
   maxLife: number
   color: string
+}
+
+export interface RoastPopup {
+  reasonKey: string
+  x: number
+  y: number
+  life: number
+  maxLife: number
+}
+
+export interface DeathGhost {
+  x: number
+  y: number
+  w: number
+  h: number
+  facing: -1 | 1
+  timer: number
 }
 
 export interface InputState {
@@ -227,10 +248,14 @@ export interface GameState {
   shadow: MirrorShadow | null
   particles: Particle[]
   callouts: FloatingCallout[]
+  roastPopups: RoastPopup[]
+  deathGhost: DeathGhost | null
   elapsedStageSec: number
   elapsedRunMs: number
   respawnTimer: number
+  respawnPopTimer: number
   clearTimer: number
+  hitstopTimer: number
   screenShake: number
   status: 'playing' | 'respawning' | 'stage-clear' | 'victory'
   stageFlags: {
