@@ -1,9 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyMove, cellSides, hopGoal, initialState, legalMoves, regions, solveHop, type HopMove, type HopState } from '@/lib/games/fencegarden/engine'
 import { GARDEN_SET, cutEdges, cutReport, gardenPuzzleAt, leakPaths } from '@/lib/games/fencegarden/garden'
 import { setsKey } from '@/lib/games/fencegarden/progress'
 import { dailyPuzzle } from '@/lib/games/fencegarden/daily'
+import { useFenceAudio } from '@/lib/sound/useFenceAudio'
 import { FEEL, hopMotion } from './fenceFeel'
 import { FenceGarden } from './FenceGarden'
 
@@ -55,7 +56,7 @@ class FakeCtx {
   }
 }
 /** 각 효과음의 첫 음(useFenceAudio) */
-const HZ = { hop: 250, fence: 880, blocked: 150, win: 523.25, fewest: 1046.5, lose: 392 }
+const HZ = { aim: 540, hop: 250, fence: 880, blocked: 150, win: 523.25, fewest: 1046.5, lose: 392 }
 
 const realMatchMedia = window.matchMedia
 const vibrate = vi.fn()
@@ -482,5 +483,257 @@ describe('카드 768 움직임 줄이기', () => {
     expect(b.querySelectorAll('[data-fx="leak-flow"]').length).toBeGreaterThan(0)
     expect(b.querySelectorAll('[data-cut]')).toHaveLength(1)
     expect(FakeCtx.freqs).toContain(HZ.lose)
+  })
+})
+
+describe('카드 768 Gate C 리마스터 회귀(5대 처방)', () => {
+  it('처방 1: SoundToggle이 TopBar 우측 44px(min-h-11 min-w-11)에 위치하고 TurnDots 행에서 분리되어 있다', () => {
+    toSet()
+    const soundBtn = screen.getByTestId('fg-sound')
+    const cls = soundBtn.className.split(/\s+/)
+    expect(cls).toContain('min-h-11')
+    expect(cls).toContain('min-w-11')
+    expect(screen.getByTestId('fg-turns').parentElement!.querySelector('[data-testid="fg-sound"]')).toBeNull()
+  })
+
+  it('처방 2: 막힌 변 드래그 뒤 열린 변 선택 또는 중앙 취소 시 feel.bump 빨간 잔상이 즉시 제거된다', () => {
+    toSet()
+    const b = board(B1)
+    const from = ONE.start
+    // 시작 칸(24 = 오른쪽 아래 모서리): 오른쪽(1) 막힘, 위(0) 또는 왼쪽(3) 열림
+    const openSide = cellSides(5, from).findIndex((e) => e !== null && !ONE.fixed.includes(e))
+    expect(cellSides(5, from)[1]).toBeNull()
+    expect(openSide).toBeGreaterThanOrEqual(0)
+
+    tapCell(B1, from)
+    // 2단계 진입 직후 핸들 점에 fgx-open-in 동기화 클래스가 적용된다
+    expect(b.querySelectorAll('.fgx-open-in [data-dot]').length).toBeGreaterThan(0)
+
+    const p = at(from)
+    const [bx, by] = DIR[1]
+    const [ox, oy] = DIR[openSide]
+    // 1) 막힌 변으로 끔 → bump 표시, 이어서 열린 변으로 끔 → 빨간 잔상 즉시 제거 + preview 양끝 예고점 표시
+    act(() => {
+      fireEvent.pointerDown(b, p)
+      fireEvent.pointerMove(b, { ...p, clientX: p.clientX + bx, clientY: p.clientY + by })
+    })
+    expect(b.querySelector('[data-fx="bump"]')).toBeTruthy()
+    expect(b.querySelector('[data-mood="bump"]')).toBeTruthy()
+    act(() => {
+      fireEvent.pointerMove(b, { ...p, clientX: p.clientX + ox, clientY: p.clientY + oy })
+    })
+    expect(b.querySelector('[data-fx="bump"]')).toBeNull()
+    expect(b.querySelector('[data-mood="bump"]')).toBeNull()
+    expect(b.querySelectorAll('[data-preview-post]')).toHaveLength(2)
+
+    // 2) 다시 막힌 변 → 중앙으로 돌아와 취소(side === null) → 빨간 잔상 즉시 제거
+    act(() => {
+      fireEvent.pointerMove(b, { ...p, clientX: p.clientX + bx, clientY: p.clientY + by })
+    })
+    expect(b.querySelector('[data-fx="bump"]')).toBeTruthy()
+    act(() => {
+      fireEvent.pointerMove(b, { ...p, clientX: p.clientX + 2, clientY: p.clientY + 2 })
+      fireEvent.pointerUp(b, { ...p, clientX: p.clientX + 2, clientY: p.clientY + 2 })
+    })
+    expect(b.querySelector('[data-fx="bump"]')).toBeNull()
+    expect(b.querySelector('[data-mood="bump"]')).toBeNull()
+  })
+
+  it('처방 2·3: 2톤 흙먼지(#b8844c+#fff3dc), 유휴 생명감(말랑 호흡·꽃 살랑·가시 펄스), 시범 펄스/드래그 및 1→2 전환 SVG 재사용', () => {
+    render(<FenceGarden storageKey={KEY} />)
+    const demo1Svg = screen.getByRole('img', { name: 'Demo garden: hop step' })
+    expect(demo1Svg.querySelector('.fgx-finger-ring')).toBeTruthy()
+    expect(demo1Svg.querySelector('.fgx-idle-bob')).toBeTruthy()
+    expect(demo1Svg.querySelector('.fgx-sway')).toBeTruthy()
+    expect(demo1Svg.querySelector('.fgx-bramble')).toBeTruthy()
+
+    // DemoHop → DemoFence 전환 시 같은 SVG 트리를 재사용해 1프레임 이미지 깜빡임 방지
+    fireEvent.click(screen.getByRole('button', { name: 'Next: fence →' }))
+    const demo2Svg = screen.getByRole('img', { name: 'Demo garden: fence step' })
+    expect(demo2Svg).toBe(demo1Svg)
+    expect(demo2Svg.querySelector('.fgx-finger-drag')).toBeTruthy()
+
+    // 울타리 착지 시 2톤 흙먼지, 승리 시 프레임 미세 바운스
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    playLine(B1, ONE_LINE)
+    const b = board(B1)
+    const dustFills = [...b.querySelectorAll('[data-fx="dust"] circle')].map((c) => c.getAttribute('fill'))
+    expect(dustFills).toContain('#b8844c')
+    expect(dustFills).toContain('#fff3dc')
+    expect(b.querySelector('.fgx-win-thump')).toBeTruthy()
+  })
+
+  it('처방 4·5: 키보드 단축키(Z/Backspace/R/M/Escape), 입력 포커스·피커·숨긴 화면 격리, 음소거 해제 확인 톤', () => {
+    toSet()
+    const m0 = ONE_LINE[0]
+    tapCell(B1, m0.to)
+    expect(board(B1).getAttribute('data-phase')).toBe('fence')
+
+    // Z로 Undo(② → ①)
+    fireEvent.keyDown(window, { key: 'z' })
+    expect(board(B1).getAttribute('data-phase')).toBe('hop')
+
+    // 한 턴 완료 후 Backspace로 Undo
+    playLine(B1, [m0])
+    expect(screen.getByTestId('fg-turns').textContent).toBe('Turn 2 of 5 · fewest 3')
+    fireEvent.keyDown(window, { key: 'Backspace' })
+    expect(screen.getByTestId('fg-turns').textContent).toBe('Turn 1 of 5 · fewest 3')
+
+    // 한 턴 완료 후 R로 Restart
+    playLine(B1, [m0])
+    expect(screen.getByTestId('fg-turns').textContent).toBe('Turn 2 of 5 · fewest 3')
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.getByTestId('fg-turns').textContent).toBe('Turn 1 of 5 · fewest 3')
+
+    // M으로 음소거 토글, 다시 M으로 음소거 해제 시 확인 'aim' 톤 1회
+    FakeCtx.freqs = []
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getByTestId('fg-sound').getAttribute('aria-pressed')).toBe('true')
+    expect(FakeCtx.freqs).toEqual([])
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getByTestId('fg-sound').getAttribute('aria-pressed')).toBe('false')
+    expect(FakeCtx.freqs).toContain(HZ.aim)
+
+    // 피커 열림 시 Z/R/M 무시, Escape로 닫기
+    fireEvent.click(screen.getByRole('button', { name: /Garden 1 of 12/ }))
+    expect(screen.getByTestId('fg-picker')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getByTestId('fg-sound').getAttribute('aria-pressed')).toBe('false')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('fg-picker')).toBeNull()
+
+    // 입력 필드 포커스 시 단축키 무시
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    try {
+      input.focus()
+      fireEvent.keyDown(input, { key: 'm' })
+      expect(screen.getByTestId('fg-sound').getAttribute('aria-pressed')).toBe('false')
+    } finally {
+      input.remove()
+    }
+
+    // 오늘의 정원 열림 중(hidden play 동시 마운트) M 키가 이중 토글되지 않는다
+    fireEvent.click(screen.getByTestId('fg-today'))
+    expect(screen.getByTestId('fg-daily')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'm' })
+    expect(screen.getAllByTestId('fg-sound').every((el) => el.getAttribute('aria-pressed') === 'true')).toBe(true)
+  })
+
+  it('처방 5: useFenceAudio 마스터 4200Hz/Q=0.6 lowpass 필터, createBiquadFilter 미구현 폴백, 예외 안전성(suspend/resume/render/vibrate)', async () => {
+    const filters: { type: string; frequency: { value: number }; Q: { value: number } }[] = []
+    class WarmCtx {
+      state = 'running'
+      currentTime = 0
+      sampleRate = 8000
+      destination = {}
+      createGain() {
+        return { gain: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (n: unknown) => n }
+      }
+      createBiquadFilter() {
+        const f = { type: 'bandpass', frequency: { value: 0 }, Q: { value: 0 }, connect: (n: unknown) => n }
+        filters.push(f)
+        return f
+      }
+      createOscillator() {
+        return { type: 'sine', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (n: unknown) => n, start() {}, stop() {} }
+      }
+      createBuffer(_c: number, n: number) {
+        return { getChannelData: () => new Float32Array(n) }
+      }
+      createBufferSource() {
+        return { buffer: null, connect: (n: unknown) => n, start() {} }
+      }
+      resume() { return Promise.resolve() }
+      suspend() { return Promise.resolve() }
+      close() { return Promise.resolve() }
+    }
+    ;(window as unknown as { AudioContext: unknown }).AudioContext = WarmCtx
+    const warmHook = renderHook(() => useFenceAudio(false))
+    act(() => warmHook.result.current.unlock())
+    expect(filters).toHaveLength(1)
+    expect(filters[0].type).toBe('lowpass')
+    expect(filters[0].frequency.value).toBe(4200)
+    expect(filters[0].Q.value).toBe(0.6)
+    warmHook.unmount()
+
+    // createBiquadFilter 없는 최소 컨텍스트 폴백
+    let connectedToDest = false
+    class MinimalCtx {
+      state = 'running'
+      currentTime = 0
+      sampleRate = 8000
+      destination = {}
+      createGain() {
+        return {
+          gain: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+          connect: (n: unknown) => {
+            if (n === this.destination) connectedToDest = true
+            return n
+          },
+        }
+      }
+      createOscillator() {
+        return { type: 'sine', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (n: unknown) => n, start() {}, stop() {} }
+      }
+      createBuffer(_c: number, n: number) {
+        return { getChannelData: () => new Float32Array(n) }
+      }
+      createBufferSource() {
+        return { buffer: null, connect: (n: unknown) => n, start() {} }
+      }
+      resume() { return Promise.resolve() }
+      suspend() { return Promise.resolve() }
+      close() { return Promise.resolve() }
+    }
+    ;(window as unknown as { AudioContext: unknown }).AudioContext = MinimalCtx
+    const minHook = renderHook(() => useFenceAudio(false))
+    expect(() => {
+      act(() => {
+        minHook.result.current.unlock()
+        minHook.result.current.play('fence')
+      })
+    }).not.toThrow()
+    expect(connectedToDest).toBe(true)
+    minHook.unmount()
+
+    // 예외 안전성: createOscillator throw, suspend/resume reject, vibrate throw
+    class FlakyCtx {
+      state = 'running'
+      currentTime = 0
+      sampleRate = 8000
+      destination = {}
+      createGain() {
+        return { gain: { value: 0 }, connect: (n: unknown) => n }
+      }
+      createOscillator() {
+        throw new Error('osc boom')
+      }
+      resume() { return Promise.reject(new Error('resume boom')) }
+      suspend() { return Promise.reject(new Error('suspend boom')) }
+      close() { return Promise.resolve() }
+    }
+    ;(window as unknown as { AudioContext: unknown }).AudioContext = FlakyCtx
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      writable: true,
+      value: () => { throw new Error('vibrate denied') },
+    })
+    const flaky = renderHook(() => useFenceAudio(false))
+    expect(() => {
+      act(() => {
+        flaky.result.current.unlock()
+        flaky.result.current.play('hop')
+        flaky.result.current.confirmUnmute()
+        flaky.result.current.buzz(15)
+      })
+    }).not.toThrow()
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await Promise.resolve()
+    delete (document as unknown as { hidden?: boolean }).hidden
+    flaky.unmount()
   })
 })
