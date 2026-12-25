@@ -55,6 +55,7 @@ function siteDescription(path: string): string {
   if (path === '/daily') return 'Daily puzzles that change every day.'
   if (path === '/guides') return 'Strategy guides and write-ups for the games.'
   if (path === '/about') return 'Who makes the site and why.'
+  if (path === '/licensing') return 'B2B HTML5 game licensing, whitelabel embeds, and tracker-free direct sponsorship.'
   if (path.startsWith('/category/')) return `${path.slice(10)} games.`
   if (path.startsWith('/collection')) return 'Hand-picked game lists.'
   if (path === '/unblocked') return 'Games that work on school and work networks.'

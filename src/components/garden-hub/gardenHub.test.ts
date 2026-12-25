@@ -22,6 +22,7 @@ const HUB_PAGES = [
   'daily/page.tsx',
   'guides/[slug]/page.tsx',
   'guides/page.tsx',
+  'licensing/page.tsx',
   'privacy/page.tsx',
   'terms/page.tsx',
   'unblocked/page.tsx',
@@ -33,6 +34,8 @@ const HUB_PARTS = [
   'src/components/ProsePage.tsx',
   'src/components/ContentBody.tsx',
   'src/components/DailyCountdown.tsx',
+  'src/components/licensing/LicenseBriefBuilder.tsx',
+  'src/lib/licensing/catalog.ts',
   'src/app/not-found.tsx',
   // /leaderboards는 R6 이월(#203)에서 먼저 정원이 됐다 — 자기 <main data-world="garden-hub">를 쓰지만 네온 0은 같이 고정
   'src/app/leaderboards/page.tsx',

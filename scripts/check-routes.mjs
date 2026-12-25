@@ -34,6 +34,8 @@ const hubs = [
   'collections',
   'unblocked',
   'guides',
+  'licensing',
+  'contact',
   ...colSlugs.map((s) => `collection/${s}`),
 ]
 // 편집 콘텐츠(공략·기사) 라우트 — src/content/{guides,articles}의 slug 필드에서 추출.

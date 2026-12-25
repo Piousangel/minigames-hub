@@ -1,0 +1,382 @@
+import { siteConfig } from '@/lib/siteConfig'
+
+/**
+ * B2B HTML5 라이선싱·화이트라벨·직접 스폰서 카탈로그 및 브리프 생성 순수 데이터·유틸.
+ *
+ * 독점 보호 경계: 비독점 자체 자산(허브 오리지널 5종 + 단독 초경량 번들 2종)만 수록한다.
+ * 외부 독점 제출 대상 타이틀은 이 카탈로그에 절대 포함하지 않는다.
+ */
+
+export type LicenseTierId = 'embed' | 'whitelabel' | 'custom' | 'sponsor'
+
+export type TimelineId = 'asap' | 'month' | 'flexible'
+
+export interface CatalogTitle {
+  id: string
+  name: string
+  format: 'Live Hub Demo' | 'Standalone ZIP Bundle'
+  genre: string
+  sessionLength: string
+  controls: string
+  bundleNote: string
+  embedHighlight: string
+  /** 허브 라이브 데모 경로(단독 ZIP 번들은 undefined) */
+  demoHref?: string
+  flower: string
+  wash: string
+}
+
+export interface LicenseTier {
+  id: LicenseTierId
+  name: string
+  shortLabel: string
+  price: string
+  unit: string
+  badge?: string
+  audience: string
+  summary: string
+  deliverables: string[]
+  contractNote: string
+  flower: string
+}
+
+export interface SponsorSlotOption {
+  id: string
+  label: string
+}
+
+export const PROOF_BADGES = [
+  {
+    label: 'Zero External Requests',
+    detail: 'No third-party CDNs, web-font calls, or telemetry beacons',
+  },
+  {
+    label: 'Sub-100KB Standalone ZIP',
+    detail: 'Verified 52.4 KB and 97.4 KB self-contained builds',
+  },
+  {
+    label: 'Mobile 390px + Desktop Ready',
+    detail: 'Tested 390x844 touch through 1366x768+ at 60fps+',
+  },
+  {
+    label: 'Zero Ads / Zero Trackers',
+    detail: 'No ad SDKs, no tracking cookies, reduced-motion safe',
+  },
+] as const
+
+export const CATALOG_TITLES: CatalogTitle[] = [
+  {
+    id: 'fence-garden',
+    name: 'Fence Garden',
+    format: 'Live Hub Demo',
+    genre: 'Turn-Based Spatial Puzzle',
+    sessionLength: '2–4 min',
+    controls: 'Tap, click, or arrow keys',
+    bundleNote: 'Pure deterministic engine · 12 handcrafted gardens',
+    embedHighlight:
+      'Hop across a 5x5 plot and place one fence per turn to enclose every flower while locking burrs out. Readable without sound and naturally suited to daily-puzzle newsletters or editorial sites.',
+    demoHref: '/fence-garden',
+    flower: 'var(--garden-lavender)',
+    wash: '#f1eafd',
+  },
+  {
+    id: 'sunflower-drop',
+    name: 'Sunflower Drop',
+    format: 'Live Hub Demo',
+    genre: 'Physics Tower Puzzle',
+    sessionLength: '1–3 min',
+    controls: 'Drag-to-aim sling or keyboard',
+    bundleNote: '60fps canvas physics · 5 destructible block towers',
+    embedHighlight:
+      'Pull back and launch a bouncy character into petal, earth, and clay towers so the sunflower lands safely in the pot. High visual clarity and quick retries work well for branded product campaigns.',
+    demoHref: '/sunflower-drop',
+    flower: 'var(--garden-sunflower)',
+    wash: '#fff5d6',
+  },
+  {
+    id: 'plop-landing',
+    name: 'Plop Landing',
+    format: 'Live Hub Demo',
+    genre: 'One-Button Timing Arcade',
+    sessionLength: '1–2 min',
+    controls: 'Press & hold or Spacebar',
+    bundleNote: '5-second onboarding · dynamic wind & island arcs',
+    embedHighlight:
+      'Charge a jump, read the wind banner, and stick the landing before the cloud island sinks. Single-input accessibility makes it ideal for event kiosks, mobile promos, and short retention loops.',
+    demoHref: '/plop-landing',
+    flower: 'var(--garden-apricot)',
+    wash: '#ffeedd',
+  },
+  {
+    id: 'slime-slide',
+    name: 'Slime Slide',
+    format: 'Live Hub Demo',
+    genre: 'Single-Stroke Path Puzzle',
+    sessionLength: '2–3 min',
+    controls: 'Draw one continuous line (touch/mouse)',
+    bundleNote: '6 structured stages · effortless thumb play',
+    embedHighlight:
+      'Sketch a single smooth route to collect stars and steer clear of hazards on the way to the golden flower. One-finger drawing feels native inside iOS and Android in-app webviews.',
+    demoHref: '/slime-slide',
+    flower: 'var(--garden-clover)',
+    wash: '#eef7e6',
+  },
+  {
+    id: 'moss-isle',
+    name: 'Moss Isle',
+    format: 'Live Hub Demo',
+    genre: 'Orbit Merge Puzzle',
+    sessionLength: '3–5 min',
+    controls: 'Tap or click to drop from orbit ring',
+    bundleNote: 'Deterministic 30-piece daily deck · chain merges',
+    embedHighlight:
+      'Drop matching garden pieces onto a mossy island to chain them into higher stages before space runs out. Shared daily piece order drives friendly leaderboard and newsletter competition.',
+    demoHref: '/moss-isle',
+    flower: 'var(--garden-lavender)',
+    wash: '#f1eafd',
+  },
+  {
+    id: 'packforge',
+    name: 'PACKFORGE',
+    format: 'Standalone ZIP Bundle',
+    genre: 'Backpack Synergy Auto-Battler',
+    sessionLength: '4–7 min',
+    controls: 'Tap or drag grid placement',
+    bundleNote: 'Verified 52.4 KB ZIP · 0 external requests',
+    embedHighlight:
+      'Arrange weapons, relics, and adjacency buffs inside a compact inventory grid before each wave resolves. Ships with built-in EN/KO toggle, daily seed support, and an offline SVG build proof card.',
+    flower: 'var(--garden-apricot)',
+    wash: '#ffeedd',
+  },
+  {
+    id: 'sandlab-blitz',
+    name: 'Sandlab Blitz',
+    format: 'Standalone ZIP Bundle',
+    genre: 'Chain-Reaction Physics Arcade',
+    sessionLength: '2–4 min',
+    controls: 'Touch or mouse aim and trigger',
+    bundleNote: 'Verified 97.4 KB ZIP · 0 external requests',
+    embedHighlight:
+      'Trigger cascading granular physics reactions under a brisk round timer. Built for zero-latency cold starts inside embedded webviews, museum screens, and strict corporate firewalls.',
+    flower: 'var(--garden-sunflower)',
+    wash: '#fff5d6',
+  },
+]
+
+export const LICENSE_TIERS: LicenseTier[] = [
+  {
+    id: 'embed',
+    name: 'Non-Exclusive Embed License',
+    shortLabel: 'Embed License ($500–$900)',
+    price: '$500–$900',
+    unit: 'per game',
+    audience: 'HTML5 game portals, education platforms, newsletters, and corporate intranets',
+    summary:
+      'Host a verified, self-contained HTML5 build on your own domain with zero third-party network calls, zero ads, and predictable instant loading.',
+    deliverables: [
+      'Self-hosted static ZIP bundle (sub-100KB standalone builds or cleanly extracted hub title)',
+      'Non-exclusive deployment rights for 1 production domain (annual or perpetual option)',
+      'Zero external requests, zero third-party cookies, and zero ad SDK dependencies',
+      'Responsive 390px mobile touch through desktop layout with prefers-reduced-motion support',
+      'Concise integration README covering iframe sandboxing and CSP headers',
+    ],
+    contractNote: 'Non-exclusive · compiled production bundle · typical delivery 48 hours',
+    flower: 'var(--garden-clover)',
+  },
+  {
+    id: 'whitelabel',
+    name: 'Branded Whitelabel Reskin',
+    shortLabel: 'Whitelabel Reskin ($1,500–$2,500)',
+    price: '$1,500–$2,500',
+    unit: 'per campaign',
+    badge: 'Popular for Campaigns',
+    audience: 'Startups, marketing teams, product launches, and in-app retention widgets',
+    summary:
+      'Turn a proven game mechanic into a branded interactive experience with your visual identity, end-screen call to action, and shareable social card.',
+    deliverables: [
+      'Everything in the Non-Exclusive Embed License, delivered ready for self-hosting',
+      'Custom logo placement, brand color palette, and art/icon reskin for game elements',
+      'Branded end-of-round CTA button and 9:16 shareable result card frame',
+      'Localization support for English, Korean, and Japanese (EN / KO / JA) copy',
+      'Private staging preview URL for stakeholder review before final ZIP handoff',
+    ],
+    contractNote: 'Campaign or domain-scoped license · typical delivery 1–2 weeks',
+    flower: 'var(--garden-sunflower)',
+  },
+  {
+    id: 'custom',
+    name: 'Custom Interactive + API Hook',
+    shortLabel: 'Custom + API Hook ($3,000+)',
+    price: '$3,000+',
+    unit: 'per project',
+    audience: 'EdTech products, media publishers, and B2B SaaS loyalty or promo programs',
+    summary:
+      'Commission tailored rules, bespoke level packs, and a clean host-page event bridge for scores, completion states, or coupon unlock flows.',
+    deliverables: [
+      'Custom rules tuning, branded stage progression, or bespoke mini-game design',
+      'Typed window.postMessage bridge for score, round-end, and reward callback hooks',
+      'Verification inside iOS/Android in-app webviews and strict Content-Security-Policy setups',
+      'Cross-browser QA summary covering 390x844 mobile and 1366x768+ desktop viewports',
+      'Direct communication with the studio engineer who wrote the engine',
+    ],
+    contractNote: '50% deposit / 50% on final delivery · typical timeline 2–4 weeks',
+    flower: 'var(--garden-lavender)',
+  },
+]
+
+export const SPONSOR_SLOT_OPTIONS: SponsorSlotOption[] = [
+  { id: 'site-card', label: 'Static Site-Wide Sponsor Card' },
+  { id: 'guides-slot', label: 'Strategy Guides Section Sponsor' },
+  { id: 'multi-week', label: 'Multi-Week Launch Bundle' },
+]
+
+export const TIMELINES: { id: TimelineId; label: string }[] = [
+  { id: 'asap', label: 'ASAP (48h–1 week)' },
+  { id: 'month', label: '2–4 weeks' },
+  { id: 'flexible', label: 'Next quarter / flexible' },
+]
+
+export interface SpecComparisonRow {
+  metric: string
+  ours: string
+  typical: string
+}
+
+export const SPEC_COMPARISON: SpecComparisonRow[] = [
+  {
+    metric: 'Standalone Bundle Size',
+    ours: '52.4 KB – 97.4 KB verified ZIP (sub-100KB class)',
+    typical: '3 MB – 25 MB+ engine runtimes and unoptimized media',
+  },
+  {
+    metric: 'External Network Requests',
+    ours: '0 external calls — runs fully offline and behind strict firewalls',
+    typical: '10 – 40+ calls to external CDNs, font hosts, and telemetry',
+  },
+  {
+    metric: 'Ads & Behavioral Trackers',
+    ours: 'Zero ads, zero tracking cookies, zero third-party ad SDKs',
+    typical: 'Bundled ad networks and consent-banner dependencies',
+  },
+  {
+    metric: 'Mobile & In-App WebViews',
+    ours: 'Verified 390x844 touch to 1366x768+ desktop at 60fps+',
+    typical: 'Desktop-first canvases that clip or stall in mobile webviews',
+  },
+  {
+    metric: 'Accessibility & Motion',
+    ours: 'Keyboard + touch parity, 44px+ hit targets, prefers-reduced-motion',
+    typical: 'Mouse-only controls and unthrottled motion effects',
+  },
+  {
+    metric: 'Engineering Support',
+    ours: 'Direct inbox with the single developer who wrote the code',
+    typical: 'Multi-layer brokers and slow third-party ticket queues',
+  },
+]
+
+export const LICENSING_FAQ: { q: string; a: string }[] = [
+  {
+    q: 'What rights are included in a non-exclusive license?',
+    a: 'A non-exclusive license grants your organization the right to self-host and embed the compiled HTML5 game build on the agreed domain or app surface, without ads or external calls. The studio retains underlying IP and may license the core mechanic to other non-competing partners. Source code ownership or category exclusivity can be quoted separately under a Custom project.',
+  },
+  {
+    q: 'Do the games run offline and inside iOS or Android in-app webviews?',
+    a: 'Yes. Because our standalone bundles make zero external network requests and require no third-party SDKs, they boot cleanly inside WKWebView, Android WebView, Electron, corporate intranets, and strict Content-Security-Policy environments. Every build is tested across 390x844 mobile viewports and desktop browsers at 60fps+.',
+  },
+  {
+    q: 'How fast can you deliver an embed ZIP or a branded reskin?',
+    a: 'Tier 1 Non-Exclusive Embed packages for existing catalog titles typically ship within 48 hours of agreement and payment. Tier 2 Branded Whitelabel Reskins take 1 to 2 weeks including a staging review round. Tier 3 Custom Interactive projects with API hooks typically take 2 to 4 weeks depending on stage count and QA requirements.',
+  },
+  {
+    q: 'How do contracts, invoicing, and payment work?',
+    a: 'After you send a brief, you receive a concise one-page scope and license summary with fixed pricing and delivery dates. Invoices are settled in USD via bank transfer or Merchant-of-Record invoice checkout for global VAT/GST compliance. Tier 1 embeds are billed upfront; Tier 2 and Tier 3 projects are billed 50% at kickoff and 50% upon delivery.',
+  },
+  {
+    q: 'Are your licensed games GDPR-friendly and safe for schools or enterprise intranets?',
+    a: 'Yes. Licensed builds ship with zero third-party analytics, zero behavioral cookies, zero ad pixels, and zero outbound beacons. Any optional on-device preference or high score stays strictly on the user device unless you explicitly request a host-page postMessage callback under Tier 3.',
+  },
+  {
+    q: 'Can we connect game scores or completion events to our own backend or coupon flow?',
+    a: 'Yes. Under Tier 3 (Custom Interactive + API Hook), we wire a lightweight, documented window.postMessage interface so your parent page receives structured round-start, score, and completion events without adding external scripts to the game bundle.',
+  },
+  {
+    q: 'How is B2B licensing different from the Ko-fi support link in the footer?',
+    a: 'The Ko-fi link is strictly for optional personal tips from players who enjoy playing free games on quickminigames.site. Commercial embeds, branded reskins, custom integrations, and weekly direct sponsorships always go through a written scope and invoice arranged via email.',
+  },
+]
+
+export interface BriefInput {
+  tier: LicenseTierId
+  titles: string[]
+  sponsorSlot: string
+  timeline: TimelineId
+  company: string
+  domain: string
+}
+
+export function tierLabelOf(tier: LicenseTierId): string {
+  if (tier === 'sponsor') return 'Direct Sponsor ($50–$200/wk)'
+  return LICENSE_TIERS.find((t) => t.id === tier)?.shortLabel ?? 'Embed License ($500–$900)'
+}
+
+export function timelineLabelOf(timeline: TimelineId): string {
+  return TIMELINES.find((t) => t.id === timeline)?.label ?? '2–4 weeks'
+}
+
+export function buildLicenseBrief(input: BriefInput): { subject: string; body: string } {
+  const tierLabel = tierLabelOf(input.tier)
+  const timelineLabel = timelineLabelOf(input.timeline)
+  const company = input.company.trim() || '[Your company or project]'
+  const domain = input.domain.trim() || '[Target website, app, or newsletter]'
+
+  if (input.tier === 'sponsor') {
+    const slotLabel =
+      SPONSOR_SLOT_OPTIONS.find((s) => s.id === input.sponsorSlot)?.label ?? SPONSOR_SLOT_OPTIONS[0].label
+    const subject = `[Direct Sponsor] ${slotLabel} — ${company}`
+    const body = [
+      'Hi Pious Angel,',
+      '',
+      'I would like to inquire about a static, tracker-free direct sponsorship on Quick MiniGames.',
+      '',
+      `Package: ${tierLabel}`,
+      `Preferred Slot: ${slotLabel}`,
+      `Target Timing: ${timelineLabel}`,
+      `Brand / Project: ${company}`,
+      `Destination URL: ${domain}`,
+      '',
+      'Could you share upcoming weekly availability and a recent traffic snapshot?',
+      '',
+      'Thanks!',
+    ].join('\n')
+    return { subject, body }
+  }
+
+  const titleLabel = (id: string) =>
+    id === 'recommend' ? 'Recommend best fit' : (CATALOG_TITLES.find((c) => c.id === id)?.name ?? id)
+  const chosenNames = input.titles.length ? input.titles.map(titleLabel) : ['Recommend best fit']
+
+  const subject = `[HTML5 Licensing] ${tierLabel} — ${chosenNames[0]}`
+  const body = [
+    'Hi Pious Angel,',
+    '',
+    'I would like to discuss licensing an HTML5 game from Quick MiniGames.',
+    '',
+    `License Tier: ${tierLabel}`,
+    `Interested Title(s): ${chosenNames.join(', ')}`,
+    `Target Timeline: ${timelineLabel}`,
+    `Company / Project: ${company}`,
+    `Target Domain / Surface: ${domain}`,
+    '',
+    'Additional notes (reskin scope, localization, or postMessage needs):',
+    '- ',
+    '',
+    'Thanks!',
+  ].join('\n')
+
+  return { subject, body }
+}
+
+export function buildMailtoHref(subject: string, body: string, email = siteConfig.contactEmail): string {
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}

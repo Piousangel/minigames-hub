@@ -108,6 +108,7 @@ export function sitemapEntries(): SitemapEntry[] {
         priority: 0.8,
       }),
     ),
+    page('/licensing', ['src/app/licensing/', 'src/components/licensing/', 'src/lib/licensing/'], 'monthly', 0.6),
     ...(['about', 'privacy', 'terms', 'contact'] as const).map((p) => page(`/${p}`, [`src/app/${p}/`], 'monthly', 0.3)),
   ]
 }
