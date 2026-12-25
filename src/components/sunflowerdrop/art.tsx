@@ -30,7 +30,7 @@ export const ART_CSS = `
 .sfa-mote{transform-box:fill-box;transform-origin:center;animation:sfa-mote 2.8s ease-in-out infinite}
 @keyframes sfa-mote{0%,100%{transform:translateY(.16px) scale(.85);opacity:.48}50%{transform:translateY(-.24px) scale(1.15);opacity:1}}
 .sfa-aura{transform-box:fill-box;transform-origin:center;animation:sfa-aura 2.4s ease-in-out infinite}
-@keyframes sfa-aura{0%,100%{transform:scale(.94);opacity:.2}50%{transform:scale(1.08);opacity:.38}}
+@keyframes sfa-aura{0%,100%{transform:scale(.95);opacity:.18}50%{transform:scale(1.03);opacity:.38}}
 @media (prefers-reduced-motion: reduce){.sfa-drift,.sfa-bob,.sfa-flap,.sfa-mote,.sfa-aura{animation:none}}
 `
 
@@ -520,7 +520,7 @@ export const SunflowerSprite = memo(function SunflowerSprite({ x, top, stage, al
   const hy = top + 0.46
   return (
     <g opacity={alpha} transform={transform} className={cls} data-kind="sun" data-stage="bud">
-      <ellipse cx={cx} cy={hy + 0.02} rx={0.64} ry={0.58} fill={C.beam} opacity={0.24} className="sfa-aura" />
+      <ellipse cx={cx} cy={hy + 0.14} rx={0.5} ry={0.44} fill={C.beam} opacity={0.24} className="sfa-aura" />
       <Stem d={`M${cx} ${hy + 0.28}L${cx} ${bottom - 0.05}`} color={C.stem} />
       <Leaf cx={cx + 0.03} cy={bottom - 0.12} a={-20} len={0.32} w={0.14} />
       <g stroke={C.outline} strokeWidth={0.04} strokeLinejoin="round">
