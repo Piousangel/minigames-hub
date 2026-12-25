@@ -306,4 +306,63 @@ describe('SunflowerDrop 리마스터: 직접 드래그·히트스톱·예외 안
     expect(container.querySelector('.dfx-ribbon')).not.toBeNull()
     expect(screen.getByTestId('drop-result')).toHaveClass('dfx-result-in')
   })
+
+  it('우클릭(button 2)은 조준 드래그를 시작하지 않고, 드래그 중 window blur·lostpointercapture 발생 시 고착 없이 해제되어 다음 좌클릭 드래그가 정상 동작한다', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ x: 0, y: 0, width: 390, height: 364, top: 0, left: 0, right: 390, bottom: 364, toJSON: () => ({}) }) as DOMRect,
+    )
+    render(<SunflowerDrop />)
+    const grab = screen.getByTestId('drop-mallang-grab')
+    const pad = screen.getByTestId('drop-pad')
+
+    // 1) 우클릭(button: 2)은 grab·pad 모두 조준을 시작하지 않음
+    for (const target of [grab, pad]) {
+      fireEvent.pointerDown(target, { pointerId: 21, pointerType: 'mouse', button: 2, clientX: 120, clientY: 300 })
+      fireEvent.pointerMove(target, { pointerId: 21, pointerType: 'mouse', clientX: 100, clientY: 390 })
+      expect(screen.queryByTestId('drop-sling')).toBeNull()
+      expect(screen.getByTestId('drop-status')).toHaveTextContent('Press here, pull back and let go to make Mallang jump.')
+    }
+
+    // 2) 좌클릭 드래그 중 window blur → 조준 해제 + 다음 좌클릭 드래그 정상 동작
+    fireEvent.pointerDown(grab, { pointerId: 22, pointerType: 'mouse', button: 0, clientX: 120, clientY: 300 })
+    fireEvent.pointerMove(grab, { pointerId: 22, pointerType: 'mouse', clientX: 100, clientY: 390 })
+    expect(screen.getByTestId('drop-sling')).toBeInTheDocument()
+    fireEvent.blur(window)
+    expect(screen.queryByTestId('drop-sling')).toBeNull()
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Press here, pull back and let go to make Mallang jump.')
+
+    // 3) 다음 좌클릭 드래그 후 lostpointercapture → 조준 해제 + 다시 좌클릭 드래그 정상 동작
+    fireEvent.pointerDown(pad, { pointerId: 23, pointerType: 'mouse', button: 0, clientX: 120, clientY: 300 })
+    fireEvent.pointerMove(pad, { pointerId: 23, pointerType: 'mouse', clientX: 100, clientY: 390 })
+    expect(screen.getByTestId('drop-sling')).toBeInTheDocument()
+    fireEvent(pad, Object.assign(new Event('lostpointercapture', { bubbles: true }), { pointerId: 23 }))
+    expect(screen.queryByTestId('drop-sling')).toBeNull()
+
+    fireEvent.pointerDown(grab, { pointerId: 24, pointerType: 'mouse', button: 0, clientX: 120, clientY: 300 })
+    fireEvent.pointerMove(grab, { pointerId: 24, pointerType: 'mouse', clientX: 100, clientY: 390 })
+    expect(screen.getByTestId('drop-sling')).toBeInTheDocument()
+    fireEvent.pointerUp(grab, { pointerId: 24, pointerType: 'mouse', clientX: 100, clientY: 390 })
+    expect(screen.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '2 of 3 jumps left')
+    vi.restoreAllMocks()
+  })
+
+  it('AudioContext 생성 직후 createGain이 예외를 던지면 생성된 컨텍스트를 close로 정리하고 무오류로 진행한다', () => {
+    let closed = 0
+    class GainFailCtx {
+      state = 'running'
+      destination = {}
+      createGain() {
+        throw new Error('gain failed')
+      }
+      close() {
+        closed++
+        return Promise.resolve()
+      }
+    }
+    ;(window as unknown as { AudioContext: unknown }).AudioContext = GainFailCtx
+    render(<SunflowerDrop />)
+    expect(() => bloomGardenOne()).not.toThrow()
+    expect(closed).toBeGreaterThanOrEqual(1)
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Planted in 1 jump!')
+  })
 })

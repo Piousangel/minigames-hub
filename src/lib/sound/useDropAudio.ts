@@ -149,8 +149,9 @@ export function useDropAudio(muted: boolean) {
   /** 컨텍스트·마스터 게인을 한 번만 만든다(이 훅에서 만드는 곳은 여기뿐). 미지원·제한 환경에서는 조용히 null. */
   const ensure = useCallback((): AudioContext | null => {
     if (!ctxRef.current) {
+      let ctx: AudioContext | null = null
       try {
-        const ctx = createAudioContext()
+        ctx = createAudioContext()
         if (!ctx) return null
         const master = ctx.createGain()
         master.gain.value = MASTER
@@ -158,6 +159,7 @@ export function useDropAudio(muted: boolean) {
         ctxRef.current = ctx
         masterRef.current = master
       } catch {
+        closeAudioContext(ctx)
         return null
       }
     }

@@ -187,6 +187,12 @@ export function SunflowerDrop() {
     tickP.current = s.p
   }
 
+  const clearDrag = useCallback(() => {
+    drag.current = null
+    tickP.current = 0
+    setAim(null)
+  }, [])
+
   const reset = useCallback(
     (i: number, fresh = false) => {
       const same = i === bi
@@ -201,15 +207,15 @@ export function SunflowerDrop() {
       setCurtain(c)
       if (c) curtainTimer.current = window.setTimeout(() => setCurtain(null), CURTAIN_MS)
       clearCues()
+      clearDrag()
       setFinaleKey(null)
       setRun((n) => n + 1)
       setBi(i)
       setGame(g)
       setShown(g)
       setAnim(null)
-      setAim(null)
     },
-    [bi, clearCues, reducedRef],
+    [bi, clearCues, clearDrag, reducedRef],
   )
   const replayAll = useCallback(() => {
     setRecord(emptyRecord(DROP_BOARDS.length))
@@ -287,12 +293,21 @@ export function SunflowerDrop() {
       }
     }
   }, [])
+  useEffect(() => {
+    window.addEventListener('blur', clearDrag)
+    return () => window.removeEventListener('blur', clearDrag)
+  }, [clearDrag])
   const ready = !anim && game.status === 'aim'
   const onDown = (e: React.PointerEvent) => {
     // 끄는 중에 다른 손가락·포인터가 눌려도 첫 끌기를 가로채지 않는다
     if (!ready || drag.current) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     unlock() // 첫 사용자 입력에서 오디오 시작(자동재생 정책)
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    } catch {
+      // 합성 이벤트·포인터 캡처 미지원 환경 안전
+    }
     drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, unit: unitFor(e) }
     tickP.current = 0
     setAim(null)
@@ -316,10 +331,8 @@ export function SunflowerDrop() {
     if (s) jump(s)
   }
   const onCancel = (e: React.PointerEvent) => {
-    if (drag.current && drag.current.id !== e.pointerId) return
-    drag.current = null
-    tickP.current = 0
-    setAim(null)
+    if (drag.current && e.pointerId !== undefined && drag.current.id !== e.pointerId) return
+    clearDrag()
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (!ready) return
@@ -713,6 +726,7 @@ export function SunflowerDrop() {
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onCancel}
+            onLostPointerCapture={onCancel}
             data-testid="drop-mallang-grab"
             style={{ touchAction: 'none', cursor: ready ? (aim ? 'grabbing' : 'grab') : 'default' }}
           >
@@ -747,6 +761,7 @@ export function SunflowerDrop() {
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onCancel}
+          onLostPointerCapture={onCancel}
           onKeyDown={onKey}
           onBlur={() => setAim(null)}
           tabIndex={0}
