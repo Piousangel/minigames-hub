@@ -71,6 +71,10 @@ export function flagPoleX(centerX: number, halfW: number, wind: number, prevRigh
   }
   return out
 }
+/** 카메라와 무관한 대기 기준 화면 좌표(standingX)로 계산한 깃대 상대 오프셋 — 비행 중 카메라가 전진해도 깃발이 반대쪽으로 순간이동하지 않는다. */
+export function flagPoleOffset(standingX: number, halfW: number, wind: number, prevRightX?: number): number {
+  return flagPoleX(standingX, halfW, wind, prevRightX) - standingX
+}
 
 // ── 1366 첫 화면: 판 폭 = 위쪽 실제 높이를 뺀 세로 공간에 맞춘다 ──
 export const BOARD_GAP_BOTTOM = 16 // 판 아래 그림자·여백

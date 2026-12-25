@@ -23,6 +23,7 @@ import {
   FLAG_CLOTH,
   FLAG_SAFE_LEFT,
   failFall,
+  flagPoleOffset,
   flagPoleX,
   flagSize,
   landFeel,
@@ -190,6 +191,22 @@ describe('구도(화면 좌표만)', () => {
         }
       }
     }
+  })
+
+  it('바람 깃발 비행 중 위치 고정: 대기 기준 standingX로 계산한 flagPoleOffset은 카메라가 전진해도 좌/우 스냅이 없다', () => {
+    const curHalfW = 48
+    const nxHalfW = 40
+    const wind = -0.1
+    const dist = 200
+    const standingX = READY_X + dist // 266 → 대기 중엔 왼쪽 가장자리(충돌 없음)
+    const offset = flagPoleOffset(standingX, nxHalfW, wind, READY_X + curHalfW)
+    expect(offset).toBeLessThan(0) // 대기 중 왼쪽 가장자리
+    // 비행 중 카메라가 앞으로 110px 이동해 섬의 실시간 화면 x가 156이 되어도(이전 방식이면 오른쪽으로 스냅됨) 오프셋은 일정하다
+    const liveCenterX = standingX - 110
+    expect(flagPoleX(liveCenterX, nxHalfW, wind, READY_X + curHalfW)).toBeGreaterThan(liveCenterX)
+    const stablePoleX = liveCenterX + offset
+    expect(stablePoleX - liveCenterX).toBe(offset)
+    expect(stablePoleX).toBeLessThan(liveCenterX) // 스냅 없이 왼쪽 가장자리 유지
   })
 
   it('섬 윗면을 내려 아래 빈자리를 줄였고(예전 380), 가장 높은 점프도 HUD 아래에 머문다', () => {

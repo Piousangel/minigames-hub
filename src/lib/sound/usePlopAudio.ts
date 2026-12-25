@@ -233,8 +233,12 @@ export function usePlopAudio(muted: boolean) {
     const ctx = ctxRef.current
     const g = bgmGainRef.current
     if (ctx && g) {
-      g.gain.cancelScheduledValues(ctx.currentTime)
-      g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12)
+      try {
+        g.gain.cancelScheduledValues(ctx.currentTime)
+        g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12)
+      } catch {
+        // ignore WebAudio gain scheduling errors
+      }
     }
   }, [stopTimer])
 
@@ -251,9 +255,13 @@ export function usePlopAudio(muted: boolean) {
       if (wantBgm.current && prevTint === tint && timerRef.current) return
       stopTimer()
       wantBgm.current = true
-      bgm.gain.cancelScheduledValues(ctx.currentTime)
-      bgm.gain.setValueAtTime(0.0001, ctx.currentTime)
-      bgm.gain.exponentialRampToValueAtTime(BGM_LEVEL, ctx.currentTime + 2) // 2초 페이드인
+      try {
+        bgm.gain.cancelScheduledValues(ctx.currentTime)
+        bgm.gain.setValueAtTime(0.0001, ctx.currentTime)
+        bgm.gain.exponentialRampToValueAtTime(BGM_LEVEL, ctx.currentTime + 2) // 2초 페이드인
+      } catch {
+        // ignore WebAudio gain scheduling errors
+      }
       next.current = { bar: 0, time: ctx.currentTime + 0.1 }
       const pump = () => {
         const c = ctxRef.current

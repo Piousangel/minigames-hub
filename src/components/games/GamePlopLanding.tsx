@@ -41,7 +41,7 @@ import {
   boardWidthCss,
   charScreenX,
   failFall,
-  flagPoleX,
+  flagPoleOffset,
   flagSize,
   landFeel,
   missLabel,
@@ -600,8 +600,12 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         if (x < -260 || x > VW + 260) continue
         const dip = i === st.cur ? sinkDip + landDip : 0
         drawIsland(ctx, im, isl, x, SURF_Y + dip)
-        // 바람 깃발(P5): 섬 가장자리 바깥쪽으로 펄럭이게 두고 꽃보다 먼저(뒤에) 그려 목표를 가리지 않는다
-        if (i === st.cur + 1 && isl.wind !== 0 && st.phase !== 'over') drawFlag(ctx, im, isl, x, SURF_Y, now, reducedNow, READY_X + cur.halfW)
+        // 바람 깃발(P5): 좌/우 판정은 카메라와 무관한 대기 기준 화면 좌표(standingX)로 고정해 비행 중 스냅을 막고, 꽃보다 먼저(뒤에) 그려 목표를 가리지 않는다
+        if (i === st.cur + 1 && isl.wind !== 0 && st.phase !== 'over') {
+          const standingX = READY_X + (isl.cx - cur.cx)
+          const poleOffset = flagPoleOffset(standingX, isl.halfW, isl.wind, READY_X + cur.halfW)
+          drawFlag(ctx, im, isl, x + poleOffset, SURF_Y, now, reducedNow)
+        }
         if (isl.star && i > st.cur) {
           // 별 섬 표시: 섬 위에 떠서 살짝 오르내리는 별(건너뛰기 보너스 +4)
           const sp = im['star']
@@ -1390,16 +1394,15 @@ function drawIsland(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HT
 }
 
 /**
- * 바람 깃발(카드 759 P5). centerX = 섬 중심의 화면 x. 자리는 plopFeel.flagPoleX — 천이 섬 바깥으로 펄럭이는 가장자리가 기본이고,
- * 그 자리가 판 밖이면 반대쪽 가장자리. 어느 쪽이든 꽃보다 먼저(뒤에) 그려 목표 꽃을 덮지 않는다. 작은 섬은 깃발도 줄인다.
+ * 바람 깃발(카드 759 P5). x = 깃대의 화면 x(대기 기준 오프셋을 실시간 섬 중심 x에 더한 값 — 비행 중 카메라가 전진해도 좌/우가 바뀌지 않는다).
+ * 꽃보다 먼저(뒤에) 그려 목표 꽃을 덮지 않는다. 작은 섬은 깃발도 줄인다.
  */
-function drawFlag(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HTMLImageElement>>, isl: Island, centerX: number, surfY: number, now: number, reduced: boolean, prevRightX?: number) {
+function drawFlag(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HTMLImageElement>>, isl: Island, x: number, surfY: number, now: number, reduced: boolean) {
   const spr = im['plop-flag']
   if (!spr?.complete || !spr.naturalWidth) return
   const strength = Math.min(1, Math.abs(isl.wind) / 0.15)
   const size = flagSize(isl.wind, isl.halfW)
   const dir = isl.wind > 0 ? 1 : -1 // 순풍(+)이면 오른쪽으로 펄럭
-  const x = flagPoleX(centerX, isl.halfW, isl.wind, prevRightX)
   const sway = reduced ? 0 : Math.sin(now / (260 - 120 * strength)) * (0.06 + 0.08 * strength)
   ctx.save()
   ctx.translate(x, surfY + 2)
@@ -1512,17 +1515,19 @@ const CLOUD_PUFFS = [
 ] as const
 const CLOUD_CW = 104
 const CLOUD_CH = 58
+const CLOUD_DPR = 2
 let cachedCloudSprite: HTMLCanvasElement | null | undefined
 
-/** 단일 union 구름 스프라이트(오프스크린 캔버스에 alpha=1로 1회 합성 → 원 겹침 이음새 0%). */
+/** 단일 union 구름 스프라이트(Retina 2× 오프스크린 캔버스에 alpha=1로 1회 합성 → DPR 2 선명도 유지·원 겹침 이음새 0%). */
 function getCloudSprite(): HTMLCanvasElement | null {
   if (cachedCloudSprite !== undefined) return cachedCloudSprite
   if (typeof document === 'undefined') return (cachedCloudSprite = null)
   const cv = document.createElement('canvas')
-  cv.width = CLOUD_CW
-  cv.height = CLOUD_CH
+  cv.width = CLOUD_CW * CLOUD_DPR
+  cv.height = CLOUD_CH * CLOUD_DPR
   const c = cv.getContext('2d')
   if (!c) return (cachedCloudSprite = null)
+  c.scale(CLOUD_DPR, CLOUD_DPR)
   const ox = CLOUD_CW / 2
   const oy = CLOUD_CH / 2 + 4
   // 1) 바깥 테두리 실루엣(alpha=1 불투명 — 겹침 경계 없음)
