@@ -95,4 +95,22 @@ describe('LicenseBriefBuilder', () => {
     expect(href.startsWith(`mailto:${siteConfig.contactEmail}?subject=`)).toBe(true)
     expect(brief.body).toContain('Sunflower Drop, Moss Isle')
   })
+
+  it('maps "Recommend best fit" (id recommend) to a human label in mailto subject and body', () => {
+    render(<LicenseBriefBuilder />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Recommend best fit' }))
+
+    const subject = screen.getByTestId('brief-subject').textContent ?? ''
+    const preview = screen.getByTestId('brief-preview').textContent ?? ''
+    const decodedHref = decodeURIComponent(screen.getByTestId('brief-mailto').getAttribute('href') ?? '')
+
+    expect(subject).toContain('— Recommend best fit')
+    expect(subject).not.toMatch(/— recommend\b/)
+    expect(preview).toContain('Interested Title(s): Recommend best fit')
+    expect(preview).not.toContain('Interested Title(s): recommend')
+    expect(decodedHref).toContain('— Recommend best fit')
+    expect(decodedHref).toContain('Interested Title(s): Recommend best fit')
+    expect(decodedHref).not.toMatch(/\brecommend\b/)
+  })
 })

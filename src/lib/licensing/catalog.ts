@@ -352,9 +352,9 @@ export function buildLicenseBrief(input: BriefInput): { subject: string; body: s
     return { subject, body }
   }
 
-  const chosenNames = input.titles.length
-    ? input.titles.map((id) => CATALOG_TITLES.find((c) => c.id === id)?.name ?? id)
-    : ['Recommend best fit']
+  const titleLabel = (id: string) =>
+    id === 'recommend' ? 'Recommend best fit' : (CATALOG_TITLES.find((c) => c.id === id)?.name ?? id)
+  const chosenNames = input.titles.length ? input.titles.map(titleLabel) : ['Recommend best fit']
 
   const subject = `[HTML5 Licensing] ${tierLabel} — ${chosenNames[0]}`
   const body = [
