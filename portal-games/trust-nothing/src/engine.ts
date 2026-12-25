@@ -1,9 +1,12 @@
+import { medalScore } from './i18n'
 import { FLOOR_Y, STAGES, WORLD_H, WORLD_W } from './stages'
 import type {
   CalloutKey,
+  ChallengeMode,
   GameProgress,
   GameState,
   InputState,
+  MedalTier,
   Particle,
   Platform,
   Rect,
@@ -13,16 +16,23 @@ import type {
 
 export const FIXED_DT = 1 / 60
 export const PLAYER_BASE_SIZE = 28
-export const GRAVITY = 1650
-export const MOVE_SPEED = 290
-export const ICE_SPEED = 370
-export const STICKY_SPEED = 145
-export const JUMP_VY = -590
-export const STICKY_JUMP_VY = -510
-export const SPRING_VY = -860
-export const WALL_JUMP_VX = 280
-export const WALL_JUMP_VY = -550
-export const RESPAWN_DELAY = 0.2
+export const GRAVITY = 1580
+export const FALL_GRAVITY_MULT = 1.35
+export const APEX_VY_THRESHOLD = 95
+export const APEX_GRAVITY_MULT = 0.72
+export const APEX_AIR_BOOST = 1.08
+export const CORNER_NUDGE_PX = 7
+export const WALL_SLIDE_MAX_VY = 220
+export const MOVE_SPEED = 295
+export const ICE_SPEED = 375
+export const STICKY_SPEED = 148
+export const JUMP_VY = -595
+export const STICKY_JUMP_VY = -515
+export const SPRING_VY = -870
+export const WALL_JUMP_VX = 285
+export const WALL_JUMP_VY = -555
+export const RESPAWN_DELAY = 0.32
+export const RESPAWN_MIN_LOCK = 0.08
 export const HITSTOP_DURATION = 0.03
 export const CLEAR_DELAY = 0.42
 
@@ -35,6 +45,13 @@ export function createEmptyProgress(): GameProgress {
     clearedStages: [],
     totalDeaths: 0,
     deathsByStage: {},
+    bestTimeByStage: {},
+    medalByStage: {},
+    bestRunMs: null,
+    bestRunDeaths: null,
+    zeroTrustUnlocked: false,
+    zeroTrustBestStreak: 0,
+    zeroTrustBestRunMs: null,
   }
 }
 
@@ -46,6 +63,9 @@ export function createStageState(
   carryRoasts: RoastPopup[] = [],
   carryParticles: Particle[] = [],
   isRespawn = false,
+  mode: ChallengeMode = 'normal',
+  stageAttemptDeaths = 0,
+  zeroTrustStreak = 0,
 ): GameState {
   const safeIndex = Math.max(0, Math.min(STAGES.length - 1, stageIndex))
   const stage = STAGES[safeIndex]
@@ -53,6 +73,7 @@ export function createStageState(
   return {
     stageIndex: safeIndex,
     stage,
+    mode,
     player: {
       x: stage.spawn.x,
       y: stage.spawn.y,
@@ -69,8 +90,8 @@ export function createStageState(
       coyoteTimer: 0,
       jumpBufferTimer: 0,
       surprisedTimer: 0,
-      squashX: isRespawn ? 1.24 : 1,
-      squashY: isRespawn ? 0.78 : 1,
+      squashX: isRespawn ? 1.26 : 1,
+      squashY: isRespawn ? 0.76 : 1,
       alive: true,
     },
     platforms: stage.platforms.map((p) => ({
@@ -101,6 +122,8 @@ export function createStageState(
       oy: stage.door.y,
       legPhase: 0,
       runTriggered: false,
+      bonkCount: 0,
+      smashed: false,
     },
     shadow: stage.mirrorShadow
       ? {
@@ -119,6 +142,8 @@ export function createStageState(
     deathGhost: null,
     elapsedStageSec: 0,
     elapsedRunMs,
+    stageAttemptDeaths,
+    zeroTrustStreak,
     respawnTimer: 0,
     respawnPopTimer: isRespawn ? 0.22 : 0,
     clearTimer: 0,
@@ -131,6 +156,11 @@ export function createStageState(
       teleported: false,
       chaseTimer: 0,
       doorRevealedCrown: false,
+      returnCollapseTriggered: false,
+      decoyTriggered: false,
+      shrinkSpawned: false,
+      crownSpikeTriggered: false,
+      thirdSpikeTriggered: false,
     },
     lastDeath,
     progress,
@@ -143,7 +173,7 @@ function pushSound(state: GameState, sound: SoundEvent): void {
 }
 
 function spawnCubeShards(state: GameState, cx: number, cy: number): void {
-  // 18 crisp tumbling cube shards (espresso body, cream trim, crimson spark)
+  // 18 crisp tumbling cube shards (obsidian body, cream trim, crimson scarf spark)
   const colors = [
     '#231917',
     '#231917',
@@ -163,15 +193,14 @@ function spawnCubeShards(state: GameState, cx: number, cy: number): void {
       vy: Math.sin(angle) * speed - 140,
       size: 5 + (i % 4) * 2.2,
       color: colors[i % colors.length],
-      life: 0.42 + (i % 4) * 0.08,
-      maxLife: 0.66,
+      life: 0.44 + (i % 4) * 0.08,
+      maxLife: 0.68,
       shape: 'shard',
       rot: i * 0.7,
       vrot: (i % 2 === 0 ? 1 : -1) * (8 + (i % 5) * 3.5),
       gravity: 780,
     })
   }
-  // Impact flash ring
   state.particles.push({
     x: cx,
     y: cy,
@@ -276,7 +305,7 @@ function addCallout(
   y: number,
   color = '#D93829',
 ): void {
-  state.callouts.push({ key, x, y, life: 1.0, maxLife: 1.0, color })
+  state.callouts.push({ key, x, y, life: 1.05, maxLife: 1.05, color })
 }
 
 export function killPlayer(state: GameState, reasonKey: string): void {
@@ -291,6 +320,10 @@ export function killPlayer(state: GameState, reasonKey: string): void {
   const stageId = state.stage.id
   state.progress.totalDeaths += 1
   state.progress.deathsByStage[stageId] = (state.progress.deathsByStage[stageId] ?? 0) + 1
+  state.stageAttemptDeaths += 1
+  if (state.mode === 'zero-trust') {
+    state.zeroTrustStreak = 0
+  }
   state.lastDeath = {
     stageId,
     reasonKey,
@@ -307,7 +340,7 @@ export function killPlayer(state: GameState, reasonKey: string): void {
     w: p.w,
     h: p.h,
     facing: p.facing,
-    timer: 0.075,
+    timer: 0.085,
   }
 
   spawnCubeShards(state, cx, cy)
@@ -319,7 +352,6 @@ export function killPlayer(state: GameState, reasonKey: string): void {
     }
   }
 
-  // Anchor comic roast popup right above the death spot (clamped cleanly away from edges & door)
   const roastX = Math.max(125, Math.min(WORLD_W - 180, cx))
   const roastY = Math.max(125, Math.min(FLOOR_Y - 64, cy - 36))
   state.roastPopups = [
@@ -332,7 +364,25 @@ export function killPlayer(state: GameState, reasonKey: string): void {
     },
   ]
 
+  if (reasonKey === 'fake-banner') {
+    pushSound(state, 'fake-victory')
+  }
   pushSound(state, 'death')
+}
+
+export function evaluateStageMedal(
+  elapsedStageSec: number,
+  attemptDeaths: number,
+  parTimeSec: number,
+  parDeaths: number,
+): MedalTier {
+  if (attemptDeaths <= parDeaths && elapsedStageSec <= parTimeSec) {
+    return 'gold'
+  }
+  if (attemptDeaths <= parDeaths + 1 || elapsedStageSec <= parTimeSec * 1.65) {
+    return 'silver'
+  }
+  return 'bronze'
 }
 
 function completeStage(state: GameState, isFinalVictory = false): void {
@@ -341,6 +391,34 @@ function completeStage(state: GameState, isFinalVictory = false): void {
   if (!state.progress.clearedStages.includes(stageId)) {
     state.progress.clearedStages.push(stageId)
     state.progress.clearedStages.sort((a, b) => a - b)
+  }
+
+  const stageMs = Math.max(1, Math.round(state.elapsedStageSec * 1000))
+  const prevBest = state.progress.bestTimeByStage[stageId]
+  if (prevBest === undefined || stageMs < prevBest) {
+    state.progress.bestTimeByStage[stageId] = stageMs
+  }
+
+  const earned = evaluateStageMedal(
+    state.elapsedStageSec,
+    state.stageAttemptDeaths,
+    state.stage.parTimeSec,
+    state.stage.parDeaths,
+  )
+  const prevMedal = state.progress.medalByStage[stageId] ?? 'none'
+  if (medalScore(earned) > medalScore(prevMedal)) {
+    state.progress.medalByStage[stageId] = earned
+  }
+
+  if (state.progress.clearedStages.length >= STAGES.length) {
+    state.progress.zeroTrustUnlocked = true
+  }
+
+  if (state.mode === 'zero-trust') {
+    state.zeroTrustStreak += 1
+    if (state.zeroTrustStreak > state.progress.zeroTrustBestStreak) {
+      state.progress.zeroTrustBestStreak = state.zeroTrustStreak
+    }
   }
 
   spawnBurst(
@@ -353,6 +431,22 @@ function completeStage(state: GameState, isFinalVictory = false): void {
   )
 
   if (isFinalVictory || state.stageIndex >= STAGES.length - 1) {
+    const runMs = Math.max(1, Math.round(state.elapsedRunMs))
+    if (state.progress.bestRunMs === null || runMs < state.progress.bestRunMs) {
+      state.progress.bestRunMs = runMs
+    }
+    if (
+      state.progress.bestRunDeaths === null ||
+      state.progress.totalDeaths < state.progress.bestRunDeaths
+    ) {
+      state.progress.bestRunDeaths = state.progress.totalDeaths
+    }
+    if (
+      state.mode === 'zero-trust' &&
+      (state.progress.zeroTrustBestRunMs === null || runMs < state.progress.zeroTrustBestRunMs)
+    ) {
+      state.progress.zeroTrustBestRunMs = runMs
+    }
     state.status = 'victory'
     pushSound(state, 'victory')
   } else {
@@ -367,7 +461,7 @@ export function resetCurrentStage(state: GameState): GameState {
   const carryParticles = state.particles.filter(
     (pt) => pt.shape === 'shard' && pt.life > 0.05,
   )
-  return createStageState(
+  const next = createStageState(
     state.stageIndex,
     state.progress,
     state.lastDeath,
@@ -375,7 +469,14 @@ export function resetCurrentStage(state: GameState): GameState {
     carryRoasts,
     carryParticles,
     true,
+    state.mode,
+    state.stageAttemptDeaths,
+    state.zeroTrustStreak,
   )
+  if ((state.progress.deathsByStage[state.stage.id] ?? 0) === 3 && state.status === 'playing') {
+    addCallout(next, 'calloutRetryBanter', next.player.x + 56, next.player.y - 22, '#F2B705')
+  }
+  return next
 }
 
 function getSolidRects(state: GameState): Array<{ rect: Rect; platform?: Platform }> {
@@ -390,6 +491,14 @@ function getSolidRects(state: GameState): Array<{ rect: Rect; platform?: Platfor
     }
   }
   return solids
+}
+
+function rectHitsAny(candidate: Rect, solids: Array<{ rect: Rect }>, ignore?: Rect): boolean {
+  for (const s of solids) {
+    if (ignore && s.rect === ignore) continue
+    if (rectsOverlap(candidate, s.rect)) return true
+  }
+  return false
 }
 
 export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): GameState {
@@ -431,7 +540,11 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
 
   if (state.status === 'respawning') {
     state.respawnTimer -= dt
-    if (state.respawnTimer <= 0) {
+    // 0ms skip-respawn on any fresh directional/jump press after brief 80ms visual beat
+    if (
+      state.respawnTimer <= 0 ||
+      (input.skipRespawn && state.respawnTimer <= RESPAWN_DELAY - RESPAWN_MIN_LOCK)
+    ) {
       return resetCurrentStage(state)
     }
     return state
@@ -445,6 +558,12 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
         state.progress,
         state.lastDeath,
         state.elapsedRunMs,
+        [],
+        [],
+        false,
+        state.mode,
+        0,
+        state.zeroTrustStreak,
       )
     }
     return state
@@ -489,9 +608,10 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
     }
   }
 
-  // Horizontal acceleration / friction
+  // Horizontal acceleration / friction with subtle Celeste jump-apex air boost
+  const nearApex = !p.onGround && Math.abs(p.vy) < APEX_VY_THRESHOLD
   if (standingKind === 'ice') {
-    const accel = 520
+    const accel = 540
     if (moveDir !== 0) {
       p.vx += moveDir * accel * dt
       p.vx = Math.max(-ICE_SPEED, Math.min(ICE_SPEED, p.vx))
@@ -502,13 +622,13 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
   } else if (standingKind === 'sticky') {
     p.vx = moveDir * STICKY_SPEED
   } else {
-    const targetVx = moveDir * MOVE_SPEED
-    const lerp = p.onGround ? 0.45 : 0.28
+    const targetVx = moveDir * MOVE_SPEED * (nearApex ? APEX_AIR_BOOST : 1)
+    const lerp = p.onGround ? 0.48 : nearApex ? 0.34 : 0.29
     p.vx += (targetVx - p.vx) * Math.min(1, lerp * dt * 60)
     if (Math.abs(p.vx) < 4 && moveDir === 0) p.vx = 0
   }
 
-  // Coyote & Jump buffer
+  // Coyote (90ms) & Jump buffer (100ms)
   if (p.onGround) {
     p.coyoteTimer = 0.09
   } else {
@@ -529,8 +649,8 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
       p.onGround = false
       p.coyoteTimer = 0
       p.jumpBufferTimer = 0
-      p.squashX = 0.78
-      p.squashY = 1.25
+      p.squashX = 0.76
+      p.squashY = 1.26
       spawnDustPuff(state, p.x + p.w / 2, footY, 5, 90)
       pushSound(state, 'jump')
     } else if (p.coyoteTimer > 0) {
@@ -539,8 +659,8 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
       p.onGround = false
       p.coyoteTimer = 0
       p.jumpBufferTimer = 0
-      p.squashX = 0.78
-      p.squashY = 1.25
+      p.squashX = 0.76
+      p.squashY = 1.26
       spawnDustPuff(state, p.x + p.w / 2, footY, 5, 95)
       pushSound(state, 'jump')
     } else if (p.onWall !== 0) {
@@ -548,35 +668,42 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
       p.vy = WALL_JUMP_VY * p.gravityDir
       p.facing = p.onWall === 1 ? -1 : 1
       p.jumpBufferTimer = 0
-      p.squashX = 0.76
-      p.squashY = 1.27
+      p.squashX = 0.74
+      p.squashY = 1.28
       spawnDustPuff(
         state,
         p.onWall === 1 ? p.x + p.w : p.x,
         p.y + p.h / 2,
-        4,
-        65,
+        5,
+        70,
       )
       pushSound(state, 'jump')
     }
   }
 
-  // Variable jump height cut when releasing jump early (do not cut spring launches!)
+  // Variable jump height cut when releasing jump early (preserve spring launches & gravity flip!)
   if (
     !input.jump &&
     state.stage.mechanic !== 'gravity-flip' &&
     state.stage.mechanic !== 'bounce-trap'
   ) {
-    if (p.gravityDir === 1 && p.vy < -220) {
-      p.vy *= 0.75
-    } else if (p.gravityDir === -1 && p.vy > 220) {
-      p.vy *= 0.75
+    if (p.gravityDir === 1 && p.vy < -210) {
+      p.vy *= 0.74
+    } else if (p.gravityDir === -1 && p.vy > 210) {
+      p.vy *= 0.74
     }
   }
 
-  // Apply Gravity
-  p.vy += GRAVITY * p.gravityDir * dt
-  p.vy = Math.max(-920, Math.min(920, p.vy))
+  // Asymmetric Celeste-style gravity: crisp 1.35x fall gravity + soft apex hang-time relief
+  const isFalling = p.vy * p.gravityDir > 0
+  let gravMult = 1
+  if (isFalling) {
+    gravMult = FALL_GRAVITY_MULT
+  } else if (nearApex && input.jump && state.stage.mechanic !== 'gravity-flip') {
+    gravMult = APEX_GRAVITY_MULT
+  }
+  p.vy += GRAVITY * gravMult * p.gravityDir * dt
+  p.vy = Math.max(-940, Math.min(940, p.vy))
 
   // Update dynamic platforms BEFORE resolving player collisions
   updatePlatforms(state, standingPlatform, dt)
@@ -609,7 +736,7 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
     }
   }
 
-  // Also detect wall proximity for responsive wall-jumping on Stage 19
+  // Detect wall proximity for wall-sliding & responsive wall-jumping
   if (!p.onGround && p.onWall === 0) {
     const leftProbe: Rect = { x: p.x - 3, y: p.y + 4, w: 3, h: p.h - 8 }
     const rightProbe: Rect = { x: p.x + p.w, y: p.y + 4, w: 3, h: p.h - 8 }
@@ -622,6 +749,21 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
         p.onWall = 1
         break
       }
+    }
+  }
+
+  // Controlled wall-slide friction (clamps fall speed & puffs subtle dust)
+  if (!p.onGround && p.onWall !== 0 && p.vy * p.gravityDir > WALL_SLIDE_MAX_VY) {
+    p.vy = WALL_SLIDE_MAX_VY * p.gravityDir
+    if (Math.floor(state.elapsedStageSec * 15) !== Math.floor((state.elapsedStageSec - dt) * 15)) {
+      spawnDustPuff(
+        state,
+        p.onWall === 1 ? p.x + p.w : p.x,
+        p.y + p.h * 0.4,
+        1,
+        25,
+        '#EAD09F',
+      )
     }
   }
 
@@ -638,7 +780,7 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
     p.vx = 0
   }
 
-  // Move Y & resolve vertical collisions
+  // Move Y & resolve vertical collisions (with Celeste ceiling corner-nudge auto-correction!)
   const wasOnGround = p.onGround
   const preLandVy = Math.abs(p.vy)
   p.y += p.vy * dt
@@ -648,6 +790,24 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
   for (const s of solids) {
     if (rectsOverlap(p, s.rect)) {
       if (p.vy > 0) {
+        if (p.gravityDir === -1) {
+          // Moving upward in inverted gravity -> corner nudge
+          const leftOverlap = p.x + p.w - s.rect.x
+          const rightOverlap = s.rect.x + s.rect.w - p.x
+          if (leftOverlap > 0 && leftOverlap <= CORNER_NUDGE_PX) {
+            const candidate = { ...p, x: s.rect.x - p.w }
+            if (candidate.x >= 0 && !rectHitsAny(candidate, solids, s.rect)) {
+              p.x = candidate.x
+              continue
+            }
+          } else if (rightOverlap > 0 && rightOverlap <= CORNER_NUDGE_PX) {
+            const candidate = { ...p, x: s.rect.x + s.rect.w }
+            if (candidate.x + p.w <= WORLD_W && !rectHitsAny(candidate, solids, s.rect)) {
+              p.x = candidate.x
+              continue
+            }
+          }
+        }
         p.y = s.rect.y - p.h
         p.vy = 0
         if (p.gravityDir === 1) {
@@ -655,6 +815,24 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
           landedPlatform = s.platform
         }
       } else if (p.vy < 0) {
+        if (p.gravityDir === 1) {
+          // Moving upward in normal gravity -> Celeste ceiling corner nudge
+          const leftOverlap = p.x + p.w - s.rect.x
+          const rightOverlap = s.rect.x + s.rect.w - p.x
+          if (leftOverlap > 0 && leftOverlap <= CORNER_NUDGE_PX) {
+            const candidate = { ...p, x: s.rect.x - p.w }
+            if (candidate.x >= 0 && !rectHitsAny(candidate, solids, s.rect)) {
+              p.x = candidate.x
+              continue
+            }
+          } else if (rightOverlap > 0 && rightOverlap <= CORNER_NUDGE_PX) {
+            const candidate = { ...p, x: s.rect.x + s.rect.w }
+            if (candidate.x + p.w <= WORLD_W && !rectHitsAny(candidate, solids, s.rect)) {
+              p.x = candidate.x
+              continue
+            }
+          }
+        }
         p.y = s.rect.y + s.rect.h
         p.vy = 0
         if (p.gravityDir === -1) {
@@ -666,11 +844,12 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
   }
 
   if (p.onGround && !wasOnGround) {
-    p.squashX = 1.28
-    p.squashY = 0.74
+    p.squashX = 1.3
+    p.squashY = 0.72
     if (preLandVy > 150) {
       const footY = p.gravityDir === 1 ? p.y + p.h : p.y
       spawnDustPuff(state, p.x + p.w / 2, footY, 6, 115)
+      pushSound(state, 'land')
     }
   }
 
@@ -679,8 +858,8 @@ export function stepGame(state: GameState, input: InputState, dt = FIXED_DT): Ga
     p.vy = SPRING_VY
     p.onGround = false
     p.surprisedTimer = 0.65
-    p.squashX = 0.68
-    p.squashY = 1.36
+    p.squashX = 0.66
+    p.squashY = 1.38
     landedPlatform.triggered = true
     spawnDustPuff(state, p.x + p.w / 2, landedPlatform.y, 7, 130, '#FFE066')
     pushSound(state, 'spring')
@@ -715,6 +894,7 @@ function updatePlatforms(
   dt: number,
 ): void {
   const p = state.player
+  const trapMult = state.mode === 'zero-trust' ? 1.2 : 1
 
   for (const pl of state.platforms) {
     if (pl.kind === 'collapse') {
@@ -726,7 +906,7 @@ function updatePlatforms(
         pushSound(state, 'trap')
       }
       if (pl.triggered && !pl.gone) {
-        pl.vy = (pl.vy ?? 0) + 1500 * dt
+        pl.vy = (pl.vy ?? 0) + 1520 * trapMult * dt
         pl.y += pl.vy * dt
         if (pl.y > WORLD_H + 80) {
           pl.gone = true
@@ -738,7 +918,6 @@ function updatePlatforms(
         p.surprisedTimer = 0.45
         spawnDustPuff(state, pl.x + pl.w / 2, pl.y + 4, 5, 85, '#E3C58D')
         pushSound(state, 'trap')
-        // Stage 6 twist: stepping on v3 makes v4 slide left!
         if (pl.id === 'v3') {
           const v4 = state.platforms.find((x) => x.id === 'v4')
           if (v4 && v4.slideToX !== undefined) {
@@ -750,7 +929,7 @@ function updatePlatforms(
       if (pl.id === 'v4' && pl.slideToX !== undefined) {
         const v3 = state.platforms.find((x) => x.id === 'v3')
         if (v3?.triggered && pl.x > pl.slideToX) {
-          const dx = Math.min(pl.x - pl.slideToX, (pl.slideSpeed ?? 190) * dt)
+          const dx = Math.min(pl.x - pl.slideToX, (pl.slideSpeed ?? 190) * trapMult * dt)
           pl.x -= dx
           if (standingPlatform?.id === pl.id) {
             p.x -= dx
@@ -758,7 +937,7 @@ function updatePlatforms(
         }
       }
       if (pl.triggered && !pl.gone) {
-        pl.timer = (pl.timer ?? 0.4) - dt
+        pl.timer = (pl.timer ?? 0.4) - dt * trapMult
         if (pl.timer <= 0) {
           pl.gone = true
         }
@@ -769,12 +948,12 @@ function updatePlatforms(
     } else if (pl.kind === 'closing-left') {
       const maxX = 365
       if (pl.x < maxX) {
-        pl.x = Math.min(maxX, pl.x + 26 * dt)
+        pl.x = Math.min(maxX, pl.x + 26 * trapMult * dt)
       }
     } else if (pl.kind === 'closing-right') {
       const minX = 485
       if (pl.x > minX) {
-        pl.x = Math.max(minX, pl.x - 26 * dt)
+        pl.x = Math.max(minX, pl.x - 26 * trapMult * dt)
       }
     }
   }
@@ -783,8 +962,9 @@ function updatePlatforms(
 function updateStageMechanics(state: GameState, dt: number): void {
   const p = state.player
   const mech = state.stage.mechanic
+  const trapMult = state.mode === 'zero-trust' ? 1.2 : 1
 
-  // Stage 2: Runaway Door
+  // Stage 2: Runaway Door + Return-Trip Collapsing Pit Double-Twist!
   if (mech === 'runaway-door') {
     if (!state.door.runTriggered && p.x + p.w > 610) {
       state.door.runTriggered = true
@@ -793,14 +973,25 @@ function updateStageMechanics(state: GameState, dt: number): void {
       spawnDustPuff(state, state.door.x + state.door.w / 2, state.door.y + state.door.h, 7, 130)
       pushSound(state, 'trap')
     }
+    if (state.door.runTriggered && !state.stageFlags.returnCollapseTriggered && p.x < 462) {
+      const retTrap = state.platforms.find((pl) => pl.id === 'trap2-ret')
+      if (retTrap && !retTrap.triggered) {
+        state.stageFlags.returnCollapseTriggered = true
+        retTrap.triggered = true
+        p.surprisedTimer = 0.65
+        state.screenShake = Math.max(state.screenShake, 5)
+        spawnDustPuff(state, retTrap.x + retTrap.w / 2, retTrap.y + 4, 8, 120, '#D48A5A')
+        pushSound(state, 'trap')
+      }
+    }
     if (state.door.runTriggered && state.door.targetX !== undefined) {
       if (state.door.x > state.door.targetX) {
         const prevPhase = Math.floor(state.door.legPhase / Math.PI)
         state.door.x = Math.max(
           state.door.targetX,
-          state.door.x - (state.door.speed ?? 540) * dt,
+          state.door.x - (state.door.speed ?? 540) * trapMult * dt,
         )
-        state.door.legPhase += dt * 26
+        state.door.legPhase += dt * 26 * trapMult
         if (Math.floor(state.door.legPhase / Math.PI) !== prevPhase) {
           spawnDustPuff(state, state.door.x + state.door.w, state.door.y + state.door.h, 2, 55)
         }
@@ -810,9 +1001,9 @@ function updateStageMechanics(state: GameState, dt: number): void {
     }
   }
 
-  // Stage 3: Ceiling Betrayal
+  // Stage 3: Ceiling Betrayal + Cardboard Decoy Spike Double-Twist
   if (mech === 'ceiling-betrayal') {
-    const spike = state.hazards[0]
+    const spike = state.hazards.find((h) => h.kind === 'spike-ceiling-drop')
     if (spike && !spike.triggered && !p.onGround && p.vy < -60) {
       spike.triggered = true
       p.surprisedTimer = 0.7
@@ -820,29 +1011,42 @@ function updateStageMechanics(state: GameState, dt: number): void {
       pushSound(state, 'trap')
     }
     if (spike && spike.triggered) {
-      spike.y = Math.min(388, spike.y + 1150 * dt)
+      spike.y = Math.min(388, spike.y + 1150 * trapMult * dt)
+    }
+
+    const decoy = state.hazards.find((h) => h.kind === 'decoy-spike')
+    if (decoy && decoy.active && !state.stageFlags.decoyTriggered && p.x + p.w > decoy.x + 8) {
+      state.stageFlags.decoyTriggered = true
+      decoy.active = false
+      decoy.triggered = true
+      spawnDustPuff(state, decoy.x + decoy.w / 2, decoy.y + decoy.h, 6, 90, '#F3DFB4')
+      addCallout(state, 'calloutFakeJump', decoy.x + decoy.w / 2, decoy.y - 24, '#F2B705')
+      pushSound(state, 'switch')
     }
   }
 
-  // Stage 4 & Stage 20: Fake Victory Banner
+  // Stage 4 & Stage 20: Fake Victory Banner(s)
   if (mech === 'fake-victory' || mech === 'final-troll') {
-    const banner = state.hazards.find((h) => h.kind === 'fake-banner')
-    const triggerX = mech === 'fake-victory' ? 465 : 445
-    if (banner && !banner.triggered && p.x + p.w > triggerX) {
-      banner.triggered = true
-      p.surprisedTimer = 0.75
-      pushSound(state, 'trap')
-    }
-    if (banner && banner.triggered && !banner.landed) {
-      banner.vy += 2600 * dt
-      banner.y += banner.vy * dt
-      const landY = banner.landY ?? 348
-      if (banner.y >= landY) {
-        banner.y = landY
-        banner.vy = 0
-        banner.landed = true
-        state.screenShake = 8.5
-        spawnSlamExplosion(state, banner.x + banner.w / 2, banner.y + banner.h, banner.w)
+    for (const banner of state.hazards) {
+      if (banner.kind !== 'fake-banner') continue
+      const triggerX = banner.triggerX ?? (mech === 'fake-victory' ? 420 : 445)
+      if (!banner.triggered && p.x + p.w > triggerX) {
+        banner.triggered = true
+        p.surprisedTimer = 0.75
+        pushSound(state, 'fake-victory')
+      }
+      if (banner.triggered && !banner.landed) {
+        banner.vy += 2600 * trapMult * dt
+        banner.y += banner.vy * dt
+        const landY = banner.landY ?? 348
+        if (banner.y >= landY) {
+          banner.y = landY
+          banner.vy = 0
+          banner.landed = true
+          state.screenShake = 8.5
+          spawnSlamExplosion(state, banner.x + banner.w / 2, banner.y + banner.h, banner.w)
+          pushSound(state, 'slam')
+        }
       }
     }
   }
@@ -860,7 +1064,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       pushSound(state, 'trap')
     }
     if (anvil && anvil.triggered && !anvil.landed) {
-      anvil.vy += 2400 * dt
+      anvil.vy += 2400 * trapMult * dt
       anvil.y += anvil.vy * dt
       const landY = anvil.landY ?? 348
       if (anvil.y >= landY) {
@@ -869,16 +1073,18 @@ function updateStageMechanics(state: GameState, dt: number): void {
         anvil.landed = true
         state.screenShake = 8
         spawnSlamExplosion(state, anvil.x + anvil.w / 2, anvil.y + anvil.h, anvil.w + 30)
+        pushSound(state, 'slam')
       }
     }
   }
 
-  // Stage 8: Delayed Spikes
+  // Stage 8: Delayed Spikes + Surprise 3rd Return Spike
   if (mech === 'delayed-spikes') {
     if (!state.stageFlags.returnPhase && p.x + p.w > 690) {
       state.stageFlags.returnPhase = true
       state.door.x = 70
       for (const h of state.hazards) {
+        if (h.id === 'ds3') continue
         h.active = true
         h.triggered = true
         spawnDustPuff(state, h.x + h.w / 2, h.y + h.h, 5, 90)
@@ -886,6 +1092,18 @@ function updateStageMechanics(state: GameState, dt: number): void {
       p.surprisedTimer = 0.7
       state.screenShake = 4.5
       pushSound(state, 'trap')
+    }
+    if (state.stageFlags.returnPhase && !state.stageFlags.thirdSpikeTriggered && p.x < 285) {
+      const ds3 = state.hazards.find((h) => h.id === 'ds3')
+      if (ds3) {
+        state.stageFlags.thirdSpikeTriggered = true
+        ds3.active = true
+        ds3.triggered = true
+        p.surprisedTimer = 0.65
+        state.screenShake = 4
+        spawnDustPuff(state, ds3.x + ds3.w / 2, ds3.y + ds3.h, 6, 95)
+        pushSound(state, 'trap')
+      }
     }
   }
 
@@ -911,7 +1129,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
       saw.y += (targetY - saw.y) * Math.min(1, dt * 14)
       saw.active = saw.y < saw.oy + 24
 
-      const speed = playerMoving ? 390 : 35
+      const speed = (playerMoving ? 390 : 35) * trapMult
       const dir = saw.vx >= 0 ? 1 : -1
       saw.x += dir * speed * dt
       if (saw.minX !== undefined && saw.x <= saw.minX) {
@@ -924,7 +1142,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
     }
   }
 
-  // Stage 13: Moving Goalpost
+  // Stage 13: Just Hold Right (Teleport + Collapsing Chase + Pop-Up Spikes!)
   if (mech === 'moving-goalpost') {
     if (!state.stageFlags.teleported && p.x + p.w > 735) {
       state.stageFlags.teleported = true
@@ -932,16 +1150,22 @@ function updateStageMechanics(state: GameState, dt: number): void {
       p.y = state.stage.spawn.y
       p.vx = 0
       p.vy = 0
-      p.surprisedTimer = 0.8
-      state.screenShake = 7
-      spawnBurst(state, p.x + p.w / 2, p.y + p.h / 2, '#F2B705', 10, 180)
+      p.surprisedTimer = 0.85
+      state.screenShake = 7.5
+      spawnBurst(state, p.x + p.w / 2, p.y + p.h / 2, '#F2B705', 12, 180)
+      addCallout(state, 'calloutAgain', p.x + 64, p.y - 24, '#D93829')
+      for (const h of state.hazards) {
+        h.active = true
+        h.triggered = true
+        spawnDustPuff(state, h.x + h.w / 2, h.y + h.h, 6, 95)
+      }
       pushSound(state, 'trap')
     }
     if (state.stageFlags.teleported) {
-      state.stageFlags.chaseTimer += dt
+      state.stageFlags.chaseTimer += dt * trapMult
       const tiles = state.platforms.filter((pl) => pl.kind === 'collapse')
       for (let i = 0; i < tiles.length; i++) {
-        if (state.stageFlags.chaseTimer >= 0.65 + i * 0.27 && !tiles[i].triggered) {
+        if (state.stageFlags.chaseTimer >= 0.72 + i * 0.28 && !tiles[i].triggered) {
           tiles[i].triggered = true
           spawnDustPuff(state, tiles[i].x + tiles[i].w / 2, tiles[i].y, 4, 80, '#D48A5A')
         }
@@ -963,23 +1187,30 @@ function updateStageMechanics(state: GameState, dt: number): void {
     }
   }
 
-  // Stage 20: Door runs away to reveal Golden Crown
+  // Stage 20: Door runs away to reveal Golden Crown + sneaky Crown Spike!
   if (mech === 'final-troll') {
     if (!state.door.runTriggered && p.x + p.w > 645) {
       state.door.runTriggered = true
       state.door.hasLegs = true
       state.stageFlags.doorRevealedCrown = true
       p.surprisedTimer = 0.75
-      addCallout(state, 'calloutCrown', 830, 340, '#F2B705')
+      addCallout(state, 'calloutCrown', 845, 336, '#F2B705')
+      const crownSpike = state.hazards.find((h) => h.id === 'crown-spike')
+      if (crownSpike && !state.stageFlags.crownSpikeTriggered) {
+        state.stageFlags.crownSpikeTriggered = true
+        crownSpike.active = true
+        crownSpike.triggered = true
+        spawnDustPuff(state, crownSpike.x + crownSpike.w / 2, crownSpike.y + crownSpike.h, 6, 95)
+      }
       pushSound(state, 'trap')
     }
     if (state.door.runTriggered && state.door.targetX !== undefined) {
       if (state.door.x > state.door.targetX) {
         state.door.x = Math.max(
           state.door.targetX,
-          state.door.x - (state.door.speed ?? 580) * dt,
+          state.door.x - (state.door.speed ?? 580) * trapMult * dt,
         )
-        state.door.legPhase += dt * 28
+        state.door.legPhase += dt * 28 * trapMult
       } else {
         state.door.hasLegs = false
       }
@@ -990,7 +1221,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
   for (const c of state.collectibles) {
     if (c.collected) continue
     if (c.kind === 'mushroom' && c.vx !== undefined) {
-      c.x += c.vx * dt
+      c.x += c.vx * trapMult * dt
       if (c.minX !== undefined && c.x <= c.minX) {
         c.x = c.minX
         c.vx = Math.abs(c.vx)
@@ -1015,11 +1246,23 @@ function updateStageMechanics(state: GameState, dt: number): void {
         p.scale = 2
         p.w = PLAYER_BASE_SIZE * 2
         p.h = PLAYER_BASE_SIZE * 2
-        p.y -= p.h - oldH
+        p.y = Math.max(8, p.y - (p.h - oldH))
+        p.x = Math.max(0, Math.min(WORLD_W - p.w, p.x))
         p.surprisedTimer = 0.8
-        addCallout(state, 'calloutTooBig', p.x, p.y - 24, '#D93829')
+        addCallout(state, 'calloutTooBig', Math.min(WORLD_W - 140, Math.max(120, p.x + p.w / 2)), p.y - 24, '#D93829')
         spawnBurst(state, c.x + c.w / 2, c.y + c.h / 2, '#D93829', 10, 180)
         pushSound(state, 'trap')
+      } else if (c.kind === 'shrink') {
+        const oldH = p.h
+        p.scale = 1
+        p.w = PLAYER_BASE_SIZE
+        p.h = PLAYER_BASE_SIZE
+        p.y += oldH - p.h
+        p.squashX = 1.25
+        p.squashY = 0.78
+        addCallout(state, 'calloutShrink', p.x + p.w / 2, p.y - 24, '#38BDF8')
+        spawnBurst(state, c.x + c.w / 2, c.y + c.h / 2, '#38BDF8', 12, 200)
+        pushSound(state, 'shrink')
       } else if (c.kind === 'crown') {
         completeStage(state, true)
         return
@@ -1027,7 +1270,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
     }
   }
 
-  // Hazard collision check (slightly forgiving 4px hitbox inset for fairness)
+  // Hazard collision check (forgiving 4px hitbox inset; decoy spikes are harmless!)
   const hurtBox: Rect = {
     x: p.x + 4,
     y: p.y + 4,
@@ -1036,6 +1279,7 @@ function updateStageMechanics(state: GameState, dt: number): void {
   }
   for (const h of state.hazards) {
     if (!h.active) continue
+    if (h.kind === 'decoy-spike') continue
     if (h.solidWhenLanded && h.landed) continue
     if (rectsOverlap(hurtBox, h)) {
       killPlayer(state, h.deathKey)
@@ -1052,15 +1296,46 @@ function updateStageMechanics(state: GameState, dt: number): void {
     !state.door.hasLegs &&
     rectsOverlap(p, state.door)
   ) {
-    // Stage 17: Too Big For Door check!
-    if (mech === 'too-big' && p.scale > 1.2) {
-      p.vx = -180
-      p.x = state.door.x - p.w - 2
-      p.surprisedTimer = 0.6
-      if (state.callouts.length === 0) {
-        addCallout(state, 'calloutTooBig', state.door.x - 24, state.door.y - 24, '#D93829')
+    // Stage 17: Enlarged anti-softlock mechanic!
+    // Bonk 1 spawns a blue Shrink Potion on the left AND cracks the doorframe;
+    // Bonk 3 shatters the tiny doorframe wide open so even a Giant player clears with 0 softlock!
+    if (mech === 'too-big' && p.scale > 1.2 && !state.door.smashed) {
+      state.door.bonkCount = (state.door.bonkCount ?? 0) + 1
+      state.screenShake = Math.max(state.screenShake, 7.5)
+      if (!state.stageFlags.shrinkSpawned) {
+        state.stageFlags.shrinkSpawned = true
+        state.collectibles.push({
+          id: 'shrink-potion',
+          kind: 'shrink',
+          x: 260,
+          y: FLOOR_Y - 30,
+          w: 28,
+          h: 30,
+          ox: 260,
+          oy: FLOOR_Y - 30,
+          collected: false,
+        })
+        spawnBurst(state, 274, FLOOR_Y - 15, '#38BDF8', 12, 180)
       }
-      pushSound(state, 'trap')
+
+      if (state.door.bonkCount >= 3) {
+        state.door.smashed = true
+        state.door.w = 68
+        state.door.h = 72
+        state.door.y = FLOOR_Y - 72
+        state.door.x = Math.min(WORLD_W - 84, state.door.ox - 12)
+        spawnBurst(state, state.door.x + state.door.w / 2, state.door.y + state.door.h / 2, '#D97349', 16, 260)
+        addCallout(state, 'calloutSmash', state.door.x + 12, state.door.y - 22, '#F2B705')
+        pushSound(state, 'smash')
+        completeStage(state)
+      } else {
+        p.vx = -210
+        p.x = state.door.x - p.w - 4
+        p.surprisedTimer = 0.65
+        spawnDustPuff(state, state.door.x, state.door.y + state.door.h / 2, 6, 95, '#D97349')
+        addCallout(state, 'calloutTooBig', Math.min(WORLD_W - 140, state.door.x - 44), state.door.y - 28, '#D93829')
+        pushSound(state, 'slam')
+      }
     } else {
       completeStage(state)
     }

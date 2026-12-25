@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,27 +24,51 @@ rmSync(distDir, { recursive: true, force: true })
 mkdirSync(distDir, { recursive: true })
 
 const esbuildBin = findEsbuild()
-execFileSync(
+
+// Bundle TypeScript as classic IIFE (no ES module CORS failures under file://!)
+const jsOut = execFileSync(
   esbuildBin,
   [
     path.join(__dirname, 'src/main.ts'),
     '--bundle',
     '--minify',
-    '--format=esm',
+    '--format=iife',
     '--target=es2020',
-    `--outfile=${path.join(distDir, 'app.js')}`,
   ],
-  { stdio: 'inherit' },
+  { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
 )
 
-copyFileSync(path.join(__dirname, 'index.html'), path.join(distDir, 'index.html'))
-copyFileSync(path.join(__dirname, 'src/style.css'), path.join(distDir, 'style.css'))
+// Minify CSS via esbuild for ultra-fast cold load
+const cssOut = execFileSync(
+  esbuildBin,
+  [
+    path.join(__dirname, 'src/style.css'),
+    '--minify',
+  ],
+  { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 },
+)
 
-const files = ['index.html', 'style.css', 'app.js']
-let totalBytes = 0
-for (const f of files) {
-  const sz = statSync(path.join(distDir, f)).size
-  totalBytes += sz
-  console.log(`  ${f.padEnd(12)} ${(sz / 1024).toFixed(2)} KB`)
+const safeJs = jsOut.replace(/<\/script>/gi, '<\\/script>')
+const safeCss = cssOut.replace(/<\/style>/gi, '<\\/style>')
+
+const template = readFileSync(path.join(__dirname, 'index.html'), 'utf8')
+const singleHtml = template
+  .replace(
+    /<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/i,
+    () => `<style>${safeCss.trim()}</style>`,
+  )
+  .replace(
+    /<script\b[^>]*src="\.\/app\.js"[^>]*><\/script>/i,
+    () => `<script>${safeJs.trim()}</script>`,
+  )
+
+if (/type\s*=\s*["']module["']/i.test(singleHtml)) {
+  throw new Error('Build output must not contain <script type="module"> (breaks file:// CORS)')
 }
-console.log(`TOTAL BUNDLE: ${(totalBytes / 1024).toFixed(2)} KB (${totalBytes} bytes)`)
+
+const outHtmlPath = path.join(distDir, 'index.html')
+writeFileSync(outHtmlPath, singleHtml, 'utf8')
+
+const sz = statSync(outHtmlPath).size
+console.log(`  index.html   ${(sz / 1024).toFixed(2)} KB (self-contained IIFE inline bundle)`)
+console.log(`TOTAL BUNDLE: ${(sz / 1024).toFixed(2)} KB (${sz} bytes)`)

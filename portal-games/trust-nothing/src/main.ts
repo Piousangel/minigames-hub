@@ -1,15 +1,23 @@
 import { SoundEngine } from './audio'
 import { loadProgressSafe, renderDeathCardPngDataUrl, saveProgressSafe } from './card'
 import { createStageState, FIXED_DT, resetCurrentStage, stepGame } from './engine'
-import { COPY, formatViralCardText } from './i18n'
+import {
+  computeRankGrade,
+  COPY,
+  formatDurationMs,
+  formatSecondsShort,
+  formatViralCardText,
+} from './i18n'
 import { createCameraState, renderGame } from './renderer'
 import { STAGES } from './stages'
-import type { GameState, InputState, Lang } from './types'
+import type { ChallengeMode, GameState, InputState, Lang } from './types'
 
 interface AppController {
   getState: () => GameState
+  getActiveTouch: () => { left: boolean; right: boolean; jump: boolean }
   jumpToStage: (stageNumber: number) => void
   setLang: (lang: Lang) => void
+  setMode: (mode: ChallengeMode) => void
   startGame: () => void
   showTitle: () => void
   openCardModal: () => void
@@ -33,6 +41,10 @@ const ICONS = {
     <circle cx="9" cy="10.8" r="1.9" fill="#24130C"/>
     <circle cx="15" cy="10.8" r="1.9" fill="#24130C"/>
     <path d="M9.8 17v3M12 17v3M14.2 17v3" stroke="#24130C" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+  clock: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" stroke="#24130C" stroke-width="2.4" fill="#FFF9EC"/>
+    <path d="M12 7.5v4.8l3.2 2" stroke="#D93221" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
   skullMini: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
     <path d="M12 3C7.6 3 4 6.2 4 10.2c0 2.4 1.2 4.5 3.2 5.8v2.8c0 .9.7 1.6 1.6 1.6h6.4c.9 0 1.6-.7 1.6-1.6V16c2-1.3 3.2-3.4 3.2-5.8C20 6.2 16.4 3 12 3Z" fill="currentColor"/>
@@ -128,7 +140,8 @@ function boot(): void {
   const sound = new SoundEngine()
   const progress = loadProgressSafe()
   const initialStageIdx = Math.min(progress.clearedStages.length, STAGES.length - 1)
-  let state: GameState = createStageState(initialStageIdx, progress)
+  let currentMode: ChallengeMode = 'normal'
+  let state: GameState = createStageState(initialStageIdx, progress, null, 0, [], [], false, currentMode)
   const camera = createCameraState()
   let titleMode = !detectSkipTitle()
   let unlockAll = false
@@ -137,8 +150,10 @@ function boot(): void {
   try {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     reducedMotion = mq.matches
+    sound.reducedMotion = reducedMotion
     mq.addEventListener?.('change', (e) => {
       reducedMotion = e.matches
+      sound.reducedMotion = reducedMotion
     })
   } catch {
     // ignore
@@ -148,7 +163,7 @@ function boot(): void {
     <div class="tn-viewport">
       <canvas class="tn-canvas" data-el="canvas"></canvas>
 
-      <!-- v3 Cartoon-Ink 3D Physical Game HUD -->
+      <!-- v4 Cartoon-Ink 3D Physical Game HUD -->
       <div class="tn-hud ${titleMode ? 'tn-title-mode' : ''}" data-el="hud">
         <div class="tn-hud-left ${titleMode ? 'tn-title-hidden' : ''}" data-el="hud-left">
           <div class="tn-hud-pill tn-hud-stage">
@@ -158,6 +173,10 @@ function boot(): void {
           <div class="tn-hud-pill tn-hud-deaths" data-el="deaths-pill">
             <span class="tn-skull-icon">${ICONS.skull}</span>
             <span data-el="deaths-count">0</span>
+          </div>
+          <div class="tn-hud-pill tn-hud-timer" data-el="timer-pill">
+            <span class="tn-clock-icon">${ICONS.clock}</span>
+            <span data-el="timer-text">00:00.00</span>
           </div>
         </div>
         <div class="tn-hud-right">
@@ -169,7 +188,7 @@ function boot(): void {
         </div>
       </div>
 
-      <!-- v3 Commercial Indie Live Title Screen Overlay -->
+      <!-- v4 Commercial Indie Live Title Screen Overlay -->
       <div class="tn-title-overlay ${titleMode ? '' : 'hidden'}" data-el="title-overlay">
         <div class="tn-title-stack">
           <div class="tn-title-badge" data-el="title-badge"></div>
@@ -182,6 +201,7 @@ function boot(): void {
           <div class="tn-mascot-cta">
             <div class="tn-mascot-cube" aria-hidden="true">
               <span class="tn-mascot-sweat"></span>
+              <span class="tn-mascot-scarf"></span>
               <div class="tn-mascot-eye"><span class="tn-mascot-pupil"></span></div>
               <div class="tn-mascot-eye"><span class="tn-mascot-pupil"></span></div>
             </div>
@@ -194,16 +214,16 @@ function boot(): void {
         </div>
       </div>
 
-      <!-- v3 Mobile 9:16 Authentic Arcade Physical Controls -->
+      <!-- v4 Mobile 9:16 Authentic Arcade Controls (Container D-pad Thumb Glide + Independent Jump) -->
       <div class="tn-touch-layer ${titleMode ? 'hidden' : ''}" data-el="touch-pad">
-        <div class="tn-touch-left-group">
+        <div class="tn-touch-left-group" data-el="dpad-group">
           <button type="button" class="tn-touch-btn" data-touch="left">${ICONS.left}</button>
           <button type="button" class="tn-touch-btn" data-touch="right">${ICONS.right}</button>
         </div>
         <button type="button" class="tn-touch-btn tn-touch-jump" data-touch="jump">${ICONS.jump}</button>
       </div>
 
-      <!-- v3 Desert Parchment & Stone Tablet 4x5 Stage Map Modal -->
+      <!-- v4 Desert Parchment & Stone Tablet 4x5 Stage Map Modal -->
       <div class="tn-modal hidden" data-el="stages-modal" role="dialog" aria-modal="true">
         <div class="tn-modal-box tn-map-box">
           <div class="tn-modal-head">
@@ -216,11 +236,15 @@ function boot(): void {
               <button type="button" class="tn-chip-btn tn-chip-close" data-action="close-modals"></button>
             </div>
           </div>
+          <div class="tn-mode-bar">
+            <button type="button" class="tn-chip-btn tn-mode-btn" data-action="toggle-mode"></button>
+            <span class="tn-best-run-chip" data-el="best-run-chip"></span>
+          </div>
           <div class="tn-stage-grid" data-el="stage-grid"></div>
         </div>
       </div>
 
-      <!-- v3 Desert Parchment Viral 9:16 Death Card Poster Modal -->
+      <!-- v4 Desert Parchment Viral 9:16 Speedrun Death Card Poster Modal -->
       <div class="tn-modal hidden" data-el="card-modal" role="dialog" aria-modal="true">
         <div class="tn-modal-box tn-card-box">
           <div class="tn-modal-head">
@@ -252,17 +276,20 @@ function boot(): void {
   const stagePill = root.querySelector<HTMLElement>('[data-el="stage-pill"]')!
   const deathsPill = root.querySelector<HTMLElement>('[data-el="deaths-pill"]')!
   const deathsCountEl = root.querySelector<HTMLElement>('[data-el="deaths-count"]')!
+  const timerTextEl = root.querySelector<HTMLElement>('[data-el="timer-text"]')!
   const titleOverlay = root.querySelector<HTMLElement>('[data-el="title-overlay"]')!
   const titleBadge = root.querySelector<HTMLElement>('[data-el="title-badge"]')!
   const titleSub = root.querySelector<HTMLElement>('[data-el="title-sub"]')!
   const playLabel = root.querySelector<HTMLElement>('[data-el="play-label"]')!
   const titleHint = root.querySelector<HTMLElement>('[data-el="title-hint"]')!
   const touchPad = root.querySelector<HTMLElement>('[data-el="touch-pad"]')!
+  const dpadGroup = root.querySelector<HTMLElement>('[data-el="dpad-group"]')!
 
   const stagesModal = root.querySelector<HTMLElement>('[data-el="stages-modal"]')!
   const stagesTitle = root.querySelector<HTMLElement>('[data-el="stages-title"]')!
   const stagesSub = root.querySelector<HTMLElement>('[data-el="stages-sub"]')!
   const stageGrid = root.querySelector<HTMLElement>('[data-el="stage-grid"]')!
+  const bestRunChip = root.querySelector<HTMLElement>('[data-el="best-run-chip"]')!
   const cardModal = root.querySelector<HTMLElement>('[data-el="card-modal"]')!
   const cardTitle = root.querySelector<HTMLElement>('[data-el="card-title"]')!
   const cardPosterImg = root.querySelector<HTMLImageElement>('[data-el="card-poster-img"]')!
@@ -277,6 +304,7 @@ function boot(): void {
   const restartBtn = root.querySelector<HTMLButtonElement>('[data-action="restart"]')!
   const playBtn = root.querySelector<HTMLButtonElement>('[data-action="play"]')!
   const unlockAllBtn = root.querySelector<HTMLButtonElement>('[data-action="unlock-all"]')!
+  const toggleModeBtn = root.querySelector<HTMLButtonElement>('[data-action="toggle-mode"]')!
   const copyCardBtn = root.querySelector<HTMLButtonElement>('[data-action="copy-card"]')!
   const downloadCardBtn = root.querySelector<HTMLButtonElement>('[data-action="download-card"]')!
   const playAgainBtn = root.querySelector<HTMLButtonElement>('[data-action="play-again"]')!
@@ -303,24 +331,41 @@ function boot(): void {
     syncStagePillText()
   }
 
-  // Input state with true multi-touch pointerId sets
+  // Input state: keyboard + container-tracked D-pad glide + independent Jump multi-touch
   const keys = { left: false, right: false, jump: false }
-  const activePointers = {
-    left: new Set<number>(),
-    right: new Set<number>(),
-    jump: new Set<number>(),
-  }
+  const dpadPointers = new Map<number, 'left' | 'right'>()
+  const activeJumpPointers = new Set<number>()
   let queuedJumpPress = false
+  let queuedSkipRespawn = false
   let victoryModalShown = false
+
+  function isTouchLeftActive(): boolean {
+    for (const dir of dpadPointers.values()) {
+      if (dir === 'left') return true
+    }
+    return false
+  }
+
+  function isTouchRightActive(): boolean {
+    for (const dir of dpadPointers.values()) {
+      if (dir === 'right') return true
+    }
+    return false
+  }
+
+  function syncDpadClasses(): void {
+    touchLeftBtn.classList.toggle('pressed', isTouchLeftActive())
+    touchRightBtn.classList.toggle('pressed', isTouchRightActive())
+  }
 
   function clearInputs(): void {
     keys.left = false
     keys.right = false
     keys.jump = false
-    activePointers.left.clear()
-    activePointers.right.clear()
-    activePointers.jump.clear()
+    dpadPointers.clear()
+    activeJumpPointers.clear()
     queuedJumpPress = false
+    queuedSkipRespawn = false
     touchLeftBtn.classList.remove('pressed')
     touchRightBtn.classList.remove('pressed')
     touchJumpBtn.classList.remove('pressed')
@@ -346,10 +391,58 @@ function boot(): void {
     touchPad.classList.add('hidden')
   }
 
+  function setMode(nextMode: ChallengeMode): void {
+    currentMode = nextMode
+    state = createStageState(
+      state.stageIndex,
+      state.progress,
+      state.lastDeath,
+      0,
+      [],
+      [],
+      false,
+      currentMode,
+      0,
+      0,
+    )
+    camera.initialized = false
+    victoryModalShown = false
+    syncHud()
+    if (!stagesModal.classList.contains('hidden')) renderStageGrid()
+  }
+
   function syncStagePillText(): void {
     const c = COPY[lang]
     const prefix = viewport.viewW < 460 ? c.stageShort : c.stageLabel
-    stagePill.textContent = `${prefix} ${state.stage.id}/${STAGES.length}`
+    const modePrefix = currentMode === 'zero-trust' ? '⚡ ' : ''
+    stagePill.textContent = `${modePrefix}${prefix} ${state.stage.id}/${STAGES.length}`
+  }
+
+  function syncModeBar(): void {
+    const c = COPY[lang]
+    const unlocked = state.progress.zeroTrustUnlocked || unlockAll
+    toggleModeBtn.disabled = !unlocked
+    if (!unlocked) {
+      toggleModeBtn.textContent = `🔒 ${c.modeZeroTrustLocked}`
+      toggleModeBtn.classList.remove('tn-chip-accent', 'tn-chip-gold')
+    } else if (currentMode === 'zero-trust') {
+      toggleModeBtn.textContent = `⚡ ${c.modeZeroTrustBtn}`
+      toggleModeBtn.classList.add('tn-chip-accent')
+      toggleModeBtn.classList.remove('tn-chip-gold')
+    } else {
+      toggleModeBtn.textContent = `★ ${c.modeNormalBtn}`
+      toggleModeBtn.classList.add('tn-chip-gold')
+      toggleModeBtn.classList.remove('tn-chip-accent')
+    }
+
+    const bestMs =
+      currentMode === 'zero-trust'
+        ? state.progress.zeroTrustBestRunMs
+        : state.progress.bestRunMs
+    bestRunChip.textContent =
+      bestMs !== null
+        ? `${c.bestRunLabel}: ${formatDurationMs(bestMs)}`
+        : `${c.bestRunLabel}: --:--.--`
   }
 
   function syncHud(): void {
@@ -357,6 +450,7 @@ function boot(): void {
     document.documentElement.lang = lang
     syncStagePillText()
     deathsCountEl.textContent = String(state.progress.totalDeaths)
+    timerTextEl.textContent = formatDurationMs(state.elapsedRunMs)
     langBtn.textContent = lang === 'en' ? 'KO' : 'EN'
     langBtn.setAttribute('aria-label', c.langAria)
     muteBtn.innerHTML = sound.muted ? ICONS.soundOff : ICONS.soundOn
@@ -386,6 +480,7 @@ function boot(): void {
     closeBtns.forEach((b) => {
       b.textContent = c.closeBtn
     })
+    syncModeBar()
   }
 
   function renderStageGrid(): void {
@@ -395,16 +490,27 @@ function boot(): void {
       ...state.progress.clearedStages.map((n) => Math.min(STAGES.length, n + 1)),
       state.stage.id,
     )
+    syncModeBar()
     stageGrid.innerHTML = STAGES.map((st, idx) => {
       const cleared = state.progress.clearedStages.includes(st.id)
       const locked = !unlockAll && st.id > maxUnlocked
       const active = idx === state.stageIndex
       const deaths = state.progress.deathsByStage[st.id] ?? 0
+      const bestMs = state.progress.bestTimeByStage[st.id]
+      const medal = state.progress.medalByStage[st.id] ?? (cleared ? 'bronze' : 'none')
       const meta = c.stages[st.id]
-      return `<button type="button" class="tn-stage-cell ${cleared ? 'cleared' : ''} ${active ? 'active' : ''}" data-stage-idx="${idx}" ${locked ? 'disabled' : ''}>
+      const stampHtml =
+        medal === 'gold'
+          ? `<span class="tn-gold-stamp tn-stamp-crown">👑 ${c.goldMedalLabel}</span>`
+          : medal === 'silver'
+            ? `<span class="tn-gold-stamp tn-stamp-silver">★ ${c.silverMedalLabel}</span>`
+            : cleared
+              ? `<span class="tn-gold-stamp">${ICONS.check} ${c.clearedStamp}</span>`
+              : ''
+      return `<button type="button" class="tn-stage-cell ${cleared ? 'cleared' : ''} ${medal === 'gold' ? 'medal-gold' : ''} ${active ? 'active' : ''}" data-stage-idx="${idx}" ${locked ? 'disabled' : ''}>
         <div class="tn-stage-cell-top">
-          <span class="tn-stage-num">${String(st.id).padStart(2, '0')}</span>
-          ${cleared ? `<span class="tn-gold-stamp">${ICONS.check} ${c.clearedStamp}</span>` : ''}
+          <span class="tn-stage-num">1-${st.id}</span>
+          ${stampHtml}
         </div>
         <span class="tn-stage-name">${meta?.title ?? st.slug}</span>
         <span class="tn-stage-footer">
@@ -415,6 +521,7 @@ function boot(): void {
                 ? `<span class="tn-stage-lock-icon">${ICONS.lock}</span>`
                 : '<span class="tn-stage-ready-dot"></span>'
           }
+          ${bestMs !== undefined ? `<span class="tn-stage-time-chip">${formatSecondsShort(bestMs)}</span>` : ''}
         </span>
       </button>`
     }).join('')
@@ -430,9 +537,11 @@ function boot(): void {
   function openCardModal(isVictory = false): void {
     clearInputs()
     const c = COPY[lang]
+    const displayRunMs = state.elapsedRunMs > 0 ? state.elapsedRunMs : (state.progress.bestRunMs ?? 0)
+    const rank = computeRankGrade(state.progress, displayRunMs)
     cardTitle.textContent = isVictory ? c.victoryTitle : c.cardHeadline
     if (isVictory) {
-      victoryBanner.textContent = c.victorySub
+      victoryBanner.textContent = `${c.victorySub} (${c.rankLabel} ${rank} · ${formatDurationMs(displayRunMs)})`
       victoryBanner.classList.remove('hidden')
       playAgainBtn.classList.remove('hidden')
     } else {
@@ -445,8 +554,11 @@ function boot(): void {
       STAGES.length,
       state.progress.totalDeaths,
       state.progress.deathsByStage,
+      displayRunMs,
+      rank,
+      currentMode,
     )
-    const posterUrl = renderDeathCardPngDataUrl(lang, state.progress)
+    const posterUrl = renderDeathCardPngDataUrl(lang, state.progress, displayRunMs, currentMode)
     if (posterUrl) {
       cardPosterImg.src = posterUrl
     }
@@ -483,8 +595,7 @@ function boot(): void {
   })
 
   muteBtn.addEventListener('click', () => {
-    sound.muted = !sound.muted
-    if (!sound.muted) sound.unlock()
+    sound.setMuted(!sound.muted)
     syncHud()
   })
 
@@ -501,7 +612,13 @@ function boot(): void {
 
   unlockAllBtn.addEventListener('click', () => {
     unlockAll = true
+    state.progress.zeroTrustUnlocked = true
     renderStageGrid()
+  })
+
+  toggleModeBtn.addEventListener('click', () => {
+    if (!state.progress.zeroTrustUnlocked && !unlockAll) return
+    setMode(currentMode === 'normal' ? 'zero-trust' : 'normal')
   })
 
   closeBtns.forEach((b) => b.addEventListener('click', closeModals))
@@ -512,7 +629,18 @@ function boot(): void {
     const idx = Number(btn.dataset.stageIdx)
     if (!Number.isNaN(idx)) {
       if (titleMode) startGame()
-      state = createStageState(idx, state.progress, state.lastDeath, state.elapsedRunMs)
+      state = createStageState(
+        idx,
+        state.progress,
+        state.lastDeath,
+        state.elapsedRunMs,
+        [],
+        [],
+        false,
+        currentMode,
+        0,
+        state.zeroTrustStreak,
+      )
       camera.initialized = false
       victoryModalShown = false
       closeModals()
@@ -542,7 +670,8 @@ function boot(): void {
   })
 
   downloadCardBtn.addEventListener('click', () => {
-    const dataUrl = renderDeathCardPngDataUrl(lang, state.progress)
+    const displayRunMs = state.elapsedRunMs > 0 ? state.elapsedRunMs : (state.progress.bestRunMs ?? 0)
+    const dataUrl = renderDeathCardPngDataUrl(lang, state.progress, displayRunMs, currentMode)
     if (!dataUrl) return
     const a = document.createElement('a')
     a.href = dataUrl
@@ -555,13 +684,13 @@ function boot(): void {
   playAgainBtn.addEventListener('click', () => {
     victoryModalShown = false
     if (titleMode) startGame()
-    state = createStageState(0, state.progress, state.lastDeath, 0)
+    state = createStageState(0, state.progress, state.lastDeath, 0, [], [], false, currentMode, 0, 0)
     camera.initialized = false
     closeModals()
     syncHud()
   })
 
-  // Keyboard controls
+  // Keyboard controls (with 0ms skip-respawn on fresh directional/jump press!)
   window.addEventListener('keydown', (e) => {
     const modalOpen =
       !stagesModal.classList.contains('hidden') || !cardModal.classList.contains('hidden')
@@ -594,15 +723,20 @@ function boot(): void {
 
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       sound.unlock()
+      if (!e.repeat && !keys.left) queuedSkipRespawn = true
       keys.left = true
       e.preventDefault()
     } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
       sound.unlock()
+      if (!e.repeat && !keys.right) queuedSkipRespawn = true
       keys.right = true
       e.preventDefault()
     } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       sound.unlock()
-      if (!keys.jump) queuedJumpPress = true
+      if (!keys.jump) {
+        queuedJumpPress = true
+        queuedSkipRespawn = true
+      }
       keys.jump = true
       e.preventDefault()
     } else if (e.code === 'KeyR') {
@@ -620,50 +754,120 @@ function boot(): void {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false
   })
 
-  window.addEventListener('blur', clearInputs)
+  window.addEventListener('blur', () => {
+    clearInputs()
+    sound.setPaused(true)
+  })
+  window.addEventListener('focus', () => {
+    sound.setPaused(false)
+  })
   window.addEventListener('resize', resizeCanvas)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInputs()
+    if (document.hidden) {
+      clearInputs()
+      sound.setPaused(true)
+    } else {
+      sound.setPaused(false)
+    }
   })
 
-  // Multi-touch pointer controls (independent pointerId sets per button)
-  const bindTouch = (btn: HTMLButtonElement, field: keyof typeof activePointers): void => {
-    const set = activePointers[field]
-    const down = (ev: PointerEvent) => {
-      ev.preventDefault()
-      sound.unlock()
-      if (btn.setPointerCapture) {
-        try {
-          btn.setPointerCapture(ev.pointerId)
-        } catch {
-          // ignore
-        }
-      }
-      if (field === 'jump' && set.size === 0) queuedJumpPress = true
-      set.add(ev.pointerId)
-      btn.classList.add('pressed')
-    }
-    const up = (ev: PointerEvent) => {
-      ev.preventDefault()
-      set.delete(ev.pointerId)
-      if (set.size === 0) btn.classList.remove('pressed')
-    }
-    btn.addEventListener('pointerdown', down)
-    btn.addEventListener('pointerup', up)
-    btn.addEventListener('pointercancel', up)
-    btn.addEventListener('lostpointercapture', up)
+  // D-pad container pointer tracking: seamless Left <-> Right thumb slide without lifting!
+  function resolveDpadDirection(clientX: number): 'left' | 'right' {
+    const leftRect = touchLeftBtn.getBoundingClientRect()
+    const rightRect = touchRightBtn.getBoundingClientRect()
+    const splitX = (leftRect.right + rightRect.left) / 2
+    return clientX < splitX ? 'left' : 'right'
   }
-  bindTouch(touchLeftBtn, 'left')
-  bindTouch(touchRightBtn, 'right')
-  bindTouch(touchJumpBtn, 'jump')
+
+  dpadGroup.addEventListener('pointerdown', (ev: PointerEvent) => {
+    ev.preventDefault()
+    sound.unlock()
+    if (dpadGroup.setPointerCapture) {
+      try {
+        dpadGroup.setPointerCapture(ev.pointerId)
+      } catch {
+        // ignore
+      }
+    }
+    const dir = resolveDpadDirection(ev.clientX)
+    dpadPointers.set(ev.pointerId, dir)
+    queuedSkipRespawn = true
+    syncDpadClasses()
+  })
+
+  dpadGroup.addEventListener('pointermove', (ev: PointerEvent) => {
+    if (!dpadPointers.has(ev.pointerId)) return
+    ev.preventDefault()
+    const dir = resolveDpadDirection(ev.clientX)
+    if (dpadPointers.get(ev.pointerId) !== dir) {
+      dpadPointers.set(ev.pointerId, dir)
+      syncDpadClasses()
+    }
+  })
+
+  const releaseDpadPointer = (ev: PointerEvent): void => {
+    if (!dpadPointers.has(ev.pointerId)) return
+    ev.preventDefault()
+    dpadPointers.delete(ev.pointerId)
+    syncDpadClasses()
+  }
+  dpadGroup.addEventListener('pointerup', releaseDpadPointer)
+  dpadGroup.addEventListener('pointercancel', releaseDpadPointer)
+  dpadGroup.addEventListener('lostpointercapture', releaseDpadPointer)
+
+  // Independent multi-touch Jump button (separate pointerId set!)
+  touchJumpBtn.addEventListener('pointerdown', (ev: PointerEvent) => {
+    ev.preventDefault()
+    sound.unlock()
+    if (touchJumpBtn.setPointerCapture) {
+      try {
+        touchJumpBtn.setPointerCapture(ev.pointerId)
+      } catch {
+        // ignore
+      }
+    }
+    if (activeJumpPointers.size === 0) {
+      queuedJumpPress = true
+      queuedSkipRespawn = true
+    }
+    activeJumpPointers.add(ev.pointerId)
+    touchJumpBtn.classList.add('pressed')
+  })
+
+  const releaseJumpPointer = (ev: PointerEvent): void => {
+    ev.preventDefault()
+    activeJumpPointers.delete(ev.pointerId)
+    if (activeJumpPointers.size === 0) {
+      touchJumpBtn.classList.remove('pressed')
+    }
+  }
+  touchJumpBtn.addEventListener('pointerup', releaseJumpPointer)
+  touchJumpBtn.addEventListener('pointercancel', releaseJumpPointer)
+  touchJumpBtn.addEventListener('lostpointercapture', releaseJumpPointer)
 
   // Lightweight controller for automated tests & highlight capture
   window.__TRUST_NOTHING__ = {
     getState: () => state,
+    getActiveTouch: () => ({
+      left: isTouchLeftActive(),
+      right: isTouchRightActive(),
+      jump: activeJumpPointers.size > 0,
+    }),
     jumpToStage: (stageNumber: number) => {
       if (titleMode) startGame()
       const idx = Math.max(0, Math.min(STAGES.length - 1, stageNumber - 1))
-      state = createStageState(idx, state.progress, state.lastDeath, state.elapsedRunMs)
+      state = createStageState(
+        idx,
+        state.progress,
+        state.lastDeath,
+        state.elapsedRunMs,
+        [],
+        [],
+        false,
+        currentMode,
+        0,
+        state.zeroTrustStreak,
+      )
       camera.initialized = false
       victoryModalShown = false
       syncHud()
@@ -673,11 +877,13 @@ function boot(): void {
       saveLangSafe(lang)
       syncHud()
     },
+    setMode,
     startGame,
     showTitle,
     openCardModal: () => openCardModal(state.status === 'victory'),
     openStagesModal,
-    generateCardPng: () => renderDeathCardPngDataUrl(lang, state.progress),
+    generateCardPng: () =>
+      renderDeathCardPngDataUrl(lang, state.progress, state.elapsedRunMs, currentMode),
   }
 
   resizeCanvas()
@@ -689,6 +895,7 @@ function boot(): void {
   let prevDeaths = state.progress.totalDeaths
   let prevStageId = state.stage.id
   let prevClearedCount = state.progress.clearedStages.length
+  let lastTimerText = ''
 
   function frame(now: number): void {
     const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000))
@@ -704,12 +911,14 @@ function boot(): void {
         accumulator += dt
         while (accumulator >= FIXED_DT) {
           const input: InputState = {
-            left: keys.left || activePointers.left.size > 0,
-            right: keys.right || activePointers.right.size > 0,
-            jump: keys.jump || activePointers.jump.size > 0,
+            left: keys.left || isTouchLeftActive(),
+            right: keys.right || isTouchRightActive(),
+            jump: keys.jump || activeJumpPointers.size > 0,
             jumpPressed: queuedJumpPress,
+            skipRespawn: queuedSkipRespawn,
           }
           queuedJumpPress = false
+          queuedSkipRespawn = false
           state = stepGame(state, input, FIXED_DT)
           for (const sfx of state.pendingSounds) {
             sound.play(sfx)
@@ -721,6 +930,12 @@ function boot(): void {
           }
         }
       }
+    }
+
+    const nextTimerText = formatDurationMs(state.elapsedRunMs)
+    if (nextTimerText !== lastTimerText) {
+      lastTimerText = nextTimerText
+      timerTextEl.textContent = nextTimerText
     }
 
     if (

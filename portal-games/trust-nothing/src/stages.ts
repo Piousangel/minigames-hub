@@ -5,26 +5,32 @@ export const WORLD_H = 540
 export const FLOOR_Y = 420
 
 export const STAGES: StageDefinition[] = [
-  // 1. The Floor Lies
+  // 1. Easy Walk (Double-Twist: 1st collapsing pit + cheeky 2nd pit right before the door!)
   {
     id: 1,
     slug: 'floor-lies',
     mechanic: 'floor-lies',
+    parTimeSec: 4.5,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
-    door: { x: 820, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
+    door: { x: 840, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
-      { id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: 630, h: 120 },
-      { id: 'trap1', kind: 'collapse', x: 630, y: FLOOR_Y, w: 120, h: 120, triggerX: 590 },
-      { id: 'f2', kind: 'solid', x: 750, y: FLOOR_Y, w: 210, h: 120 },
+      { id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: 510, h: 120 },
+      { id: 'trap1', kind: 'collapse', x: 510, y: FLOOR_Y, w: 96, h: 120, triggerX: 482 },
+      { id: 'fmid', kind: 'solid', x: 606, y: FLOOR_Y, w: 86, h: 120 },
+      { id: 'trap2', kind: 'collapse', x: 692, y: FLOOR_Y, w: 82, h: 120, triggerX: 672 },
+      { id: 'f2', kind: 'solid', x: 774, y: FLOOR_Y, w: 186, h: 120 },
     ],
     hazards: [],
   },
 
-  // 2. Runaway Door
+  // 2. Open Door (Double-Twist: Door sprints left, AND a hidden return pit collapses on the chase back!)
   {
     id: 2,
     slug: 'runaway-door',
     mechanic: 'runaway-door',
+    parTimeSec: 6.0,
+    parDeaths: 0,
     spawn: { x: 100, y: 380 },
     door: {
       x: 780,
@@ -37,15 +43,21 @@ export const STAGES: StageDefinition[] = [
       targetX: 95,
       speed: 560,
     },
-    platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
+    platforms: [
+      { id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: 340, h: 120 },
+      { id: 'trap2-ret', kind: 'collapse', x: 340, y: FLOOR_Y, w: 88, h: 120 },
+      { id: 'f2', kind: 'solid', x: 428, y: FLOOR_Y, w: 532, h: 120 },
+    ],
     hazards: [],
   },
 
-  // 3. Ceiling Betrayal
+  // 3. Low Ceiling (Double-Twist: Harmless cardboard decoy spike baits a jump into dropping ceiling spikes!)
   {
     id: 3,
     slug: 'ceiling-betrayal',
     mechanic: 'ceiling-betrayal',
+    parTimeSec: 4.5,
+    parDeaths: 0,
     spawn: { x: 80, y: 380 },
     door: { x: 820, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -66,24 +78,41 @@ export const STAGES: StageDefinition[] = [
         vy: 0,
         deathKey: 'ceiling-drop',
       },
+      {
+        id: 'decoy-spike',
+        kind: 'decoy-spike',
+        x: 455,
+        y: FLOOR_Y - 22,
+        w: 54,
+        h: 22,
+        active: true,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        deathKey: 'spike-up',
+      },
     ],
   },
 
-  // 4. Fake Victory
+  // 4. You Win! (Double-Twist: Falling "STAGE CLEAR!" banner + sneaky 2nd "NOT YET!" mini-banner!)
   {
     id: 4,
     slug: 'fake-victory',
     mechanic: 'fake-victory',
-    spawn: { x: 90, y: 380 },
-    door: { x: 830, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
+    parTimeSec: 7.0,
+    parDeaths: 0,
+    spawn: { x: 85, y: 380 },
+    door: { x: 858, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
     hazards: [
       {
         id: 'fake-banner',
         kind: 'fake-banner',
-        x: 500,
+        labelKey: 'calloutFakeClear',
+        triggerX: 420,
+        x: 445,
         y: -90,
-        w: 220,
+        w: 200,
         h: 72,
         active: true,
         triggered: false,
@@ -94,14 +123,34 @@ export const STAGES: StageDefinition[] = [
         landY: FLOOR_Y - 72,
         deathKey: 'fake-banner',
       },
+      {
+        id: 'fake-banner-2',
+        kind: 'fake-banner',
+        labelKey: 'calloutNotYet',
+        triggerX: 695,
+        x: 715,
+        y: -90,
+        w: 112,
+        h: 58,
+        active: true,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        solidWhenLanded: true,
+        landed: false,
+        landY: FLOOR_Y - 58,
+        deathKey: 'fake-banner',
+      },
     ],
   },
 
-  // 5. Greedy Coin
+  // 5. Free Gold
   {
     id: 5,
     slug: 'greedy-coin',
     mechanic: 'greedy-coin',
+    parTimeSec: 5.0,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
     door: { x: 820, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -126,11 +175,13 @@ export const STAGES: StageDefinition[] = [
     collectibles: [{ id: 'coin1', kind: 'coin', x: 340, y: 384, w: 28, h: 28, collected: false }],
   },
 
-  // 6. Vanishing Steps
+  // 6. Stepping Stones
   {
     id: 6,
     slug: 'vanishing-steps',
     mechanic: 'vanishing-steps',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 75, y: 380 },
     door: { x: 840, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -154,11 +205,13 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 7. The Skip Button
+  // 7. Helpful Button
   {
     id: 7,
     slug: 'skip-button',
     mechanic: 'skip-button',
+    parTimeSec: 6.0,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
     door: { x: 820, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -186,11 +239,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 8. Delayed Spikes
+  // 8. Round Trip (Double-Twist: 2 delayed spikes + cheeky 3rd surprise spike right before the relocated door!)
   {
     id: 8,
     slug: 'delayed-spikes',
     mechanic: 'delayed-spikes',
+    parTimeSec: 7.5,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
     door: { x: 800, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
@@ -200,7 +255,7 @@ export const STAGES: StageDefinition[] = [
         kind: 'spike-up',
         x: 340,
         y: FLOOR_Y - 22,
-        w: 68,
+        w: 64,
         h: 22,
         active: false,
         triggered: false,
@@ -213,7 +268,20 @@ export const STAGES: StageDefinition[] = [
         kind: 'spike-up',
         x: 540,
         y: FLOOR_Y - 22,
-        w: 68,
+        w: 64,
+        h: 22,
+        active: false,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        deathKey: 'spike-up',
+      },
+      {
+        id: 'ds3',
+        kind: 'spike-up',
+        x: 162,
+        y: FLOOR_Y - 22,
+        w: 50,
         h: 22,
         active: false,
         triggered: false,
@@ -224,11 +292,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 9. Backwards Exit
+  // 9. Dead End?
   {
     id: 9,
     slug: 'backwards-exit',
     mechanic: 'backwards-exit',
+    parTimeSec: 3.5,
+    parDeaths: 0,
     spawn: { x: 160, y: 380 },
     door: {
       x: 790,
@@ -259,11 +329,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 10. Stop-To-Live
+  // 10. Red Light
   {
     id: 10,
     slug: 'stop-to-live',
     mechanic: 'stop-to-live',
+    parTimeSec: 6.5,
+    parDeaths: 0,
     spawn: { x: 80, y: 380 },
     door: { x: 830, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
@@ -286,11 +358,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 11. Gravity Flip
+  // 11. Light Feet
   {
     id: 11,
     slug: 'gravity-flip',
     mechanic: 'gravity-flip',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
     door: { x: 820, y: 92, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -340,11 +414,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 12. Invisible Bridge
+  // 12. Leap of Faith
   {
     id: 12,
     slug: 'invisible-bridge',
     mechanic: 'invisible-bridge',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 80, y: 380 },
     door: { x: 830, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -357,11 +433,13 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 13. Moving Goalpost
+  // 13. Just Hold Right (Fixed: holding right alone hits pop-up spikes during the collapsing chase!)
   {
     id: 13,
     slug: 'moving-goalpost',
     mechanic: 'moving-goalpost',
+    parTimeSec: 7.0,
+    parDeaths: 0,
     spawn: { x: 70, y: 380 },
     door: { x: 830, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -376,14 +454,43 @@ export const STAGES: StageDefinition[] = [
       { id: 'c8', kind: 'collapse', x: 685, y: FLOOR_Y, w: 75, h: 120 },
       { id: 'end', kind: 'solid', x: 760, y: FLOOR_Y, w: 200, h: 120 },
     ],
-    hazards: [],
+    hazards: [
+      {
+        id: 'mg-spike-1',
+        kind: 'spike-up',
+        x: 340,
+        y: FLOOR_Y - 22,
+        w: 52,
+        h: 22,
+        active: false,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        deathKey: 'spike-up',
+      },
+      {
+        id: 'mg-spike-2',
+        kind: 'spike-up',
+        x: 585,
+        y: FLOOR_Y - 22,
+        w: 52,
+        h: 22,
+        active: false,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        deathKey: 'spike-up',
+      },
+    ],
   },
 
-  // 14. Mirror Shadow (walk LEFT first so your reverse shadow presses the switch on the far right!)
+  // 14. Twin Room
   {
     id: 14,
     slug: 'mirror-shadow',
     mechanic: 'mirror-shadow',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 200, y: 380 },
     door: { x: 760, y: 360, w: 44, h: 60, locked: true, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
@@ -392,11 +499,13 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 15. UI Platform
+  // 15. High Exit
   {
     id: 15,
     slug: 'ui-platform',
     mechanic: 'ui-platform',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 80, y: 380 },
     door: { x: 820, y: 170, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -408,11 +517,13 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 16. Slick & Stick
+  // 16. Smooth Floor
   {
     id: 16,
     slug: 'slick-and-stick',
     mechanic: 'slick-and-stick',
+    parTimeSec: 5.5,
+    parDeaths: 0,
     spawn: { x: 70, y: 380 },
     door: { x: 820, y: 360, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -438,11 +549,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 17. Too Big For Door
+  // 17. Power-Up! (Zero-softlock fix: avoid mushroom OR bonk door 3x to smash frame OR grab spawned Shrink Potion!)
   {
     id: 17,
     slug: 'too-big',
     mechanic: 'too-big',
+    parTimeSec: 5.0,
+    parDeaths: 0,
     spawn: { x: 80, y: 380 },
     door: { x: 820, y: 380, w: 38, h: 40, locked: false, visible: true, hasLegs: false },
     platforms: [{ id: 'f1', kind: 'solid', x: 0, y: FLOOR_Y, w: WORLD_W, h: 120 }],
@@ -463,11 +576,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 18. Bounce Trap
+  // 18. Trampoline
   {
     id: 18,
     slug: 'bounce-trap',
     mechanic: 'bounce-trap',
+    parTimeSec: 5.0,
+    parDeaths: 0,
     spawn: { x: 90, y: 380 },
     door: { x: 820, y: 200, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -492,11 +607,13 @@ export const STAGES: StageDefinition[] = [
     ],
   },
 
-  // 19. Closing Walls
+  // 19. Cozy Hallway
   {
     id: 19,
     slug: 'closing-walls',
     mechanic: 'closing-walls',
+    parTimeSec: 6.5,
+    parDeaths: 0,
     spawn: { x: 466, y: 380 },
     door: { x: 458, y: 110, w: 44, h: 60, locked: false, visible: true, hasLegs: false },
     platforms: [
@@ -507,11 +624,13 @@ export const STAGES: StageDefinition[] = [
     hazards: [],
   },
 
-  // 20. The Final Troll
+  // 20. The Grand Finale (4-Beat Combo: Pit -> Banner -> Runaway Door -> Last-Second Crown Spike -> Crown!)
   {
     id: 20,
     slug: 'final-troll',
     mechanic: 'final-troll',
+    parTimeSec: 8.5,
+    parDeaths: 0,
     spawn: { x: 70, y: 380 },
     door: {
       x: 745,
@@ -534,6 +653,8 @@ export const STAGES: StageDefinition[] = [
       {
         id: 'banner20',
         kind: 'fake-banner',
+        labelKey: 'calloutFakeClear',
+        triggerX: 445,
         x: 470,
         y: -90,
         w: 190,
@@ -547,15 +668,28 @@ export const STAGES: StageDefinition[] = [
         landY: FLOOR_Y - 72,
         deathKey: 'fake-banner',
       },
+      {
+        id: 'crown-spike',
+        kind: 'spike-up',
+        x: 778,
+        y: FLOOR_Y - 22,
+        w: 42,
+        h: 22,
+        active: false,
+        triggered: false,
+        vx: 0,
+        vy: 0,
+        deathKey: 'spike-up',
+      },
     ],
     collectibles: [
       {
         id: 'crown',
         kind: 'crown',
-        x: 845,
-        y: 374,
-        w: 38,
-        h: 38,
+        x: 868,
+        y: 352,
+        w: 42,
+        h: 42,
         collected: false,
       },
     ],
