@@ -53,6 +53,7 @@ export const FOOTER_GROUPS: { id: string; title: string; links: ChromeLink[]; in
     inline: true,
     links: [
       { href: '/about', label: 'About' },
+      { href: '/licensing', label: 'Licensing' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
       { href: '/contact', label: 'Contact' },

@@ -95,7 +95,9 @@ export default function AboutPage() {
         broken. If you have found a bug, have an idea for a game, or spotted a rule that does not
         match how a game plays, I would love to hear about it — the{' '}
         <Link href="/contact">contact page</Link> has my email address, and
-        every message is read by me.
+        every message is read by me. For portals, educators, and brands interested in zero-bloat
+        embeds, whitelabel reskins, or static direct sponsorships, see the{' '}
+        <Link href="/licensing">HTML5 licensing page</Link>.
       </p>
     </ProsePage>
   )

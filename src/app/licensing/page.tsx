@@ -1,0 +1,626 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ogImage } from '@/lib/og/ogImage'
+import { siteConfig } from '@/lib/siteConfig'
+import {
+  GardenChipNav,
+  GardenFaq,
+  GardenHubHead,
+  GardenHubPage,
+  HAESSI_SKY,
+  gardenChip,
+  gardenLink,
+  gardenPlayButton,
+  gardenRing,
+} from '@/components/garden-hub/GardenHub'
+import { LicenseBriefBuilder } from '@/components/licensing/LicenseBriefBuilder'
+import {
+  CATALOG_TITLES,
+  LICENSE_TIERS,
+  LICENSING_FAQ,
+  PROOF_BADGES,
+  SPEC_COMPARISON,
+  buildMailtoHref,
+} from '@/lib/licensing/catalog'
+
+const H1 = 'Zero-Bloat HTML5 Games Built for Instant Embeds & Branded Campaigns'
+const TITLE = 'HTML5 Game Licensing & Whitelabel Embeds'
+const META_DESC =
+  'License zero-bloat HTML5 browser games (<100KB ZIP, zero external requests, zero trackers) for instant embeds, branded reskins, or static direct sponsorship.'
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: META_DESC,
+  alternates: { canonical: '/licensing' },
+  openGraph: {
+    title: TITLE,
+    description: META_DESC,
+    url: '/licensing',
+    siteName: siteConfig.name,
+    type: 'website',
+    images: ogImage(),
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: META_DESC,
+  },
+}
+
+const cardSurface =
+  'rounded-[18px] border-2 border-garden-ink bg-garden-cream shadow-[var(--garden-highlight),var(--garden-shadow-seed)]'
+
+export default function LicensingPage() {
+  const standaloneTitles = CATALOG_TITLES.filter((item) => item.format === 'Standalone ZIP Bundle')
+  const hubOriginalTitles = CATALOG_TITLES.filter((item) => item.format === 'Live Hub Demo')
+  const sponsorMailto = buildMailtoHref(
+    '[Direct Sponsor] Weekly Static Sponsorship Inquiry',
+    [
+      'Hi Pious Angel,',
+      '',
+      'I would like to inquire about a weekly static, tracker-free direct sponsorship on Quick MiniGames.',
+      '',
+      'Brand / Product: ',
+      'Destination URL: ',
+      'Preferred timing: ',
+      '',
+      'Could you share upcoming slot availability and a recent weekly traffic snapshot?',
+    ].join('\n'),
+  )
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
+          { '@type': 'ListItem', position: 2, name: 'Licensing', item: `${siteConfig.url}/licensing` },
+        ],
+      },
+      {
+        '@type': 'Service',
+        name: 'HTML5 Game Licensing, Whitelabel Reskins & Direct Sponsorship',
+        serviceType: 'HTML5 Browser Game Licensing',
+        description: META_DESC,
+        url: `${siteConfig.url}/licensing`,
+        areaServed: 'Worldwide',
+        provider: {
+          '@type': 'Person',
+          name: siteConfig.author,
+          url: `${siteConfig.url}/about`,
+        },
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'B2B HTML5 Licensing & Sponsorship Packages',
+          itemListElement: [
+            ...LICENSE_TIERS.map((tier) => ({
+              '@type': 'Offer',
+              name: tier.name,
+              description: tier.summary,
+              priceCurrency: 'USD',
+              category: tier.price,
+            })),
+            {
+              '@type': 'Offer',
+              name: 'Static Direct Sponsorship',
+              description:
+                'Weekly flat-rate static sponsorship slot with zero third-party tracker scripts and rel="sponsored noopener" links.',
+              priceCurrency: 'USD',
+              category: '$50–$200/week',
+            },
+          ],
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: LICENSING_FAQ.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ],
+  }
+
+  return (
+    <GardenHubPage page="licensing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+
+      {/* 1. Hero & Technical Proof */}
+      <GardenHubHead
+        crumbs={[{ href: '/', label: 'Home' }, { label: 'Licensing' }]}
+        kicker="B2B HTML5 Licensing · Whitelabel · Direct Sponsors"
+        title={H1}
+        art={{ mascot: 'haessi-guide', wash: HAESSI_SKY }}
+      >
+        <p>
+          Most commercial HTML5 game catalogs ship multi-megabyte bundles weighed down by third-party ad
+          SDKs, external font requests, and fragile mobile layouts. {siteConfig.name} takes the opposite
+          engineering path: every title is written in-house by one independent studio ({siteConfig.author})
+          with pure deterministic game logic, sub-100KB standalone ZIP packaging, zero external network
+          calls, and verified 60fps+ play from 390x844 mobile touchscreens to 1366x768+ desktop monitors.
+        </p>
+        <p>
+          Whether you operate a web portal, a newsletter, an education platform, or a branded campaign
+          inside an iOS or Android webview, you work directly with the engineer who built the engine—no
+          brokers, no surprise trackers, and no bloated runtime overhead.
+        </p>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#brief-builder" className={`${gardenPlayButton} px-5`}>
+            Build an inquiry brief
+          </a>
+          <a href="#catalog" className={gardenChip}>
+            Explore live demos
+          </a>
+        </div>
+      </GardenHubHead>
+
+      {/* Measured Technical Proof Badges */}
+      <section aria-label="Measured technical guarantees" className="pb-12">
+        <h2 className="sr-only">Measured technical guarantees</h2>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PROOF_BADGES.map((badge) => (
+            <li key={badge.label} className={`${cardSurface} px-4 py-3.5`}>
+              <p className="text-[15px] leading-5 font-semibold text-garden-ink">{badge.label}</p>
+              <p className="mt-1 text-[13px] leading-[19px] text-garden-ink-soft">{badge.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 2. Licensable Catalog Showcase */}
+      <section id="catalog" aria-labelledby="catalog-heading" className="scroll-mt-20 pb-14">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            Non-Exclusive Curated Catalog
+          </p>
+          <h2
+            id="catalog-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Licensable Originals &amp; Sub-100KB Standalone Bundles
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
+            Every title below is 100% studio-owned and cleared for non-exclusive embeds and branded
+            whitelabel reskins. Test the five live hub originals right in your browser, or request
+            private evaluation builds for our two verified sub-100KB standalone ZIP bundles. Titles
+            committed to exclusive web distribution are kept strictly separate and never offered here.
+          </p>
+        </div>
+
+        {/* Flagship Standalone Sub-100KB ZIP Bundles — 2-column balanced row */}
+        <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-[0.08em] text-garden-leaf-text">
+          Flagship Standalone ZIP Bundles (Sub-100KB · Zero External Calls)
+        </h3>
+        <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {standaloneTitles.map((item) => (
+            <li
+              key={item.id}
+              className={`relative flex flex-col overflow-hidden px-5 pt-6 pb-5 ${cardSurface}`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+                style={{ background: item.flower }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="inline-flex items-center rounded-full border border-garden-ink/40 px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep"
+                  style={{ background: item.wash }}
+                >
+                  {item.format}
+                </span>
+                <span className="text-[12px] font-semibold text-garden-ink-soft">{item.sessionLength}</span>
+              </div>
+
+              <h4 className="font-display mt-3 text-[22px] leading-[28px] font-semibold tracking-[-0.01em] text-garden-ink">
+                {item.name}
+              </h4>
+              <p className="mt-0.5 text-[13px] font-semibold text-garden-coral-text">{item.genre}</p>
+              <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-deep">{item.embedHighlight}</p>
+
+              <dl className="mt-4 space-y-1.5 border-t border-dashed border-garden-ink/30 pt-3 text-[13px] leading-[19px]">
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-semibold text-garden-ink">Controls:</dt>
+                  <dd className="text-garden-ink-soft">{item.controls}</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-semibold text-garden-ink">Packaging:</dt>
+                  <dd className="text-garden-ink-soft">{item.bundleNote}</dd>
+                </div>
+              </dl>
+
+              <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                <a
+                  href="#brief-builder"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`}
+                >
+                  Request ZIP demo
+                </a>
+                <a
+                  href="#brief-builder"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
+                >
+                  License this
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Live Hub Originals — 5 playable demos + 1 custom/catalog card = balanced 3x2 grid */}
+        <h3 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-garden-leaf-text">
+          Live Hub Originals (Playable In-Browser Demos)
+        </h3>
+        <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {hubOriginalTitles.map((item) => (
+            <li
+              key={item.id}
+              className={`relative flex flex-col overflow-hidden px-5 pt-6 pb-5 ${cardSurface}`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+                style={{ background: item.flower }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="inline-flex items-center rounded-full border border-garden-ink/40 px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep"
+                  style={{ background: item.wash }}
+                >
+                  {item.format}
+                </span>
+                <span className="text-[12px] font-semibold text-garden-ink-soft">{item.sessionLength}</span>
+              </div>
+
+              <h4 className="font-display mt-3 text-[21px] leading-[27px] font-semibold tracking-[-0.01em] text-garden-ink">
+                {item.name}
+              </h4>
+              <p className="mt-0.5 text-[13px] font-semibold text-garden-coral-text">{item.genre}</p>
+              <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-deep">{item.embedHighlight}</p>
+
+              <dl className="mt-4 space-y-1.5 border-t border-dashed border-garden-ink/30 pt-3 text-[13px] leading-[19px]">
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-semibold text-garden-ink">Controls:</dt>
+                  <dd className="text-garden-ink-soft">{item.controls}</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="shrink-0 font-semibold text-garden-ink">Packaging:</dt>
+                  <dd className="text-garden-ink-soft">{item.bundleNote}</dd>
+                </div>
+              </dl>
+
+              <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                <Link
+                  href={item.demoHref!}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`}
+                >
+                  Play live demo
+                </Link>
+                <a
+                  href="#brief-builder"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
+                >
+                  License this
+                </a>
+              </div>
+            </li>
+          ))}
+          <li className="relative flex flex-col overflow-hidden rounded-[18px] border-2 border-dashed border-garden-ink bg-garden-cream-2 px-5 pt-6 pb-5 shadow-[var(--garden-shadow-seed)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-full border border-garden-ink/40 bg-garden-paper px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep">
+                Multi-Title &amp; Bespoke
+              </span>
+              <span className="text-[12px] font-semibold text-garden-ink-soft">Custom scope</span>
+            </div>
+            <h4 className="font-display mt-3 text-[21px] leading-[27px] font-semibold tracking-[-0.01em] text-garden-ink">
+              Need a Different Mechanic?
+            </h4>
+            <p className="mt-0.5 text-[13px] font-semibold text-garden-coral-text">
+              100+ Additional Hub Games &amp; Custom Builds
+            </p>
+            <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-deep">
+              Browse the full free browser catalog for classic board, word, logic, and arcade engines
+              that can be extracted as clean static builds, or commission a tailored mini-game built
+              specifically for your campaign.
+            </p>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+              <a
+                href="#brief-builder"
+                className={`${gardenPlayButton} justify-center px-4 text-[14px]`}
+              >
+                Ask for a recommendation
+              </a>
+              <Link
+                href="/"
+                className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
+              >
+                Browse full hub
+              </Link>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      {/* 3. Transparent 3-Tier B2B Licensing & Pricing */}
+      <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 pb-14">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            Transparent B2B Pricing
+          </p>
+          <h2
+            id="pricing-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Three Clear Licensing Tiers — No Hidden Revenue Splits
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
+            Every license is priced upfront in USD with clear deliverables and fixed turnaround
+            windows. You host the static assets directly on your own infrastructure with full control
+            over uptime, privacy, and page performance.
+          </p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {LICENSE_TIERS.map((tier) => (
+            <article
+              key={tier.id}
+              className={`relative flex flex-col overflow-hidden px-5 pt-6 pb-5 ${cardSurface}`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+                style={{ background: tier.flower }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-[21px] leading-[27px] font-semibold tracking-[-0.01em] text-garden-ink">
+                  {tier.name}
+                </h3>
+                {tier.badge && (
+                  <span className="inline-flex items-center rounded-full border border-garden-ink bg-garden-sun px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep">
+                    {tier.badge}
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-3 flex items-baseline gap-2">
+                <span className="font-display text-[30px] leading-[34px] font-semibold text-garden-ink">
+                  {tier.price}
+                </span>
+                <span className="text-[14px] font-medium text-garden-ink-soft">/ {tier.unit}</span>
+              </p>
+
+              <p className="mt-2 text-[13px] font-semibold text-garden-leaf-text">{tier.audience}</p>
+              <p className="mt-2 text-[14px] leading-[22px] text-garden-ink-deep">{tier.summary}</p>
+
+              <ul className="mt-4 list-disc space-y-2 border-t border-dashed border-garden-ink/30 pt-4 pl-5 text-[14px] leading-[21px] text-garden-ink-deep marker:text-garden-coral-text">
+                {tier.deliverables.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+
+              <p className="mt-4 text-[12px] font-semibold text-garden-ink-soft">{tier.contractNote}</p>
+
+              <div className="mt-auto pt-4">
+                <a
+                  href="#brief-builder"
+                  className={
+                    tier.id === 'whitelabel'
+                      ? `${gardenPlayButton} w-full justify-center`
+                      : `inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`
+                  }
+                >
+                  Select in brief builder
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Interactive One-Click Brief Builder */}
+      <section id="brief-builder" aria-labelledby="brief-builder-heading" className="scroll-mt-20 pb-14">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            10-Second Inquiry Brief
+          </p>
+          <h2
+            id="brief-builder-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Build &amp; Send Your Licensing or Sponsor Brief
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
+            Pick a tier, choose the game(s) you have in mind, and pick a rough timeline. This tool runs
+            strictly in your browser memory—no form scripts, no CRM trackers, and nothing stored. Open
+            the prefilled email directly or copy the brief to paste into your own client. Replies come
+            directly from {siteConfig.contactEmail} within one to two business days.
+          </p>
+        </div>
+
+        <div className="mt-6">
+          <LicenseBriefBuilder />
+        </div>
+      </section>
+
+      {/* 5. Direct Sponsor Media Spec Card */}
+      <section id="sponsor" aria-labelledby="sponsor-heading" className="scroll-mt-20 pb-14">
+        <div className={`relative overflow-hidden p-5 sm:p-7 ${cardSurface}`}>
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+            style={{ background: 'var(--garden-apricot)' }}
+          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+                Direct Sponsorship · Zero Ad Tech
+              </p>
+              <h2
+                id="sponsor-heading"
+                className="font-display mt-1 text-[24px] leading-[30px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[28px] sm:leading-[34px]"
+              >
+                Static, Tracker-Free Direct Sponsor Slots ($50–$200 / week)
+              </h2>
+              <p className="mt-2.5 text-[15px] leading-[24px] text-garden-ink-deep">
+                For developer tools, indie games, newsletters, keyboards, and educational products that
+                want clean visibility without programmatic ad networks. Sponsors get a single static
+                card rendered in plain HTML—zero external JavaScript, zero tracking pixels, zero layout
+                shift, and standard{' '}
+                <code className="rounded bg-garden-cream-2 px-1.5 py-0.5 text-[13px] font-semibold text-garden-ink">
+                  rel=&quot;sponsored noopener&quot;
+                </code>{' '}
+                links.
+              </p>
+              <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-soft">
+                We never publish inflated reach numbers. {siteConfig.name} is a growing independent
+                catalog of 100+ free browser games and data-backed strategy guides; email to request
+                an honest weekly analytics snapshot and open dates before committing.
+              </p>
+            </div>
+
+            <div className="min-w-0 rounded-2xl border-2 border-garden-ink bg-garden-paper p-4 sm:p-5">
+              <h3 className="text-[15px] font-semibold text-garden-ink">Media Spec Summary</h3>
+              <dl className="mt-3 space-y-2 text-[14px] leading-[21px]">
+                <div className="flex justify-between gap-3 border-b border-dashed border-garden-ink/25 pb-2">
+                  <dt className="font-semibold text-garden-ink-soft">Weekly Flat Rate</dt>
+                  <dd className="font-semibold text-garden-ink">$50 – $200 / week</dd>
+                </div>
+                <div className="flex justify-between gap-3 border-b border-dashed border-garden-ink/25 pb-2">
+                  <dt className="font-semibold text-garden-ink-soft">Creative Format</dt>
+                  <dd className="text-right font-semibold text-garden-ink">Static logo + 1–2 line copy + CTA</dd>
+                </div>
+                <div className="flex justify-between gap-3 border-b border-dashed border-garden-ink/25 pb-2">
+                  <dt className="font-semibold text-garden-ink-soft">Third-Party Scripts</dt>
+                  <dd className="font-semibold text-garden-leaf-text">0 (Pure static HTML)</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="font-semibold text-garden-ink-soft">Link Attribute</dt>
+                  <dd className="font-semibold text-garden-ink">rel=&quot;sponsored noopener&quot;</dd>
+                </div>
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <a href={sponsorMailto} className={`${gardenPlayButton} justify-center px-4`}>
+                  Inquire about sponsorship
+                </a>
+                <a href="#brief-builder" className={gardenChip}>
+                  Configure in builder
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Technical Specification Comparison */}
+      <section id="specs" aria-labelledby="specs-heading" className="scroll-mt-20 pb-6">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            Engineering Comparison
+          </p>
+          <h2
+            id="specs-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Why Ultra-Light Indie Builds Outperform Heavy Portal Bundles
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
+            In branded campaigns and mobile webviews, every extra megabyte and third-party script
+            costs player drop-off before the first tap. Here is how our verified engineering envelope
+            compares against standard commercial HTML5 game packages.
+          </p>
+        </div>
+
+        {/* Mobile stacked comparison cards — zero horizontal scrolling */}
+        <ul className="mt-6 space-y-3 md:hidden">
+          {SPEC_COMPARISON.map((row) => (
+            <li key={row.metric} className={`${cardSurface} p-4`}>
+              <p className="text-[15px] font-semibold text-garden-ink">{row.metric}</p>
+              <dl className="mt-2.5 space-y-2 text-[14px] leading-[20px]">
+                <div className="rounded-xl border border-garden-ink/25 bg-garden-paper px-3 py-2">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-garden-leaf-text">
+                    {siteConfig.name} Bundles
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-garden-ink-deep">{row.ours}</dd>
+                </div>
+                <div className="rounded-xl border border-dashed border-garden-ink/25 bg-garden-cream-2 px-3 py-2">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-garden-ink-soft">
+                    Typical Legacy Portal Builds
+                  </dt>
+                  <dd className="mt-0.5 text-garden-ink-soft">{row.typical}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+
+        {/* Desktop comparison table */}
+        <div className={`mt-6 hidden overflow-x-auto md:block ${cardSurface}`}>
+          <table className="w-full border-collapse text-left text-[14px] leading-[21px]">
+            <thead>
+              <tr className="border-b-2 border-garden-ink bg-garden-cream-2 text-[13px] uppercase tracking-[0.04em] text-garden-ink">
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Technical Criterion
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold text-garden-leaf-text">
+                  {siteConfig.name} Bundles
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold text-garden-ink-soft">
+                  Typical Legacy Portal Builds
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {SPEC_COMPARISON.map((row) => (
+                <tr key={row.metric} className="border-b border-dashed border-garden-ink/30 last:border-b-0">
+                  <th scope="row" className="px-4 py-3.5 align-top font-semibold text-garden-ink">
+                    {row.metric}
+                  </th>
+                  <td className="px-4 py-3.5 align-top font-medium text-garden-ink-deep">{row.ours}</td>
+                  <td className="px-4 py-3.5 align-top text-garden-ink-soft">{row.typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 7. Practical FAQ */}
+      <GardenFaq id="licensing-faq" title="Licensing & Sponsorship FAQ" items={LICENSING_FAQ} />
+
+      {/* Closing cross-links */}
+      <section aria-label="Direct contact note" className="mt-12 max-w-3xl">
+        <p className="text-[15px] leading-[25px] text-garden-ink-deep">
+          Have a custom brief, procurement questionnaire, or technical security review? Email{' '}
+          <a href={`mailto:${siteConfig.contactEmail}`} className={gardenLink}>
+            {siteConfig.contactEmail}
+          </a>{' '}
+          directly, or visit the{' '}
+          <Link href="/contact" className={gardenLink}>
+            contact page
+          </Link>{' '}
+          and{' '}
+          <Link href="/about" className={gardenLink}>
+            about page
+          </Link>{' '}
+          to learn more about how the studio builds and tests every game.
+        </p>
+      </section>
+
+      <GardenChipNav
+        label="Explore more of the site"
+        title="Explore more"
+        links={[
+          { href: '/contact', label: 'Contact studio' },
+          { href: '/about', label: 'About Quick MiniGames' },
+          { href: '/daily', label: 'Daily puzzles' },
+          { href: '/guides', label: 'Strategy guides' },
+        ]}
+      />
+    </GardenHubPage>
+  )
+}

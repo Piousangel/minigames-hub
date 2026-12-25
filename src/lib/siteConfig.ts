@@ -15,6 +15,8 @@ export const siteConfig = {
   kofiUrl: 'https://ko-fi.com/piousangel',
   // 편집 콘텐츠(/guides) 바이라인·Article JSON-LD 저자. About 페이지와 같은 필명.
   author: 'Pious Angel',
+  // 공식 연락 이메일(/contact · /licensing 브리프 mailto).
+  contactEmail: 'hello@quickminigames.site',
   // AdSense 심사 기간 스위치(low-value-content 대응). true면 얇은 목록/허브 페이지
   // (/category/*, /collection/*, /collections, /leaderboards, /unblocked)에 robots noindex(follow 유지)를
   // 걸고 sitemap.xml에서 뺀다. 페이지 자체와 내부 링크는 그대로 둔다.
