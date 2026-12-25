@@ -306,6 +306,58 @@ export const LICENSING_FAQ: { q: string; a: string }[] = [
   },
 ]
 
+export const DEFAULT_BRIEF_TITLE_ID = 'packforge'
+
+/**
+ * 외부 독점 제출 대상(예: Trust Nothing)은 어떤 변형·쿼리로 들어와도 절대 노출·수용하지 않는다.
+ */
+const BLOCKED_LICENSING_RE = /trust[\s_-]*nothing/i
+
+/**
+ * `/licensing?game=<slug>` 쿼리 파라미터를 안전하게 정규화한다.
+ * 영문 소문자·숫자·하이픈만 남기고, 차단 타이틀이나 빈 값은 빈 문자열로 반환한다.
+ */
+export function normalizeLicensingGameSlug(raw: string | null | undefined): string {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim().toLowerCase()
+  if (!trimmed || BLOCKED_LICENSING_RE.test(trimmed)) return ''
+  const cleaned = trimmed.replace(/[^a-z0-9-]+/g, '')
+  if (!cleaned || BLOCKED_LICENSING_RE.test(cleaned)) return ''
+  return cleaned
+}
+
+/**
+ * 정규화된 쿼리 파라미터로 라이선스 가능 카탈로그 항목을 찾는다.
+ * 미지원·미등록·차단 슬러그(예: trust-nothing)는 null을 반환해 기본값으로 안전 폴백하게 한다.
+ */
+export function resolveLicensableTitle(raw: string | null | undefined): CatalogTitle | null {
+  const slug = normalizeLicensingGameSlug(raw)
+  if (!slug) return null
+  return (
+    CATALOG_TITLES.find(
+      (item) => item.id === slug || (item.demoHref ? item.demoHref.replace(/^\//, '') === slug : false),
+    ) ?? null
+  )
+}
+
+/**
+ * 허브 게임 페이지 중 B2B 라이선스 마이크로 브리지를 노출할 수 있는 라이브 오리지널인지 판별한다.
+ */
+export function isLicensableHubGame(slug: string): boolean {
+  const title = resolveLicensableTitle(slug)
+  return Boolean(title?.demoHref)
+}
+
+/**
+ * 라이선스 가능한 허브 게임 페이지에서 `/licensing?game=<slug>` 로 연결하는 경로를 반환한다.
+ * 미지원·차단 슬러그는 null.
+ */
+export function licensingHrefForGame(slug: string): string | null {
+  const title = resolveLicensableTitle(slug)
+  if (!title?.demoHref) return null
+  return `/licensing?game=${encodeURIComponent(title.id)}`
+}
+
 export interface BriefInput {
   tier: LicenseTierId
   titles: string[]

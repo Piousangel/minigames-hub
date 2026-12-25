@@ -1,7 +1,16 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LicenseBriefBuilder } from './LicenseBriefBuilder'
-import { CATALOG_TITLES, buildLicenseBrief, buildMailtoHref } from '@/lib/licensing/catalog'
+import { GameLicensingBridge } from './GameLicensingBridge'
+import {
+  CATALOG_TITLES,
+  buildLicenseBrief,
+  buildMailtoHref,
+  isLicensableHubGame,
+  licensingHrefForGame,
+  normalizeLicensingGameSlug,
+  resolveLicensableTitle,
+} from '@/lib/licensing/catalog'
 import { siteConfig } from '@/lib/siteConfig'
 
 describe('LicenseBriefBuilder', () => {
@@ -112,5 +121,58 @@ describe('LicenseBriefBuilder', () => {
     expect(decodedHref).toContain('— Recommend best fit')
     expect(decodedHref).toContain('Interested Title(s): Recommend best fit')
     expect(decodedHref).not.toMatch(/\brecommend\b/)
+  })
+
+  it('prefills valid catalog titles from initialGame (including case/whitespace variants)', () => {
+    const { rerender } = render(<LicenseBriefBuilder initialGame="sunflower-drop" />)
+    expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Sunflower Drop')
+    expect(screen.getByTestId('brief-subject').textContent).toContain('— Sunflower Drop')
+    expect(screen.getByTestId('brief-preview').textContent).toContain('Interested Title(s): Sunflower Drop')
+
+    rerender(<LicenseBriefBuilder initialGame="  FENCE-GARDEN  " />)
+    expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Fence Garden')
+    expect(screen.getByTestId('brief-subject').textContent).toContain('— Fence Garden')
+  })
+
+  it('blocks trust-nothing variants and unknown/XSS inputs, safely falling back to default PACKFORGE', () => {
+    const blockedOrInvalid = [
+      'trust-nothing',
+      'TRUST-NOTHING',
+      'trust_nothing',
+      'Trust Nothing',
+      'unknown-game-999',
+      '<script>alert(1)</script>',
+      '"><img src=x onerror=alert(1)>',
+    ]
+
+    for (const raw of blockedOrInvalid) {
+      expect(resolveLicensableTitle(raw), `should reject ${raw}`).toBeNull()
+      const { unmount } = render(<LicenseBriefBuilder initialGame={raw} />)
+      expect(screen.queryByTestId('brief-prefill-note')).toBeNull()
+      expect(screen.getByTestId('brief-subject').textContent).toContain('— PACKFORGE')
+      expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
+      expect(document.body.innerHTML).not.toContain('<script>')
+      expect(document.body.innerHTML).not.toContain('onerror=')
+      unmount()
+    }
+
+    expect(normalizeLicensingGameSlug('trust-nothing')).toBe('')
+    expect(isLicensableHubGame('trust-nothing')).toBe(false)
+    expect(licensingHrefForGame('trust-nothing')).toBeNull()
+  })
+
+  it('GameLicensingBridge renders /licensing?game=<slug> only for live licensable hub originals', () => {
+    for (const slug of ['sunflower-drop', 'fence-garden', 'plop-landing', 'slime-slide', 'moss-isle']) {
+      const { unmount } = render(<GameLicensingBridge slug={slug} />)
+      const link = screen.getByTestId('game-licensing-link')
+      expect(link.getAttribute('href')).toBe(`/licensing?game=${slug}`)
+      unmount()
+    }
+
+    for (const nonHub of ['trust-nothing', '2048', 'packforge', 'nonexistent']) {
+      const { container, unmount } = render(<GameLicensingBridge slug={nonHub} />)
+      expect(container.firstChild).toBeNull()
+      unmount()
+    }
   })
 })

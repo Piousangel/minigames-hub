@@ -3,6 +3,7 @@ import { accentVar, DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GARDEN_PAPER_BOARD, gameWorld } from '@/lib/games/gardenRollout'
 import { roundFont } from '@/app/roundFont'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
+import { EDITORIAL_GUIDES, getGameFaq } from '@/lib/games/editorialGuides'
 import { MEASURED, measuredScriptUrl, type MeasuredBlock } from '@/lib/games/measured'
 import { hasLeaderboard } from '@/lib/leaderboard'
 import type { GamePage } from '@/lib/games/registry'
@@ -21,6 +22,8 @@ import { DailyDock } from '@/components/DailyDock'
 import { ObjectiveBanner } from '@/components/ObjectiveBanner'
 import { CollectionLinks } from '@/components/CollectionLinks'
 import { RelatedGames } from '@/components/RelatedGames'
+import { GameLicensingBridge } from '@/components/licensing/GameLicensingBridge'
+import { isLicensableHubGame } from '@/lib/licensing/catalog'
 import { articlesForGame, guideForGame } from '@/content'
 import { moreGuidesForGame, type GuideLink } from '@/content/related'
 
@@ -104,6 +107,8 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
   // 같은 카테고리 다른 게임의 가이드 3(#662) — 가이드 30쪽이 쪽당 유입 2쪽뿐이던 것을 ≥10쪽으로
   const more = moreGuidesForGame(page.slug)
   const own = Boolean(guide) || related.length > 0
+  const editorialGuide = EDITORIAL_GUIDES[page.slug]
+  const faqItems = getGameFaq(page)
   return (
     // --accent를 페이지 스코프로 깔아 게임 컴포넌트 밖(스탯 패널 등)에서도 text-accent가 먹게 한다.
     // 정원 틀(framed)은 --accent를 CSS 스코프가 정한다(바깥 = coral 글자색, 게임판 = 아래 data-garden-board 인라인).
@@ -174,6 +179,22 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
                 <p key={para.slice(0, 32)}>{para}</p>
               ))}
             </div>
+            {editorialGuide && (
+              <div className="mt-6 space-y-5 leading-relaxed text-fg-muted" data-testid="editorial-field-guide">
+                <div>
+                  <h3 className="mb-1.5 font-semibold text-fg">{editorialGuide.controlsTitle}</h3>
+                  <p>{editorialGuide.controls}</p>
+                </div>
+                <div>
+                  <h3 className="mb-1.5 font-semibold text-fg">{editorialGuide.mechanicsTitle}</h3>
+                  <p>{editorialGuide.mechanics}</p>
+                </div>
+                <div>
+                  <h3 className="mb-1.5 font-semibold text-fg">{editorialGuide.accessibilityTitle}</h3>
+                  <p>{editorialGuide.accessibility}</p>
+                </div>
+              </div>
+            )}
             {MEASURED[page.slug] && <MeasuredSection m={MEASURED[page.slug]} />}
           </section>
         </Reveal>
@@ -243,7 +264,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
         <section className="mt-8">
           <SectionHeading garden={framed}>FAQ</SectionHeading>
           <div className="space-y-4">
-            {page.faq.map(({ q, a }) => (
+            {faqItems.map(({ q, a }) => (
               <div key={q}>
                 <h3 className="font-semibold">{q}</h3>
                 <p className="text-fg-muted">{a}</p>
@@ -252,6 +273,12 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
           </div>
         </section>
       </Reveal>
+
+      {isLicensableHubGame(page.slug) && (
+        <Reveal>
+          <GameLicensingBridge slug={page.slug} />
+        </Reveal>
+      )}
 
       {/* 게임 페이지 → 컬렉션 역링크(내부링크 권위 + 유사 게임 발견) */}
       <CollectionLinks slug={page.slug} />
