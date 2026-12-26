@@ -67,7 +67,19 @@ export function HomeAbout({ gameCount, dailyCount }: { gameCount: number; dailyC
             <Link href="/leaderboards" className={link}>
               leaderboards
             </Link>{' '}
-            are there when you want them, and new games are planted regularly.
+            are there when you want them — read the{' '}
+            <Link href="/about" className={link}>
+              about page
+            </Link>
+            ,{' '}
+            <Link href="/contact" className={link}>
+              contact the studio
+            </Link>
+            , or explore{' '}
+            <Link href="/licensing" className={link}>
+              HTML5 licensing
+            </Link>
+            .
           </p>
         </div>
       </div>

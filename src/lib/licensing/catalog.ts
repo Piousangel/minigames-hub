@@ -372,6 +372,28 @@ export const DEFAULT_BRIEF_TITLE_ID = 'packforge'
 const BLOCKED_LICENSING_RE = /trust[\s_-]*nothing/i
 
 /**
+ * `/licensing` 유입 출처(`utm_source`) 화이트리스트.
+ * 임의 문자열·XSS 페이로드는 모두 null로 폐기하며 브라우저 저장소를 쓰지 않는다.
+ */
+export const ALLOWED_LICENSING_UTM_SOURCES = ['hub_game'] as const
+export type LicensingUtmSource = (typeof ALLOWED_LICENSING_UTM_SOURCES)[number]
+
+export function parseLicensingUtmSource(raw: string | null | undefined): LicensingUtmSource | null {
+  if (typeof raw !== 'string') return null
+  const normalized = raw.trim().toLowerCase()
+  if (normalized === 'hub_game') return 'hub_game'
+  return null
+}
+
+/**
+ * 카탈로그 5종 외에 허브 8대 주력 오리지널 중 B2B 카탈로그 안내 링크만 은은하게 연결하는 3종.
+ * 독점 대상(trust-nothing)은 절대 포함하지 않는다.
+ */
+export const ADDITIONAL_FLAGSHIP_BRIDGE_SLUGS = ['garden-turf', 'sprout-sums', 'acorn-hop'] as const
+
+const ADDITIONAL_FLAGSHIP_BRIDGE_SET = new Set<string>(ADDITIONAL_FLAGSHIP_BRIDGE_SLUGS)
+
+/**
  * `/licensing?game=<slug>` 쿼리 파라미터를 안전하게 정규화한다.
  * 영문 소문자·숫자·하이픈만 남기고, 차단 타이틀이나 빈 값은 빈 문자열로 반환한다.
  */
@@ -407,13 +429,47 @@ export function isLicensableHubGame(slug: string): boolean {
 }
 
 /**
- * 라이선스 가능한 허브 게임 페이지에서 `/licensing?game=<slug>` 로 연결하는 경로를 반환한다.
+ * 8대 주력 오리지널 중 카탈로그 직행 대신 카탈로그 탐색 링크를 노출하는 3종인지 판별한다.
+ */
+export function isAdditionalFlagshipBridgeGame(slug: string): boolean {
+  const normalized = normalizeLicensingGameSlug(slug)
+  if (!normalized) return false
+  return ADDITIONAL_FLAGSHIP_BRIDGE_SET.has(normalized)
+}
+
+/**
+ * 게임 페이지 하단 B2B 브리지를 렌더해야 하는 8대 주력 오리지널인지 판별한다.
+ * Trust Nothing 등 차단·미등록 슬러그는 항상 false.
+ */
+export function hasGameLicensingBridge(slug: string): boolean {
+  return isLicensableHubGame(slug) || isAdditionalFlagshipBridgeGame(slug)
+}
+
+/**
+ * 라이선스 가능한 허브 게임 페이지에서 `/licensing?game=<slug>` 로 연결하는 기본 경로를 반환한다.
  * 미지원·차단 슬러그는 null.
  */
 export function licensingHrefForGame(slug: string): string | null {
   const title = resolveLicensableTitle(slug)
   if (!title?.demoHref) return null
   return `/licensing?game=${encodeURIComponent(title.id)}`
+}
+
+/**
+ * 카탈로그 5종 허브 오리지널에서 라이브 화이트라벨 샌드박스로 직행하는 경로를 반환한다.
+ */
+export function licensingSandboxHrefForGame(slug: string): string | null {
+  const title = resolveLicensableTitle(slug)
+  if (!title?.demoHref) return null
+  return `/licensing?game=${encodeURIComponent(title.id)}&utm_source=hub_game#sandbox`
+}
+
+/**
+ * 나머지 3종 주력 오리지널에서 화이트라벨 카탈로그 샌드박스로 연결하는 경로를 반환한다.
+ */
+export function licensingCatalogBridgeHref(slug: string): string | null {
+  if (!isAdditionalFlagshipBridgeGame(slug)) return null
+  return '/licensing?utm_source=hub_game#sandbox'
 }
 
 export interface BriefInput {

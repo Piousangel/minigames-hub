@@ -6,9 +6,14 @@ import {
   CATALOG_TITLES,
   buildLicenseBrief,
   buildMailtoHref,
+  hasGameLicensingBridge,
+  isAdditionalFlagshipBridgeGame,
   isLicensableHubGame,
+  licensingCatalogBridgeHref,
   licensingHrefForGame,
+  licensingSandboxHrefForGame,
   normalizeLicensingGameSlug,
+  parseLicensingUtmSource,
   resolveLicensableTitle,
 } from '@/lib/licensing/catalog'
 import { siteConfig } from '@/lib/siteConfig'
@@ -161,18 +166,71 @@ describe('LicenseBriefBuilder', () => {
     expect(licensingHrefForGame('trust-nothing')).toBeNull()
   })
 
-  it('GameLicensingBridge renders /licensing?game=<slug> only for live licensable hub originals', () => {
+  it('GameLicensingBridge renders direct sandbox CTA for 5 catalog originals, catalog CTA for 3 flagship originals, and nothing for Trust Nothing or other games', () => {
     for (const slug of ['sunflower-drop', 'fence-garden', 'plop-landing', 'slime-slide', 'moss-isle']) {
+      expect(hasGameLicensingBridge(slug)).toBe(true)
+      expect(licensingSandboxHrefForGame(slug)).toBe(`/licensing?game=${slug}&utm_source=hub_game#sandbox`)
       const { unmount } = render(<GameLicensingBridge slug={slug} />)
+      expect(screen.getByTestId('game-licensing-bridge').getAttribute('data-bridge-variant')).toBe('direct')
       const link = screen.getByTestId('game-licensing-link')
-      expect(link.getAttribute('href')).toBe(`/licensing?game=${slug}`)
+      expect(link.getAttribute('href')).toBe(`/licensing?game=${slug}&utm_source=hub_game#sandbox`)
+      expect(link.textContent).toContain('Embed / White-Label This Game')
+      expect(screen.getByTestId('game-licensing-trust-badge').textContent).toBe(
+        'Zero CDN · Offline-ready · White-label sandbox',
+      )
+      expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
       unmount()
     }
 
-    for (const nonHub of ['trust-nothing', '2048', 'packforge', 'nonexistent']) {
+    for (const slug of ['garden-turf', 'sprout-sums', 'acorn-hop']) {
+      expect(isLicensableHubGame(slug)).toBe(false)
+      expect(isAdditionalFlagshipBridgeGame(slug)).toBe(true)
+      expect(hasGameLicensingBridge(slug)).toBe(true)
+      expect(licensingCatalogBridgeHref(slug)).toBe('/licensing?utm_source=hub_game#sandbox')
+      const { unmount } = render(<GameLicensingBridge slug={slug} />)
+      expect(screen.getByTestId('game-licensing-bridge').getAttribute('data-bridge-variant')).toBe('catalog')
+      const link = screen.getByTestId('game-licensing-link')
+      expect(link.getAttribute('href')).toBe('/licensing?utm_source=hub_game#sandbox')
+      expect(link.textContent).toContain('Explore White-Label Catalog')
+      expect(screen.getByTestId('game-licensing-trust-badge').textContent).toBe(
+        'Zero CDN · Offline-ready · White-label sandbox',
+      )
+      expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
+      unmount()
+    }
+
+    for (const nonHub of [
+      'trust-nothing',
+      'TRUST-NOTHING',
+      'trust_nothing',
+      'Trust Nothing',
+      '<script>alert(1)</script>',
+      '2048',
+      'packforge',
+      'nonexistent',
+    ]) {
+      expect(hasGameLicensingBridge(nonHub), `should exclude ${nonHub}`).toBe(false)
+      expect(licensingSandboxHrefForGame(nonHub)).toBeNull()
+      expect(licensingCatalogBridgeHref(nonHub)).toBeNull()
       const { container, unmount } = render(<GameLicensingBridge slug={nonHub} />)
       expect(container.firstChild).toBeNull()
       unmount()
+    }
+  })
+
+  it('parseLicensingUtmSource whitelists only hub_game and rejects arbitrary or XSS strings', () => {
+    expect(parseLicensingUtmSource('hub_game')).toBe('hub_game')
+    expect(parseLicensingUtmSource('  HUB_GAME  ')).toBe('hub_game')
+    for (const bad of [
+      null,
+      undefined,
+      '',
+      'google',
+      'trust-nothing',
+      '<script>alert(1)</script>',
+      'hub_game"><img src=x onerror=alert(1)>',
+    ]) {
+      expect(parseLicensingUtmSource(bad), `should reject utm_source=${String(bad)}`).toBeNull()
     }
   })
 })
