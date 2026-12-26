@@ -545,6 +545,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'honeycomb-hexa': {
+    genre: 'Botanical 2.5D Hexa Stack-Sort & Flip-Cascade Merge Puzzle',
+    controlsTitle: 'Drag-and-drop placement, tap-tray-to-hex play, and complete keyboard mastery',
+    controls:
+      'Drag any of the three stacked hex wafers from the recessed lower tray shelf onto an open honeycomb cell to preview live dashed neighbor connections before release, or simply tap a tray slot and tap your chosen empty socket for relaxed one-thumb play. Tapping an occupied board tower marks it in crimson as a custom target if you later trigger Honey Clear. Full keyboard play mirrors every touch action with strict focus isolation: press 1, 2, or 3 to pick a tray stack, use Arrow keys or WASD to navigate the honeycomb cursor across axial rings, press Space or Enter to drop the selected stack onto the highlighted socket (safely ignored while toolbar buttons hold focus), press U or Z to undo, H to display a golden Hint arc, C to trigger your 1× Honey Clear rescue, R to reset the hive, M to mute marimba chimes, and Escape to close open dialogs.',
+    mechanicsTitle: 'Axial 19→37 topology, deterministic flip-cascade resolution, and frost shattering',
+    mechanics:
+      'Every Honeycomb Hexa layout renders in back-to-front screen-Y painter order across four mathematical axial board sizes—19 cells on Levels 1–30 and every Daily UTC hive, 29 cells on Levels 31–55, 31 chamfered cells on Levels 56–75, and 37 full radius-3 cells on Levels 76–100. When a placement creates adjacent matching top colors, the deterministic cascade resolver prioritizes 10+ bloom bursts and mixed-to-pure consolidations first, awarding run × 10 × combo points per clear and shattering bordering outer-ring frost hexes. Finishing a hive adds up to 300 par-time bonus points (tapering 2 points per second past par) plus a 250-point pure-harvest bonus when Honey Clear goes unused, awarding three stars for zero-rescue finishes within 135% of par time.',
+    accessibilityTitle: 'Seven colorblind-safe botanical emblems, zero layout shift, and zero-storage privacy',
+    accessibility:
+      'All seven botanical tile hues pair high-contrast beveled wafers with distinct crisp white vector icons—Honey sun, Fern leaf, Camellia four-petal blossom, Bluebell droplet, Lavender diamond, Lotus crescent moon, and Berry triad—so stacks remain immediately distinguishable for color-vision-deficient players even on compact 360-pixel screens. The studio cabinet locks to an exact fixed height (500 px mobile, 560 px desktop) with single-line 44-pixel minimum dock buttons and inline dialogs for 0.000000 cumulative layout shift. Reduced-motion preferences suppress flying arcs and petal bursts, Web Audio stays muted-safe until user interaction, and every board runs purely in active browser memory with zero custom browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'Does Honeycomb Hexa pause my timer when opening the help modal, and can I play without sign-up or storage cookies?',
+        a: 'Yes. Honeycomb Hexa tracks elapsed solve time with a pause-safe accumulating clock that stops the instant you open the How to Play dialog or switch away to another tab, syncing the HUD immediately and resuming cleanly from the exact paused second without wall-clock jumps. All 100 Campaign hives and 1,000+ Daily UTC boards run deterministically in your browser with zero accounts, zero external font CDNs, and zero custom browser storage keys or tracking cookies.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/vine-link', label: 'Vine Link', note: 'full-cover daily botanical Numberlink puzzle' },
+      { href: '/nonogram-bloom', label: 'Nonogram Bloom', note: 'zero-guessing daily botanical nonogram puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

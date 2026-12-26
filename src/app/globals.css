@@ -1775,6 +1775,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='vine-link'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='honeycomb-hexa'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='honeycomb-hexa'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='honeycomb-hexa'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Honeycomb Hexa 2.5D botanical stack-sort studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-honeycomb-hexa] {
+  --hc-bg: #f6f1e4;
+  --hc-bg2: #e7dec8;
+  --hc-card: #fcfaf3;
+  --hc-card-hi: #fffefb;
+  --hc-ink: #2b1f10;
+  --hc-soft: #59462f;
+  --hc-bd: #cfc1a3;
+  --hc-frame2: #b4a37f;
+  --hc-forest: #214e36;
+  --hc-gold: #8c5200;
+  --hc-gold-lo: #573100;
+  --hc-gold-bd: #c99636;
+  --hc-gold-bg: #f8e5b4;
+  --hc-done-bg: #daf0e1;
+  --hc-done-ink: #154d2d;
+  --hc-hot-bg: #fce6b0;
+  --hc-hot-ink: #5e3400;
 }
 
 /* Vine Link botanical full-cover Numberlink studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
