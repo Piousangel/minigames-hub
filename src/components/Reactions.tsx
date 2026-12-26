@@ -22,6 +22,8 @@ export function Reactions({ slug }: { slug: string }) {
 
   useEffect(() => {
     let cancelled = false
+    setCounts(null)
+    setAvailable(true)
     fetch(`/api/reactions?game=${encodeURIComponent(slug)}`, {
       headers: { accept: 'application/json' },
     })

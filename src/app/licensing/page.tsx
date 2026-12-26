@@ -15,6 +15,7 @@ import {
 } from '@/components/garden-hub/GardenHub'
 import { LicenseBriefBuilder } from '@/components/licensing/LicenseBriefBuilder'
 import { LicensingSelectionProvider } from '@/components/licensing/LicensingSelectionContext'
+import { SelectBriefButton } from '@/components/licensing/SelectBriefButton'
 import { WhiteLabelSandbox } from '@/components/licensing/WhiteLabelSandbox'
 import {
   CATALOG_TITLES,
@@ -380,9 +381,13 @@ export default function LicensingPage() {
             <a href={trilogyMailto} className={`${gardenPlayButton} justify-center px-5`}>
               Request private evaluation ZIPs
             </a>
-            <a href="#brief-builder" className={gardenChip}>
+            <SelectBriefButton
+              titleId="daily-precision-trilogy"
+              data-testid="trilogy-select-brief"
+              className={gardenChip}
+            >
               Select in brief builder
-            </a>
+            </SelectBriefButton>
           </div>
         </div>
 

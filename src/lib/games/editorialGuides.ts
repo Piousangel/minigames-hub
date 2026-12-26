@@ -1,6 +1,17 @@
 import type { GamePage } from '@/lib/games/registry'
 
+export interface DailyCrossLink {
+  /** 내부 경로 (예: '/moss-isle', '/daily') */
+  href: string
+  /** 링크 표시 이름 */
+  label: string
+  /** 이 클래식과 왜 이어서 해 볼 만한지 짧은 맥락 설명 */
+  note: string
+}
+
 export interface GameEditorialGuide {
+  /** VideoGame JSON-LD용 세분화 장르 (미지정 시 카탈로그/gameMeta 폴백) */
+  genre?: string
   /** 게임별 고유 조작·키보드·제스처 해설 소제목 */
   controlsTitle: string
   /** 실제 컴포넌트 코드 기반 조작·취소·키보드 단축키 설명 */
@@ -15,6 +26,8 @@ export interface GameEditorialGuide {
   accessibility: string
   /** 기존 page.faq와 겹치지 않는 추가 FAQ (가시 FAQ와 FAQPage JSON-LD에 100% 동시 반영) */
   extraFaq?: readonly { q: string; a: string }[]
+  /** 하단(below-the-fold) 세션 확장용 오리지널 데일리 게임 + /daily 맥락 교차 링크 */
+  dailyCrossLinks?: readonly DailyCrossLink[]
 }
 
 /**
@@ -141,6 +154,190 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
     accessibility:
       'Acorn Hop needs only two broad tap halves on 390px screens or left/right keys on desktop, with zero twitchy combo chords. High visual contrast separates safe mossy rest ledges and golden stars from spiky brambles and storm clouds.',
   },
+  '2048': {
+    genre: 'Sliding Tile Number Puzzle',
+    controlsTitle: 'Arrow-key input queueing, PlayZone swipes, and crisp slide settling',
+    controls:
+      'Slide every tile across the 4×4 garden bed with the Arrow keys on desktop or a quick swipe of at least 24 pixels inside the central PlayZone on touchscreens, leaving the outer screen margins free for natural page scrolling. Rapid directional bursts queue up to three moves and flush the 130-millisecond slide immediately on the next keystroke, so fast players never drop inputs while chaining corners. When you reach 2048, the victory sheet pauses input briefly before offering Keep going for endless score hunting.',
+    mechanicsTitle: '90/10 tile spawns, single-merge turns, and Bloom chains',
+    mechanics:
+      'Each new game begins with two tiles on the 4×4 board, and every move that shifts at least one tile spawns a 2 ninety percent of the time or a 4 ten percent of the time on a random open square. Tiles merge at most once per turn—so sliding 2-2-4 left yields 4-4 rather than collapsing straight to 8—and every merge adds the combined tile value directly to your score. Stringing together consecutive merging turns builds a visible Bloom chain counter with ascending harmonic pitches, rewarding tidy monotonic rows over panicked swipes.',
+    accessibilityTitle: 'High-contrast sunset tile steps, reduced motion, and local bests',
+    accessibility:
+      'Every tile tier from 2 through 2048 shifts steadily from warm cream through amber and coral to deep plum, calibrated above 4.5:1 text contrast with bold sunflower borders highlighting 1024 and 2048 milestones. Turning on prefers-reduced-motion bypasses the 130-millisecond slide, pop scaling, and merge burst particles in favor of instant state updates, while audio cues and gentle haptics follow the single HUD mute button and only your personal best stays saved in your browser.',
+    extraFaq: [
+      {
+        q: 'Does 2048 drop fast keyboard inputs or support reduced motion?',
+        a: 'No inputs are lost during fast play: up to three directional moves queue ahead and finish the 130-millisecond slide immediately when you press the next Arrow key. With prefers-reduced-motion enabled, slides and particle bursts turn off so every move snaps cleanly into place.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/moss-isle', label: 'Moss Isle', note: '360° radial merge with a 30-piece daily deck' },
+      { href: '/sprout-sums', label: 'Sprout Sums', note: 'daily honeycomb number puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'fresh seeded boards every UTC day' },
+    ],
+  },
+  tetris: {
+    genre: 'Falling Block Puzzle Arcade',
+    controlsTitle: 'Arrow navigation, clockwise wall kicks, and 44px mobile controls',
+    controls:
+      'Shift active pieces with Left and Right arrow keys, rotate clockwise with Up arrow—backed by horizontal wall-kick tests at 0, −1, +1, −2, and +2 columns—soft-drop with Down arrow for 1 point per row, hard-drop with Space for 2 points per row, and pause anytime with P. On the initial Ready gate, pressing Space starts the match cleanly instead of slamming the opening piece into the floor, while touch devices show five equal-width 44px+ buttons (Left, Rotate, Right, Soft drop, Hard drop) right beneath the 10×20 well.',
+    mechanicsTitle: '7-bag piece fairness, level gravity floor, and Today’s blocks Daily',
+    mechanics:
+      'Every seven pieces deal from a shuffled 7-bag so all seven shapes appear once before any repeats, eliminating unfair droughts of long I-bars. Line clears score 40 for a single, 100 for a double, 300 for a triple, and 1,200 for a four-line Quad multiplied by your current level; every 10 lines raises the level and trims drop intervals by 65 milliseconds from 800 milliseconds down to the 80-millisecond floor at level 13 (120 lines), while back-to-back clearing locks grow a Bloom chain. Switching to Today’s blocks feeds a UTC date-seeded generator into the same 7-bag shuffler so everyone gets the identical piece sequence without touching Classic best scores.',
+    accessibilityTitle: 'Always-visible landing ghost, distinct stone textures, and calm motion',
+    accessibility:
+      'Because the dotted landing ghost carries essential placement information, it stays visible even when prefers-reduced-motion is active, while hard-drop bounce, dust clouds, and blocked-rotation nudges switch off cleanly. Seven garden stone and timber materials pair distinct silhouettes with crisp edge joins, and both Classic high scores and Daily completions remain strictly on-device.',
+    extraFaq: [
+      {
+        q: 'How does Today’s blocks Daily mode differ from Classic?',
+        a: 'Today’s blocks injects a shared UTC date seed into the 7-bag piece shuffler so every player faces the exact same piece order that day and can compare lines cleared and longest Bloom chain, while leaving your Classic high score untouched.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/plop-landing', label: 'Plop Landing', note: 'daily one-button sunset timing arcade' },
+      { href: '/acorn-hop', label: 'Acorn Hop', note: 'seeded daily vertical climb' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'shared daily boards and streaks' },
+    ],
+  },
+  minesweeper: {
+    genre: 'Logic Deduction Puzzle',
+    controlsTitle: 'Dig/Flag thumb switch, long-press flagging, and number chording',
+    controls:
+      'Tap or left-click any closed square to dig, or right-click on desktop and long-press for 350 milliseconds on touchscreens to drop a flag (sliding more than 10 pixels cancels the press so scrolling never mis-flags a tile). On phones and tablets, the Dig / Flag switch under the board lets you plant flags with single taps and tap Dig to go back to revealing. Once a revealed number already touches that exact count of flags, tapping or clicking the number chords every remaining unflagged neighbor open at once—even while Flag mode is selected.',
+    mechanicsTitle: 'First-click safety, 9×9 minefield math, and accidental-restart guard',
+    mechanics:
+      'Mines are generated only after your opening tap and explicitly exclude that first coordinate, guaranteeing you never detonate on move one across the 9×9 grid of 10 mines and 71 safe cells. Uncovering an empty zero automatically flood-fills every connected safe pocket, and pressing New Game during an active board turns into a 3-second Restart confirmation so a stray thumb never wipes a careful solve. If you trip a mine, the board pauses 900 milliseconds before opening the summary so you can see the exact triggered tile and any misplaced flags.',
+    accessibilityTitle: 'Shape-coded clue frames, monochrome clarity, and on-device best times',
+    accessibility:
+      'Numbers 1 through 8 combine high-contrast ink colors with escalating font weights and built-in geometric markers—underlines, squares, circles, dashed borders, and double frames—so risk levels stay legible even in grayscale. Enabling prefers-reduced-motion disables flood-fill ripple delays, muting silences both audio and haptics, and your fastest clear time saves locally in your browser.',
+    extraFaq: [
+      {
+        q: 'Does Minesweeper support chording on revealed numbers?',
+        a: 'Yes. Once the flags around a revealed number match its value, click or tap that number to open all remaining unflagged neighbors in a single move—faster than tapping each safe cell individually.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/fence-garden', label: 'Fence Garden', note: '364 solver-checked daily enclosure puzzles' },
+      { href: '/sprout-sums', label: 'Sprout Sums', note: 'daily honeycomb logic and arithmetic' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'today’s seeded logic challenges' },
+    ],
+  },
+  sudoku: {
+    genre: 'Number Placement Logic Puzzle',
+    controlsTitle: 'Arrow grid navigation, pencil notes, and single-key shortcuts',
+    controls:
+      'Select any square on the 9×9 paper board by tap or click, or roam across rows and columns with the Arrow keys; enter digits 1 through 9 via keyboard or the on-screen number pad and clear mistakes with Backspace or Erase. Press N to toggle pencil-mark candidate notes, Z to undo a step, H for a targeted logical hint, and P to pause the timer without hiding your progress. Entering a confirmed digit automatically strips that candidate from pencil notes in the same row, column, and 3×3 box.',
+    mechanicsTitle: 'Unique-solution carving, clue targets, and instant conflict highlighting',
+    mechanics:
+      'Every new board starts from a complete randomized 9×9 solution and carves clues away one by one only when the backtracking solver confirms exactly one unique solution remains. Clue targets sit at 43 givens on Easy, 34 on Medium, and 28 on Hard, and any duplicate digit inside a row, column, or 3×3 box highlights immediately in red so contradictions surface before they derail the rest of the grid.',
+    accessibilityTitle: 'Peer highlights, reduced-motion calm, and per-difficulty best times',
+    accessibility:
+      'Selecting a cell shades its entire row, column, and 3×3 box while accenting matching digits elsewhere on the board, paired with high-contrast inset focus rings for keyboard-only play. Activating prefers-reduced-motion disables pop and shake animations across cells, audio mutes cleanly from the top bar, and fastest solve times store separately for Easy, Medium, and Hard in your browser.',
+    extraFaq: [
+      {
+        q: 'What keyboard shortcuts and pencil-note tools work in Sudoku?',
+        a: 'Use the Arrow keys to move across the 9×9 grid, digits 1 through 9 to place values, Backspace to erase, N to toggle pencil notes, Z to undo, H for a hint, and P to pause. Placing a digit also cleans matching pencil notes from its row, column, and 3×3 box automatically.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/sprout-sums', label: 'Sprout Sums', note: 'daily mental-math honeycomb puzzle' },
+      { href: '/fence-garden', label: 'Fence Garden', note: 'turn-based daily spatial deduction' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'more daily brain teasers' },
+    ],
+  },
+  solitaire: {
+    genre: 'Klondike Card Solitaire',
+    controlsTitle: 'Smooth card dragging, smart taps, and complete keyboard shortcuts',
+    controls:
+      'Drag single cards or face-up alternating runs smoothly between the seven tableau columns and four suit foundations with live drop-zone highlights, or tap a card and tap its target column (smart double-taps send eligible cards straight up). Keyboard players can draw from the stock with D or Space, undo up to 250 moves with Z or U, highlight a suggested move with H, run Auto-Finish with A once unlocked, toggle 2-Color and 4-Color decks with C, pause with P, replay the exact deal with R, start a new deal with N, or clear selection with Escape.',
+    mechanicsTitle: 'Draw 3 and Draw 1 modes, foundation scoring, and one-tap Auto-Finish',
+    mechanics:
+      'Klondike deals 28 cards into seven ascending tableau piles and 24 into the stock, defaulting to classic Draw 3 with an in-table toggle to switch between Draw 3 and Draw 1 (protected by a mid-deal confirmation so active hands are never lost by accident). Each card placed on a foundation earns 100 points plus a 2,000-point completion bonus when all 52 cards reach home; once the stock and waste are empty and every tableau card sits face-up, one tap on Auto-Finish sweeps the rest of the deck onto the foundations.',
+    accessibilityTitle: '4-Color suit visibility, reduced-motion victory mode, and browser stats',
+    accessibility:
+      'Switching to the 4-Color deck gives clubs and diamonds their own distinct ink hues alongside spades and hearts, cutting suit misreads on 390px mobile screens. Under prefers-reduced-motion, card flight animations and the victory bounce cascade switch off automatically for calm instant updates, while win totals stay stored strictly on your device.',
+    extraFaq: [
+      {
+        q: 'Does Solitaire include a 4-Color deck and keyboard shortcuts?',
+        a: 'Yes. Tap the 2-Color / 4-Color toggle on the table—or press C on a keyboard—to give all four suits distinct colors. You can also press D or Space to draw, Z or U to undo up to 250 moves, H for a hint, A to Auto-Finish when ready, and P to pause.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/fence-garden', label: 'Fence Garden', note: 'calm daily turn-based garden puzzle' },
+      { href: '/moss-isle', label: 'Moss Isle', note: '30-piece daily circular merge puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'fresh daily puzzles without an account' },
+    ],
+  },
+  'word-search': {
+    genre: 'Word Find Grid Puzzle',
+    controlsTitle: 'Eight-way drag snapping, roving keyboard cursor, and instant hints',
+    controls:
+      'Press and drag across letters along any horizontal, vertical, or 45-degree diagonal axis—forward or backward—and the board snaps your highlight cleanly to the nearest straight line. Keyboard players can step across the grid with Arrow keys or WASD, press Space or Enter to anchor the first letter, extend straight to the last letter, and press Space or Enter again to submit (or Escape to cancel), while H reveals a hint and P pauses the clock.',
+    mechanicsTitle: 'Three grid sizes, eight themed word packs, and Daily mode',
+    mechanics:
+      'Choose Easy (8×8 grid with 6 forward-only words), Normal (10×10 with 7 words including reverse directions), or Hard (12×12 with 9 words including reverse directions) across eight curated word packs: Botanical Garden, Tidal Cove, Starlight Sky, Bakery Table, Evening Concert, Postcard Trail, Woodland Walk, and Sky & Seasons. Placed words cross and share matching letters from a deterministic seeded generator, and Daily mode serves a shared board each day alongside theme completion progress.',
+    accessibilityTitle: 'Outlined word capsules, scroll-safe borders, and reduced motion',
+    accessibility:
+      'Each found word locks in inside its own outlined translucent capsule so intersecting letters stay legible at a glance, while PlayZone margins keep vertical page scrolling separate from letter drags on mobile screens. Enabling prefers-reduced-motion turns off cell pops, preview shakes, and hint pulses cleanly, and fastest solve times save only in your browser.',
+    extraFaq: [
+      {
+        q: 'What grid sizes and themed word packs are included in Word Search?',
+        a: 'You can switch between Easy (8×8, 6 forward-only words), Normal (10×10, 7 words including reverse), and Hard (12×12, 9 words including reverse) across eight themed packs—from Botanical Garden and Tidal Cove to Starlight Sky and Woodland Walk—plus a shared Daily mode.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/sprout-sums', label: 'Sprout Sums', note: 'daily honeycomb number puzzle' },
+      { href: '/slime-slide', label: 'Slime Slide', note: 'six-stage daily single-stroke puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'explore all daily challenges' },
+    ],
+  },
+  snake: {
+    genre: 'Classic Grid Arcade',
+    controlsTitle: 'Two-step turn queue, swipe steering, and thumb-friendly D-pad',
+    controls:
+      'Steer across the 20×20 garden grid with Arrow keys on desktop, board swipes, or the on-screen mobile D-pad beneath the playfield, and press Space or Enter to kick off or restart a run. A two-move input queue buffers quick cornering pairs such as Up-then-Left inside a single 130-millisecond tick while still blocking fatal 180-degree reversals, and switching browser tabs automatically pauses movement so you never crash off-screen.',
+    mechanicsTitle: 'Steady 130ms cadence, blooming trail, and Today’s Apple Daily',
+    mechanics:
+      'Classic mode starts with a length-three snake in the center moving right at a constant 130 milliseconds per step, adding one body segment and leaving a blooming flower each time you collect an apple, with rising audio pitches on rapid pickups. Daily mode ("Today’s Apple") fixes every apple’s coordinate order from the UTC date so everyone plays the same sequence toward 8-, 16-, and 25-apple flower tiers, tracking Daily bests and streaks independently from Classic high scores.',
+    accessibilityTitle: 'Directional pitch cues, impact pause, and reduced-motion parity',
+    accessibility:
+      'Turns trigger subtle direction-mapped audio pitches and brief haptics (both silenced by the HUD mute toggle), and crashing holds the board for 600 milliseconds so you see the exact wall or tail impact before the result overlay opens. Enabling prefers-reduced-motion removes interpolation delays and displays the finish card right away, keeping Classic and Daily scores strictly on-device.',
+    extraFaq: [
+      {
+        q: 'Why do rapid two-key corner turns work cleanly without reversing into myself?',
+        a: 'The engine buffers up to two queued direction changes per 130-millisecond tick, checking each against the last queued turn so quick sequences like Up-then-Left execute smoothly across two ticks while 180-degree self-reversals stay blocked.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/plop-landing', label: 'Plop Landing', note: 'daily sunset one-button arcade' },
+      { href: '/acorn-hop', label: 'Acorn Hop', note: 'seeded daily vertical climb' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'play every daily arcade & puzzle board' },
+    ],
+  },
+  checkers: {
+    genre: 'Two-Player Strategy Board Game',
+    controlsTitle: 'Tap-or-keyboard A1–H8 board, jump previews, and 60-step undo',
+    controls:
+      'Command the 12 red pieces from the bottom of the 8×8 dark-square board by tapping a piece and selecting its glowing landing dot, or step across coordinates with the Arrow keys and confirm with Enter or Space. Global shortcuts let you undo up to 60 turns with Z or U, show a tactical move hint with H, restart with R, or clear your current selection with Escape, while A1–H8 coordinate labels announce every square clearly.',
+    mechanicsTitle: 'Mandatory multi-jumps, king-row stop rule, and three AI tiers',
+    mechanics:
+      'Built on standard American checkers rules: whenever any capture exists, jumping is mandatory, and multi-jump chains must continue until that piece has no further jump available. If a regular man lands on the far row mid-jump, it crowns immediately and ends the turn per American rules rather than jumping backward on the same move. Pick Easy for casual legal moves, Normal for 2-ply tactical play, or Hard for a 4-ply alpha-beta minimax opponent weighing men (100), kings (175), forward progress, and center control.',
+    accessibilityTitle: 'Forced-jump indicators, board inspection, and reduced-motion calm',
+    accessibility:
+      'When a capture is mandatory, every eligible jumping piece pulses distinctly and legal capture squares stand apart from simple diagonal moves, while the post-game View Board button lets you study the final position before starting a rematch. Turning on prefers-reduced-motion removes slide and crown-pop animations and shortens the computer’s reply pause, with your win-loss tally stored only in your browser.',
+    extraFaq: [
+      {
+        q: 'What happens if a piece reaches the king row during a multi-jump?',
+        a: 'Following American checkers rules, a regular piece that reaches the far row on a jump promotes to a king immediately and its turn ends—it cannot continue capturing backward on the same turn.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/garden-turf', label: 'Garden Turf', note: '7×7 territory enclosure strategy' },
+      { href: '/fence-garden', label: 'Fence Garden', note: 'turn-based daily spatial puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'daily strategy & puzzle boards' },
+    ],
+  },
 }
 
 /**
@@ -150,4 +347,11 @@ export function getGameFaq(page: Pick<GamePage, 'slug' | 'faq'>): readonly { q: 
   const extra = EDITORIAL_GUIDES[page.slug]?.extraFaq
   if (!extra || extra.length === 0) return page.faq
   return [...page.faq, ...extra]
+}
+
+/**
+ * 고검색 클래식 게임 하단(below-the-fold)에서 관련 오리지널 데일리 게임 + /daily로 연결하는 교차 링크 목록.
+ */
+export function getDailyCrossLinks(slug: string): readonly DailyCrossLink[] {
+  return EDITORIAL_GUIDES[slug]?.dailyCrossLinks ?? []
 }

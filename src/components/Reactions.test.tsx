@@ -64,4 +64,26 @@ describe('Reactions — 깨진 API 응답 방어', () => {
       expect(btn.className).toContain('h-11')
     }
   })
+
+  it('slug가 바뀌면 이전 available=false·구 counts를 즉시 초기화하고 새 게임 데이터를 불러온다', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ counts: { '🔥': 7, '😂': 2, '😭': 0, '💀': 1 } }), { status: 200 }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { container, rerender } = render(<Reactions slug="2048" />)
+    await waitFor(() => {
+      expect(container.firstElementChild?.getAttribute('data-reactions-state')).toBe('unavailable')
+    })
+
+    rerender(<Reactions slug="tetris" />)
+    const ready = await waitFor(() => screen.getByTestId('reactions'))
+    expect(ready.getAttribute('data-reactions-state')).toBe('ready')
+    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[1][0])).toContain('game=tetris')
+  })
 })

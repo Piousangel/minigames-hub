@@ -18,12 +18,14 @@ export interface LicensingSelectionContextValue {
   briefTier: LicenseTierId
   /** 브리프 빌더에서 선택된 타이틀 목록 */
   briefTitles: string[]
-  /** `?game=<slug>` 로 프리필된 타이틀 id(사용자가 수동 편집·전환하면 null로 해제) */
+  /** `?game=<slug>` 또는 카탈로그 프리셋 CTA로 프리필된 타이틀 id(사용자가 수동 편집·전환하면 null로 해제) */
   prefilledTitleId: string | null
   /** 화이트리스트 검증된 `utm_source` 유입 출처(무저장 메모리 상태) */
   utmSource: LicensingUtmSource | null
   /** 샌드박스에서 타이틀을 선택 → 브리프 빌더에 즉시 동기화 */
   selectTitleFromSandbox: (titleId: string) => void
+  /** 페이지 내 카탈로그/트릴로지 CTA에서 특정 타이틀(카탈로그·프라이빗 평가 팩 포함)을 브리프 빌더에 단독 프리셋 선택 */
+  selectBriefPreset: (titleId: string) => void
   /** 브리프 빌더에서 타이틀 칩 토글 → 샌드박스에 즉시 동기화 */
   toggleTitleFromBrief: (titleId: string) => void
   /** 브리프 빌더에서 티어 변경 */
@@ -185,6 +187,20 @@ export function LicensingSelectionProvider({
     }))
   }, [])
 
+  const selectBriefPreset = useCallback((titleId: string) => {
+    const resolved = resolveLicensableTitle(titleId)
+    const isExtra = isBriefExtraTitleId(titleId)
+    if (!resolved && !isExtra) return
+    const targetId = resolved ? resolved.id : titleId
+    setState((prev) => ({
+      ...prev,
+      activeTitleId: resolved ? resolved.id : prev.activeTitleId,
+      briefTier: prev.briefTier === 'sponsor' ? 'embed' : prev.briefTier,
+      briefTitles: [targetId],
+      prefilledTitleId: targetId,
+    }))
+  }, [])
+
   const toggleTitleFromBrief = useCallback((titleId: string) => {
     setState((prev) => {
       if (titleId === 'recommend') {
@@ -242,6 +258,7 @@ export function LicensingSelectionProvider({
         prefilledTitleId: state.prefilledTitleId,
         utmSource: state.utmSource,
         selectTitleFromSandbox,
+        selectBriefPreset,
         toggleTitleFromBrief,
         setTierFromBrief,
       }}
