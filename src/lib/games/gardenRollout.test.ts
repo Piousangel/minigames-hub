@@ -95,6 +95,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'meadow-peaks': 'GameMeadowPeaks',
       // 배치 s: Nonogram Bloom(캔버스 — GARDEN_CANVAS)
       'nonogram-bloom': 'GameNonogramBloom',
+      // 배치 t: Vine Link(캔버스 — GARDEN_CANVAS)
+      'vine-link': 'GameVineLink',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

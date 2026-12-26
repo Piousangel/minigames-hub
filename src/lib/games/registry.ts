@@ -140,6 +140,7 @@ export type GamePage = GamePageBase &
     | { game: 'petal-stack' }
     | { game: 'meadow-peaks' }
     | { game: 'nonogram-bloom' }
+    | { game: 'vine-link' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3750,6 +3751,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How are stars, par times, and final scores calculated in Nonogram Bloom?',
         a: 'Finishing a grid awards a base size score of 600 points for 5×5, 1,200 points for 7×7, or 2,400 points for 10×10, plus 200 points per remaining heart, up to 400 par-time bonus points (tapering by 3 points per second past par), and a 300-point Pure Logic bonus for zero mistakes and zero hints. Clearing within 135% of par with 3 hearts and no hint earns 3 stars, finishing with 2 or more hearts earns 2 stars, and any completed reveal earns 1 star.',
+      },
+    ],
+  },
+  {
+    slug: 'vine-link',
+    game: 'vine-link',
+    title: 'Vine Link — Free Daily Numberlink & Path Connect Puzzle',
+    h1: 'Vine Link',
+    metaDescription:
+      'Play Vine Link free online: daily 7×7 botanical Numberlink puzzles and 100 full-cover path connect gardens (5×5 to 8×8) with 12 colorblind-safe emblems.',
+    shortDescription:
+      'Connect matching botanical emblems across 100% of every soil tile in daily 7×7 Numberlink gardens and 100 progressive full-cover levels.',
+    howToPlay: [
+      'Trace an unbroken botanical stem from any colored emblem node to its matching partner across orthogonal grid steps. Twelve distinct high-contrast palettes—Fern leaf, Marigold sun, Camellia flower, Bluebell drop, Lavender diamond, Berry cluster, Lotus crescent, Olive pine, Orchid cross, Poppy heart, Ochre ring, and Cedar square—pair every hue with a crisp white vector symbol so pairs remain unmistakable regardless of color vision.',
+      'Satisfy two simultaneous rules to bloom each conservatory bed: link every matching emblem pair without crossing another vine, and fill 100% of the soil tiles so zero empty squares remain. Soft tinted soil washes appear beneath every active path, giving instant peripheral awareness of uncovered pockets before you drop the final connection.',
+      'Edit routes effortlessly with one-finger touch dragging, mouse swipes, or full keyboard stepping. Pull back along your own stem to undo individual tiles mid-stroke, sweep cleanly through any unlocked vine to truncate it at the intersection, or tap a completed endpoint node to clear that vine and redraw a wider detour around the perimeter.',
+      'Press Reveal Vine (or key H) once per board whenever a late-stage weave stalls. Reveal Vine places the canonical path for an unsolved or misrouted pair, trims any colliding unlocked stems cleanly, and clasps both endpoints in gold-leaf pins so accidental cross-drags and Undo presses can never disturb that confirmed anchor.',
+      'Switch seamlessly between Daily mode and Gardens campaign mode from the top studio pill. Daily mode presents one globally shared 7×7 UTC garden (six to eight vine pairs, par 1:30) every calendar day across more than 1,000 deterministic dates, while Gardens mode climbs across 100 numbered beds from approachable 5×5 opening trellises through sprawling 8×8 master weaves.',
+    ],
+    strategy: [
+      'Anchor every corner and outer border cell first using corner-forcing logic. An empty corner square has only two orthogonal neighbors, which means any vine entering that corner must arrive through one neighbor and exit through the other—unless an emblem endpoint sits right inside the corner. Locking boundary hugging routes early shrinks the open interior dramatically and reveals forced corridors across the middle.',
+      'Guard against isolated dead-end pockets and parity traps before committing a short direct bridge. Because Vine Link requires 100% full-cover occupancy with zero leftover soil squares, cutting straight across the center between two close endpoints often strands a single unreachable tile or creates an odd-sized cove that no remaining pair can enter and leave cleanly.',
+      'Apply the 2×2 self-loop heuristic when routing long perimeter stems. Every generated Vine Link solution is strictly chordless, meaning the intended path for a single pair never folds onto itself to form a solid 2×2 block of the same color. Whenever your draft curls tightly into a redundant square clump just to burn space, unwind that detour and let a neighboring vine sweep along the outer wall instead.',
+      'Read pair ordering along the outer rim to avoid topological crossings. On planar grids without bridges, if endpoints A1, B1, A2, B2 appear in alternating order around the boundary, one vine must weave around the outside of the opposite endpoint rather than cutting between them. Spotting these outer-wrap requirements on 7×7 and 8×8 gardens prevents late-board tangles.',
+      'Optimize stroke count and solve rhythm for three-star conservatory seals. Sketching clean single-pass routes keeps your move tally within two strokes of the pair count while preserving the +300 efficiency bonus and +250 pure-solve bonus. Save your once-per-board Reveal Vine clasp for 7×7 or 8×8 layouts where all pairs link at 94% coverage and one hidden perimeter swap unlocks the full 100% bloom.',
+    ],
+    faq: [
+      {
+        q: 'How does Vine Link guarantee every Daily and Campaign garden has a true 100% full-cover solution?',
+        a: 'Every board begins as a randomized Hamiltonian path generated through deterministic backbite Markov walks across the entire n×n soil grid, then slices that single space-filling tour into five to nine strictly chordless vine segments via dynamic programming. Every segment spans at least three tiles, keeps paired endpoints at Manhattan distance two or greater, eliminates all 2×2 self-loops, and covers 100% of grid cells across all 100 Campaign Gardens and 1,000+ Daily UTC 7×7 boards.',
+      },
+      {
+        q: 'Why did the board not finish when all botanical pairs were connected?',
+        a: 'Vine Link enforces full-cover Numberlink completion: linking every emblem pair is only half the goal, because every soil tile in the garden bed must also carry a vine. Whenever all pairs are linked with empty cells still uncovered, the coverage badge highlights in warm amber and prompts you to reroute one or more stems around the remaining blank squares until coverage reaches 100%.',
+      },
+      {
+        q: 'What happens when I press Undo after activating my 1× Reveal Vine hint?',
+        a: 'Activating Reveal Vine places a canonical route and locks both endpoints with gold-leaf clasps. The engine immediately scrubs colliding cells from prior undo snapshots and skips locked pairs during rewind, so pressing Undo (U or Z) cleanly steps back through your unlocked moves without ever erasing or corrupting the revealed gold-clasp vine.',
+      },
+      {
+        q: 'How do grid sizes, par times, stars, and scores scale across Gardens 1–100 and Daily mode?',
+        a: 'Campaign Gardens progress across four tiers: Gardens 1–20 run 5×5 grids (5 pairs, par 0:35, base 700 pts), Gardens 21–45 run 6×6 grids (5–6 pairs, par 0:55, base 1,100 pts), Gardens 46–75 run 7×7 grids (6–8 pairs, par 1:25, base 1,600 pts), and Gardens 76–100 run 8×8 grids (7–9 pairs, par 2:00, base 2,200 pts); Daily UTC boards always use 7×7 grids (6–8 pairs, par 1:30, base 1,600 pts). Final score adds up to 400 par-time points (tapering 4 points per second past par), up to 300 efficiency points (minus 20 per move over pair count), and a 250-point zero-hint bonus, awarding 3 stars when finished without hints within pair count + 2 moves and 130% of par.',
       },
     ],
   },

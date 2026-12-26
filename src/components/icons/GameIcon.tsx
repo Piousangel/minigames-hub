@@ -1214,6 +1214,17 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // vine-link — curved botanical vine linking two blossom nodes with leaf buds
+  'vine-link': (
+    <>
+      <path d="M5.5 17.5 C5.5 11.5 10.5 13 12 10.5 C13.5 8 18.5 9.5 18.5 6.5" />
+      <circle cx="5.5" cy="17.5" r="2.8" {...solid} />
+      <circle cx="18.5" cy="6.5" r="2.8" {...solid} />
+      <circle cx="18" cy="17.5" r="2.2" {...soft} />
+      <circle cx="6" cy="6.5" r="2.2" {...soft} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

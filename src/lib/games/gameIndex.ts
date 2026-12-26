@@ -136,4 +136,5 @@ export const gameIndex: readonly GameIndexEntry[] = [
   { slug: 'petal-stack', h1: 'Petal Stack' },
   { slug: 'meadow-peaks', h1: 'Meadow Peaks' },
   { slug: 'nonogram-bloom', h1: 'Nonogram Bloom' },
+  { slug: 'vine-link', h1: 'Vine Link' },
 ]
