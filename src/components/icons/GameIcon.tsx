@@ -1171,6 +1171,18 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // nectar-pour — apothecary glass vial filled with layered botanical nectar bands and cork lip
+  'nectar-pour': (
+    <>
+      <rect x="7" y="3.5" width="10" height="2.4" rx="1.2" {...soft} />
+      <path d="M8.4 6v9.6a3.6 3.6 0 0 0 7.2 0V6" {...soft} />
+      <line x1="8.6" y1="10.2" x2="15.4" y2="10.2" />
+      <line x1="8.6" y1="14.1" x2="15.4" y2="14.1" />
+      <circle cx="12" cy="12.1" r="1.1" {...solid} />
+      <circle cx="12" cy="16.6" r="1.1" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

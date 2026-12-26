@@ -171,6 +171,8 @@ export const GARDEN_BATCHES = {
   n: ['dead-level'],
   // Tile Bloom: 8x8 botanical block-blast combo studio canvas inside paper garden frame
   o: ['tile-bloom'],
+  // Nectar Pour: botanical apothecary liquid-sort glass vial studio canvas inside paper garden frame
+  p: ['nectar-pour'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -281,6 +283,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'true-hue',
   'dead-level',
   'tile-bloom',
+  'nectar-pour',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -300,6 +303,7 @@ export const GARDEN_CANVAS = [
   'true-hue',
   'dead-level',
   'tile-bloom',
+  'nectar-pour',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

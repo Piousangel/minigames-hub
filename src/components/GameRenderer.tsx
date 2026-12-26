@@ -96,6 +96,7 @@ const GameHalveIt = dynamic(() => import('@/components/games/GameHalveIt').then(
 const GameTrueHue = dynamic(() => import('@/components/games/GameTrueHue').then((m) => m.GameTrueHue), { ssr: false, loading: Loading })
 const GameDeadLevel = dynamic(() => import('@/components/games/GameDeadLevel').then((m) => m.GameDeadLevel), { ssr: false, loading: Loading })
 const GameTileBloom = dynamic(() => import('@/components/games/GameTileBloom').then((m) => m.GameTileBloom), { ssr: false, loading: Loading })
+const GameNectarPour = dynamic(() => import('@/components/games/GameNectarPour').then((m) => m.GameNectarPour), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -384,6 +385,8 @@ function GameSwitch({ page }: { page: GamePage }) {
       return <GameDeadLevel />
     case 'tile-bloom':
       return <GameTileBloom />
+    case 'nectar-pour':
+      return <GameNectarPour />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

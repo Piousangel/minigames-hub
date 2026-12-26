@@ -136,6 +136,7 @@ export type GamePage = GamePageBase &
     | { game: 'true-hue' }
     | { game: 'dead-level' }
     | { game: 'tile-bloom' }
+    | { game: 'nectar-pour' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3580,6 +3581,47 @@ export const gamePages: GamePage[] = [
       {
         q: 'Are the ceramic tiles distinguishable for colorblind players?',
         a: 'Yes. Every botanical glaze carries both a distinct hue and a crisp geometric motif etched directly onto the ceramic tile: Terracotta displays a central seed pip, Sage Jade carries twin diagonal leaves, Marigold blooms with a four-petal rosette, Berry Plum features a faceted diamond, and Slate Indigo renders a concentric ring with a central dot.',
+      },
+    ],
+  },
+  {
+    slug: 'nectar-pour',
+    game: 'nectar-pour',
+    title: 'Nectar Pour — Free Botanical Water Sort Puzzle Online',
+    h1: 'Nectar Pour',
+    metaDescription:
+      'Play Nectar Pour free in your browser: sort 12 botanical nectars into corked glass vials across Daily UTC puzzles and 100 solvable levels. No download.',
+    shortDescription: 'Sort glowing botanical nectars into pure corked glass vials across Daily UTC boards and 100 solvable levels.',
+    howToPlay: [
+      'Tap or click any unsealed glass vial to lift it off the walnut apothecary shelf, then tap or click a second vial to pour. A pour transfers the entire contiguous top band of matching botanical nectar from the source vial into the destination vial—stopping automatically once the destination reaches its four-layer capacity.',
+      'A pour is legal only when the destination vial is completely empty or when its topmost nectar layer matches the topmost layer of the lifted source vial. Once a single vial holds four matching layers of the same nectar, a wooden cork stopper drops into its flared glass collar, locking that vessel permanently so you can focus exclusively on the remaining blends.',
+      'Switch smoothly between Daily mode and Levels mode from the top studio pill bar. Daily mode generates one shared six-nectar, eight-vial botanical puzzle every UTC calendar day across more than 1,000 forward-solver-verified daily seeds, while Levels mode climbs through 100 progressive campaign shelves scaling from three nectars (five vials) on Level 1 up to nine nectars (eleven vials) across Levels 76 through 100.',
+      'Play with touch taps, mouse clicks, or full keyboard navigation: use ArrowLeft, ArrowRight, ArrowUp, and ArrowDown to move the dashed brass focus ring across rows, press Enter or Space to lift or pour the focused vial, or press number keys 1 through 9 and 0 to tap vials one through ten directly. Press Z to undo, R to restart, M to mute chimes, and Escape to deselect a lifted vial or dismiss any open modal.',
+      'Every board grants unlimited Undo steps, instant Restart, and a once-per-board +1 Spare Vial button that appends an extra empty glass vessel labeled SPARE to the shelf. If you activate the spare vial and later step backward with Undo—even across moves taken before the spare arrived—your spare vial stays intact on the shelf.',
+    ],
+    strategy: [
+      'Prioritize emptying one mixed vial completely rather than splitting partial layers across both starting buffer vessels. Maintaining at least one truly empty vial gives you a clean workbench to excavate deeply buried nectars without locking both spare slots behind incompatible single-unit caps.',
+      'Watch contiguous multi-layer blocks before making your opening pours. Pouring a two-layer or three-layer matching top group onto a single matching unit seals a corked vial in one stroke and immediately frees vertical depth inside the source bottle—far more efficient than moving isolated single layers back and forth.',
+      'Avoid dumping a monochrome vial into an empty vial unless doing so unlocks an immediate chain reaction. Shifting a pure partial stack from one glass cylinder into a blank cylinder leaves the canonical board state unchanged while costing one move against your par target for a three-star bottling rating.',
+      'Scan buried bottom layers early on seven-nectar, eight-nectar, and nine-nectar campaign shelves (Levels 25 through 100). If three layers of Rose Hibiscus or Indigo Lavender sit near the tops of three separate bottles while the fourth layer rests at the very bottom of a crowded four-color column, target the layers sealing that bottom unit first so you do not assemble three units only to stall.',
+      'Reserve your once-per-board +1 Spare Vial for genuine mid-board knots or exact deadlock recovery rather than spending it on turn two. Because every single Daily UTC puzzle and all 100 Campaign levels are verified solvable with the starting two empty vials, saving the spare vessel lets you finish tight boards cleanly or escape a deadlocked shelf without restarting.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign levels and Daily UTC puzzles in Nectar Pour guaranteed solvable without using the Spare Vial?',
+        a: 'Yes. Every one of the 100 progressive Campaign levels and over 1,000 consecutive Daily UTC seeds is validated by a deterministic forward search solver before the shelf is dealt. Each generated board requires at least a minimum move depth and has a verified sequence of legal pours using only the two starting empty vials, with par calculated directly from the verified solution length.',
+      },
+      {
+        q: 'What happens to my +1 Spare Vial if I press Undo after adding it?',
+        a: 'Your unlocked +1 Spare Vial is always preserved across Undo—even if you step all the way back past the turn when you originally requested the spare vessel. Undo restores the previous nectar arrangement and move counter while keeping the extra empty SPARE vial available on the shelf; only pressing Restart resets the shelf back to its original vial count.',
+      },
+      {
+        q: 'How do star ratings and deadlock detection work in Nectar Pour?',
+        a: 'Finishing a shelf on or under its par move count awards three stars (★★★). Finishing within par plus the larger of 4 moves or 30% of par awards two stars (★★☆), and any higher move count still clears the puzzle with one star (★☆☆). Whenever zero legal pours remain on an unsolved shelf, Nectar Pour detects the exact deadlock and prompts you to Undo, add your +1 Spare Vial, or Restart.',
+      },
+      {
+        q: 'How does Nectar Pour support colorblind players across all 12 botanical nectars?',
+        a: 'Every one of the 12 botanical nectars pairs its distinct three-stop liquid gradient with an unmistakable geometric emblem etched directly into the center of every layer: Amber Honey (dot), Rose Hibiscus (four-petal flower), Jade Matcha (chevron), Indigo Lavender (ring), Terracotta Clay (diamond), Marigold Citrus (cross), Berry Fig (triangle), Glacial Mint (wave), Plum Elder (twin bars), Olive Sage (botanical leaf), Spiced Cinnamon (six-ray star), and Peach Blossom (seeded arc).',
       },
     ],
   },
