@@ -181,6 +181,8 @@ export const GARDEN_BATCHES = {
   s: ['nonogram-bloom'],
   // Vine Link: botanical full-cover Numberlink connect studio canvas inside paper garden frame
   t: ['vine-link'],
+  // Honeycomb Hexa: 2.5D botanical hexa stack-sort & flip-cascade merge canvas inside paper garden frame
+  u: ['honeycomb-hexa'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -296,6 +298,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'meadow-peaks',
   'nonogram-bloom',
   'vine-link',
+  'honeycomb-hexa',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -320,6 +323,7 @@ export const GARDEN_CANVAS = [
   'meadow-peaks',
   'nonogram-bloom',
   'vine-link',
+  'honeycomb-hexa',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

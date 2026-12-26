@@ -113,4 +113,5 @@ export const OBJECTIVES: Record<string, string> = {
   'meadow-peaks': 'Clear three botanical card peaks with ±1 A↔K streaks and 1× Wild Blossom rescue.',
   'nonogram-bloom': 'Deduce hidden botanical pixel art from row and column clues with pure zero-guessing line logic.',
   'vine-link': 'Connect every matching botanical emblem without crossing vines and cover 100% of the garden tiles.',
+  'honeycomb-hexa': 'Stack matching botanical hex tiles to trigger flip-cascade merges and burst 10+ runs across the hive.',
 }

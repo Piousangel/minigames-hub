@@ -141,6 +141,7 @@ export type GamePage = GamePageBase &
     | { game: 'meadow-peaks' }
     | { game: 'nonogram-bloom' }
     | { game: 'vine-link' }
+    | { game: 'honeycomb-hexa' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3793,6 +3794,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How do grid sizes, par times, stars, and scores scale across Gardens 1–100 and Daily mode?',
         a: 'Campaign Gardens progress across four tiers: Gardens 1–20 run 5×5 grids (5 pairs, par 0:35, base 700 pts), Gardens 21–45 run 6×6 grids (5–6 pairs, par 0:55, base 1,100 pts), Gardens 46–75 run 7×7 grids (6–8 pairs, par 1:25, base 1,600 pts), and Gardens 76–100 run 8×8 grids (7–9 pairs, par 2:00, base 2,200 pts); Daily UTC boards always use 7×7 grids (6–8 pairs, par 1:30, base 1,600 pts). Final score adds up to 400 par-time points (tapering 4 points per second past par), up to 300 efficiency points (minus 20 per move over pair count), and a 250-point zero-hint bonus, awarding 3 stars when finished without hints within pair count + 2 moves and 130% of par.',
+      },
+    ],
+  },
+  {
+    slug: 'honeycomb-hexa',
+    game: 'honeycomb-hexa',
+    title: 'Honeycomb Hexa — Free Daily Hexa Sort & Merge Puzzle',
+    h1: 'Honeycomb Hexa',
+    metaDescription:
+      'Play Honeycomb Hexa free online: daily botanical hexa sort puzzle and 100 campaign hives (19–37 hexes) with flip-cascade merges and 7 distinct emblems.',
+    shortDescription:
+      'Sort 2.5D botanical hex stacks across 19 to 37 cells, trigger adjacent flip-cascade merges, and burst 10+ matching tiles in Daily UTC and 100 Campaign hives.',
+    howToPlay: [
+      'Select any of the three multi-layered hex stacks resting on the lower botanical tray shelf and place it onto an open parchment socket on the honeycomb board. Dragging smoothly with a finger or mouse shows a floating 2.5D tower plus dashed match lines to any neighboring stacks sharing the same top pigment, while tapping a tray pedestal followed by an empty socket delivers crisp one-handed placement on narrow phones.',
+      'Whenever two touching honeycomb cells display identical top colors and botanical emblems, the engine automatically triggers a flip-cascade transfer. All contiguous top tiles of that color arc smoothly across into a single consolidated tower—prioritizing transfers that immediately hit a ten-tile burst or empty a mixed-color donor onto a pure single-color receiver.',
+      'Build a contiguous top run of 10 or more matching tiles to ignite a bloom burst. Clearing a run immediately credits ten points per tile multiplied by the current cascade combo (run × 10 × combo), advances the hive tile goal counter, exposes any buried layers beneath the burst to spark follow-up chain reactions, and shatters frost-locked crystalline hexes bordering the clearing cell.',
+      'Spend all three tray stacks to receive a fresh deterministic three-stack deal calibrated to stay fair against live top colors on the board. Whenever you want a tactical second opinion, tap Hint (key H) to illuminate the highest-scoring placement without altering board state, tap Undo (key U or Z) to rewind up to ten placements, or invoke your once-per-board Honey Clear rescue (Clear 1×, key C) to remove the tallest or tapped stack and deal three fresh stacks.',
+      'Toggle freely between Daily mode and Levels mode from the top studio pill. Daily mode publishes a globally synchronized 19-hex hive seeded from the current UTC calendar date (5–6 colors, 2 outer frost cells, 50–65 tile goal), while Levels mode advances across 100 numbered botanical hives spanning Sunlit Hive through Royal Hive as board geometry widens from 19 through 29, 31, and 37 axial cells.',
+    ],
+    strategy: [
+      'Protect pure single-color anchor towers near the central rings while keeping multi-layer mixed stacks on adjacent spokes. Honeycomb Hexa resolves ties by pulling mixed-stack tops onto pure single-color receivers, so parking a pure six-tile or seven-tile tower beside an empty hub lets newly dropped mixed stacks feed their top wafer straight into a bloom clear and expose their buried underside color right on cue.',
+      'Engineer two-step and three-step chain cascades instead of settling for isolated single clears. Before placing a two-color or three-color tray stack, inspect both its cap pigment and its lower stratum: if transferring the cap uncovers a layer matching a second neighbor that already holds six or seven tiles, one single tray drop can produce a ×2 or ×3 multiplier burst that triples tile scoring and opens two sockets at once.',
+      'Shatter outer-ring frost hexes early on Level 21+ hives and every Daily board. Frost-locked sockets always spawn at axial distance two or three along the perimeter, never in the center, and break the instant an orthogonally neighboring hex executes a 10+ bloom burst. Steering your first big Honey or Fern tower toward a frosted border cell permanently widens your breathing room before six-color and seven-color trays tighten the endgame.',
+      'Read the warm gold count pill printed on every stack top whenever a run reaches seven, eight, or nine tiles. Allowing three separate eight-tile stacks of different hues to sit marooned across opposite corners chokes empty sockets rapidly; instead, bridge adjacent matching runs immediately or tap Hint (H) to locate an overlooked transfer that unlocks a buried color beneath a tall stack.',
+      'Preserve your once-per-board Honey Clear rescue for true board-lock emergencies or three-star speed runs. Finishing a hive without invoking Honey Clear awards an automatic +250 pure-harvest bonus alongside up to +300 par-time bonus points, and clearing within 135% of par time with zero rescues secures a full three-star seal. If you do tap Clear 1×, click a problematic multi-color blocker first so Honey Clear removes that exact stack instead of defaulting to the tallest tower.',
+    ],
+    faq: [
+      {
+        q: 'How do board sizes, tile colors, and frost hexes scale across Honeycomb Hexa Campaign Levels 1–100 and Daily UTC mode?',
+        a: 'Campaign hives advance across four deterministic axial hex topologies: Levels 1–30 use 19-hex boards, Levels 31–55 expand to 29-hex boards, Levels 56–75 reshape into 31-hex chamfered hives, and Levels 76–100 culminate on sprawling 37-hex master combs. Active botanical hues scale from 4 colors (Levels 1–15) to 5 (Levels 16–50), 6 (Levels 51–80), and all 7 emblems (Levels 81–100), while outer-ring frost-locked cells step up from 0 (Levels 1–20) to 1 (21–30), 2 (31–45), 4 (46–65), 5 (66–80), and 6 (81–100). Daily mode always deals a date-seeded 19-hex board with 5 or 6 colors, 2 outer frost cells, 4 starter stacks, and a 50–65 tile goal.',
+      },
+      {
+        q: 'How does the flip-cascade merge rule decide which adjacent stack receives matching tiles?',
+        a: 'Whenever adjacent open hexes share the same top color, Honeycomb Hexa evaluates every matching pair deterministically in priority order: first any merge whose combined top run hits the 10-tile bloom burst threshold, next transfers moving a mixed multi-color stack top onto a pure single-color tower, then larger combined runs and taller receiver runs, and finally the most recently active focus cell. Each 10+ bloom clear awards run × 10 × combo points, increments the cascade multiplier, shatters bordering frost hexes, and re-checks newly exposed underneath layers for automatic chain reactions.',
+      },
+      {
+        q: 'Are Daily UTC boards genuinely unique without modulo repetition, and how does the fair 3-stack tray work?',
+        a: 'Yes. Every Daily hive hashes its exact YYYY-MM-DD UTC date string through a deterministic 32-bit FNV-1a and Mulberry32 PRNG sequence, verified across 1,000 consecutive calendar dates with zero seed collisions and zero modulo board aliasing. Each time you place all three stacks from the lower tray, the engine deals a deterministic replacement trio where slot 1 is guaranteed to top-match a live color currently sitting on the board, keeping every run tactical rather than luck-locked.',
+      },
+      {
+        q: 'What happens to Undo history after using Honey Clear (1×) or checking Hint?',
+        a: 'Pressing Hint (H) is purely advisory and never mutates board state, score, or Undo snapshots. Invoking Honey Clear (Clear 1×, key C) removes your tapped stack (or the tallest open stack by default), deals a fresh three-stack tray, marks the once-per-board rescue spent, and intentionally clears pre-rescue Undo snapshots so rewinding can never restore the removed blocker or reset your 1× rescue charge—while subsequent placements after the rescue remain fully undoable up to 10 steps.',
       },
     ],
   },

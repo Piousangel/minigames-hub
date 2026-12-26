@@ -677,6 +677,21 @@ test('vine-link: 로드 → 보드·모드 전환·힌트 동작', async ({ page
   await expect(page.getByTestId('vine-link-vines')).toContainText('1/5')
 })
 
+test('honeycomb-hexa: 로드 → 보드·모드 전환·힌트·배치·실행취소 동작', async ({ page }) => {
+  await page.goto('/honeycomb-hexa')
+  await expect(page.getByTestId('honeycomb-hexa-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('honeycomb-hexa-canvas')).toBeVisible()
+  await page.getByTestId('honeycomb-hexa-mode-campaign').click()
+  await expect(page.getByTestId('honeycomb-hexa-badge')).toContainText('LVL 1/100 · 19 HEX')
+  await page.getByTestId('honeycomb-hexa-hint').click()
+  await expect(page.getByTestId('honeycomb-hexa-toast')).toContainText('Hint: Tray')
+  await page.getByTestId('honeycomb-hexa-canvas').focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('honeycomb-hexa-undo')).toBeEnabled()
+  await page.getByTestId('honeycomb-hexa-undo').click()
+  await expect(page.getByTestId('honeycomb-hexa-undo')).toBeDisabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1151,7 +1166,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

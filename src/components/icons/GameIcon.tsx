@@ -1225,6 +1225,15 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // honeycomb-hexa — stacked 2.5D botanical honeycomb hexagon with nested amber core
+  'honeycomb-hexa': (
+    <>
+      <polygon points="12,3 19.5,7.2 19.5,15.8 12,20 4.5,15.8 4.5,7.2" />
+      <polygon points="12,6.4 16.5,9 16.5,14 12,16.6 7.5,14 7.5,9" {...soft} />
+      <circle cx="12" cy="11.5" r="2.2" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

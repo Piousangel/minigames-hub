@@ -148,6 +148,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'meadow-peaks': { m: 500, d: 560 },
   'nonogram-bloom': { m: 500, d: 560 },
   'vine-link': { m: 500, d: 560 },
+  'honeycomb-hexa': { m: 500, d: 560 },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */
