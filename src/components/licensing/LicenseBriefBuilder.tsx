@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
+  BRIEF_EXTRA_TITLE_OPTIONS,
   CATALOG_TITLES,
   DEFAULT_BRIEF_TITLE_ID,
   LICENSE_TIERS,
@@ -29,6 +30,7 @@ const TIER_CHOICES: { id: LicenseTierId; label: string; hint: string }[] = [
 
 const TITLE_CHOICES = [
   ...CATALOG_TITLES.map((t) => ({ id: t.id, label: t.format === 'Standalone ZIP Bundle' ? `${t.name} (ZIP)` : t.name })),
+  ...BRIEF_EXTRA_TITLE_OPTIONS.map((t) => ({ id: t.id, label: t.label })),
   { id: 'recommend', label: 'Recommend best fit' },
 ]
 

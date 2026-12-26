@@ -43,7 +43,9 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(stageWrapper.className).not.toContain('overflow-hidden')
 
     const specs = screen.getByTestId('sandbox-tech-specs').textContent ?? ''
-    expect(specs).toContain('52.4 KB verified standalone ZIP')
+    expect(specs).toContain('57.3 KB portal ZIP')
+    expect(specs).toContain('QuickGamesBridge v1.1.0')
+    expect(specs).toContain('52.4 KB standalone build')
     expect(specs).toContain('0 external CDN')
     expect(specs).toContain('60fps')
     expect(specs).toContain('48h embed')

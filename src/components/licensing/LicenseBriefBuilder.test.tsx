@@ -128,6 +128,18 @@ describe('LicenseBriefBuilder', () => {
     expect(decodedHref).not.toMatch(/\brecommend\b/)
   })
 
+  it('supports selecting Daily Precision Trilogy private evaluation ZIP options in the brief builder', () => {
+    render(<LicenseBriefBuilder />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Daily Precision Trilogy (3 ZIPs)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'HALVE IT (23.2 KB ZIP)' }))
+
+    const preview = screen.getByTestId('brief-preview').textContent ?? ''
+    expect(preview).toContain('Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)')
+    expect(preview).toContain('HALVE IT (23.2 KB Portal ZIP)')
+    expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
+  })
+
   it('prefills valid catalog titles from initialGame (including case/whitespace variants)', () => {
     const { rerender } = render(<LicenseBriefBuilder initialGame="sunflower-drop" />)
     expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Sunflower Drop')
