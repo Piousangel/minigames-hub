@@ -13,7 +13,15 @@
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
+import Link from 'next/link'
+import { CelebrationBurst } from '@/components/CelebrationBurst'
+import { useGameNav } from '@/components/GameNav'
+import { copyText } from '@/lib/clipboard'
+import { dailySetSummary } from '@/lib/daily/habitSet'
 import { recordResult } from '@/lib/gameStats'
+import { sendHit } from '@/lib/hit'
+import { useTodayLead } from '@/lib/home/useTodayLead'
+import { playCelebrateChime } from '@/lib/sound/celebrateChime'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
@@ -983,12 +991,16 @@ function GardenPlay({ puzzle: p, mode, active = true, no, prog, onHelp, onDone, 
                 <button
                   type="button"
                   className={`${BTN} flex-1 px-2`}
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(share).then(() => setCopied(true), () => setCopied(false))
+                  onClick={async () => {
+                    const ok = await copyText(share)
+                    setCopied(ok)
                   }}
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
+                <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                  {copied ? 'Result copied to clipboard.' : ''}
+                </span>
                 <button type="button" className={`${BTN} flex-1 px-2`} onClick={reset}>
                   Again
                 </button>
@@ -1151,13 +1163,24 @@ function DailyStrip({ date, best, onBack }: { date: string; best: number | null;
 const SHARE_URL = `${siteConfig.url}/${SLUG}`
 
 function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { no: number; date: string; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void }) {
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const now = useMinuteClock()
+  const nav = useGameNav()
+  const { garden, leadDone } = useTodayLead()
+  const { muted } = useGameSound()
+  const chimedRef = useRef(false)
+  useEffect(() => {
+    if (chimedRef.current) return
+    chimedRef.current = true
+    playCelebrateChime(muted)
+  }, [muted])
+  const dailySet = dailySetSummary(garden, leadDone)
   const rolled = new Date(now).toISOString().slice(0, 10) !== date
   const next = rolled ? 'New garden ready' : `next garden in ${nextDailyLeft(now)}`
   const streak = clear?.streak ?? 0
   return (
-    <>
+    <div className="relative">
+      <CelebrationBurst active count={48} />
       <div className="flex items-end justify-between gap-2 md:flex-col md:items-start md:gap-1">
         <div>
           <h3 className="text-2xl font-black">Daily #{no} fenced</h3>
@@ -1188,20 +1211,47 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
         <button
           type="button"
           className={`${BTN_MAIN} flex-[1.6] px-2`}
-          onClick={() => {
-            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(() => setCopied(true), () => setCopied(false))
+          onClick={async () => {
+            const ok = await copyText(`${share}\n${SHARE_URL}`)
+            setCopyState(ok ? 'copied' : 'failed')
           }}
         >
-          {copied ? 'Copied ✓' : 'Copy result'}
+          {copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Copy failed — retry' : 'Copy result'}
         </button>
         <button type="button" className={`${BTN} flex-1 px-2`} onClick={onBack}>
           12 gardens
         </button>
       </div>
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="fg-share-status">
+        {copyState === 'copied' ? 'Daily result copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Please select and copy above.' : ''}
+      </span>
+      {nav.nextSlug && nav.nextHref && nav.nextTitle && (
+        <div className="mt-2.5 rounded-xl border-2 border-garden-ink/80 bg-garden-paper px-3 py-2">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold text-garden-ink-soft" data-testid="fg-daily-set">
+            <span>Today’s Daily Set: {dailySet.completed}/{dailySet.total}</span>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {dailySet.slots.map((slot) => (
+                <span
+                  key={slot.slug}
+                  className={`block h-2.5 w-2.5 rounded-full border border-garden-ink ${slot.done ? 'bg-garden-leaf' : 'bg-garden-cream-2'}`}
+                />
+              ))}
+            </span>
+          </div>
+          <Link
+            href={nav.nextHref}
+            onClick={() => sendHit(SLUG, 'next_ovl')}
+            data-testid="fg-next-daily"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-garden-ink bg-garden-cream px-3 text-sm font-black text-garden-ink shadow-garden-button active:translate-y-[2px] active:shadow-none"
+          >
+            Next Daily: {nav.nextTitle} →
+          </Link>
+        </div>
+      )}
       <button type="button" className="mt-1 -mb-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
         Practice again (today’s best stays)
       </button>
-    </>
+    </div>
   )
 }
 

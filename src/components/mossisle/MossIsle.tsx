@@ -1,6 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { CelebrationBurst } from '@/components/CelebrationBurst'
+import { useGameNav } from '@/components/GameNav'
+import { copyText } from '@/lib/clipboard'
+import { playCelebrateChime } from '@/lib/sound/celebrateChime'
+import { useGameSound } from '@/lib/sound/useGameSound'
+import { sendHit } from '@/lib/hit'
 import {
   advance,
   angleFromVector,
@@ -127,9 +134,12 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
   const markRef = useRef<MossMark>(init.resumed ? resumedMark(init.game) : FRESH)
   const onEventRef = useRef(onEvent)
   onEventRef.current = onEvent
-  const [copied, setCopied] = useState(false)
-  const [savedCopied, setSavedCopied] = useState(false)
+  const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [savedCopied, setSavedCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
   const savedSharedRef = useRef(false)
+  const nav = useGameNav()
+  const { muted } = useGameSound()
+  const chimedRef = useRef(false)
   const [mode, setMode] = useState<Mode>('daily')
   /** 지금 판이 오늘의 판 다시 하기(그날 이미 끝낸 판이 있음 — 기록 안 됨)인가 */
   const [replay, setReplay] = useState(init.replay)
@@ -333,7 +343,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         replayRef.current = d.replay
         setResumed(d.resumed)
         setSavedRecord(d.saved)
-        setSavedCopied(false)
+        setSavedCopied('idle')
       } else {
         gameRef.current = createGame({ mode: 'practice', seed: practiceSeed() })
         anglesRef.current = []
@@ -346,7 +356,8 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       aimRef.current = START_ANGLE
       accRef.current = 0
       fxRef.current = []
-      setCopied(false)
+      chimedRef.current = false
+      setCopied('idle')
       setMode(m)
       syncHud()
       draw(performance.now())
@@ -400,6 +411,12 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
   const nextUp = hud.status === 'play' ? queueAt(gameRef.current, hud.index + 1) : null
   const reached = Math.max(hud.best, hud.next ?? 0)
   const over = hud.status !== 'play'
+  useEffect(() => {
+    if (hud.status === 'done' && !chimedRef.current) {
+      chimedRef.current = true
+      playCelebrateChime(muted)
+    }
+  }, [hud.status, muted])
   // 오늘의 판 기록 한 줄(연습은 없음): 첫 끝 = 그날 기록, 그 뒤 = 다시 하기(기록 안 됨)
   const rec = hud.rec
   // 오늘의 판 첫 판(아직 기록 없음) 동안 '첫 끝만 기록' 한 줄(#726 리뷰 ② 3 — 끝난 뒤 시트에서야 알던 것). 끝나면 시트의 기록 줄이, 다시 하기는 replay 칩이 맡는다.
@@ -429,31 +446,31 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     const dy = b.top < pad ? b.top - pad : Math.min(Math.max(0, s.bottom + 8 - window.innerHeight), b.top - pad)
     if (dy !== 0) window.scrollBy({ top: dy, behavior: 'instant' })
   }, [over])
-  const copy = () => {
+  const copy = async () => {
     const text = `${shareLine(gameRef.current, shareOpts)}\n${SHARE_URL}`
-    void navigator.clipboard?.writeText(text).then(
-      () => {
-        setCopied(true)
-        const r = shareEvents(markRef.current)
-        markRef.current = r.mark
-        for (const e of r.events) onEventRef.current?.(e)
-      },
-      () => setCopied(false),
-    )
+    const ok = await copyText(text)
+    if (ok) {
+      setCopied('copied')
+      const r = shareEvents(markRef.current)
+      markRef.current = r.mark
+      for (const e of r.events) onEventRef.current?.(e)
+    } else {
+      setCopied('failed')
+    }
   }
-  const copySaved = () => {
+  const copySaved = async () => {
     if (!savedRecord) return
     const text = `${shareLine({ mode: 'daily', date: savedRecord.date, best: savedRecord.best, score: savedRecord.score })}\n${SHARE_URL}`
-    void navigator.clipboard?.writeText(text).then(
-      () => {
-        setSavedCopied(true)
-        if (!savedSharedRef.current) {
-          savedSharedRef.current = true
-          onEventRef.current?.('share_copy')
-        }
-      },
-      () => setSavedCopied(false),
-    )
+    const ok = await copyText(text)
+    if (ok) {
+      setSavedCopied('copied')
+      if (!savedSharedRef.current) {
+        savedSharedRef.current = true
+        onEventRef.current?.('share_copy')
+      }
+    } else {
+      setSavedCopied('failed')
+    }
   }
   // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지지 않게.
   // Today→Practice→Today 왕복·새로 고침 시에도 진행 중인 오늘의 판은 best:moss-isle에서 복원한다(#710).
@@ -572,11 +589,12 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
           <div
             ref={sheetRef}
             // ≥1024: 정원 액자(736px) 안에서 판(≤424px) 오른쪽 옆 300px 고정 배치 — 오른쪽 테두리 넘침 0(카드 728).
-            className="w-full max-w-[340px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center lg:w-[300px] lg:max-w-none lg:shrink-0"
+            className="relative w-full max-w-[340px] overflow-hidden rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center lg:w-[300px] lg:max-w-none lg:shrink-0"
             role="region"
             aria-label="Result"
             data-moss-sheet
           >
+            <CelebrationBurst active={hud.status === 'done'} count={48} />
             <div className="text-sm font-extrabold">{hud.status === 'done' ? 'All placed — the isle is full of life!' : hud.overReason === 'full' ? 'The isle is full!' : 'Over the ring!'}</div>
             {hud.overStage !== null && (
               <p className="mt-0.5 text-xs font-bold text-[var(--garden-ink-soft)]" data-moss-cause>
@@ -607,8 +625,11 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
                 onClick={copy}
                 className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-sm font-extrabold"
               >
-                {copied ? 'Copied' : 'Copy'}
+                {copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Retry copy' : 'Copy'}
               </button>
+              <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                {copied === 'copied' ? 'Moss Isle result copied to clipboard.' : copied === 'failed' ? 'Clipboard blocked.' : ''}
+              </span>
             </div>
             {/* 오늘의 판의 '다시 하기'는 연습으로 보낸다(같은 판 다시 하기는 보조 버튼 · 기록 안 됨) */}
             <div className="flex flex-wrap justify-center gap-2">
@@ -629,6 +650,20 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
                 </button>
               )}
             </div>
+            {nav.picks.today && nav.nextHref && nav.nextTitle && (
+              <div className="mt-2">
+                <Link
+                  href={nav.nextHref}
+                  onClick={() => sendHit('moss-isle', 'next_ovl')}
+                  data-testid="moss-next-daily"
+                  data-next-slug={nav.picks.today.slug}
+                  title={`Next Daily: ${nav.nextTitle}`}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-3 text-xs font-extrabold text-[var(--garden-ink)] hover:bg-[var(--garden-cream-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--garden-ink)]"
+                >
+                  Next Daily Challenge →
+                </Link>
+              </div>
+            )}
             <nav aria-label="Next game" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-[var(--garden-ink-soft)]">
               <span>Next:</span>
               {NEXT_GAMES.map((n) => (
@@ -659,8 +694,11 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
             onClick={copySaved}
             className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-xs font-extrabold"
           >
-            {savedCopied ? 'Copied' : 'Copy'}
+            {savedCopied === 'copied' ? 'Copied' : savedCopied === 'failed' ? 'Retry copy' : 'Copy'}
           </button>
+          <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {savedCopied === 'copied' ? 'Saved score copied to clipboard.' : savedCopied === 'failed' ? 'Clipboard blocked.' : ''}
+          </span>
         </div>
       )}
 

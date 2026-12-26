@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { copyText } from '@/lib/clipboard'
 import { sendHit } from '@/lib/hit'
 import { facebookSharerUrl, shareText, tagShareUrl, threadsIntentUrl, type ShareChannel } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
@@ -10,25 +11,6 @@ const btn =
 // 오버레이(밝은 크림 배경) 안에서 읽히는 작은 버튼
 const btnCompact =
   'inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-1 text-xs font-bold text-[#5b3a1e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b3a1e]'
-
-/** 클립보드 API가 막힌 환경(인앱 브라우저·권한 거부)용 폴백: 숨은 textarea + execCommand. */
-function legacyCopy(text: string): boolean {
-  try {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.setAttribute('readonly', '')
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    ta.setSelectionRange(0, text.length)
-    const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
-    return ok
-  } catch {
-    return false
-  }
-}
 
 /**
  * 게임 공유 줄: Threads · Facebook · KakaoTalk · Instagram · 링크 복사 (+ 지원 기기는 시스템 공유).
@@ -56,7 +38,7 @@ export function ShareButtons({
   const [canNative, setCanNative] = useState(false)
   const [msg, setMsg] = useState('')
   const b = compact ? btnCompact : btn
-  const [manual, setManual] = useState('') // 자동 복사가 모두 실패했을 때 직접 복사하도록 보여 주는 링크
+  const [manual, setManual] = useState<{ value: string; isResult: boolean } | null>(null) // 자동 복사가 모두 실패했을 때 직접 복사하도록 보여 주는 문구/링크
   useEffect(() => setCanNative(typeof navigator !== 'undefined' && typeof navigator.share === 'function'), [])
 
   const base = urlOverride ?? `${siteConfig.url}/${slug}`
@@ -71,19 +53,13 @@ export function ShareButtons({
   // withText=false면 URL만(링크 복사 버튼), true면 소개 문구+URL(앱 붙여넣기용)
   const copy = async (url: string, okMsg: string, withText = true) => {
     const payload = withText ? `${text}\n${url}` : url
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(payload)
-      ok = true
-    } catch {
-      ok = legacyCopy(payload)
-    }
+    const ok = await copyText(payload)
     if (ok) {
-      setManual('')
+      setManual(null)
       flash(okMsg)
     } else {
-      setManual(url) // 마지막 수단: 링크를 보여 줘서 길게 눌러 복사하게 한다
-      flash('Clipboard blocked — copy the link below.')
+      setManual({ value: payload, isResult: withText })
+      flash(withText ? 'Clipboard blocked — copy the result below.' : 'Clipboard blocked — copy the link below.')
     }
   }
   const viaSheetOrCopy = async (channel: ShareChannel, app: string) => {
@@ -169,21 +145,34 @@ export function ShareButtons({
       <p
         role="status"
         aria-live="polite"
+        aria-atomic="true"
         className={compact ? `mt-1.5 min-h-4 text-center text-xs ${msg ? 'font-bold text-[#5b3a1e]' : ''}` : `mt-3 min-h-5 text-sm ${msg ? 'font-semibold text-accent' : 'text-fg-muted'}`}
       >
         {msg}
       </p>
-      {manual && (
-        <input
-          readOnly
-          value={manual}
-          onFocus={(e) => e.currentTarget.select()}
-          onClick={(e) => e.currentTarget.select()}
-          className={compact ? 'mt-1 min-h-11 w-full rounded-lg border-2 border-[#5b3a1e] bg-white px-2 py-1 text-[16px] text-[#5b3a1e]' : 'mt-2 w-full rounded-lg border border-white/15 bg-surface px-3 py-2 text-[16px] text-fg'}
-          aria-label="Link to copy"
-          data-testid="share-manual"
-        />
-      )}
+      {manual &&
+        (manual.isResult ? (
+          <textarea
+            readOnly
+            rows={2}
+            value={manual.value}
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+            className={compact ? 'mt-1 min-h-11 w-full resize-none rounded-lg border-2 border-[#5b3a1e] bg-white px-2 py-1 text-[16px] text-[#5b3a1e]' : 'mt-2 w-full resize-none rounded-lg border border-white/15 bg-surface px-3 py-2 text-[16px] text-fg'}
+            aria-label="Result to copy"
+            data-testid="share-manual"
+          />
+        ) : (
+          <input
+            readOnly
+            value={manual.value}
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+            className={compact ? 'mt-1 min-h-11 w-full rounded-lg border-2 border-[#5b3a1e] bg-white px-2 py-1 text-[16px] text-[#5b3a1e]' : 'mt-2 w-full rounded-lg border border-white/15 bg-surface px-3 py-2 text-[16px] text-fg'}
+            aria-label="Link to copy"
+            data-testid="share-manual"
+          />
+        ))}
     </section>
   )
 }

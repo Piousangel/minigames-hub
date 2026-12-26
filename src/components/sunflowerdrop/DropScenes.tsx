@@ -1,6 +1,12 @@
 'use client'
 
-import { memo, type CSSProperties } from 'react'
+import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { copyText } from '@/lib/clipboard'
+import { sunflowerGrid } from '@/lib/daily/habitSet'
+import { DROP_SLUG } from '@/lib/games/sunflowerdrop/events'
+import { sendHit } from '@/lib/hit'
+import { tagShareUrl } from '@/lib/share'
+import { siteConfig } from '@/lib/siteConfig'
 import { SunflowerSprite } from './art'
 import { sparklePath } from './artShapes'
 import { spriteHref } from './mallang'
@@ -132,6 +138,10 @@ export interface FinaleProps {
 export function GardenFinale({ record, reduced, onReplay }: FinaleProps) {
   const { total, perfect, gardens } = finaleSummary(record)
   const anim = !reduced
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copyTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(copyTimer.current), [])
+  const grid = sunflowerGrid(record)
   return (
     <section
       aria-labelledby="drop-finale-title"
@@ -207,9 +217,30 @@ export function GardenFinale({ record, reduced, onReplay }: FinaleProps) {
         <p className="mt-0.5 text-sm font-semibold" data-testid="drop-finale-result">
           {jumpsLabel(total)} in all · {perfect} of {gardens} in one jump
         </p>
-        <button type="button" onClick={onReplay} className="mt-2 min-h-11 whitespace-nowrap rounded-md bg-accent px-4 text-sm font-semibold text-bg shadow-md" style={{ textShadow: 'none' }}>
-          Play again
-        </button>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2" style={{ textShadow: 'none' }}>
+          <button type="button" onClick={onReplay} className="min-h-11 whitespace-nowrap rounded-md bg-accent px-4 text-sm font-semibold text-bg shadow-md">
+            Play again
+          </button>
+          <button
+            type="button"
+            data-testid="drop-finale-share"
+            onClick={async () => {
+              const shareUrl = tagShareUrl(`${siteConfig.url}/sunflower-drop`, 'copy')
+              const summary = `🌻 Sunflower Drop — All ${gardens} gardens bloomed!\n${grid} · ${jumpsLabel(total)} (${perfect} perfect)\n${shareUrl}`
+              sendHit(DROP_SLUG, 'share_copy')
+              const ok = await copyText(summary)
+              setCopyState(ok ? 'copied' : 'failed')
+              window.clearTimeout(copyTimer.current)
+              copyTimer.current = window.setTimeout(() => setCopyState('idle'), 3000)
+            }}
+            className="min-h-11 whitespace-nowrap rounded-md border-2 border-border bg-surface px-3 text-sm font-semibold text-fg shadow-md"
+          >
+            {copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Copy failed' : 'Copy 5-garden card'}
+          </button>
+        </div>
+        <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {copyState === 'copied' ? '5-garden card copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked.' : ''}
+        </span>
       </div>
     </section>
   )

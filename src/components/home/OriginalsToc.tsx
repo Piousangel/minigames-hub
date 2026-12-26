@@ -1,10 +1,13 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BudIcon, FlowerIcon } from '@/components/site-chrome/GardenIcons'
+import { formatCountdown, msUntilNextUTCDay } from '@/lib/dailyStreak'
+import { dailySetSummary } from '@/lib/daily/habitSet'
 import { ChevronIcon } from './HomeIcons'
 import type { GardenSlug } from '@/lib/home/garden'
-import { useTodayGarden } from '@/lib/home/useTodayGarden'
+import { useTodayLead } from '@/lib/home/useTodayLead'
 
 export type TocGame = { slug: GardenSlug; title: string }
 
@@ -23,48 +26,86 @@ const TOC_META: Record<TocGame['slug'], { sky: string; minutes: number }> = {
  * 상태 칸 폭을 고정해 바뀌어도 줄이 흔들리지 않는다. 출시 예정(Soon) 행은 출시 1주 전에만(지금은 없음).
  */
 export function OriginalsToc({ games }: { games: TocGame[] }) {
-  const { garden } = useTodayGarden()
+  const { garden, leadDone } = useTodayLead()
+  const dailySet = dailySetSummary(garden, leadDone)
+  const [countdown, setCountdown] = useState('')
+
+  useEffect(() => {
+    const tick = () => setCountdown(formatCountdown(msUntilNextUTCDay(Date.now())))
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
   return (
-    <ul className="mt-4 border-t-2 border-garden-ink" data-testid="originals-toc">
-      {games.map((g) => {
-        const meta = TOC_META[g.slug]
-        const bloomed = garden.slots.find((s) => s.slug === g.slug)?.status === 'bloomed'
-        return (
-          <li key={g.slug} className="border-b border-[#c4a27c]">
-            <Link
-              href={`/${g.slug}?ref=home-toc`}
-              className="flex h-[76px] items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-paper min-[360px]:gap-4"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/art/thumb-${g.slug}-144.webp`}
-                srcSet={`/art/thumb-${g.slug}-144.webp 144w, /art/thumb-${g.slug}.webp 512w`}
-                sizes="64px"
-                alt=""
-                width={64}
-                height={64}
-                loading="lazy"
-                decoding="async"
-                className="h-16 w-16 shrink-0 rounded-[14px] border-2 border-garden-ink bg-garden-sea object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display truncate text-[19px] leading-6 font-semibold tracking-[-0.01em]">{g.title}</h3>
-                <p className="truncate text-[13px] leading-[18px] text-garden-ink-soft">
-                  {meta.sky} · {meta.minutes} min
-                </p>
-              </div>
+    <>
+      {/* Fixed-height (h-8) daily habit rhythm strip: identical height before/after hydration (CLS 0.000) */}
+      <div
+        data-testid="home-daily-set"
+        className="mt-3 flex h-8 items-center justify-between gap-2 rounded-xl border border-[#c4a27c] bg-garden-cream/70 px-3 text-[12px] leading-4 text-garden-ink-soft"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-semibold text-garden-ink">
+            Today’s Daily Set:{' '}
+            <b className="tabular-nums" data-testid="home-daily-set-count">
+              {dailySet.completed}/{dailySet.total}
+            </b>
+          </span>
+          <span className="flex shrink-0 items-center gap-1" role="img" aria-label={`${dailySet.completed} of ${dailySet.total} flagship daily puzzles completed today`}>
+            {dailySet.slots.map((slot) => (
               <span
-                className={`flex w-[92px] shrink-0 items-center justify-end gap-1.5 text-[13px] leading-[18px] font-semibold ${bloomed ? 'text-garden-leaf-text' : 'text-garden-ink'}`}
-                data-testid={`toc-status-${g.slug}`}
+                key={slot.slug}
+                title={`${slot.label}: ${slot.done ? 'Completed' : 'Ready'}`}
+                className={`block h-2.5 w-2.5 rounded-full border border-garden-ink ${slot.done ? 'bg-garden-leaf' : 'bg-garden-cream-2'}`}
+              />
+            ))}
+          </span>
+        </span>
+        <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-garden-ink-soft" data-testid="home-daily-reset">
+          Resets in <b className="inline-block min-w-[7.5ch] text-right font-bold text-garden-ink">{countdown || '--:--:--'}</b>
+        </span>
+      </div>
+      <ul className="mt-2 border-t-2 border-garden-ink" data-testid="originals-toc">
+        {games.map((g) => {
+          const meta = TOC_META[g.slug]
+          const bloomed = garden.slots.find((s) => s.slug === g.slug)?.status === 'bloomed'
+          return (
+            <li key={g.slug} className="border-b border-[#c4a27c]">
+              <Link
+                href={`/${g.slug}?ref=home-toc`}
+                className="flex h-[76px] items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-paper min-[360px]:gap-4"
               >
-                {bloomed ? <FlowerIcon className="h-4 w-4" /> : <BudIcon className="h-4 w-4" />}
-                {bloomed ? 'Bloomed' : 'Unplayed'}
-              </span>
-              <ChevronIcon className="h-5 w-5 shrink-0 max-[359px]:hidden" />
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/art/thumb-${g.slug}-144.webp`}
+                  srcSet={`/art/thumb-${g.slug}-144.webp 144w, /art/thumb-${g.slug}.webp 512w`}
+                  sizes="64px"
+                  alt=""
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-16 w-16 shrink-0 rounded-[14px] border-2 border-garden-ink bg-garden-sea object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display truncate text-[19px] leading-6 font-semibold tracking-[-0.01em]">{g.title}</h3>
+                  <p className="truncate text-[13px] leading-[18px] text-garden-ink-soft">
+                    {meta.sky} · {meta.minutes} min
+                  </p>
+                </div>
+                <span
+                  className={`flex w-[92px] shrink-0 items-center justify-end gap-1.5 text-[13px] leading-[18px] font-semibold ${bloomed ? 'text-garden-leaf-text' : 'text-garden-ink'}`}
+                  data-testid={`toc-status-${g.slug}`}
+                >
+                  {bloomed ? <FlowerIcon className="h-4 w-4" /> : <BudIcon className="h-4 w-4" />}
+                  {bloomed ? 'Bloomed' : 'Unplayed'}
+                </span>
+                <ChevronIcon className="h-5 w-5 shrink-0 max-[359px]:hidden" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }

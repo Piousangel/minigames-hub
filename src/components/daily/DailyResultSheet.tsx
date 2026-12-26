@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { roundFont } from '@/app/roundFont'
 import { useGameNav } from '@/components/GameNav'
+import { CelebrationBurst } from '@/components/CelebrationBurst'
 import { Mascot } from '@/components/Mascot'
 import { ShareButtons } from '@/components/ShareButtons'
 import { BottomSheet, type SheetApi } from '@/components/sheet/BottomSheet'
 import { BudIcon, FlowerIcon, PlayIcon } from '@/components/site-chrome/GardenIcons'
+import { copyText } from '@/lib/clipboard'
 import { todayLocal } from '@/lib/dailyDate'
 import { nextEditionLabel } from '@/lib/daily/countdown'
 import { GARDEN_DONE_EVENT, type DailyResult } from '@/lib/daily/result'
@@ -17,6 +19,8 @@ import { sendHit } from '@/lib/hit'
 import { editionFor, type Edition } from '@/lib/home/edition'
 import { FIRST_GARDEN, bloomedCount, readGarden, type Garden } from '@/lib/home/garden'
 import { tagShareUrl } from '@/lib/share'
+import { playCelebrateChime } from '@/lib/sound/celebrateChime'
+import { useGameSound } from '@/lib/sound/useGameSound'
 import { LazyAccountNudge } from '@/components/account/lazy'
 import { siteConfig } from '@/lib/siteConfig'
 
@@ -116,20 +120,26 @@ export function DailyResultSheet({
   const [share, setShare] = useState<ShareState>('idle')
   const [channels, setChannels] = useState(false)
   const nav = useGameNav()
+  const { muted } = useGameSound()
   const titleId = useId()
   const card = useRef<File | null>(null) // 터치 기기: 시트가 열릴 때 미리 만든 공유 카드(클릭 뒤 await가 길면 사용자 활성화가 만료된다)
   const nextShownFor = useRef<DailyResult | null>(null)
+  const chimedFor = useRef<DailyResult | null>(null)
   const router = useRouter()
 
   useEffect(() => setMounted(true), [])
 
-  // 열릴 때: 오늘 호·정원 읽기, 계측, 시계
+  // 열릴 때: 오늘 호·정원 읽기, 계측, 시계, 하모닉 완주 효과음(판마다 1회)
   useEffect(() => {
     if (!open) return
     setNow(readNow())
     setShare('idle')
     setChannels(false)
     sendHit(slug, 'result_sheet')
+    if (chimedFor.current !== result) {
+      chimedFor.current = result
+      playCelebrateChime(muted)
+    }
     const onDone = () => setNow(readNow())
     window.addEventListener(GARDEN_DONE_EVENT, onDone)
     const tick = () => setClock(nextEditionLabel(Date.now()))
@@ -139,7 +149,7 @@ export function DailyResultSheet({
       window.removeEventListener(GARDEN_DONE_EVENT, onDone)
       window.clearInterval(id)
     }
-  }, [open, slug])
+  }, [open, slug, result, muted])
 
   // 옛 오버레이와 같은 분모: Next 버튼이 실제로 보일 때 판마다 1회(next_show) — 'Today’s result'로 다시 열어도 다시 세지 않는다
   useEffect(() => {
@@ -207,13 +217,7 @@ export function DailyResultSheet({
       }
       // 그 밖의 실패(인앱 브라우저 등)는 복사로
     }
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`)
-      ok = true
-    } catch {
-      ok = false
-    }
+    const ok = await copyText(`${text}\n${url}`)
     sendHit(slug, ok ? 'share_copy' : 'share_copy_fail')
     setShare(ok ? 'copied' : 'failed')
     setChannels(true) // 채널 줄(Threads·Facebook·카카오톡…)을 펼친다 — 예전 결과 화면의 공유 줄
@@ -251,7 +255,8 @@ export function DailyResultSheet({
       className="px-4"
     >
       {(sheet) => (
-      <div data-full={copy.full ? 'true' : 'false'} data-testid="sheet-body">
+      <div data-full={copy.full ? 'true' : 'false'} data-testid="sheet-body" className="relative">
+        <CelebrationBurst active={open} count={52} />
         <p className="truncate text-[12px] leading-4 font-semibold text-garden-coral-text">{copy.kicker}</p>
         <h2 id={titleId} className="font-display mt-1 text-[28px] leading-8 font-semibold tracking-[-0.02em] min-[380px]:text-[30px] min-[380px]:leading-[34px]">
           {copy.titleLead} <em className="font-display-italic italic">{copy.titleTail}</em>

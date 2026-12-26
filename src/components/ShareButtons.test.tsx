@@ -86,5 +86,18 @@ describe('ShareButtons', () => {
     expect(screen.queryByTestId('share-result')).toBeNull()
     await act(async () => fireEvent.click(screen.getByTestId('share-kakao')))
     expect(screen.getByRole('status')).toHaveTextContent('Copied — paste into KakaoTalk')
+    expect(screen.getByRole('status')).toHaveAttribute('aria-atomic', 'true')
+  })
+
+  it('Copy result 복사·execCommand가 모두 막히면 share-manual에 결과+URL 전체를 표시한다', async () => {
+    const write = vi.fn().mockRejectedValue(new Error('denied'))
+    setNav(undefined, write)
+    ;(document as unknown as { execCommand: unknown }).execCommand = vi.fn().mockReturnValue(false)
+    render(<ShareButtons compact slug="plop-landing" title="Plop Landing" text="Plop Landing #3 ✅7 🌸2" />)
+    await act(async () => fireEvent.click(screen.getByTestId('share-result')))
+    const input = screen.getByTestId('share-manual') as HTMLTextAreaElement
+    expect(input).toHaveAttribute('aria-label', 'Result to copy')
+    expect(input.value).toBe('Plop Landing #3 ✅7 🌸2\nhttps://quickminigames.site/plop-landing?ref=share-copy')
+    expect(screen.getByRole('status')).toHaveTextContent('Clipboard blocked — copy the result below.')
   })
 })
