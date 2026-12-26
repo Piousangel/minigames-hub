@@ -338,6 +338,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'daily strategy & puzzle boards' },
     ],
   },
+  'halve-it': {
+    genre: '2D Geometry Precision Puzzle',
+    controlsTitle: 'Direct pointer slicing, intersection markers, and isolated keyboard aiming',
+    controls:
+      'Press anywhere across the drafting canvas and drag straight through the silhouette to preview your blade; live golden dots mark the exact entry and exit intersections along the outer boundary before you lift your finger or mouse button. Short strokes under 22 pixels or cuts that leave less than 0.4% mass on either side are safely discarded with a gentle nudge so stray touches never burn your single cut. Desktop keyboard players can rotate a virtual guide line with ArrowLeft and ArrowRight in 4-degree steps (hold Shift for 1-degree micro-nudges), translate the line perpendicularly with ArrowUp and ArrowDown, and press Space or Enter to slice or advance—while strict focus checks ensure pressing Space or Enter on focused buttons like Daily, Endless, or Mute never triggers an accidental cut.',
+    mechanicsTitle: 'Analytic polygon clipping, 26-step gold reference solver, and Endless seeds',
+    mechanics:
+      'Every slice evaluates exact vertex intersections for outer hulls, subtracted negative-weight holes, and positive-weight gold cores (2.5× in Round III and 2× in Round V), converting mass error directly into a 0–100% precision score via 100 minus twice the deviation from 50%. Alongside the animated recoil split, a 26-iteration binary search locates the exact parallel offset at your chosen angle that achieves a 50.0% / 50.0% mass balance and draws it as a dashed gold reference line anchored by a perpendicular offset tick. Switching to Endless cycles deterministically through all five twist families with a running session average.',
+    accessibilityTitle: 'Reduced-motion calm, procedural audio mute, and zero-storage sessions',
+    accessibility:
+      'Halve It renders at crisp devicePixelRatio scaling with 44px+ buttons from 360px phones up to widescreen monitors and respects prefers-reduced-motion by dialing back orbital speed, hit-stop shake, recoil rotation, and confetti particle bursts while keeping percentage pills and the 50% gold reference line fully legible. Synthesized drag tones and rank-graded precision chimes can be muted anytime via the top-right toggle or M hotkey, leaving the puzzle 100% playable silently with zero browser storage writes.',
+    extraFaq: [
+      {
+        q: 'What does the dashed gold 50% line mean after I cut?',
+        a: 'After each slice, Halve It runs a 26-step binary search parallel to your exact blade angle to find the line that splits total mass into an exact 50.0% / 50.0% balance, then draws it as a dashed gold line with a perpendicular offset tick from your cut seam so you can calibrate your eye for the next round.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/moss-isle', label: 'Moss Isle', note: '360° radial merge with a 30-piece daily deck' },
+      { href: '/fence-garden', label: 'Fence Garden', note: 'turn-based daily spatial enclosure puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

@@ -1,5 +1,6 @@
 import { ogImage } from '@/lib/og/ogImage'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf, gardenLink } from '@/components/garden-hub/GardenHub'
@@ -103,6 +104,28 @@ export default function DailyHub() {
       </GardenHubHead>
       <DailyCountdown />
       <DailySetTrophy />
+
+      {/* Daily Precision Spotlight chain: connects /daily players straight into Halve It without shifting grid layout */}
+      <section
+        aria-label="Featured daily geometry puzzle"
+        data-testid="daily-halve-it-chain"
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border-2 border-garden-ink bg-garden-cream px-4 py-3 text-garden-ink shadow-[var(--garden-highlight),var(--garden-shadow-seed)]"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-garden-coral-text">
+            Daily Precision Chain · 5 UTC Rounds
+          </p>
+          <p className="mt-0.5 text-[15px] leading-5 font-semibold text-garden-ink">
+            Halve It — Slice five 2D shapes into exact 50/50 halves in one cut
+          </p>
+        </div>
+        <Link
+          href="/halve-it"
+          className="garden-jelly inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-sun px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
+        >
+          Play Halve It →
+        </Link>
+      </section>
 
       {/* 새 오리지널 데일리 1개를 기간 동안 첫 칸에(카드 593) — 기간 밖이면 위 순서 그대로. 구조화 데이터 순서는 그대로 둔다.
           `?daily=1`을 읽는 게임 링크에만 daily=1(카드 819) — 처음 온 사람도 오늘 판으로 연다 */}

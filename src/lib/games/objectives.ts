@@ -104,4 +104,5 @@ export const OBJECTIVES: Record<string, string> = {
   'morse-relay': 'Hold to key dots and dashes, release for the right gaps.',
   'sunflower-drop': 'Bump the tower so the sunflower lands in the glowing pot.',
   'moss-isle': 'Drop pieces onto the isle; two alike merge. Keep the pile inside the dashed ring.',
+  'halve-it': 'Slice each 2D shape into exact 50/50 halves with one straight cut.',
 }

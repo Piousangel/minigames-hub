@@ -254,6 +254,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'sprout-sums', // #388 정원 오리지널 다섯째(12-05 공개, 데일리)
       'sunflower-drop', // #655 #421 시제품의 공개판(12-14 공개)
       'moss-isle', // #680 원형 중력 떨어뜨려 합치기(12-19 공개, 오늘의 판 30개)
+      'halve-it',
       'ricochet',
       'splice',
       'quarry',

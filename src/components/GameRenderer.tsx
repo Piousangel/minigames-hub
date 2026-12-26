@@ -92,6 +92,7 @@ const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGard
 const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
 const GameSunflowerDrop = dynamic(() => import('@/components/sunflowerdrop/SunflowerDrop').then((m) => m.SunflowerDrop), { ssr: false, loading: Loading })
 const GameMossIsle = dynamic(() => import('@/components/mossisle/MossIsleGame').then((m) => m.MossIsleGame), { ssr: false, loading: Loading })
+const GameHalveIt = dynamic(() => import('@/components/games/GameHalveIt').then((m) => m.GameHalveIt), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -372,6 +373,8 @@ function GameSwitch({ page }: { page: GamePage }) {
     // moss-isle(#680): 오늘의 판 기록 = best:moss-isle 1개(store.ts) — 이벤트는 sendHit만. case와 return 사이 주석 0(sitemap lastmod 파서)
     case 'moss-isle':
       return <GameMossIsle />
+    case 'halve-it':
+      return <GameHalveIt />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

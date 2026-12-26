@@ -188,6 +188,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 // 이 줄이 든 PR은 12-19 10:07 KST 전에 머지하지 않는다(카드 일정). 오늘의 판(UTC 날짜 시드 30개)이 있어 daily, dailySince = 머지 예정일 + 2(12-21) —
 // 머지가 늦어지면 addedDate·dailySince를 함께 미룬다(Sprout Sums #388 규칙).
 'moss-isle': { icon: '🍄', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-19', daily: true, dailySince: '2026-12-21', cover: '/art/moss-isle-cover.webp', controls: ['drag', 'tap'] },
+'halve-it': { icon: '✂️', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-26', daily: true, dailySince: '2027-01-01', controls: ['drag', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

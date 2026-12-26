@@ -1127,6 +1127,17 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // halve-it — 2D polygon split cleanly along a diagonal dashed cut into balanced halves
+  'halve-it': (
+    <>
+      <path d="M4.5 14.5 6 6.5 14.5 4.5 10.2 10.2z" {...soft} />
+      <path d="M19.5 9.5 18 17.5 9.5 19.5 13.8 13.8z" {...softer} />
+      <path d="M3.5 20.5 20.5 3.5" strokeDasharray="2 2.2" />
+      <circle cx="8.2" cy="8.2" r="1.3" {...solid} />
+      <circle cx="15.8" cy="15.8" r="1.3" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

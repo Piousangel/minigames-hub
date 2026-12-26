@@ -79,6 +79,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'sunflower-drop': '../sunflowerdrop/SunflowerDrop',
       // 배치 k(#680): 공개 감싸개 MossIsleGame(저장·계측) → 판 그림 MossIsle(캔버스 — GARDEN_CANVAS, 캔버스 안 글자 0)
       'moss-isle': '../mossisle/MossIsle',
+      // 배치 l: Halve It(캔버스 — GARDEN_CANVAS)
+      'halve-it': 'GameHalveIt',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

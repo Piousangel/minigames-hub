@@ -373,6 +373,17 @@ export default function LicensingPage() {
                 <p className="mt-auto border-t border-dashed border-garden-ink/25 pt-2.5 text-[12px] font-semibold text-garden-leaf-text">
                   {item.bridgeNote}
                 </p>
+                {item.demoHref && (
+                  <div className="mt-3">
+                    <Link
+                      href={item.demoHref}
+                      data-testid={`trilogy-demo-${item.id}`}
+                      className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-sun px-4 text-[13px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`}
+                    >
+                      Play Live Demo
+                    </Link>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -1658,6 +1658,19 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='checkers'] [data-garden-board] {
     padding: 0.375rem 0.5rem 0.5rem;
   }
+  main[data-world='garden'][data-game-slug='halve-it'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='halve-it'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='halve-it'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
 }
 
 /* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */
