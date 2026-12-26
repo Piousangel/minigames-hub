@@ -91,6 +91,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'nectar-pour': 'GameNectarPour',
       // 배치 q: Petal Stack(캔버스 — GARDEN_CANVAS)
       'petal-stack': 'GamePetalStack',
+      // 배치 r: Meadow Peaks(캔버스 — GARDEN_CANVAS)
+      'meadow-peaks': 'GameMeadowPeaks',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

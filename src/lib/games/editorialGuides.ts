@@ -476,6 +476,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'meadow-peaks': {
+    genre: 'Botanical 52-Card TriPeaks Solitaire Card Puzzle',
+    controlsTitle: 'Tap-to-play cards, Stock draw, Arrow & Tab stepping, and isolated keyboard shortcuts',
+    controls:
+      'Tap or click any exposed face-up pyramid card that is ±1 rank from the active Waste card (with full Ace-to-King wrap-around) to glide it smoothly onto the foundation, or tap the face-down Stock pile to turn a fresh card. Full keyboard play is built in: press ArrowLeft, ArrowRight, ArrowUp, ArrowDown, or Tab (when the canvas holds focus) to step a golden dashed outline across exposed cards, then press Space or Enter to play the highlighted card—strictly isolated so focused toolbar buttons never trigger stray card plays. Press D to draw from Stock, W to invoke your 1× Wild Blossom card, Z to undo, R to restart the current deal, M to toggle linen card-flick and pentatonic harp audio, and Escape to close any open modal even while selecting text inside the read-only share card.',
+    mechanicsTitle: 'Exact 52-card constructive synthesis, ascending streak ladders, and Wild Undo protection',
+    mechanics:
+      'Every board distributes all 52 unique standard playing cards across 28 pyramid slots (3 + 6 + 9 + 10), 23 Stock cards, and 1 opening Waste card, verified 100% solvable without Wild Blossom across all 100 Campaign Peaks and 1,000+ Daily UTC dates. Uninterrupted tableau plays pay +100 × current streak (+100, +200, +300…), clearing any row-0 peak tip adds +500 immediately, and finishing all 28 cards awards +1,000 plus +150 for every unused Stock card. Activating Wild Blossom places a glowing golden wildcard onto the Waste pile without resetting your streak, and Undo strictly restores Wild entitlement whenever you step back past a Wild play.',
+    accessibilityTitle: 'Four-color botanical suit deck, responsive zero-overlap mobile typography, and session-only privacy',
+    accessibility:
+      'Spades (deep charcoal), Hearts (crimson), Diamonds (cobalt sapphire), and Clubs (botanical emerald) combine WCAG-verified high-contrast colors with distinct vector suit geometry, paired with responsive compact card typography on narrow 360-pixel screens so every rank and suit remains crisp. The studio cabinet preserves exact fixed heights (500 px mobile, 560 px desktop) with 44 px+ action buttons, inline completion and rescue dialogs, reduced-motion instant transitions without particle bursts, and WebAudio feedback that mutes cleanly. Deals, scores, elapsed timers, and undo histories remain strictly in active session memory with zero custom browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'Does Meadow Peaks work offline-friendly in my browser without accounts or custom storage cookies?',
+        a: 'Yes. Every Daily UTC deal and all 100 Campaign Peaks are generated deterministically right in your browser with zero external font CDNs, zero sign-ups, and zero custom browser storage or tracking cookie keys. When you clear all three peaks, a compact inline scorecard lets you copy a spoiler-free share summary—with a non-jumping read-only fallback box if clipboard access is restricted.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/petal-stack', label: 'Petal Stack', note: 'daily layered botanical triple-tile mahjong puzzle' },
+      { href: '/nectar-pour', label: 'Nectar Pour', note: 'daily botanical glass-vial liquid sort puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

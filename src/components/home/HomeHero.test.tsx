@@ -381,11 +381,11 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Petal Stack(addedDate 12-27)이 들어와 nectar-pour → petal-stack.
-    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(petal-stack), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
+    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Meadow Peaks(addedDate 12-27)가 들어와 petal-stack → meadow-peaks.
+    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(meadow-peaks), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = latest()
-      expect(slug).toBe('petal-stack')
+      expect(slug).toBe('meadow-peaks')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       expect(html).not.toContain('href="/fence-garden?ref=hero-new"')
@@ -544,11 +544,12 @@ describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
   })
 })
 
-// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack(12-27): Petal Stack 공개 — New 칸 = latestSlug(petal-stack), 같은 주 신작들도 NEW 목록에 남는다.
-describe('New 칸 Petal Stack & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
+// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack·Meadow Peaks(12-27): Meadow Peaks 공개 — New 칸 = latestSlug(meadow-peaks), 같은 주 신작들도 NEW 목록에 남는다.
+describe('New 칸 Meadow Peaks & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
   const RELEASE = new Date('2026-12-27T10:07:00+09:00')
-  it('12-27 10:07 KST: New 칸 = petal-stack · 라벨 New · NEW 뱃지 · newSlugs 안, nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
+  it('12-27 10:07 KST: New 칸 = meadow-peaks · 라벨 New · NEW 뱃지 · newSlugs 안, petal-stack·nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
     vi.setSystemTime(RELEASE)
+    expect(isNew(gameMeta['meadow-peaks']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['petal-stack']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['nectar-pour']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['tile-bloom']!.addedDate, RELEASE.getTime())).toBe(true)
@@ -556,6 +557,7 @@ describe('New 칸 Petal Stack & Trilogy — 공개 당일, 오늘 카드와 중�
     expect(isNew(gameMeta['true-hue']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['halve-it']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['moss-isle']!.addedDate, RELEASE.getTime())).toBe(true)
+    expect(newSlugs(RELEASE.getTime())).toContain('meadow-peaks')
     expect(newSlugs(RELEASE.getTime())).toContain('petal-stack')
     expect(newSlugs(RELEASE.getTime())).toContain('nectar-pour')
     expect(newSlugs(RELEASE.getTime())).toContain('tile-bloom')
@@ -565,12 +567,12 @@ describe('New 칸 Petal Stack & Trilogy — 공개 당일, 오늘 카드와 중�
     expect(newSlugs(RELEASE.getTime())).toContain('moss-isle')
     expect(newSlugs(RELEASE.getTime())).toContain('sunflower-drop')
     render(<HomeHero />)
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'petal-stack')
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/petal-stack?ref=hero-new')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'meadow-peaks')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/meadow-peaks?ref=hero-new')
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
-    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/petal-stack')).toBe(false)
-    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('petal-stack')
-    render(<NewBadge slug="petal-stack" variant="garden" />)
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/meadow-peaks')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('meadow-peaks')
+    render(<NewBadge slug="meadow-peaks" variant="garden" />)
     expect(screen.getAllByTestId('new-badge').at(-1)).toHaveTextContent('New')
   })
 })

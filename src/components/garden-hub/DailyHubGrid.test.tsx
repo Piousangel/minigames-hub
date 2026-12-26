@@ -34,14 +34,14 @@ beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }))
 afterEach(() => vi.useRealTimers())
 
 describe('DailyHubGrid(/daily 첫 칸, 카드 593)', () => {
-  it('기간 밖: 01-28(Petal Stack dailySince 01-06 + 21일 다음 날) 빌드의 정적 HTML이 GardenGameGrid와 daily=1 4개 말고는 글자까지 같다', () => {
-    vi.setSystemTime(new Date('2027-01-28T00:00:00Z'))
-    const out = renderToStaticMarkup(grid(at('2027-01-28T00:00:00Z')))
+  it('기간 밖: 01-29(Meadow Peaks dailySince 01-07 + 21일 다음 날) 빌드의 정적 HTML이 GardenGameGrid와 daily=1 4개 말고는 글자까지 같다', () => {
+    vi.setSystemTime(new Date('2027-01-29T00:00:00Z'))
+    const out = renderToStaticMarkup(grid(at('2027-01-29T00:00:00Z')))
     const before = renderToStaticMarkup(<GardenGameGrid games={games} label="Daily games" />)
     expect(out.split('?daily=1"').length - 1).toBe(DAILY_URL_SLUGS.length)
     expect(out.replaceAll('?daily=1"', '"')).toBe(before)
     // 마운트 뒤(클라이언트 시계)도 그대로
-    const { container } = render(grid(at('2027-01-28T00:00:00Z')))
+    const { container } = render(grid(at('2027-01-29T00:00:00Z')))
     const { container: old } = render(<GardenGameGrid games={games} label="Daily games" />)
     expect(container.innerHTML.replaceAll('?daily=1"', '"')).toBe(old.innerHTML)
   })
@@ -57,8 +57,8 @@ describe('DailyHubGrid(/daily 첫 칸, 카드 593)', () => {
     expect(cards[0].slug).not.toBe('fence-garden') // 예전 순서에서는 맨 앞이 아니었다(옮긴 게 보이는 검사)
   })
 
-  it('클라이언트 시계로 다시 고른다: 빌드가 기간 안(12-20)이어도 지금이 01-28이면 마운트 뒤 예전 순서·태그 0', () => {
-    vi.setSystemTime(new Date('2027-01-28T00:00:00Z'))
+  it('클라이언트 시계로 다시 고른다: 빌드가 기간 안(12-20)이어도 지금이 01-29이면 마운트 뒤 예전 순서·태그 0', () => {
+    vi.setSystemTime(new Date('2027-01-29T00:00:00Z'))
     const { container } = render(grid(at('2026-12-20T00:00:00Z')))
     expect(hrefs(container)).toEqual(cards.map((c) => plain(c.slug)))
   })
@@ -124,6 +124,7 @@ const LANDING: Record<string, [Landing, string]> = {
   'tile-bloom': ['today', 'Daily #N 눌림'],
   'nectar-pour': ['today', 'Daily #N 눌림'],
   'petal-stack': ['today', 'Daily #N 눌림'],
+  'meadow-peaks': ['today', 'Daily #N 눌림'],
 }
 
 const root = path.resolve(__dirname, '../../..')
@@ -137,13 +138,13 @@ const filesOf = (unit: string): string[] => {
 /** 게임 코드가 진입 URL의 `daily`를 읽는 자리 — wantsDailyFromUrl·dailyAccess 호출, 또는 location.search에서 바로 get('daily'). */
 const READS_DAILY_URL = /\b(?:wantsDailyFromUrl|dailyAccess)\(\s*(?:window\.)?location\.search|URLSearchParams\(\s*(?:window\.)?location\.search\s*\)\.get\(\s*['"]daily['"]/
 
-describe('/daily 링크 43개 착지 표(카드 819 · #680 Moss Isle + Halve It + True Hue + Dead Level + Tile Bloom + Nectar Pour + Petal Stack 포함)', () => {
+describe('/daily 링크 44개 착지 표(카드 819 · #680 Moss Isle + Halve It + True Hue + Dead Level + Tile Bloom + Nectar Pour + Petal Stack + Meadow Peaks 포함)', () => {
   const daily = games.map((g) => g.slug)
 
   it('표가 /daily의 데일리 게임과 꼭 같다 — 새 데일리 게임이 표에 없으면 빨강', () => {
     expect(daily.filter((s) => !(s in LANDING)), '착지 표에 없는 데일리 게임 — LANDING에 한 줄 더한다').toEqual([])
     expect(Object.keys(LANDING).filter((s) => !daily.includes(s)), '데일리가 아닌데 표에 남은 줄').toEqual([])
-    expect(daily).toHaveLength(43)
+    expect(daily).toHaveLength(44)
   })
 
   it("'daily=1' 줄 = dailyFirst DAILY_URL_SLUGS(한 곳) = 게임 코드에서 진입 URL의 daily를 읽는 게임", () => {
@@ -164,8 +165,8 @@ describe('/daily 링크 43개 착지 표(카드 819 · #680 Moss Isle + Halve It
 
   it.each(Object.entries(LANDING))('%s: 첫 칸 아님·첫 칸 링크가 착지 표대로다', (slug, [landing]) => {
     const want = landing === 'daily=1' ? `/${slug}?daily=1` : `/${slug}`
-    vi.setSystemTime(new Date('2027-01-28T00:00:00Z')) // 기간 밖 = 첫 칸 없음
-    const out = hrefs(html(renderToStaticMarkup(grid(at('2027-01-28T00:00:00Z')))))
+    vi.setSystemTime(new Date('2027-01-29T00:00:00Z')) // 기간 밖 = 첫 칸 없음
+    const out = hrefs(html(renderToStaticMarkup(grid(at('2027-01-29T00:00:00Z')))))
     expect(out).toContain(want)
     expect(out.filter((h) => h?.split('?')[0] === `/${slug}`)).toEqual([want])
     // 이 게임이 첫 칸일 때: ref=daily-hub가 먼저, daily=1은 착지 표대로
