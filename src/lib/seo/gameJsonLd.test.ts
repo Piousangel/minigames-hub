@@ -66,7 +66,7 @@ describe('buildGameJsonLd', () => {
       solitaire: 'Klondike Card Solitaire',
       'word-search': 'Word Find Grid Puzzle',
       snake: 'Classic Grid Arcade',
-      checkers: 'Two-Player Strategy Board Game',
+      checkers: 'Strategy Board Game',
     }
     for (const [slug, expectedGenre] of Object.entries(expectedGenres)) {
       const page = gamePages.find((g) => g.slug === slug)!

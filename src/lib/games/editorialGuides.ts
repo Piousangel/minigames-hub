@@ -162,9 +162,9 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
     mechanicsTitle: '90/10 tile spawns, single-merge turns, and Bloom chains',
     mechanics:
       'Each new game begins with two tiles on the 4×4 board, and every move that shifts at least one tile spawns a 2 ninety percent of the time or a 4 ten percent of the time on a random open square. Tiles merge at most once per turn—so sliding 2-2-4 left yields 4-4 rather than collapsing straight to 8—and every merge adds the combined tile value directly to your score. Stringing together consecutive merging turns builds a visible Bloom chain counter with ascending harmonic pitches, rewarding tidy monotonic rows over panicked swipes.',
-    accessibilityTitle: 'High-contrast sunset tile steps, reduced motion, and local bests',
+    accessibilityTitle: 'High-contrast botanical tile stages, reduced motion, and local bests',
     accessibility:
-      'Every tile tier from 2 through 2048 shifts steadily from warm cream through amber and coral to deep plum, calibrated above 4.5:1 text contrast with bold sunflower borders highlighting 1024 and 2048 milestones. Turning on prefers-reduced-motion bypasses the 130-millisecond slide, pop scaling, and merge burst particles in favor of instant state updates, while audio cues and gentle haptics follow the single HUD mute button and only your personal best stays saved in your browser.',
+      'Every tile tier from 2 through 2048 grows visually from cream seeds through sprout and leaf greens, blush pink buds, and rose-plum blossoms to golden 2048 sunflowers, calibrated above 4.5:1 text contrast with bold sunflower borders highlighting 1024 and 2048 milestones. Turning on prefers-reduced-motion bypasses the 130-millisecond slide, pop scaling, and merge burst particles in favor of instant state updates, while audio cues and gentle haptics follow the single HUD mute button and only your personal best stays saved in your browser.',
     extraFaq: [
       {
         q: 'Does 2048 drop fast keyboard inputs or support reduced motion?',
@@ -227,7 +227,7 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
     genre: 'Number Placement Logic Puzzle',
     controlsTitle: 'Arrow grid navigation, pencil notes, and single-key shortcuts',
     controls:
-      'Select any square on the 9×9 paper board by tap or click, or roam across rows and columns with the Arrow keys; enter digits 1 through 9 via keyboard or the on-screen number pad and clear mistakes with Backspace or Erase. Press N to toggle pencil-mark candidate notes, Z to undo a step, H for a targeted logical hint, and P to pause the timer without hiding your progress. Entering a confirmed digit automatically strips that candidate from pencil notes in the same row, column, and 3×3 box.',
+      'Select any square on the 9×9 paper board by tap or click, or roam across rows and columns with the Arrow keys; enter digits 1 through 9 via keyboard or the on-screen number pad and clear mistakes with Backspace or Erase. Press N to toggle pencil-mark candidate notes, Z to undo a step, H for a targeted logical hint, and P to pause the timer behind an anti-peek curtain that covers the grid and keeps your board progress safe until you resume. Entering a confirmed digit automatically strips that candidate from pencil notes in the same row, column, and 3×3 box.',
     mechanicsTitle: 'Unique-solution carving, clue targets, and instant conflict highlighting',
     mechanics:
       'Every new board starts from a complete randomized 9×9 solution and carves clues away one by one only when the backtracking solver confirms exactly one unique solution remains. Clue targets sit at 43 givens on Easy, 34 on Medium, and 28 on Hard, and any duplicate digit inside a row, column, or 3×3 box highlights immediately in red so contradictions surface before they derail the rest of the grid.',
@@ -296,10 +296,10 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
     genre: 'Classic Grid Arcade',
     controlsTitle: 'Two-step turn queue, swipe steering, and thumb-friendly D-pad',
     controls:
-      'Steer across the 20×20 garden grid with Arrow keys on desktop, board swipes, or the on-screen mobile D-pad beneath the playfield, and press Space or Enter to kick off or restart a run. A two-move input queue buffers quick cornering pairs such as Up-then-Left inside a single 130-millisecond tick while still blocking fatal 180-degree reversals, and switching browser tabs automatically pauses movement so you never crash off-screen.',
-    mechanicsTitle: 'Steady 130ms cadence, blooming trail, and Today’s Apple Daily',
+      'Start moving and steer across the 20×20 garden grid with Arrow keys on desktop, board swipes, or the on-screen mobile D-pad beneath the playfield; once the game-over card appears, press Space or Enter to restart cleanly. A two-move input queue buffers quick cornering pairs such as Up-then-Left inside a single 130-millisecond tick while still blocking fatal 180-degree reversals, and switching browser tabs automatically pauses movement so you never crash off-screen.',
+    mechanicsTitle: 'Steady 130ms cadence, blooming trail, and Today’s apples Daily',
     mechanics:
-      'Classic mode starts with a length-three snake in the center moving right at a constant 130 milliseconds per step, adding one body segment and leaving a blooming flower each time you collect an apple, with rising audio pitches on rapid pickups. Daily mode ("Today’s Apple") fixes every apple’s coordinate order from the UTC date so everyone plays the same sequence toward 8-, 16-, and 25-apple flower tiers, tracking Daily bests and streaks independently from Classic high scores.',
+      'Classic mode starts with a length-three snake in the center moving right at a constant 130 milliseconds per step, adding one body segment and leaving a blooming flower each time you collect an apple, with rising audio pitches on rapid pickups. Daily mode ("Today’s apples") fixes every apple’s coordinate order from the UTC date so everyone plays the same sequence toward 8-, 16-, and 25-apple flower tiers, tracking Daily bests and streaks independently from Classic high scores.',
     accessibilityTitle: 'Directional pitch cues, impact pause, and reduced-motion parity',
     accessibility:
       'Turns trigger subtle direction-mapped audio pitches and brief haptics (both silenced by the HUD mute toggle), and crashing holds the board for 600 milliseconds so you see the exact wall or tail impact before the result overlay opens. Enabling prefers-reduced-motion removes interpolation delays and displays the finish card right away, keeping Classic and Daily scores strictly on-device.',
@@ -316,7 +316,7 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
     ],
   },
   checkers: {
-    genre: 'Two-Player Strategy Board Game',
+    genre: 'Strategy Board Game',
     controlsTitle: 'Tap-or-keyboard A1–H8 board, jump previews, and 60-step undo',
     controls:
       'Command the 12 red pieces from the bottom of the 8×8 dark-square board by tapping a piece and selecting its glowing landing dot, or step across coordinates with the Arrow keys and confirm with Enter or Space. Global shortcuts let you undo up to 60 turns with Z or U, show a tactical move hint with H, restart with R, or clear your current selection with Escape, while A1–H8 coordinate labels announce every square clearly.',
