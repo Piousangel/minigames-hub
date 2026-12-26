@@ -259,6 +259,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'dead-level',
       'tile-bloom',
       'nectar-pour',
+      'petal-stack',
       'ricochet',
       'splice',
       'quarry',

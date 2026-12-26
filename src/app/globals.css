@@ -1723,6 +1723,36 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='nectar-pour'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='petal-stack'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='petal-stack'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='petal-stack'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Petal Stack layered botanical mahjong studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-petal-stack] {
+  --ps-bg: #f6f2e8;
+  --ps-bg2: #ebe2d0;
+  --ps-card: #fcf9f2;
+  --ps-card-hi: #fffdf8;
+  --ps-ink: #2b2118;
+  --ps-soft: #5c4d3d;
+  --ps-bd: #d8ccb8;
+  --ps-frame2: #b5a48b;
+  --ps-gold: #8c5504;
+  --ps-gold-lo: #663d02;
+  --ps-gold-bd: #d4ab5f;
+  --ps-gold-bg: #faefd4;
+  --ps-sage: #2e6b4a;
 }
 
 /* Nectar Pour botanical apothecary studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

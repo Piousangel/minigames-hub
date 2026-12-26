@@ -137,6 +137,7 @@ export type GamePage = GamePageBase &
     | { game: 'dead-level' }
     | { game: 'tile-bloom' }
     | { game: 'nectar-pour' }
+    | { game: 'petal-stack' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3622,6 +3623,47 @@ export const gamePages: GamePage[] = [
       {
         q: 'How does Nectar Pour support colorblind players across all 12 botanical nectars?',
         a: 'Every one of the 12 botanical nectars pairs its distinct three-stop liquid gradient with an unmistakable geometric emblem etched directly into the center of every layer: Amber Honey (dot), Rose Hibiscus (four-petal flower), Jade Matcha (chevron), Indigo Lavender (ring), Terracotta Clay (diamond), Marigold Citrus (cross), Berry Fig (triangle), Glacial Mint (wave), Plum Elder (twin bars), Olive Sage (botanical leaf), Spiced Cinnamon (six-ray star), and Peach Blossom (seeded arc).',
+      },
+    ],
+  },
+  {
+    slug: 'petal-stack',
+    game: 'petal-stack',
+    title: 'Petal Stack — Free Botanical Triple Tile Match Puzzle',
+    h1: 'Petal Stack',
+    metaDescription:
+      'Play Petal Stack free online: match 3 layered botanical mahjong tiles in a 7-slot wooden dock across Daily UTC puzzles and 100 solvable levels.',
+    shortDescription: 'Peel layered ivory-and-mahogany botanical tiles into a 7-slot wooden dock to clear triple matches across Daily UTC boards and 100 solvable levels.',
+    howToPlay: [
+      'Tap or click any bright, unblocked ivory tile on the stacked pyramid—or any tile resting on the Rescue Holding Shelf—to glide it down into the 7-slot carved mahogany dock. Lower tiles dimmed beneath an overlapping upper tile stay locked until every upper blocker covering them has been picked.',
+      'Whenever you send a tile into the wooden dock, Petal Stack automatically groups identical botanical emblems side by side rather than forcing you to hunt across scattered slots. The instant three identical tiles gather in the dock, they flash gold, burst into petals, and vanish—freeing three slots immediately and awarding +30 points multiplied by your active streak (up to ×5 when consecutive triples clear within 7 seconds).',
+      'Watch the mahogany dock rim closely: filling 5 or 6 slots illuminates an amber caution border, and occupying all 7 slots without forming a triple halts the stack. Notably, placing a 7th tile that completes a triple bursts immediately before dock-full detection runs, dropping your tray safely down to 4 occupied slots.',
+      'Toggle freely between Daily mode and Levels mode in the top studio bar. Daily mode deals one deterministic three-layer UTC stack shared globally every calendar day (48 to 60 tiles across 8 to 10 emblems), while Levels mode advances across 100 progressive formations from an 18-tile, two-layer Pagoda on Level 1 up to a 96-tile, four-layer Crown featuring all 12 botanical emblems on Level 100.',
+      'Use full pointer or keyboard controls interchangeably: Arrow keys or Tab cycle cleanly across unblocked tiles with a gold dashed focus outline, Space or Enter picks the highlighted tile, Z steps backward with Undo, R resets the current stack, M mutes wooden tile clacks and chimes, and Escape dismisses any open dialog.',
+    ],
+    strategy: [
+      'Peel high-elevation crowns before clearing flat outer wings. Every tile removed from layer 3 or layer 2 can uncover up to four offset lower tiles simultaneously thanks to the 0.92-ratio half-step overlap geometry, expanding your visible triples instead of starving your matching dock.',
+      'Keep your 7-slot mahogany dock below four singletons whenever possible. Holding two pairs plus one lone emblem uses five slots safely—leaving room to pick a completing third copy or dig one layer down—whereas collecting five unrelated singletons leaves zero margin for excavation.',
+      'Check emblem symmetry across the five architectural formations—Pagoda, Twin Grove, Lotus, Terrace, and Crown. Because each layer is built from mirrored left-right pairs around a central spine, uncovering a rare Mushroom, Crescent, or Honeycomb on one flank strongly hints that its twin sits beneath the corresponding upper cap on the opposite wing.',
+      'Sequence your clears in bursts to climb the ×5 streak ladder. If you already hold two matching pairs in the dock and spot both third copies exposed on the top layer, pick them back-to-back within the 7-second streak window to score +30, +60, +90, +120, and +150 per triple rather than spacing clears out lazily.',
+      'Treat Shuffle (1× per stack) and Tray Rescue (1× per stack) as deliberate mid-game lifelines rather than panic buttons. Ejecting three mismatched tiles onto the Rescue Holding Shelf immediately drops a locked 7/7 dock back to 4/7—and because shelf tiles stay always unblocked, you can pull them back into the dock one by one the moment their matching pair surfaces.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign levels and Daily UTC boards in Petal Stack guaranteed solvable without using Rescue or Shuffle?',
+        a: 'Yes. Every one of the 100 progressive Campaign formations and over 1,000 consecutive Daily UTC seeds is built with a valid top-down peeling structure and verified by our deterministic forward DFS solver before play starts. Each puzzle can be completely cleared with zero Tray Rescues and zero Shuffles.',
+      },
+      {
+        q: 'What happens to my Tray Rescue tiles or 1× Shuffle if I press Undo?',
+        a: 'Your once-per-stack Tray Rescue and Shuffle entitlements—along with every tile already resting on the 3-slot Rescue Holding Shelf—are strictly protected across Undo. Pressing Undo returns only your most recent non-cleared dock pick back to its exact pyramid coordinate (or back to its Holding Shelf slot if picked from the shelf), while leaving rescued shelf tiles untouched and never resetting your 1× Rescue or 1× Shuffle usage.',
+      },
+      {
+        q: 'How does layered tile occlusion determine whether a tile is clickable in Petal Stack?',
+        a: 'Any tile sitting on the 3-slot Rescue Holding Shelf is always unblocked. On the layered board, a tile is locked and subtly dimmed whenever another board tile sits on a strictly higher layer (z) within 0.92 grid units on both the horizontal and vertical axes. Clearing that upper tile immediately brightens and unlocks every newly exposed tile beneath it.',
+      },
+      {
+        q: 'Are the 12 botanical emblems distinguishable for colorblind players?',
+        a: 'Yes. Each of the 12 botanical tile emblems pairs a distinct high-contrast palette with an unmistakable hand-drawn vector silhouette: Leaf (veined oval), Blossom (five-petal flower), Acorn (capped nut), Mushroom (spotted toadstool), Sun (eight-ray star), Crescent (moon with four-point sparkle), Droplet (teardrop), Fern (arched frond), Berry (tri-cluster with leaves), Shell (ribbed scallop), Feather (angled quill), and Honey (triple-cell honeycomb).',
       },
     ],
   },

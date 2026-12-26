@@ -453,6 +453,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'petal-stack': {
+    genre: 'Layered Botanical Triple-Tile Mahjong Match Puzzle',
+    controlsTitle: 'Tap-to-pick pyramid tiles, Arrow & Tab cycling, and isolated keyboard focus',
+    controls:
+      'Tap or click any bright unblocked ivory tile on the pyramid—or any rescued tile resting on the 3-slot Holding Shelf—to glide it smoothly into the 7-slot mahogany dock. Keyboard players have complete control: use ArrowLeft, ArrowRight, ArrowUp, ArrowDown, or Tab (when the board is focused) to step a dashed gold highlight across every currently unblocked tile, then press Space or Enter to pick it—strictly isolated so focused toolbar buttons never trigger accidental tile picks. Press Z to undo a non-cleared dock pick, R to reset the stack, M to mute wooden tile clacks and harmonic triple chimes, and Escape to dismiss any open modal even while selecting text inside the read-only share summary.',
+    mechanicsTitle: '0.92-ratio layer occlusion, solver-replay verification, and Rescue Undo protection',
+    mechanics:
+      'Each formation stacks mirrored botanical tiles on half-stepped tiers where an upper layer occludes any tile beneath it within 0.92 grid units on both axes. Every single Daily UTC puzzle across 1,000+ consecutive calendar dates and all 100 Campaign levels is independently checked by a deterministic forward DFS solver so a pure zero-rescue solution always exists. Picking matching emblems auto-groups them inside the 7-slot dock and bursts triples for +30 × Streak points (escalating up to ×5 within a 7-second cadence). Finishing without Tray Rescue under par time or with a ×3+ streak awards three stars (★★★), while Undo strictly preserves any used 1× Tray Rescue, Holding Shelf tiles, and 1× Shuffle state.',
+    accessibilityTitle: 'Twelve high-contrast botanical silhouettes, fixed 500/560 px frame, and zero custom storage',
+    accessibility:
+      'All 12 botanical emblems—Leaf, Blossom, Acorn, Mushroom, Sun, Crescent, Droplet, Fern, Berry, Shell, Feather, and Honey—combine high-contrast color separation with distinct vector geometry, paired with clear brightness dimming on covered layers so unblocked tiles stand out immediately. The studio frame maintains fixed exact dimensions (500 px mobile, 560 px desktop) with 44 px+ touch buttons, inline win and dock-full modals, reduced-motion instant transitions without particle bursts, and WebAudio wood-block feedback that mutes cleanly. Active boards, timers, scores, and undo history stay purely in session memory with zero custom browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'How do star ratings and session privacy work in Petal Stack?',
+        a: 'Clearing a formation without Tray Rescue either within par time or while reaching a ×3 or higher triple-clear streak earns three stars (★★★); clearing without Rescue over par time or finishing within 1.5× par after Rescue earns two stars (★★☆); any completed stack earns at least one star (★☆☆). Scores, elapsed timers, and undo stacks remain strictly in active session memory with zero custom browser storage keys, sign-ups, or third-party trackers.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/nectar-pour', label: 'Nectar Pour', note: 'daily botanical glass-vial liquid sort puzzle' },
+      { href: '/tile-bloom', label: 'Tile Bloom', note: '8×8 daily botanical block-blast combo puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**
