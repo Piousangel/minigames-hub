@@ -126,29 +126,6 @@ const CHK_STYLE = `
   0%, 100% { opacity: 0.95; transform: scale(1); }
   50%      { opacity: 0.5; transform: scale(0.82); }
 }
-main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
-  display: none;
-}
-@media (max-width: 639px) {
-  main[data-world="garden"]:has([data-checkers-root]) {
-    padding-top: 0.25rem;
-  }
-  main[data-world="garden"]:has([data-checkers-root]) > h1.garden-page-title {
-    margin-bottom: 0.1875rem;
-    font-size: 1.375rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] {
-    margin-bottom: 0.25rem;
-    padding-block: 0.1875rem;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.25;
-  }
-  main[data-world="garden"] [data-garden-board]:has([data-checkers-root]) {
-    padding: 0.375rem 0.5rem 0.5rem;
-  }
-}
 [data-checkers-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.375rem;
   min-height: 2.75rem;
@@ -1440,14 +1417,29 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
           muted={muted}
           onToggleMute={toggleMuted}
         >
-          <div
-            className="mx-auto aspect-square w-full max-w-[332px] rounded-2xl border-2"
-            style={{
-              backgroundColor: CHECKERS_COLORS.boardFrameBg,
-              borderColor: CHECKERS_COLORS.boardFrameBorder,
-            }}
-            data-testid="checkers-loading"
-          />
+          <div className="grid grid-cols-1 gap-1.5 select-none lg:grid-cols-[minmax(0,468px)_minmax(0,1fr)] lg:items-start lg:gap-3">
+            <div className="relative order-3 lg:order-1">
+              <div
+                className="mx-auto w-full max-w-[296px] rounded-2xl border-[2.5px] p-1.5 min-[390px]:max-w-[332px] sm:max-w-[368px] lg:max-w-none lg:p-2.5"
+                style={{
+                  backgroundColor: CHECKERS_COLORS.boardFrameBg,
+                  borderColor: CHECKERS_COLORS.boardFrameBorder,
+                }}
+                data-testid="checkers-loading"
+              >
+                <div className="mb-0.5 h-[10px] sm:h-[11px]" aria-hidden="true" />
+                <div className="grid grid-cols-[14px_1fr] gap-0.5">
+                  <div aria-hidden="true" />
+                  <div className="aspect-square w-full rounded-xl border-2" style={{ borderColor: CHECKERS_COLORS.gridBorder }} />
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" className="contents lg:order-2 lg:flex lg:flex-col lg:gap-1.5">
+              <div className="order-1 h-[52px] lg:order-2" />
+              <div className="order-2 h-8 lg:order-1" />
+              <div className="order-4 h-11 lg:order-3" />
+            </div>
+          </div>
         </GameShell>
       </div>
     )
