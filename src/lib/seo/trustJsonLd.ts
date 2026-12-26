@@ -19,7 +19,7 @@ export const TRUST_PAGE_META: Record<TrustPageKey, TrustPageMeta> = {
     breadcrumbName: 'About',
     pageName: `About ${siteConfig.name}`,
     description:
-      'Meet the solo indie developer behind Quick MiniGames: hand-coded original browser games, daily puzzles, and classics built with zero downloads or trackers.',
+      'Meet the solo indie developer behind Quick MiniGames: hand-coded original browser games, daily puzzles, and classics — no downloads, no third-party trackers.',
   },
   contact: {
     path: '/contact',

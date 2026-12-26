@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { GameCategory } from '@/lib/games/gameMeta'
+import { gameMeta, type GameCategory } from '@/lib/games/gameMeta'
 import { GameIcon } from '@/components/icons/GameIcon'
 import { FavoriteHeart } from '@/components/FavoriteHeart'
 import { NewBadge } from '@/components/NewBadge'
@@ -41,13 +41,19 @@ export function SeedCard({
   /** 처음에 숨겨진 카드(i >= 24): 링크만 남기고 장식 SVG·하트 크롬은 펼칠 때 렌더(초기 HTML 경량화) */
   deferChrome?: boolean
 }) {
+  const hasAddedDate = Boolean(gameMeta[slug]?.addedDate)
+
   if (deferChrome) {
     return (
       <div className="relative h-full">
         <Link href={href ?? `/${slug}`} className="font-ui block text-[15px] leading-5 font-semibold text-garden-ink">
           {title}
         </Link>
-        <NewBadge slug={slug} variant="garden" />
+        {hasAddedDate && (
+          <span className="pointer-events-none absolute bottom-1.5 right-2 z-10">
+            <NewBadge slug={slug} variant="garden" />
+          </span>
+        )}
       </div>
     )
   }
@@ -76,9 +82,11 @@ export function SeedCard({
           )}
         </div>
       </Link>
-      <span className="pointer-events-none absolute bottom-1.5 right-2 z-10">
-        <NewBadge slug={slug} variant="garden" />
-      </span>
+      {hasAddedDate && (
+        <span className="pointer-events-none absolute bottom-1.5 right-2 z-10">
+          <NewBadge slug={slug} variant="garden" />
+        </span>
+      )}
       {favoritable && <FavoriteHeart slug={slug} title={title} variant="garden" />}
     </div>
   )

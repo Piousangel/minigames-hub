@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIRST_GARDEN, type Garden } from '@/lib/home/garden'
-import { dailySetGrid, dailySetSummary, stripTodayPrefix, sunflowerGrid } from './habitSet'
+import { buildDailyRunDigest, dailySetGrid, dailySetSummary, stripTodayPrefix, sunflowerGrid } from './habitSet'
 
 describe('habitSet', () => {
   it('computes 0/4 for fresh first visit', () => {
@@ -49,5 +49,37 @@ describe('habitSet', () => {
     expect(stripTodayPrefix('Today’s Fence Garden')).toBe('Fence Garden')
     expect(stripTodayPrefix("Today's Unblock")).toBe('Unblock')
     expect(stripTodayPrefix('Snake')).toBe('Snake')
+  })
+
+  it('builds spoiler-free English multi-game Daily Run digest with /daily URL', () => {
+    const partial: Garden = {
+      state: 'in-progress',
+      slots: [
+        { slug: 'slime-slide', status: 'unplayed' },
+        { slug: 'plop-landing', status: 'bloomed' },
+        { slug: 'acorn-hop', status: 'unplayed' },
+      ],
+    }
+    const digest = buildDailyRunDigest(dailySetSummary(partial, true), '2026-12-26', 5)
+    expect(digest).toContain('Quick MiniGames Daily Run · 2026-12-26')
+    expect(digest).toContain('🌻🌱🌻🌱 2/4 Daily Gardens Cleared')
+    expect(digest).toContain('🌻 Fence Garden · 🌱 Slime Slide · 🌻 Plop Landing · 🌱 Acorn Hop')
+    expect(digest).toContain('🔥 5-day visit streak')
+    expect(digest).toContain('https://quickminigames.site/daily')
+    expect(digest).not.toContain('All Dailies Complete!')
+
+    const full: Garden = {
+      state: 'complete',
+      slots: [
+        { slug: 'slime-slide', status: 'bloomed' },
+        { slug: 'plop-landing', status: 'bloomed' },
+        { slug: 'acorn-hop', status: 'bloomed' },
+      ],
+    }
+    const completeDigest = buildDailyRunDigest(dailySetSummary(full, true), '2026-12-26')
+    expect(completeDigest).toContain('Quick MiniGames Daily Run · 2026-12-26 🏆')
+    expect(completeDigest).toContain('🌻🌻🌻🌻 4/4 Daily Gardens Cleared — All Dailies Complete!')
+    expect(completeDigest).toContain('https://quickminigames.site/daily')
+    expect(completeDigest).not.toContain('visit streak')
   })
 })

@@ -39,13 +39,13 @@ export function OriginalsToc({ games }: { games: TocGame[] }) {
 
   return (
     <>
-      {/* Fixed-height (h-8) daily habit rhythm strip: identical height before/after hydration (CLS 0.000) */}
+      {/* Fixed-height (h-8) daily habit rhythm strip: identical height before/after hydration (CLS 0.000), fits cleanly at 360px */}
       <div
         data-testid="home-daily-set"
-        className="mt-3 flex h-8 items-center justify-between gap-2 rounded-xl border border-[#c4a27c] bg-garden-cream/70 px-3 text-[12px] leading-4 text-garden-ink-soft"
+        className="mt-3 flex h-8 items-center justify-between gap-1.5 rounded-xl border border-[#c4a27c] bg-garden-cream/70 px-2 text-[11px] leading-4 text-garden-ink-soft min-[390px]:gap-2 min-[390px]:px-3 min-[390px]:text-[12px]"
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-semibold text-garden-ink">
+        <span className="flex min-w-0 items-center gap-1.5 min-[390px]:gap-2">
+          <span className="whitespace-nowrap font-semibold text-garden-ink">
             Today’s Daily Set:{' '}
             <b className="tabular-nums" data-testid="home-daily-set-count">
               {dailySet.completed}/{dailySet.total}
@@ -56,7 +56,7 @@ export function OriginalsToc({ games }: { games: TocGame[] }) {
               <span
                 key={slot.slug}
                 title={`${slot.label}: ${slot.done ? 'Completed' : 'Ready'}`}
-                className={`block h-2.5 w-2.5 rounded-full border border-garden-ink ${slot.done ? 'bg-garden-leaf' : 'bg-garden-cream-2'}`}
+                className={`block h-2 w-2 rounded-full border border-garden-ink min-[390px]:h-2.5 min-[390px]:w-2.5 ${slot.done ? 'bg-garden-leaf' : 'bg-garden-cream-2'}`}
               />
             ))}
           </span>
@@ -66,7 +66,7 @@ export function OriginalsToc({ games }: { games: TocGame[] }) {
           title="Most daily puzzles reset at midnight UTC. Slime Slide resets at midnight your local time."
           data-testid="home-daily-reset"
         >
-          UTC reset in <b className="inline-block min-w-[7.5ch] text-right font-bold text-garden-ink">{countdown || '--:--:--'}</b>
+          UTC reset in <b className="inline-block min-w-[7ch] text-right font-bold text-garden-ink min-[390px]:min-w-[7.5ch]">{countdown || '--:--:--'}</b>
         </span>
       </div>
       <ul className="mt-2 border-t-2 border-garden-ink" data-testid="originals-toc">

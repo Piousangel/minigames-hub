@@ -4,6 +4,7 @@ import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf } from '@/components/garden-hub/GardenHub'
 import { DailyHubGrid } from '@/components/garden-hub/DailyHubGrid'
+import { DailySetTrophy } from '@/components/garden-hub/DailySetTrophy'
 import { DailyTodayRow } from '@/components/garden-hub/DailyTodayRow'
 import { dailyHubWindows } from '@/lib/games/dailyHubFirst'
 import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
@@ -101,6 +102,7 @@ export default function DailyHub() {
         <p>{INTRO}</p>
       </GardenHubHead>
       <DailyCountdown />
+      <DailySetTrophy />
 
       {/* 새 오리지널 데일리 1개를 기간 동안 첫 칸에(카드 593) — 기간 밖이면 위 순서 그대로. 구조화 데이터 순서는 그대로 둔다.
           `?daily=1`을 읽는 게임 링크에만 daily=1(카드 819) — 처음 온 사람도 오늘 판으로 연다 */}
