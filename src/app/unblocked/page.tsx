@@ -8,9 +8,9 @@ import { siteConfig, thinPageRobots } from '@/lib/siteConfig'
 // 우리 전 게임이 무설치 브라우저 실행 = 정직하게 unblocked. 순수 SSG.
 
 const H1 = 'Unblocked Games'
-const TITLE = 'Unblocked Games — Free to Play Online, No Download at School or Work'
+const TITLE = 'Unblocked Browser Games — Fast School & Break Puzzles'
 const META_DESC =
-  'Play unblocked games free online — no download, no install, no sign-up. Classics like 2048, Snake, Solitaire, Chess and Falling Blocks run right in your browser, so they work at school or work.'
+  'Play lightweight HTML5 puzzles and arcade classics in your browser on Chromebook or mobile. Zero downloads, no sign-up, no third-party trackers.'
 
 // 큐레이션: 누구나 아는 클래식 + 우리 대표작(전부 registry에 존재 확인됨).
 const FEATURED = [

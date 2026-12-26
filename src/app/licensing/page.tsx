@@ -545,8 +545,9 @@ export default function LicensingPage() {
               <p className="mt-4 text-[12px] font-semibold text-garden-ink-soft">{tier.contractNote}</p>
 
               <div className="mt-auto pt-4">
-                <a
-                  href="#brief-builder"
+                <SelectBriefButton
+                  tierId={tier.id}
+                  data-testid={`tier-select-brief-${tier.id}`}
                   className={
                     tier.id === 'whitelabel'
                       ? `${gardenPlayButton} w-full justify-center`
@@ -554,7 +555,7 @@ export default function LicensingPage() {
                   }
                 >
                   Select in brief builder
-                </a>
+                </SelectBriefButton>
               </div>
             </article>
           ))}
@@ -585,7 +586,6 @@ export default function LicensingPage() {
           <LicenseBriefBuilder />
         </div>
       </section>
-      </LicensingSelectionProvider>
 
       {/* 5. Direct Sponsor Media Spec Card */}
       <section id="sponsor" aria-labelledby="sponsor-heading" className="scroll-mt-20 pb-14">
@@ -647,14 +647,19 @@ export default function LicensingPage() {
                 <a href={sponsorMailto} className={`${gardenPlayButton} justify-center px-4`}>
                   Inquire about sponsorship
                 </a>
-                <a href="#brief-builder" className={gardenChip}>
+                <SelectBriefButton
+                  tierId="sponsor"
+                  data-testid="sponsor-select-brief"
+                  className={gardenChip}
+                >
                   Configure in builder
-                </a>
+                </SelectBriefButton>
               </div>
             </div>
           </div>
         </div>
       </section>
+      </LicensingSelectionProvider>
 
       {/* 6. Technical Specification Comparison */}
       <section id="specs" aria-labelledby="specs-heading" className="scroll-mt-20 pb-6">

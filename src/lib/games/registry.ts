@@ -196,7 +196,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Snake Online — Free Classic Snake Game',
     h1: 'Snake',
     metaDescription:
-      'Play the classic Snake game online for free. Eat food, grow longer, and avoid the walls — plus a Daily mode with the same apples for everyone each day. Works on desktop and mobile, no download needed.',
+      'Play classic Snake online for free. Eat apples, grow longer, avoid walls, and try Daily mode with shared apples. Desktop and mobile, no download.',
     shortDescription: 'The timeless snake — eat, grow, survive.',
     howToPlay: [
       'Press any arrow key (or swipe on mobile) to start the game and steer the snake.',
@@ -281,7 +281,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Memory Game Online — Free Matching Pairs Game',
     h1: 'Memory Game',
     metaDescription:
-      'Play the classic memory matching game online for free. Flip cards, remember what you saw, and find all 8 pairs in as few moves as you can. Great for kids and adults.',
+      'Play the classic memory matching game online for free. Flip cards, remember positions, and find all 8 pairs in as few moves as you can. No download.',
     shortDescription: 'Find all the matching pairs.',
     howToPlay: [
       'Tap or click any card to flip it over and see the picture.',
@@ -357,10 +357,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'tetris',
     game: 'tetris',
-    title: 'Play Falling Blocks Online — Free Classic Line-Clearing Puzzle',
+    title: 'Play Falling Blocks Online — Free Line-Clearing Puzzle',
     h1: 'Falling Blocks',
     metaDescription:
-      'Play Falling Blocks online for free. Slide, rotate, and drop falling blocks to clear lines in this classic block puzzle. No download, works on desktop and mobile.',
+      'Play Falling Blocks online for free. Slide, rotate, and drop falling blocks to clear lines in this classic block puzzle. No download, mobile-ready.',
     shortDescription: 'Stack and clear the falling blocks.',
     howToPlay: [
       'Move the falling piece left or right with the arrow keys (or the on-screen buttons on mobile).',
@@ -549,7 +549,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Hangman Online — Free Word Guessing Game',
     h1: 'Hangman',
     metaDescription:
-      'Play Hangman online for free. Guess the hidden word one letter at a time before the drawing is complete. Category hints, hundreds of words. No download, on mobile.',
+      'Play Hangman online for free. Guess the hidden word letter by letter before the drawing finishes. Category hints, hundreds of words, no download.',
     shortDescription: 'Guess the word before it is too late.',
     howToPlay: [
       'A hidden word is shown as blanks, one for each letter, with a category hint.',
@@ -579,7 +579,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Color Sequence Online — Free Memory Sequence Game',
     h1: 'Color Sequence',
     metaDescription:
-      'Play Color Sequence online for free — the classic light and sound memory game. Watch the sequence, repeat it, and see how long a pattern you can remember. No download, on mobile.',
+      'Play Color Sequence online for free — the classic light and sound memory game. Watch each pattern, repeat it back, and test your memory. No download.',
     shortDescription: 'Repeat the growing colour sequence.',
     howToPlay: [
       'Press Start and watch the four colour pads flash a sequence with sound.',
@@ -634,7 +634,7 @@ export const gamePages: GamePage[] = [
     title: 'Aim Trainer — Free Online Click Accuracy Test',
     h1: 'Aim Trainer',
     metaDescription:
-      'Train your aim online for free. Click 30 targets as fast and accurately as you can, and track your time, accuracy, and targets per second. No download, works on mobile.',
+      'Train your aim online for free. Click 30 targets as fast and accurately as you can, tracking time, accuracy, and targets per second. No download.',
     shortDescription: 'Click the targets as fast as you can.',
     howToPlay: [
       'Press Start, then click or tap each target as it appears.',
@@ -665,7 +665,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Sudoku Online — Free Easy, Medium & Hard',
     h1: 'Sudoku',
     metaDescription:
-      'Play Sudoku online for free with Easy, Medium, and Hard puzzles. Every board has a unique solution. Notes, conflict highlighting, and a timer. No download, on mobile.',
+      'Play Sudoku online for free with Easy, Medium, and Hard puzzles. Every board has one unique solution, with notes, conflict highlights, and a timer.',
     shortDescription: 'Fill the grid 1 to 9.',
     howToPlay: [
       'Fill the 9x9 grid so every row, column, and 3x3 box contains the digits 1 to 9.',
@@ -721,7 +721,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Paddle Ball Online — Free Classic Paddle Game',
     h1: 'Paddle Ball',
     metaDescription:
-      'Play Paddle Ball online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI. No download, works on mobile.',
+      'Play Paddle Ball online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI, no download.',
     shortDescription: 'Classic paddle tennis vs the computer.',
     howToPlay: [
       'Move your paddle with the mouse, your finger, or the up and down arrow keys.',
@@ -779,7 +779,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Code Breaker Online — Free Code Breaking Game',
     h1: 'Code Breaker',
     metaDescription:
-      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using solid and hollow peg clues. A classic logic puzzle. No download, on mobile.',
+      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using solid and hollow peg clues. Classic logic puzzle, no download.',
     shortDescription: 'Crack the hidden colour code.',
     howToPlay: [
       'A secret code of four colours (from six, repeats allowed) is hidden.',
@@ -806,7 +806,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bubble Shooter Online — Free Bubble Pop Game',
     h1: 'Bubble Shooter',
     metaDescription:
-      'Play Bubble Shooter online for free. Aim and fire bubbles, match three or more of the same colour to pop them, and clear the board. No download, works on mobile.',
+      'Play Bubble Shooter online for free. Aim and fire bubbles, match three or more of the same colour to pop them, and clear the board. No download.',
     shortDescription: 'Match 3+ bubbles to pop them.',
     howToPlay: [
       'Aim with your mouse or finger — a guide line shows where the bubble will go.',
@@ -860,7 +860,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Sokoban Online — Free Box Pushing Puzzle',
     h1: 'Sokoban',
     metaDescription:
-      'Play Sokoban online for free. Push every box onto its target square in this classic warehouse puzzle. Hand-crafted solvable levels, undo. No download, works on mobile.',
+      'Play Sokoban online for free. Push every box onto its target square in this classic warehouse puzzle with hand-crafted solvable levels and undo.',
     shortDescription: 'Push every box onto a target.',
     howToPlay: [
       'Move your character with the arrow keys or the on-screen D-pad.',
@@ -887,7 +887,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Dots and Boxes Online — Free vs Computer',
     h1: 'Dots and Boxes',
     metaDescription:
-      'Play Dots and Boxes online for free against the computer. Draw lines, complete boxes to claim them, and own the most to win. Easy and Hard AI. No download, on mobile.',
+      'Play Dots and Boxes online for free against the computer. Draw lines, complete boxes to claim them, and own the most to win. Easy and Hard AI.',
     shortDescription: 'Complete boxes to claim them.',
     howToPlay: [
       'Take turns drawing a single line between two adjacent dots.',
@@ -941,7 +941,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Checkers Online — Free vs Computer',
     h1: 'Checkers',
     metaDescription:
-      'Play Checkers (draughts) online for free against the computer. Jump and capture, king your pieces, and clear the board. Easy and Hard AI. No download, on mobile.',
+      'Play Checkers (draughts) online for free against the computer. Jump, capture, king your pieces, and clear the board. Easy and Hard AI, no download.',
     shortDescription: 'Jump, capture, and king vs the computer.',
     howToPlay: [
       'Move your pieces diagonally forward one square onto an empty dark square.',
@@ -995,7 +995,7 @@ export const gamePages: GamePage[] = [
     title: 'Number Memory Test — Free Online Memory Game',
     h1: 'Number Memory',
     metaDescription:
-      'Test your number memory online for free. A number flashes, then you type it from memory — and it grows one digit each level. How many digits can you recall? No download.',
+      'Test your number memory online for free. A number flashes, then you type it from memory as it grows one digit each level. No download, no sign-up.',
     shortDescription: 'How many digits can you remember?',
     howToPlay: [
       'Press Start — a number appears on screen for a few seconds.',
@@ -1026,7 +1026,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Word Search Online — Free Word Find Puzzle',
     h1: 'Word Search',
     metaDescription:
-      'Play Word Search online for free. Find every hidden word in the letter grid — across, down, and diagonally, forwards or backwards. Fresh boards. No download, on mobile.',
+      'Play Word Search online for free. Find every hidden word across, down, and diagonally, forwards or backwards. Fresh letter grids, no download.',
     shortDescription: 'Find the hidden words.',
     howToPlay: [
       'A list of hidden words sits beside a grid of letters.',
@@ -1053,7 +1053,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Reversi Online — Free Disc-Flipping Game vs Computer',
     h1: 'Reversi',
     metaDescription:
-      'Play Reversi online for free against the computer. Flank your opponent’s discs to flip them and own the most of the 8x8 board. Easy, Medium and Hard AI. No download.',
+      'Play Reversi online for free against the computer. Flank your opponent’s discs to flip them and own the 8x8 board. Easy, Medium and Hard AI.',
     shortDescription: 'Flip discs, own the board.',
     howToPlay: [
       'Place a disc so it traps a line of the computer’s discs between your new disc and another of yours.',
@@ -1080,7 +1080,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Gem Match Online — Free Match 3 Puzzle',
     h1: 'Gem Match',
     metaDescription:
-      'Play Gem Match online for free — a match-3 swap puzzle. Swap gems to line up three or more, trigger cascading combos, and score big in 30 moves. No download, on mobile.',
+      'Play Gem Match online for free — a match-3 swap puzzle. Line up three or more gems, trigger cascading combos, and score big in 30 moves. No download.',
     shortDescription: 'Swap gems, match 3, chain combos.',
     howToPlay: [
       'Tap or drag to swap two adjacent gems.',
@@ -1107,7 +1107,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Space Shooter Online — Free Arcade Shooter',
     h1: 'Space Shooter',
     metaDescription:
-      'Play Space Shooter online for free — a classic fixed-screen alien shooter. Blast waves of descending aliens, dodge their fire, and chase a high score. No download, on mobile.',
+      'Play Space Shooter online for free — a classic fixed-screen alien shooter. Blast waves of descending aliens, dodge fire, and chase a high score.',
     shortDescription: 'Blast the alien waves.',
     howToPlay: [
       'Move your ship with the arrow keys or by dragging with the mouse or your finger.',
@@ -1134,7 +1134,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Tower Stack Online — Free Block Stacking Game',
     h1: 'Tower Stack',
     metaDescription:
-      'Play Tower Stack online for free. Time your tap to drop each sliding block onto the tower — the overhang is sliced off. Stack as high as you can. No download, on mobile.',
+      'Play Tower Stack online for free. Time your tap to drop each sliding block onto the tower — overhang is sliced off. Stack as high as you can.',
     shortDescription: 'Drop blocks, stack them high.',
     howToPlay: [
       'A block slides back and forth above the tower.',
@@ -1161,7 +1161,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Prospector Online — Free Push-Your-Luck Mining Game',
     h1: 'Prospector',
     metaDescription:
-      'Play Prospector free online — a push-your-luck mining game. Flip tiles to grow your loot or bank it before the gas collapses the shaft. Count the odds, press your luck. No download.',
+      'Play Prospector free online — a push-your-luck mining game. Flip tiles to grow your loot or bank it before gas collapses the shaft. No download.',
     shortDescription: 'Dig deeper or bank your loot?',
     howToPlay: [
       'Each descent uses a known, face-up deck of tiles: gems, dynamite, and gas.',
@@ -1188,7 +1188,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Zero Hour Online — Free Number Puzzle Game',
     h1: 'Zero Hour',
     metaDescription:
-      'Play Zero Hour free online — a one-finger number puzzle where each tile’s number is both its value and its fuse. Harvest it before it hits zero. Chain combos. No download, on mobile.',
+      'Play Zero Hour free online — a one-finger number puzzle where every tile is both value and fuse. Harvest tiles before zero and chain combos.',
     shortDescription: 'Each number is its own countdown.',
     howToPlay: [
       'Every tile shows a number that is both its point value AND its fuse.',
@@ -1215,7 +1215,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Overload Online — Free Chain Reaction Puzzle',
     h1: 'Overload',
     metaDescription:
-      'Play Overload free online — a one-tap chain-reaction puzzle. Charge cells until they overload and cascade energy across the grid in combo waves. Find the perfect tap. No download.',
+      'Play Overload free online — a one-tap chain-reaction puzzle. Charge cells until they overload and cascade energy across the grid in combo waves.',
     shortDescription: 'One tap, chain-reaction cascade.',
     howToPlay: [
       'Every cell’s capacity equals its number of neighbours (corner 2, edge 3, centre 4).',
@@ -1242,7 +1242,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Ricochet Online — Free One-Tap Chain Puzzle',
     h1: 'Ricochet',
     metaDescription:
-      'Play Ricochet free online — a one-tap chain puzzle. Every tile is a distance and a direction; fire a bolt that hops across the board obeying each tile it lands on. Chain long trails. No download.',
+      'Play Ricochet free online — a one-tap chain puzzle. Every tile gives a distance and direction; fire a bolt that hops across tiles in long trails.',
     shortDescription: 'One tap, a bolt snakes the board.',
     howToPlay: [
       'Every tile shows a number (1–4) and an arrow direction.',
@@ -1269,7 +1269,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Stackpot Online — Free Push-Your-Luck Number Game',
     h1: 'Stackpot',
     metaDescription:
-      'Play Stackpot free online — parallel forced-placement blackjack. Drop each dealt chip into one of four pots, hit the exact target to lock and bank, overshoot and you bust. No download, on mobile.',
+      'Play Stackpot free online — parallel forced-placement blackjack. Drop chips into four pots, hit exact targets to lock and bank, or overshoot and bust.',
     shortDescription: 'Land the pot exactly, or bust.',
     howToPlay: [
       'Four pots each have a target (15, 20, 25, 30). Each turn you are dealt one chip worth 1–9.',
@@ -1296,7 +1296,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Flywheel Online — Free One-Tap Rhythm Skill Game',
     h1: 'Flywheel',
     metaDescription:
-      'Play Flywheel free online — a one-tap rhythm game where your own timing sets the tempo. Tap as the marker sweeps the strike zone; perfect taps speed the wheel up. How long can you keep control? No download.',
+      'Play Flywheel free online — a one-tap rhythm game where your timing sets the tempo. Tap the strike zone; perfect hits speed the wheel up. No download.',
     shortDescription: 'Your timing sets the tempo.',
     howToPlay: [
       'A wheel spins with a marker on its rim and a strike zone at the top.',
@@ -1323,7 +1323,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Ripple Online — Free One-Tap Timing Arcade Game',
     h1: 'Ripple',
     metaDescription:
-      'Play Ripple free online — a one-tap timing game. Tap the water to send an expanding ring that pops floating buoys as its crest sweeps through them. Aim in time, not space. No download.',
+      'Play Ripple free online — a one-tap timing game. Tap the water to send an expanding ring that pops floating buoys on its crest. Aim in time, not space.',
     shortDescription: 'Tap the water, pop with the wave.',
     howToPlay: [
       'Tap empty water to drop a stone — it sends out a ring that expands outward.',
@@ -1350,7 +1350,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Ticker Online — Free All-In Momentum Market Game',
     h1: 'Ticker',
     metaDescription:
-      'Play Ticker free online — an all-in momentum game. Read three assets’ momentum, go all-in on one (or cash out), and compound your worth over 20 rounds. Time the exit. No download, on mobile.',
+      'Play Ticker free online — an all-in momentum game. Read three assets’ momentum, go all-in or cash out, and compound your worth over 20 rounds.',
     shortDescription: 'Ride the momentum, time your exit.',
     howToPlay: [
       'You start with a worth of 100. Three assets each show a momentum meter and a recent sparkline.',
@@ -1377,7 +1377,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Overfold Online — Free Paper-Folding Match Puzzle',
     h1: 'Overfold',
     metaDescription:
-      'Play Overfold free online — an original folding puzzle. Fold the paper grid across a crease to overlap cells; matching colored pips seal and clear. Fold space itself. No download, on mobile.',
+      'Play Overfold free online — an original folding puzzle. Fold the paper grid across a crease so matching colored pips overlap, seal, and clear.',
     shortDescription: 'Fold the paper, match the pips.',
     howToPlay: [
       'The paper grid holds colored pips, each colour in a matching pair.',
@@ -1404,7 +1404,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Splice Online — Free Graph-Cutting Puzzle Game',
     h1: 'Splice',
     metaDescription:
-      'Play Splice free online — an original graph puzzle. Cut one edge per turn; any group that becomes a single colour collapses for big points and chains combos. Clear the network. No download.',
+      'Play Splice free online — an original graph puzzle. Cut one edge per turn; single-colour groups collapse for big points and combo chains. No download.',
     shortDescription: 'Cut edges, collapse single-colour groups.',
     howToPlay: [
       'The board is a network of colored nodes joined by edges.',
@@ -1431,7 +1431,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Quarry Online — Free Hunt-the-Hidden Deduction Game',
     h1: 'Quarry',
     metaDescription:
-      'Play Quarry free online — a pursuit-deduction puzzle. Each probe reveals the distance to a hidden target and spooks it away. Track where it can be and catch it. No download, on mobile.',
+      'Play Quarry free online — a pursuit-deduction puzzle. Each probe reveals the distance to a hidden target and spooks it away. Track and catch it.',
     shortDescription: 'Probe, track, and catch the hidden target.',
     howToPlay: [
       'A quarry hides on one cell of the grid.',
@@ -1458,7 +1458,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Latch Online — Free One-Button Swinging Skill Game',
     h1: 'Latch',
     metaDescription:
-      'Play Latch free online — a one-button momentum game. Hold to grab a peg and swing, release to fly off and catch the next. No steering, just timing. How far can you go? No download.',
+      'Play Latch free online — a one-button momentum game. Hold to grab a peg and swing, release to fly off and catch the next. Pure timing, no download.',
     shortDescription: 'Swing, release, catch the next peg.',
     howToPlay: [
       'You swing from pegs on a tether — there is no steering, jumping, or thrust.',
@@ -1485,7 +1485,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Decant Online — Free Test Tube Color Sorting Puzzle',
     h1: 'Decant',
     metaDescription:
-      'Play Decant free online — a test tube sorting puzzle where color is density. Pour the top band and watch it sink to its layer, merging and cascading. Daily puzzle plus easy, normal and hard. No download.',
+      'Play Decant free online — a test tube sorting puzzle where color is density. Pour the top band to sink, merge, and cascade. Daily and practice modes.',
     shortDescription: 'Pour colors; heavier ones sink.',
     howToPlay: [
       'Click a tube to pick it up, then click another to pour — click the same tube again to cancel.',
@@ -1512,7 +1512,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Backspace Online — Free Endless Dodger With Time Rewind',
     h1: 'Backspace',
     metaDescription:
-      'Play Backspace free online — a five-lane endless dodger where you hold Space to rewind the whole world and re-pick your lane. Crashing is survivable while the meter holds. No download, no sign-up.',
+      'Play Backspace free online — a five-lane endless dodger where holding Space rewinds the world to re-pick your lane while the meter holds. No download.',
     shortDescription: 'Dodge, or rewind time and retry.',
     howToPlay: [
       'Use the arrow keys or A and D — or tap either side of the board — to switch between five lanes.',
@@ -1536,10 +1536,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'duplex',
     game: 'duplex',
-    title: 'Play Duplex Online — Free Mirror Puzzle With Two Linked Tokens',
+    title: 'Play Duplex Online — Free Mirror Puzzle With Linked Tokens',
     h1: 'Duplex',
     metaDescription:
-      'Play Duplex free online — one input moves two mirrored tokens at once. Use walls to break the symmetry and land both on their goals. 17 levels across five mirror axes, plus a daily puzzle. No download.',
+      'Play Duplex free online — one input moves two mirrored tokens at once. Use walls to break symmetry across 17 levels, five mirror axes, plus a daily.',
     shortDescription: 'One move, two mirrored tokens.',
     howToPlay: [
       'Press an arrow key (or WASD, or swipe) and both hedgehogs move at once — You in brown, Echo in blue.',
@@ -1566,7 +1566,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Overdub Online — Free Rhythm Loop Game',
     h1: 'Overdub',
     metaDescription:
-      'Play Overdub free online — tap to stamp notes onto a 16-step loop as the playhead circles. Notes are permanent, so your own past becomes the obstacle. Land beside them to double the points for that note. No download.',
+      'Play Overdub free online — stamp permanent notes onto a 16-step loop as the playhead circles. Land beside them to double the points for that note.',
     shortDescription: 'Stamp the loop; dodge your own past.',
     howToPlay: [
       'A playhead circles a 16-step loop. Tap anywhere (or press Space) to stamp a note wherever the head is right now.',
@@ -1593,7 +1593,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Pinwheel Online — Free Rotation Puzzle Game',
     h1: 'Pinwheel',
     metaDescription:
-      'Play Pinwheel free online — pin any square and spin the whole board 90° around it. Dots that land on their anchors lock forever. You never move a piece directly. No download, no sign-up.',
+      'Play Pinwheel free online — pin any square and spin the board 90° around it. Dots landing on anchors lock forever. Move the board, not pieces.',
     shortDescription: 'Pin a square, spin the whole board.',
     howToPlay: [
       'Tap any square to plant your pin, then spin the entire constellation of dots 90° around it.',
@@ -1620,7 +1620,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Cleave Online — Free I-Cut-You-Choose Strategy Game',
     h1: 'Cleave',
     metaDescription:
-      'Play Cleave free online — split the loot into two piles and your rival takes the one it wants. Whatever is left is your score. One item is always sealed. No download, no sign-up.',
+      'Play Cleave free online — split the loot into two piles while your rival takes the one it wants. Keep what remains; one item is always sealed.',
     shortDescription: 'You cut, your rival chooses.',
     howToPlay: [
       'Each round you split the loot into two piles by tapping items to move them across.',
@@ -1647,7 +1647,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Umbra Online — Free Timing Game in the Dark',
     h1: 'Umbra',
     metaDescription:
-      'Play Umbra free online — a marble vanishes into a tunnel and never reappears. Read its speed at the entrance, then tap the exact moment it reaches the far end. No download, no sign-up.',
+      'Play Umbra free online — a marble vanishes into a tunnel and never reappears. Read its speed at the entrance and tap when it reaches the far end.',
     shortDescription: 'Tap the moment it arrives — while blind.',
     howToPlay: [
       'A marble starts at the left edge and rolls at a constant speed toward a dark tunnel.',
@@ -1674,7 +1674,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Fuse Online — Free Scheduling Puzzle Game',
     h1: 'Fuse',
     metaDescription:
-      'Play Fuse free online — several fuses burn at once but you have only one hand, and moving costs real time. The order you visit them is the whole puzzle. No download, no sign-up.',
+      'Play Fuse free online — several fuses burn at once with only one hand, and moving costs real time. The order you visit them is the whole puzzle.',
     shortDescription: 'One hand, many burning fuses.',
     howToPlay: [
       'Fuses light up across a 5x5 grid and burn down on their own clocks.',
@@ -1728,7 +1728,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Deepdive Online — Free Push-Your-Luck Diving Game',
     h1: 'Deepdive',
     metaDescription:
-      'Play Deepdive free online — dive a vertical shaft grabbing richer treasure the deeper you go, but every step down is a breath you need to climb back. Get stranded below the surface without the air for another step and you lose everything you are carrying. No download, no sign-up.',
+      'Dive a vertical shaft for treasure, saving breath to return. Get stuck without the air for another step and you lose everything you are carrying.',
     shortDescription: 'Dive deep, but save the breath to climb back.',
     howToPlay: [
       'Tap an adjacent cell to move there (or use the arrow keys / WASD on desktop). Each step into the water costs air; moving onto or along the surface is free.',
@@ -1755,7 +1755,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Sonar Online — Free Deduction Puzzle Game',
     h1: 'Sonar',
     metaDescription:
-      'Play Sonar free online — hidden targets lurk in a dark sea. Ping any cell and it returns just one number: the distance to the nearest target. Triangulate their positions in as few pings as you can. No download, no sign-up.',
+      'Play Sonar free online — hidden targets lurk in a dark sea. Ping any cell for the distance to the nearest target and triangulate them in fewer pings.',
     shortDescription: 'One ping, one number. Triangulate the hidden targets.',
     howToPlay: [
       'Ping any cell (Enter or click) and it returns a single number: the distance to the nearest hidden target.',
@@ -1782,7 +1782,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Handful Online — Free Push-Your-Luck Grab Game',
     h1: 'Handful',
     metaDescription:
-      'Play Handful free online — you can see everything left in the basket, but not the order. Choose how big a handful to grab, then grab blind. Bigger handfuls score more, but one rotten item spoils the whole grab. No download, no sign-up.',
+      'Play Handful free online — see everything left in the basket, never the order. Pick a handful size and grab blind; one rotten item spoils the grab.',
     shortDescription: 'Decide how big to grab, then grab blind.',
     howToPlay: [
       'The basket shows exactly how many good and rotten items are left — only the order is hidden.',
@@ -1809,7 +1809,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Flapjack Online — Free Pancake Sorting Puzzle',
     h1: 'Flapjack',
     metaDescription:
-      'Play Flapjack free online — a messy stack of different-sized pancakes. Slide the spatula in anywhere and flip everything above it. Sort them big-to-small in as few flips as you can. No download, no sign-up.',
+      'Play Flapjack free online — slide the spatula anywhere in a messy pancake stack and flip everything above it. Sort big-to-small in the fewest flips.',
     shortDescription: 'Flip the top of the stack to sort the pancakes.',
     howToPlay: [
       'The pancakes are stacked in a jumbled order of sizes.',
@@ -1836,7 +1836,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Interlock Online — Free Ring Rotation Puzzle',
     h1: 'Interlock',
     metaDescription:
-      'Play Interlock free online — two bead rings mesh at two shared points. Rotate the left or right ring one step at a time to sort the scrambled colored beads back to their home arcs. No download, no sign-up.',
+      'Play Interlock free online — two bead rings mesh at two shared points. Rotate either ring one step at a time to sort scrambled beads to their arcs.',
     shortDescription: 'Rotate two meshed rings to sort the beads home.',
     howToPlay: [
       'Two rings of colored beads overlap and share two crossing beads.',
@@ -1860,10 +1860,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'clusters',
     game: 'clusters',
-    title: 'Play Clusters Online — Free Daily Word Grouping Puzzle',
+    title: 'Clusters — Free Daily Word Grouping Puzzle Online',
     h1: 'Clusters',
     metaDescription:
-      'Play Clusters free online — a daily word grouping puzzle. Sixteen tiles hide four secret groups of four. Find every group before your fourth mistake, then share your spoiler-free grid. New puzzle every day, no download, no sign-up.',
+      'Sort 16 tiles into four hidden groups before four mistakes. Free daily word grouping puzzle with spoiler-free share grids and no sign-up.',
     shortDescription: 'Sort 16 tiles into their four hidden groups.',
     howToPlay: [
       'Sixteen tiles hide four secret groups of four — by category, theme, or connection.',
@@ -1888,10 +1888,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'quadle',
     game: 'quadle',
-    title: 'Play Quadle Online — Free Daily 4-Word Puzzle',
+    title: 'Quadle — Free Daily 4-Word Puzzle, Instant Browser Play',
     h1: 'Quadle',
     metaDescription:
-      'Play Quadle free online — solve four hidden 5-letter words at once. Every guess is scored against all four boards. You get nine guesses; crack all four to win, then share your spoiler-free grid. New puzzle daily, no download, no sign-up.',
+      'Solve four 5-letter words at once in nine guesses. Fast daily word puzzle with shared boards, spoiler-free share grids, and no sign-up.',
     shortDescription: 'Guess four hidden words at once in nine tries.',
     howToPlay: [
       'Four hidden five-letter words fill four boards shown at the same time.',
@@ -1917,10 +1917,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'equate',
     game: 'equate',
-    title: 'Play Equate Online — Free Daily Math Equation Puzzle',
+    title: 'Equate — Free Daily Math Equation Puzzle, No Sign-Up',
     h1: 'Equate',
     metaDescription:
-      'Play Equate free online — a daily math puzzle. Guess the hidden eight-character equation in six tries, with color clues after every guess. A fresh draw from 71 equations every day, no download, no sign-up.',
+      'Guess the hidden 8-character math equation in six tries with color clues. A fresh draw from 71 equations every day — free online, no sign-up.',
     shortDescription: 'Guess the hidden equation in six tries.',
     howToPlay: [
       'A hidden eight-character equation uses digits and the signs + - * / =.',
@@ -1949,7 +1949,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Reactor Online — Free Neon Idle Clicker Game',
     h1: 'Reactor',
     metaDescription:
-      'Play Reactor free online — a neon idle clicker. Tap to charge, buy generators that produce energy automatically, and keep earning while you are away. Prestige to reboot for a permanent multiplier. No download, no sign-up.',
+      'Play Reactor free online — a neon idle clicker. Tap to charge, buy auto-generators, earn while away, and prestige for a permanent multiplier.',
     shortDescription: 'Tap and automate a neon reactor that never stops.',
     howToPlay: [
       'Tap the reactor core to add charge by hand.',
@@ -1977,7 +1977,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Solitaire Online — Free Klondike Card Game, No Download',
     h1: 'Solitaire',
     metaDescription:
-      'Play Solitaire free online — the classic Klondike card game, draw three. Move cards to the foundations and clear the board. No download, no sign-up, works on desktop and mobile.',
+      'Play Solitaire free online — classic Klondike card game, draw three. Move cards to the foundations and clear the board on desktop or mobile.',
     shortDescription: 'The classic Klondike solitaire card game.',
     howToPlay: [
       'Build the four foundations up by suit, from Ace to King, to win.',
@@ -2005,7 +2005,7 @@ export const gamePages: GamePage[] = [
     title: 'Play FreeCell Online — Free Solitaire Card Game, No Download',
     h1: 'FreeCell',
     metaDescription:
-      'Play FreeCell free online — the classic open solitaire where every card is face-up and almost every deal can be won with skill. Four free cells, no download, no sign-up.',
+      'Play FreeCell free online — classic open solitaire where every card starts face-up and skill wins almost every deal. Four free cells, no download.',
     shortDescription: 'Open solitaire — nearly every deal is winnable.',
     howToPlay: [
       'Every card is dealt face-up across eight columns — no hidden cards, so it is all skill.',
@@ -2033,7 +2033,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Spider Solitaire Online — Free, 1 2 & 4 Suit',
     h1: 'Spider Solitaire',
     metaDescription:
-      'Play Spider Solitaire free online — one, two or four suits. Build runs down and clear eight suit sequences from King to Ace. No download, no sign-up, in your browser.',
+      'Play Spider Solitaire free online — one, two, or four suits. Build runs down and clear eight suit sequences from King to Ace in your browser.',
     shortDescription: 'Build eight King-to-Ace runs to clear the board.',
     howToPlay: [
       'Build cards down in order on the ten columns — any suit can sit on the next rank up.',
@@ -2089,7 +2089,7 @@ export const gamePages: GamePage[] = [
     title: 'Play TriPeaks Solitaire Online — Free Card Game, No Download',
     h1: 'TriPeaks Solitaire',
     metaDescription:
-      'Play TriPeaks Solitaire free online — clear three peaks by picking cards one rank above or below the waste. Build long chains for a big score. No download, no sign-up.',
+      'Play TriPeaks Solitaire free online — clear three peaks by playing cards one rank above or below the waste. Build long chains, no sign-up.',
     shortDescription: 'Clear three peaks one card up or down at a time.',
     howToPlay: [
       'Clear a card when it is one rank above or below the card on the waste pile.',
@@ -2114,10 +2114,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mahjong',
     game: 'mahjong',
-    title: 'Play Mahjong Solitaire Online — Free Tile Match Game, No Download',
+    title: 'Play Mahjong Solitaire Online — Free Tile Match Puzzle',
     h1: 'Mahjong Solitaire',
     metaDescription:
-      'Play Mahjong Solitaire free online — match pairs of free tiles to clear all 144 from the layout. Every deal is solvable. No download, no sign-up, in your browser.',
+      'Play Mahjong Solitaire free online — match pairs of free tiles to clear all 144 from the layout. Every deal is solvable in your browser.',
     shortDescription: 'Match free tile pairs to clear all 144.',
     howToPlay: [
       'Clear the board by removing matching pairs of tiles until none are left.',
@@ -2143,10 +2143,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'chess',
     game: 'chess',
-    title: 'Play Chess Online — Free vs Computer or 2 Player, No Download',
+    title: 'Play Chess Online — Free vs Computer or 2 Player Game',
     h1: 'Chess',
     metaDescription:
-      'Play chess free online — against the computer at three difficulty levels or two-player on one device. Full rules, legal moves only, checkmate detection. No download, no sign-up.',
+      'Play chess free online against the computer at three levels or two-player on one device. Full legal rules and checkmate detection, no download.',
     shortDescription: 'Play chess vs the computer or a friend.',
     howToPlay: [
       'Tap one of your pieces to see every legal move highlighted, then tap a square to move.',
@@ -2174,7 +2174,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Golf Solitaire Online — Free Card Game, No Download',
     h1: 'Golf Solitaire',
     metaDescription:
-      'Play Golf Solitaire free online — clear the columns by playing cards one rank up or down from the waste. Fast, simple and addictive. No download, no sign-up, in your browser.',
+      'Play Golf Solitaire free online — clear the columns by playing cards one rank up or down from the waste. Fast, simple card game, no download.',
     shortDescription: 'Clear the columns one rank up or down.',
     howToPlay: [
       'Play the bottom card of any column onto the waste if it is one rank higher or lower.',
@@ -2199,10 +2199,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'dominoes',
     game: 'dominoes',
-    title: 'Play Dominoes Online — Free vs Computer or 2 Player, No Download',
+    title: 'Play Dominoes Online — Free vs Computer or 2 Player',
     h1: 'Dominoes',
     metaDescription:
-      'Play dominoes free online — the classic double-six tile game against the computer or a friend. Match the ends, empty your hand, and win. No download, no sign-up.',
+      'Play dominoes free online — the classic double-six tile game against the computer or a friend. Match the ends, empty your hand, and win.',
     shortDescription: 'Match the ends and empty your hand first.',
     howToPlay: [
       'Each player starts with seven tiles from the double-six set.',
@@ -2230,7 +2230,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Jigsaw Puzzles Online — Free, No Download',
     h1: 'Jigsaw Puzzle',
     metaDescription:
-      'Play free jigsaw puzzles online — assemble a fresh neon picture piece by piece, at easy, medium or hard sizes. Relaxing and always solvable. No download, no sign-up.',
+      'Play free jigsaw puzzles online — assemble a fresh neon picture piece by piece at easy, medium, or hard sizes. Always solvable, no sign-up.',
     shortDescription: 'Assemble the neon picture piece by piece.',
     howToPlay: [
       'A neon picture is cut into interlocking pieces and scattered into the tray.',
@@ -2258,7 +2258,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Yukon Solitaire Online — Free Card Game, No Download',
     h1: 'Yukon Solitaire',
     metaDescription:
-      'Play Yukon Solitaire free online — a Klondike cousin with no stock, where you can move any face-up card with the whole pile on top. Every card is in play. No download, no sign-up.',
+      'Play Yukon Solitaire free online — a Klondike cousin with no stock where any face-up card moves with its pile. Every card is in play, no sign-up.',
     shortDescription: 'Move any face-up card with its whole pile.',
     howToPlay: [
       'All the cards are dealt to seven columns — there is no stock or waste pile to draw from.',
@@ -2283,10 +2283,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'gomoku',
     game: 'gomoku',
-    title: 'Play Gomoku Online — Free Five in a Row vs Computer or 2 Player',
+    title: 'Play Gomoku Online — Free Five in a Row Board Game',
     h1: 'Gomoku',
     metaDescription:
-      'Play Gomoku (Five in a Row) free online — against the computer at three difficulty levels or two-player on one device. Get five stones in a row to win. No download, no sign-up.',
+      'Play Gomoku (Five in a Row) free online against the computer at three levels or two-player on one device. Get five stones in a row to win.',
     shortDescription: 'Get five in a row to win.',
     howToPlay: [
       'Take turns placing stones on the 15×15 board — Black moves first.',
@@ -2314,7 +2314,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Flow Online — Free Connect the Dots Pipe Puzzle',
     h1: 'Flow',
     metaDescription:
-      'Play Flow online for free — connect each pair of coloured dots with a pipe and fill the whole grid without crossing. 26 hand-made levels from 5×5 to 7×7. No download, no sign-up.',
+      'Play Flow online for free — connect each pair of coloured dots with a pipe to fill the grid without crossing. 26 hand-made levels, 5×5 to 7×7.',
     shortDescription: 'Connect the dots, fill the grid.',
     howToPlay: [
       'Drag from a coloured dot to its matching twin to lay a pipe of that colour.',
@@ -2342,7 +2342,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 42 levels plus a new daily puzzle. No download, no sign-up.',
+      'Play Unblock free online — slide logs, hedges, and crates to help Bomi the bee out the garden gate. 42 levels plus a daily puzzle, no download.',
     shortDescription: 'Slide the blocks, free the bee.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
@@ -2372,7 +2372,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Yacht Dice Online — Free 5-Dice Game, No Sign-Up',
     h1: 'Yacht Dice',
     metaDescription:
-      'Play Yacht Dice free online — roll five dice, hold the ones you want and fill all 13 scoring boxes for the highest total. Live score previews, upper bonus, five-of-a-kind bonus. No download, no sign-up.',
+      'Play Yacht Dice free online — roll five dice, hold keepers, and fill all 13 scoring boxes with live previews, upper bonus, and five-of-a-kind bonus.',
     shortDescription: 'Roll the dice, fill the scorecard.',
     howToPlay: [
       'Roll all five dice, then tap any dice to HOLD them and re-roll the rest — up to three rolls per turn.',
@@ -2397,10 +2397,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mancala',
     game: 'mancala',
-    title: 'Play Mancala Online — Free Stone-Sowing Board Game vs Computer',
+    title: 'Play Mancala Online — Free Stone-Sowing Board Game',
     h1: 'Mancala',
     metaDescription:
-      'Play Mancala free online — sow the stones around the board, land in your store to go again, and capture to build the biggest pile. Versus the computer at three levels or two players. No download, no sign-up.',
+      'Play Mancala free online — sow stones around the board, land in your store to go again, and capture piles. Play three AI levels or two players.',
     shortDescription: 'Sow the stones, fill your store.',
     howToPlay: [
       'On your turn, pick one of your own pits and sow its stones one by one counter-clockwise.',
@@ -2425,10 +2425,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'battleship',
     game: 'battleship',
-    title: 'Play Sea Battle Online — Free Naval Strategy Game vs Computer',
+    title: 'Play Sea Battle Online — Free Naval Strategy Board Game',
     h1: 'Sea Battle',
     metaDescription:
-      'Play Sea Battle free online — place your fleet, then fire on a 10×10 grid to hunt and sink the computer’s ships before it sinks yours. Smart hunting AI at three levels. No download, no sign-up.',
+      'Play Sea Battle free online — place your fleet and fire on a 10×10 grid to sink the computer’s ships first. Smart hunting AI at three levels.',
     shortDescription: 'Hunt and sink the enemy fleet.',
     howToPlay: [
       'Place your five ships on your grid, or tap Auto-place to set the whole fleet at once.',
@@ -2456,7 +2456,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Kakuro Online — Free Cross Sums Number Puzzle, No App',
     h1: 'Kakuro',
     metaDescription:
-      'Play Kakuro free online — fill the white cells 1–9 so every run adds up to its clue with no repeated digits. 16 hand-checked puzzles from easy to expert, with notes and a combo helper. No download, no sign-up.',
+      'Play Kakuro free online — fill white cells 1–9 so each run matches its clue with no repeats. 16 hand-checked puzzles with notes and combo helper.',
     shortDescription: 'Cross-sums: fill the grid to the clues.',
     howToPlay: [
       'Fill each empty white cell with a digit from 1 to 9.',
@@ -2484,7 +2484,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Beatline Online — Free 4-Lane Rhythm Game, No App',
     h1: 'Beatline',
     metaDescription:
-      'Play Beatline free online — hit falling notes in the right lane at the right beat across 5 stages. Daily challenge and practice mode, live combo and multiplier. No download, no sign-up.',
+      'Play Beatline free online — hit falling notes in the right lane on the beat across 5 stages. Daily challenge, practice mode, and live combos.',
     shortDescription: 'Hit the note, on the beat, in the lane.',
     howToPlay: [
       'Notes fall down four lanes toward the judgement line at the bottom.',
@@ -2512,7 +2512,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Skew Online — Free Tilt & Match Puzzle, No App',
     h1: 'Skew',
     metaDescription:
-      'Play Skew free online — tilt the whole board instead of swiping tiles, shear the grid diagonally, and match 5 colours in cascading waves. No download, no sign-up.',
+      'Play Skew free online — tilt the whole board instead of swiping tiles, shear the grid diagonally, and match 5 colours in cascading waves. No app.',
     shortDescription: 'Tilt the board, let the colours line up.',
     howToPlay: [
       'Tap the left or right tilt button (or press ←/→ or A/D) to shear the whole board diagonally, one row at a time.',
@@ -2540,7 +2540,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Turntile Online — Free Flip & Reveal Tile Puzzle',
     h1: 'Turntile',
     metaDescription:
-      'Play Turntile free online — flip 2×2 blocks to swap tiles and reveal their hidden face until every tile on the board shows the same symbol. No download, no sign-up.',
+      'Play Turntile free online — flip 2×2 blocks to swap tiles and reveal hidden faces until every tile on the board shows the same symbol. No sign-up.',
     shortDescription: 'Flip a block, reveal its faces, match the whole board.',
     howToPlay: [
       'Every tile has two faces; only one is showing at a time.',
@@ -2565,7 +2565,7 @@ export const gamePages: GamePage[] = [
   {
     slug: 'stakehouse',
     game: 'stakehouse',
-    title: 'Play Stakehouse Online — Free Push-Your-Luck Jar Betting Game',
+    title: 'Play Stakehouse Online — Free Push-Your-Luck Jar Game',
     h1: 'Stakehouse',
     metaDescription:
       'Play Stakehouse free online — split your bankroll across four jars of fully visible odds and cash in as gems and duds get drawn. No download, no sign-up.',
@@ -2595,7 +2595,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Grasp Online — Free Push-Your-Luck Card Gauge Game',
     h1: 'Grasp',
     metaDescription:
-      'Play Grasp free online — grasp or release each card as it flips, but every grasp fills your haste gauge until it forces the round to end. No download, no sign-up.',
+      'Play Grasp free online — grasp or release each card as it flips, while every grasp fills your haste gauge until it forces the round to end.',
     shortDescription: 'Grasp cards for points, but the haste gauge is always rising.',
     howToPlay: [
       'Cards flip one at a time from a shuffled deck. Grasp a card to add its value to your score, or release it for free and move on.',
@@ -2621,7 +2621,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Countcircle Online — Free Josephus Survival Arcade Game',
     h1: 'Countcircle',
     metaDescription:
-      'Play Countcircle free online — the deadly count is already heading for your seat. Swap places before the window closes and survive as long as you can. No download, no sign-up.',
+      'Play Countcircle free online — the deadly count is already heading for your seat. Swap places before the window closes and survive longer.',
     shortDescription: 'Swap seats before the deadly count reaches you.',
     howToPlay: [
       'You sit in a circle of seats. Every elimination cycle, a target seat is telegraphed with a pulsing ring.',
@@ -2647,7 +2647,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Offbeat Online — Free Inverted Rhythm Survival Game',
     h1: 'Offbeat',
     metaDescription:
-      'Play Offbeat free online — an inverted rhythm game where you tap the silent gap between beats, not the beat itself. Survive as the pulse speeds up. No download, no sign-up.',
+      'Play Offbeat free online — an inverted rhythm game where you tap the silent gap between beats, not the beat itself. Survive as the pulse speeds up.',
     shortDescription: 'Tap the silence between the beats, not the beats.',
     howToPlay: [
       'Tap the ring or press Space to start. A steady pulse then fires and speeds up every cycle — watch the ring fill between each pulse.',
@@ -2673,7 +2673,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Hogline Online — Free Curling Momentum Puzzle',
     h1: 'Hogline',
     metaDescription:
-      'Play Hogline free online — a curling-inspired momentum puzzle. Throw stones with the right power and angle, bounce off obstacles, and control the house. No download, no sign-up.',
+      'Play Hogline free online — a curling-inspired momentum puzzle. Throw stones with the right power and angle, bounce off obstacles, and own the house.',
     shortDescription: 'Throw stones, control the house, master the bounce.',
     howToPlay: [
       'Set your throw power and angle, then release — your stone slides and slows down under friction as it travels up the sheet.',
@@ -2725,7 +2725,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Gravwell Online — Free Gravity Slingshot Puzzle',
     h1: 'Gravwell',
     metaDescription:
-      'Play Gravwell free online — aim and launch a probe past orbiting planets and let gravity bend its path into the target ring. One shot, then physics takes over. No download, no sign-up.',
+      'Play Gravwell free online — aim and launch a probe past orbiting planets so gravity bends its path into the target ring. One shot, pure physics.',
     shortDescription: 'One shot. Gravity bends the rest.',
     howToPlay: [
       'Drag the launch pad, use the angle/power steppers, or the arrow keys to aim your probe.',
@@ -2751,7 +2751,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Loopgrid Online — Free Cyclic Grid Puzzle',
     h1: 'Loopgrid',
     metaDescription:
-      'Play Loopgrid free online — cycle whole rows and columns of a color grid (the far end wraps around) to line up every row. No empty tile, no sliding — every move loops. No download, no sign-up.',
+      'Play Loopgrid free online — cycle whole rows and columns of a wrapping color grid to align every row. No empty tile, no sliding — every move loops.',
     shortDescription: 'Cycle rows and columns — the far end always wraps around.',
     howToPlay: [
       'Every tile in the grid has a color. There is no empty slot — you never slide a single tile.',
@@ -2777,7 +2777,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bisect Online — Free Midpoint Timing Game',
     h1: 'Bisect',
     metaDescription:
-      'Play Bisect free online — a pure timing game with no clock and no countdown. Watch for the start signal, then tap the exact halfway point before the end signal arrives — once it flashes, you are already too late. No download, no sign-up.',
+      'Play Bisect free online — tap the exact halfway point before the end signal arrives, with no clock or countdown. Instant timing game, no sign-up.',
     shortDescription: 'No clock, no countdown — tap the exact midpoint between two signals.',
     howToPlay: [
       'Press Space, tap, or click to arm a round — after a short random pause a start flash fires, and an interval of unknown length begins.',
@@ -2803,7 +2803,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Slotter Online — Free Sorted-Row Insertion Game',
     h1: 'Slotter',
     metaDescription:
-      'Play Slotter free online — a number card approaches the deadline every round. Click the exact gap in your sorted row before it arrives, or the row breaks. No download, no sign-up.',
+      'Play Slotter free online — a number card approaches the deadline every round. Click the exact gap in your sorted row before it arrives. No download.',
     shortDescription: 'Slot the card into the exact gap before it reaches the deadline.',
     howToPlay: [
       'A number card appears and slides steadily toward the deadline on a fixed schedule.',
@@ -2829,7 +2829,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Carousel Online — Free Rotating Ring Match Game',
     h1: 'Carousel',
     metaDescription:
-      'Play Carousel free online — a ring of slots rotates on its own every time you place a marble. Line up three of the same color along the ring before it fills up. No download, no sign-up.',
+      'Play Carousel free online — a ring of slots rotates every time you place a marble. Line up three of the same color along the ring before it fills.',
     shortDescription: 'Place a marble, the ring turns itself — line up three to clear them.',
     howToPlay: [
       'Choose a colored marble from your hand and place it in the loader slot.',
@@ -2852,10 +2852,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'gridlock',
     game: 'gridlock',
-    title: 'Play Gridlock Online — Free Traffic Intersection Survival Game',
+    title: 'Play Gridlock Online — Free Traffic Intersection Game',
     h1: 'Gridlock',
     metaDescription:
-      'Play Gridlock free online — four lanes of traffic approach a single intersection. Grant right-of-way to one lane at a time and keep every car moving without a crash or a timeout. No download, no sign-up.',
+      'Play Gridlock free online — four lanes of traffic approach one intersection. Grant right-of-way one lane at a time to prevent crashes or timeouts.',
     shortDescription: 'One intersection, four lanes — grant right-of-way without a crash.',
     howToPlay: [
       'Cars approach a single shared intersection continuously from all four directions.',
@@ -2881,7 +2881,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bearing Online — Free Compass Deduction Treasure Hunt',
     h1: 'Bearing',
     metaDescription:
-      'Play Bearing free online — a treasure is buried somewhere on the grid. Each dig only tells you which direction to go, never how far. Triangulate the exact spot before you run out of shovels. No download, no sign-up.',
+      'Play Bearing free online — a treasure is buried on the grid. Each dig shows only direction, never distance. Triangulate it before shovels run out.',
     shortDescription: 'Every dig gives a direction, never a distance — triangulate the treasure.',
     howToPlay: [
       'A treasure is hidden somewhere on the grid, but you cannot see it directly.',
@@ -2907,7 +2907,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Strata Online — Free 3D Voxel Deduction Puzzle',
     h1: 'Strata',
     metaDescription:
-      'Play Strata free online — a hidden 3D shape is buried in a cube grid. Slice through it to see cross-sections, then reconstruct the exact shape from what you learn. No download, no sign-up.',
+      'Play Strata free online — a hidden 3D shape is buried in a cube grid. Slice cross-sections and reconstruct the exact shape from what you learn.',
     shortDescription: 'Slice a hidden 3D shape to see its cross-sections, then reconstruct it.',
     howToPlay: [
       'A 3D shape is hidden somewhere inside the cube grid — you cannot see it directly.',
@@ -2933,7 +2933,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bankshot Online — Free Cushion Physics Billiards Puzzle',
     h1: 'Bankshot',
     metaDescription:
-      'Play Bankshot free online — aim and fire a ball off cushion walls to reach the target. Real bounce physics and rolling friction decide where it stops. No download, no sign-up.',
+      'Play Bankshot free online — aim and fire a ball off cushion walls into the target. Real bounce physics and rolling friction decide where it stops.',
     shortDescription: 'Bank the ball off the walls — physics decides where it stops.',
     howToPlay: [
       'Drag from the launch point (or use the angle/power steppers) to aim, then fire.',
@@ -2960,7 +2960,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Morse Relay Online — Free Morse Code Typing Game',
     h1: 'Morse Relay',
     metaDescription:
-      'Play Morse Relay free online — key a target word in real Morse code by holding for dots and dashes, and resting for the right gaps between them. No download, no sign-up.',
+      'Play Morse Relay free online — key a target word in real Morse code by holding for dots and dashes and resting for the right gaps. No download.',
     shortDescription: 'Hold to key dots and dashes, release for gaps — send the word in Morse code.',
     howToPlay: [
       'A target word appears — key it out in Morse code using a single telegraph key.',
@@ -3217,7 +3217,7 @@ export const gamePages: GamePage[] = [
   {
     slug: 'plop-landing',
     game: 'plop-landing',
-    title: 'Play Plop Landing Online — Hold, Release and Plop Onto the Flower',
+    title: 'Plop Landing — One-Tap Sky Island Arcade Game Free',
     h1: 'Plop Landing',
     metaDescription:
       'Play Plop Landing free online: hold to charge Mallang the jelly, release to leap across cloud islands, read the wind, and land on the flower.',
