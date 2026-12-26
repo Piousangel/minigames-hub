@@ -1684,6 +1684,50 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='true-hue'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='dead-level'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='dead-level'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='dead-level'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Dead Level archival brass-and-wood studio palette (scoped to component root) */
+[data-dead-level] {
+  --dl-paper: #f4efe6;
+  --dl-paper-hi: #faf7f1;
+  --dl-paper-lo: #e8e0d2;
+  --dl-ink: #191816;
+  --dl-ink-2: #4f4b43;
+  --dl-ink-3: #6c655a;
+  --dl-line: rgba(25, 24, 22, 0.16);
+  --dl-line-hi: rgba(25, 24, 22, 0.34);
+  --dl-brass: #c49032;
+  --dl-brass-hi: #e2bc6b;
+  --dl-brass-lo: #8c6218;
+  --dl-emerald: #198754;
+  --dl-emerald-bg: #e3f3ea;
+  --dl-emerald-ink: #115d39;
+  --dl-poised-bg: #fbf2df;
+  --dl-poised-ink: #7a510c;
+  --dl-tilted-bg: #fae9e2;
+  --dl-tilted-ink: #87351d;
+  --dl-tilted-chip: #c65a3a;
+  --dl-toppled-bg: #f9e3e1;
+  --dl-toppled-ink: #7f2119;
+  --dl-toppled-chip: #b9382c;
+  --dl-swatch-cork: #cfa97b;
+  --dl-swatch-clay: #c66142;
+  --dl-swatch-slate: #3a4657;
+  --dl-swatch-brass: #c49032;
+  --dl-swatch-iron: #23262e;
 }
 
 /* True Hue neutral D65 darkroom studio palette (scoped to component root) */

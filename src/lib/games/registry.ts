@@ -134,6 +134,7 @@ export type GamePage = GamePageBase &
     | { game: 'moss-isle' }
     | { game: 'halve-it' }
     | { game: 'true-hue' }
+    | { game: 'dead-level' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3496,6 +3497,47 @@ export const gamePages: GamePage[] = [
       {
         q: 'Does True Hue store personal data or require audio?',
         a: 'No account is required and True Hue writes zero custom browser storage keys. Synthesized dial pings, shutter clicks, and reveal chords are optional and toggle cleanly with the mute button or M hotkey, leaving the entire lab 100% playable silently.',
+      },
+    ],
+  },
+  {
+    slug: 'dead-level',
+    game: 'dead-level',
+    title: 'Dead Level — Daily Physics Balance & Fulcrum Puzzle',
+    h1: 'Dead Level',
+    metaDescription:
+      'Balance five daily architectural sculptures on a 200 mm rail across wedges, 3× brass alloys, memory veil, and pinned counterweights. Free, no sign-up.',
+    shortDescription: 'Balance five daily sculptures on a 200 mm rail by judging center of mass.',
+    howToPlay: [
+      'Each UTC calendar day generates the exact same five torque equilibrium rounds worldwide: Pure Form (Round I), Cantilever (Round II), Alloy (Round III), Veil (Round IV), and Counter (Round V).',
+      'Drag horizontally across the archival drafting stage—or tap the ◀ and ▶ buttons on the bench dock—to slide the brass knife-edge fulcrum along the zero-tare 200 mm carbon rail until it sits directly beneath the sculpture’s true center of mass.',
+      'Keyboard players can focus the balance stage and nudge with ArrowLeft and ArrowRight in 2.0 mm steps (hold Shift for 0.4 mm micro-trim), press Enter or Space to release the rail, press M to mute audio, and press Escape to close open dialogs.',
+      'During Round IV (Veil), study the cork and 2× slate arrangement during the 2.8-second memorize countdown before the woven linen veil drops and unlocks the fulcrum slider.',
+      'In Round V (Counter), the brass fulcrum is riveted at a fixed off-center pin: slide the underslung 3× brushed brass poise weight until its opposite torque cancels the sculpture and tethered brass bob, then press Release to watch the beam settle and reveal the emerald TRUE equilibrium line.',
+    ],
+    strategy: [
+      'Estimate mass moments pairwise before fine-tuning. Two blocks of equal mass balance halfway between their horizontal centers, so mentally collapsing adjacent columns into one combined midpoint lets you locate the global center of mass in seconds without arithmetic.',
+      'In Round II (Cantilever), watch the right-triangle wedges closely. A sloped clay wedge concentrates two-thirds of its area toward its vertical back wall, shifting its centroid one-sixth of its base width away from its midpoint toward the tall face, while circular discs remain centered and weigh pi/4 (about 78.5%) of a bounding square.',
+      'In Round III (Alloy), respect the 3× density jump on Brushed Brass immediately. Even a modest brass block pulls three times harder per unit area than a tall warm cork pillar, so anchor your fulcrum estimate near the brass mass first and treat surrounding cork columns as secondary trim.',
+      'In Round IV (Veil), use the 2.8-second memorize window to picture a single target tick along the 0–200 mm ruler rather than trying to remember every individual block height. Once the linen veil descends and unlocks input, glide straight to that memorized millimeter mark.',
+      'In Round V (Counter), balance leverage against mass: moving the 3× brass poise weight twice as far from the pinned rivet doubles its restoring torque. Account for the tethered hanging brass bob on the sculpture side—its pentagonal profile carries an exact 0.7936 × width × height area at 3× density right beneath its suspension wire.',
+    ],
+    faq: [
+      {
+        q: 'How does Dead Level compute exact center of mass and tilt?',
+        a: 'Dead Level integrates every shape analytically across the 200 mm rail using exact area and centroid geometry—including width × height for rectangles, half base × height with ±width/6 centroid shift for sloped wedges, pi × r² for discs, and exact shoelace pentagon area (0.7936 × width × height) for hanging brass bobs—weighted by material density (Cork and Clay 1×, Slate 2×, Brass 3×). Placing your fulcrum or poise weight within ±1.5 mm locks a DEAD LEVEL 0.0° equilibrium.',
+      },
+      {
+        q: 'Why does Round IV (Veil) lock controls for 2.8 seconds?',
+        a: 'Round IV displays the Cork and 2× Slate composition for 2.8 seconds beneath a shrinking brass countdown strip while pointer dragging, Arrow nudges, and Release remain locked. As soon as the linen veil drops over the sculpture, controls unlock so you position the fulcrum purely from visual memory.',
+      },
+      {
+        q: 'How is Round V (Counter) different from Rounds I through IV?',
+        a: 'Rounds I through IV let you slide the brass fulcrum beneath the entire sculpture to match its center of mass. Round V pins the fulcrum at a fixed off-center rivet (always keeping at least 0.22 rail-span initial clearance from the poise weight) and asks you to slide an underslung 3× brass counterweight until net torque equals zero.',
+      },
+      {
+        q: 'Does Dead Level write browser storage or require audio?',
+        a: 'No sign-up is required and Dead Level writes zero custom browser storage keys—Daily scores and Endless session streaks live cleanly in memory for your active visit. Optional synthesized detent ticks, brass harmonic chimes, and wooden tilt thuds mute cleanly via the top-right speaker button or M key.',
       },
     ],
   },

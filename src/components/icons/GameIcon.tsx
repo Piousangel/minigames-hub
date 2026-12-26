@@ -1148,6 +1148,16 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // dead-level — precision balance beam poised over a brass knife-edge fulcrum prism
+  'dead-level': (
+    <>
+      <line x1="3.5" y1="13" x2="20.5" y2="13" />
+      <polygon points="12,13.6 15.8,20.2 8.2,20.2" {...soft} />
+      <rect x="5" y="7.5" width="4.2" height="5.5" rx="0.8" {...soft} />
+      <rect x="14.2" y="5.5" width="3.8" height="7.5" rx="0.8" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

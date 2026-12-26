@@ -361,6 +361,7 @@ export const PRIVATE_EVAL_TRILOGY: PrivateEvalTitle[] = [
       'Nudge tilted beams back to dead-zero equilibrium across five brisk daily rounds with crisp tactile feedback and full offline compatibility.',
     flower: 'var(--garden-clover)',
     wash: '#eef7e6',
+    demoHref: '/dead-level',
   },
 ]
 
