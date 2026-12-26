@@ -35,7 +35,7 @@ export function AdSlot({ slot, className, minHeight = 90 }: { slot: AdSlotName; 
     <ins
       ref={ref}
       className={`adsbygoogle ${fixedSize ? '' : 'block'} ${className ?? ''}`}
-      style={fixedSize ? { display: 'inline-block', width: fixedSize.width, height: fixedSize.height } : { display: 'block', minHeight }}
+      style={fixedSize ? { display: 'inline-block', width: fixedSize.width, height: fixedSize.height } : { display: 'block', width: '100%', minHeight }}
       data-ad-client={clientId}
       data-ad-slot={unit.id}
       {...(fixedSize ? {} : { 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' })}

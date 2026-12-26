@@ -36,13 +36,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: "document.documentElement.classList.add('has-js')",
           }}
         />
-        {/* AdSense 로더 — 게재가 켜진 경우에만 로드(승인 전엔 비활성). */}
-        {siteConfig.adsenseEnabled && siteConfig.adsenseClientId && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}`}
-            crossOrigin="anonymous"
-          />
+        {/* AdSense 로더 — 승인 게재(adsenseEnabled) 또는 스니펫 검증 모드(adsenseVerificationScript)에서만 로드. */}
+        {(siteConfig.adsenseEnabled || siteConfig.adsenseVerificationScript) && siteConfig.adsenseClientId && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: [
+                  'window.dataLayer=window.dataLayer||[];',
+                  'function gtag(){window.dataLayer.push(arguments);}',
+                  "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});",
+                ].join(''),
+              }}
+            />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}`}
+              crossOrigin="anonymous"
+            />
+          </>
         )}
         {/* Synthwave background — decorative, fixed, behind all content. */}
         <div aria-hidden="true" className="synthwave-bg" />

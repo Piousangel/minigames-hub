@@ -10,6 +10,8 @@ export const siteConfig = {
   // 홈 2곳(home-about·home-footer)은 실제 단위 연결됨(11-20), 게임 페이지(game-incontent)는 단위 미생성이라 켜도 안 그림.
   // EU 트래픽엔 인증 CMP도 필요.
   adsenseEnabled: false,
+  // AdSense 콘솔이 코드 스니펫 검증을 요구할 때만 true(슬롯 노출 없이 로더만 주입). 메타 태그 단독 인증 시 false 유지.
+  adsenseVerificationScript: false,
   // 후원(선택) — Ko-fi 페이지. 위젯 스크립트가 아니라 단순 외부 링크로만 연결(외부 JS·추적기
   // 금지 원칙 유지). 비우면 후원 링크가 안 뜬다.
   kofiUrl: 'https://ko-fi.com/piousangel',
