@@ -256,6 +256,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'moss-isle', // #680 원형 중력 떨어뜨려 합치기(12-19 공개, 오늘의 판 30개)
       'halve-it',
       'true-hue',
+      'dead-level',
       'ricochet',
       'splice',
       'quarry',

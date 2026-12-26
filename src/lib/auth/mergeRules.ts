@@ -79,6 +79,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'moss-isle': 'mossIsleDaily', // #680·#710 best:moss-isle = 최근 오늘의 판 완료(4필드) 또는 진행(3필드) — 늦은 날짜, 같은 날 완료>진행, 진행끼리 긴 angles, 완료끼리 로컬 유지
   'halve-it': 'local', // zero custom browser storage keys
   'true-hue': 'local', // zero custom browser storage keys
+  'dead-level': 'local', // zero custom browser storage keys
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */

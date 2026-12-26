@@ -105,7 +105,7 @@ export default function DailyHub() {
       <DailyCountdown />
       <DailySetTrophy />
 
-      {/* Daily Precision Spotlight chain: connects /daily players straight into Halve It and True Hue without shifting grid layout */}
+      {/* Daily Precision Spotlight chain: connects /daily players straight into the complete 3-game Daily Precision Trilogy without shifting grid layout */}
       <section
         aria-label="Featured daily precision puzzles"
         data-testid="daily-halve-it-chain"
@@ -113,10 +113,10 @@ export default function DailyHub() {
       >
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-garden-coral-text">
-            Daily Precision Chain · 5 UTC Rounds Each
+            Daily Precision Trilogy · 5 UTC Rounds Each
           </p>
           <p className="mt-0.5 text-[15px] leading-5 font-semibold text-garden-ink">
-            Halve It (50/50 geometry slices) &amp; True Hue (OKLab color matching lab)
+            Halve It (50/50 geometry), True Hue (OKLab color), &amp; Dead Level (torque balance)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -132,6 +132,13 @@ export default function DailyHub() {
             className="garden-jelly inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
           >
             Play True Hue →
+          </Link>
+          <Link
+            href="/dead-level"
+            data-testid="daily-dead-level-link"
+            className="garden-jelly inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
+          >
+            Play Dead Level →
           </Link>
         </div>
       </section>

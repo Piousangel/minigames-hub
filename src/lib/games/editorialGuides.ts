@@ -384,6 +384,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'dead-level': {
+    genre: 'Torque Equilibrium & Center-of-Mass Physics Puzzle',
+    controlsTitle: 'Fluid brass fulcrum dragging, Shift millimeter trim, and focus isolation',
+    controls:
+      'Press and drag anywhere along the Retina archival drafting bench to glide the brass knife-edge fulcrum—or the underslung 3× poise carriage in Round V—smoothly across the 200 mm rail while watching the live millimeter readout update to the tenth of a millimeter. Tap the ◀ and ▶ dock buttons for crisp 1.0 mm steps, or focus the balance canvas and steer with ArrowLeft and ArrowRight in 2.0 mm increments (hold Shift for 0.4 mm micro-trim). Pressing Enter or Space releases the rail or advances to the next round only when focus is outside interactive toolbar buttons, guaranteeing that activating Daily, Endless, Info, Mute, or nudge controls via keyboard never drops a beam prematurely.',
+    mechanicsTitle: 'Analytical shoelace torque math, memorize & settling locks, and Endless lab',
+    mechanics:
+      'Every submission is graded continuously from its normalized rail error delta using 100 × exp(−(|delta| / 0.145)^1.45), locking a DEAD LEVEL 0.0° reading whenever |error| <= 1.5 mm and otherwise tilting the beam proportionally to net torque up to ±26° while the glass spirit-level bubble drifts toward the raised end. Both the 2.8-second Veil memorize window in Round IV and the damped spring settling animation after release enforce strict phase locks on pointer drags, Arrow nudges, and Release triggers. Finish all five shared UTC rounds to open the Equilibrium Report, copy a spoiler-free emoji summary (with a visible fallback textarea if clipboard permission is restricted), or switch to Endless mode for unlimited deterministic equilibrium plates.',
+    accessibilityTitle: 'Reduced-motion settling, optional procedural chimes, and zero storage',
+    accessibility:
+      'Dead Level maintains a fixed 500px studio bench from 360px phones to desktop displays with 44px+ buttons, non-overlapping toasts layered above dialogs, and zero layout shift during loading or scorecard review. When prefers-reduced-motion is enabled, spring oscillation and celebration sparks switch to a calm 140ms settle without hiding the emerald TRUE hairline, signed millimeter offset, or tilt degree readout. Optional WebAudio detent ticks, harmonic brass chimes, and wooden thuds mute cleanly with the speaker button or M key, and the game writes zero custom browser storage keys.',
+    extraFaq: [
+      {
+        q: 'Can I play Dead Level completely with a keyboard?',
+        a: 'Yes. Focus the balance bench canvas and use ArrowLeft or ArrowRight to slide in 2.0 mm steps, hold Shift for 0.4 mm micro-adjustments, press Enter or Space to release and advance, press M to toggle audio, and press Escape to close any open modal.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/halve-it', label: 'Halve It', note: '5-round daily 50/50 geometry slicing puzzle' },
+      { href: '/true-hue', label: 'True Hue', note: '5-round daily OKLab perceptual color matching lab' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

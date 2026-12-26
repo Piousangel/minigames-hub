@@ -12,7 +12,7 @@ export type CollectionIndexEntry = Readonly<Pick<Collection, 'games'>>
 export const collectionIndex: Readonly<Record<string, CollectionIndexEntry>> = {
   'original-games': {
     games: [
-      'slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'moss-isle', 'halve-it', 'true-hue',
+      'slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'moss-isle', 'halve-it', 'true-hue', 'dead-level',
       'ricochet', 'splice', 'quarry', 'decant', 'duplex', 'pinwheel', 'overfold', 'sonar', 'latch', 'flywheel',
       'overdub', 'deepdive', 'umbra', 'reactor', 'cleave', 'fuse', 'polytap', 'ripple', 'ticker', 'backspace',
       'stackpot', 'zero-hour', 'overload', 'prospector', 'flapjack', 'interlock', 'handful',
