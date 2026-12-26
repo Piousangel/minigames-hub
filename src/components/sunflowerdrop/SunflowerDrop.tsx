@@ -1,6 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { CelebrationBurst } from '@/components/CelebrationBurst'
+import { useGameNav } from '@/components/GameNav'
+import { copyText } from '@/lib/clipboard'
+import { stripTodayPrefix, sunflowerGrid } from '@/lib/daily/habitSet'
 import { DROP_BOARDS } from '@/lib/games/sunflowerdrop/boards'
 import { dragShot } from '@/lib/games/sunflowerdrop/drag'
 import { DROP_SLUG, FRESH, resetEvents, shotEvents, type AttemptMark } from '@/lib/games/sunflowerdrop/events'
@@ -153,8 +158,10 @@ export function SunflowerDrop() {
   // 이번 방문의 정원별 핌 기록(저장 안 함 — 새 저장 키 0)과 다섯 정원을 처음 다 채운 점프(그 판정 화면에만 마무리 장면)
   const [record, setRecord] = useState<BloomRecord>(() => emptyRecord(DROP_BOARDS.length))
   const [finaleKey, setFinaleKey] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [manualCopy, setManualCopy] = useState('')
   const copyTimer = useRef(0)
+  const nav = useGameNav()
   useEffect(() => () => {
     window.clearTimeout(curtainTimer.current)
     window.clearTimeout(copyTimer.current)
@@ -215,7 +222,8 @@ export function SunflowerDrop() {
       if (c) curtainTimer.current = window.setTimeout(() => setCurtain(null), CURTAIN_MS)
       clearCues()
       clearDrag()
-      setCopied(false)
+      setCopyState('idle')
+      setManualCopy('')
       window.clearTimeout(copyTimer.current)
       setFinaleKey(null)
       setRun((n) => n + 1)
@@ -746,6 +754,7 @@ export function SunflowerDrop() {
           {offTop !== null && <path d={`M${offTop} ${cam.y + 0.12} l0.22 0.32 h-0.44 z`} fill={C.trail} />}
         </svg>
         {/* 다섯 정원을 다 피운 판정 화면에만 꽃밭 마무리(카드 761 D7) — 움직임 켬이면 핌 연출 뒤에 뜬다 */}
+        <CelebrationBurst active={done && shown.status === 'bloom'} count={48} />
         {finale && <GardenFinale record={record} reduced={reduced} onReplay={replayAll} />}
         {curtain && <GardenCurtain key={curtain.key} garden={curtain.garden} total={curtain.total} name={curtain.name} />}
         {/* 음소거: 공용 minigames:muted(다른 게임과 같은 키 — 새 저장 키 0). 판 오른쪽 위 하늘 칸에 띄워 줄 높이를 늘리지 않는다. */}
@@ -833,45 +842,68 @@ export function SunflowerDrop() {
         ))}
       </nav>
       {done && shown.status === 'bloom' && (
-        <div className="mt-2 flex justify-center">
-          <button
-            type="button"
-            data-testid="drop-share"
-            className="min-h-11 rounded-md border-2 border-border bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            onClick={() => {
-              const jumps = shown.shots.length
-              const shareUrl = tagShareUrl(`${siteConfig.url}/sunflower-drop`, 'copy')
-              const summary = `🌻 Sunflower Drop — Garden ${bi + 1}/${DROP_BOARDS.length} (${board.name}) bloomed in ${jumps} ${jumps === 1 ? 'jump' : 'jumps'}!\n${shareUrl}`
-              sendHit(DROP_SLUG, 'share_copy')
-              const doneCopy = () => {
-                setCopied(true)
-                window.clearTimeout(copyTimer.current)
-                copyTimer.current = window.setTimeout(() => setCopied(false), 3000)
-              }
-              const fallbackCopy = () => {
-                try {
-                  const ta = document.createElement('textarea')
-                  ta.value = summary
-                  ta.setAttribute('readonly', '')
-                  ta.style.position = 'fixed'
-                  ta.style.opacity = '0'
-                  document.body.appendChild(ta)
-                  ta.select()
-                  if (document.execCommand('copy')) doneCopy()
-                  document.body.removeChild(ta)
-                } catch {
-                  /* ignore */
-                }
-              }
-              if (navigator.clipboard?.writeText) {
-                void navigator.clipboard.writeText(summary).then(doneCopy, fallbackCopy)
-              } else {
-                fallbackCopy()
-              }
-            }}
+        <div className="mt-2 flex flex-col items-center gap-2">
+          <p
+            data-testid="drop-share-grid"
+            aria-label={`Garden progress: ${record.filter((v) => v > 0).length} of ${DROP_BOARDS.length} bloomed`}
+            className="text-base tracking-widest"
           >
-            {copied ? 'Copied ✓' : 'Copy result'}
-          </button>
+            {sunflowerGrid(record, bi, shown.shots.length)}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              data-testid="drop-share"
+              className="min-h-11 rounded-md border-2 border-border bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              onClick={async () => {
+                const jumps = shown.shots.length
+                const grid = sunflowerGrid(record, bi, jumps)
+                const shareUrl = tagShareUrl(`${siteConfig.url}/sunflower-drop`, 'copy')
+                const summary = `🌻 Sunflower Drop — Garden ${bi + 1}/${DROP_BOARDS.length} (${board.name}) bloomed in ${jumps} ${jumps === 1 ? 'jump' : 'jumps'}!\n${grid}\n${shareUrl}`
+                sendHit(DROP_SLUG, 'share_copy')
+                const ok = await copyText(summary)
+                setCopyState(ok ? 'copied' : 'failed')
+                setManualCopy(ok ? '' : summary)
+                window.clearTimeout(copyTimer.current)
+                copyTimer.current = window.setTimeout(() => setCopyState('idle'), 3000)
+              }}
+            >
+              {copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Copy failed — retry' : 'Copy result'}
+            </button>
+            {nav.picks.today && nav.nextHref && nav.nextTitle ? (
+              <Link
+                href={nav.nextHref}
+                onClick={() => sendHit(DROP_SLUG, 'next_ovl')}
+                data-testid="drop-next-daily"
+                className="inline-flex min-h-11 items-center rounded-md border-2 border-accent bg-accent/15 px-4 text-sm font-semibold text-fg transition-colors hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Next Daily: {stripTodayPrefix(nav.nextTitle)} →
+              </Link>
+            ) : nav.slug ? (
+              <Link
+                href="/daily"
+                data-testid="drop-all-dailies"
+                className="inline-flex min-h-11 items-center rounded-md border-2 border-accent bg-accent/15 px-4 text-sm font-semibold text-fg transition-colors hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                All dailies complete · More puzzles →
+              </Link>
+            ) : null}
+          </div>
+          {manualCopy && (
+            <textarea
+              readOnly
+              rows={3}
+              value={manualCopy}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+              aria-label="Result to copy"
+              data-testid="drop-share-manual"
+              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-surface px-2.5 py-1.5 text-[16px] text-fg"
+            />
+          )}
+          <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="drop-share-status">
+            {copyState === 'copied' ? 'Result copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Copy the result below.' : ''}
+          </span>
         </div>
       )}
     </div>

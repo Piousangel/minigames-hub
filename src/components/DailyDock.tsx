@@ -14,6 +14,11 @@ import {
   msUntilNextUTCDay,
 } from '@/lib/dailyStreak'
 import { msUntilNextLocalDay, todayUTC } from '@/lib/dailyDate'
+import { dailySetSummary } from '@/lib/daily/habitSet'
+import { dailyHref } from '@/lib/games/dailyFirst'
+import { gameIndex } from '@/lib/games/gameIndex'
+import { sendHit } from '@/lib/hit'
+import { useTodayLead } from '@/lib/home/useTodayLead'
 import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
 
 /**
@@ -32,7 +37,9 @@ import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
  * - 'Next daily' = 이 쪽 게임의 다음 판. 말랑 미끄럼길은 현지 자정(D3, garden.ts gardenDay와 같은 규칙), 나머지는 UTC 자정.
  */
 export function DailyDock() {
-  const localRollover = useGameNav().slug === 'slime-slide'
+  const nav = useGameNav()
+  const localRollover = nav.slug === 'slime-slide'
+  const { garden, leadDone } = useTodayLead()
   const [ready, setReady] = useState(false)
   const [streak, setStreak] = useState(0)
   const [freezes, setFreezes] = useState(0)
@@ -63,6 +70,10 @@ export function DailyDock() {
   const done = Math.min(played, QUEST_TARGET)
   const questComplete = done >= QUEST_TARGET
   const milestone = milestoneReached(streak)
+  const dailySet = dailySetSummary(garden, leadDone)
+  const nextDailyPick = nav.picks.today
+  const nextDailyTitle = nextDailyPick ? (gameIndex.find((g) => g.slug === nextDailyPick.slug)?.h1 ?? nextDailyPick.slug) : null
+  const nextDailyUrl = nextDailyPick ? dailyHref(nextDailyPick.slug) : '/daily'
 
   return (
     <section
@@ -109,6 +120,23 @@ export function DailyDock() {
           </span>
         </div>
 
+        {/* 오늘의 데일리 세트 완료 진행률(기존 garden:done + fence-garden 기록 읽기 전용) */}
+        <div className="flex items-center gap-2" title="Flagship daily puzzles completed today">
+          <span className="text-xs text-fg-muted">Daily Set</span>
+          <span className="font-bold tabular-nums text-accent" data-testid="dock-daily-set">
+            {dailySet.completed}/{dailySet.total}
+          </span>
+          <span className="flex gap-1" aria-hidden="true">
+            {dailySet.slots.map((slot) => (
+              <span
+                key={slot.slug}
+                title={`${slot.label}: ${slot.done ? 'done' : 'ready'}`}
+                className={`h-2.5 w-2.5 rounded-full border border-current/30 ${slot.done ? 'bg-accent' : 'bg-white/10'}`}
+              />
+            ))}
+          </span>
+        </div>
+
         {/* 다음 데일리 카운트다운 */}
         {countdown && (
           <div className="ml-auto flex items-baseline gap-2">
@@ -141,6 +169,21 @@ export function DailyDock() {
           </Link>
         )}
       </p>
+
+      {/* 1-tap Next-Daily Continuum CTA (min-h-11 >= 44px) */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Link
+          href={nextDailyUrl}
+          onClick={() => {
+            if (nav.slug && nextDailyPick) sendHit(nav.slug, 'next_daily')
+          }}
+          data-testid="dock-next-daily"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent/45 bg-accent/10 px-3.5 py-2 text-xs font-bold text-fg transition-colors hover:border-accent hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <span>{nextDailyTitle ? `Next Daily Challenge: ${nextDailyTitle}` : 'Explore all daily challenges'}</span>
+          <GardenGlyph name="chevron" className="h-3.5 w-3.5 shrink-0" />
+        </Link>
+      </div>
 
       {/* 내일의 스포트라이트 예고 + 캘린더 알림(.ics). 게임오버 오버레이는 게임마다 내용 높이가 달라
           카드를 더하면 보드 밖으로 넘칠 수 있어 보드 아래 이곳에 둔다. */}

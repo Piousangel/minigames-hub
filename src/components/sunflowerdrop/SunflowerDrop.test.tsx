@@ -114,7 +114,7 @@ describe('SunflowerDrop 공개판', () => {
     fireEvent.click(shareBtn)
     await vi.waitFor(() => expect(shareBtn).toHaveTextContent('Copied ✓'))
     expect(writeText).toHaveBeenCalledWith(
-      '🌻 Sunflower Drop — Garden 1/5 (First Pot) bloomed in 1 jump!\nhttps://quickminigames.site/sunflower-drop?ref=share-copy',
+      '🌻 Sunflower Drop — Garden 1/5 (First Pot) bloomed in 1 jump!\n🌻🌱🌱🌱🌱\nhttps://quickminigames.site/sunflower-drop?ref=share-copy',
     )
     expect(events()).toContain('sunflower-drop:share_copy')
   })
