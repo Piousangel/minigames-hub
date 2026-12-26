@@ -165,6 +165,8 @@ export const GARDEN_BATCHES = {
   k: ['moss-isle'],
   // Halve It: tactile botanical studio canvas board inside paper garden frame
   l: ['halve-it'],
+  // True Hue: D65 darkroom OKLab color lab canvas inside paper garden frame
+  m: ['true-hue'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -272,6 +274,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'chess',
   'mancala',
   'halve-it',
+  'true-hue',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -288,6 +291,7 @@ export const GARDEN_CANVAS = [
   'backspace',
   'moss-isle', // #680: 판 그림만 캔버스(components/mossisle/MossIsle.tsx·draw.ts), 캔버스 안 글자 0
   'halve-it',
+  'true-hue',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

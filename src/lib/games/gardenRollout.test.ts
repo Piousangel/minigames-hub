@@ -81,6 +81,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'moss-isle': '../mossisle/MossIsle',
       // 배치 l: Halve It(캔버스 — GARDEN_CANVAS)
       'halve-it': 'GameHalveIt',
+      // 배치 m: True Hue(캔버스 — GARDEN_CANVAS)
+      'true-hue': 'GameTrueHue',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

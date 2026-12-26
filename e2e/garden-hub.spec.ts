@@ -204,9 +204,9 @@ test('garden-hub /daily: 카운트다운 밤 정원 판이 하이드레이션 �
   expect(cls).toBeLessThanOrEqual(0.02)
 })
 
-// 카드 593: /daily 첫 칸 = 새 오리지널 데일리(12-16~20 꽃담, 12-21~31 Moss Isle, 01-01~22 Halve It). 정적 HTML은 빌드 시각, 마운트 뒤 클라이언트 시계로 다시 고른다.
+// 카드 593: /daily 첫 칸 = 새 오리지널 데일리(12-16~20 꽃담, 12-21~31 Moss Isle, 01-01 Halve It, 01-02~23 True Hue). 정적 HTML은 빌드 시각, 마운트 뒤 클라이언트 시계로 다시 고른다.
 for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1440', width: 1440, height: 900 }]) {
-  test(`garden-hub /daily ${vp.name}: 기간 안(12-20)이면 첫 칸이 꽃담 ?ref=daily-hub(그 링크 하나만), 가로 넘침 0 · 01-23이면 고정이 풀린다`, async ({ page }) => {
+  test(`garden-hub /daily ${vp.name}: 기간 안(12-20)이면 첫 칸이 꽃담 ?ref=daily-hub(그 링크 하나만), 가로 넘침 0 · 01-24이면 고정이 풀린다`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height })
     await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
     const grid = page.getByRole('region', { name: 'Daily games' })
@@ -227,10 +227,10 @@ for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1440', widt
     const [a, b] = await Promise.all([grid.locator('li').nth(0).boundingBox(), grid.locator('li').nth(1).boundingBox()])
     expect(Math.abs(a!.width - b!.width)).toBeLessThanOrEqual(1)
 
-    await page.clock.setFixedTime(new Date('2027-01-23T00:00:00Z'))
+    await page.clock.setFixedTime(new Date('2027-01-24T00:00:00Z'))
     await page.goto('/daily')
     await expect(page.locator('main a[href*="ref=daily-hub"]')).toHaveCount(0)
-    await expect(first).not.toHaveAttribute('href', /fence-garden|moss-isle|halve-it/)
+    await expect(first).not.toHaveAttribute('href', /fence-garden|moss-isle|halve-it|true-hue/)
     await expect(grid.locator('li')).toHaveCount(n)
   })
 }
