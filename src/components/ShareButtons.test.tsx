@@ -73,5 +73,18 @@ describe('ShareButtons', () => {
     expect(decodeURIComponent(t.href)).toContain('Plop Landing #1 ✅12 🌸7 https://quickminigames.site/plop-landing?ref=share-threads')
     await act(async () => fireEvent.click(screen.getByTestId('share-copy')))
     expect(write).toHaveBeenLastCalledWith('https://quickminigames.site/plop-landing?ref=share-copy')
+    expect(screen.getByRole('status')).toHaveTextContent('Link copied!')
+    await act(async () => fireEvent.click(screen.getByTestId('share-result')))
+    expect(write).toHaveBeenLastCalledWith('Plop Landing #1 ✅12 🌸7\nhttps://quickminigames.site/plop-landing?ref=share-copy')
+    expect(screen.getByRole('status')).toHaveTextContent('Result copied!')
+    expect(sendHit).toHaveBeenCalledWith('plop-landing', 'share_copy')
+  })
+
+  it('text 없이 기본 공유 모드에서는 Copy result 버튼을 숨기고 영어 토스트를 띄운다', async () => {
+    setNav(undefined)
+    render(<ShareButtons slug="snake" title="Snake" description="eat" />)
+    expect(screen.queryByTestId('share-result')).toBeNull()
+    await act(async () => fireEvent.click(screen.getByTestId('share-kakao')))
+    expect(screen.getByRole('status')).toHaveTextContent('Copied — paste into KakaoTalk')
   })
 })

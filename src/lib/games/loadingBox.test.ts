@@ -61,9 +61,16 @@ describe('게임 로딩 자리 높이 표(카드 807)', () => {
     }
   })
 
-  it('식의 값 = 잰 판 칸 높이(4쪽 표본, 390×844 칸 폭 358 · 1366×768 칸 폭 736, ±24px)', () => {
-    // 빌드 미리보기에서 잰 마운트 뒤 판 칸 높이(카드 807 PR 표). 표를 손으로 고쳐 이 값에서 멀어지면 실패한다.
-    const measured: Record<string, [number, number]> = { quadle: [3000, 1445], hogline: [960, 862], slotter: [308, 256], stakehouse: [903, 521] }
+  it('식의 값 = 잰 판 칸 높이(표본, 390×844 칸 폭 358 · 1366×768 칸 폭 736, ±24px)', () => {
+    // 빌드 미리보기에서 잰 마운트 뒤 판 칸 높이(카드 807 PR 표 + Wave 6 moss-isle·fence-garden 실측).
+    const measured: Record<string, [number, number]> = {
+      quadle: [3000, 1445],
+      hogline: [960, 862],
+      slotter: [308, 256],
+      stakehouse: [903, 521],
+      'moss-isle': [508, 522],
+      'fence-garden': [573, 495],
+    }
     for (const [slug, [phone, desk]] of Object.entries(measured)) {
       expect(Math.abs(evalPhone(LOADING_BOX[slug].m, 358, 844) - phone), `${slug} 390`).toBeLessThanOrEqual(24)
       expect(Math.abs(evalFit(LOADING_BOX[slug].l ?? LOADING_BOX[slug].d, 736, 768) - desk), `${slug} 1366`).toBeLessThanOrEqual(24)

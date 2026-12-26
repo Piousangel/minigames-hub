@@ -101,4 +101,21 @@ describe('SunflowerDrop 공개판', () => {
     expect(screen.queryByRole('button', { name: /copy/i })).toBeNull()
     for (const b of screen.getAllByRole('button')) expect(b.className).toMatch(/\b(min-h-11|h-11)\b/)
   })
+
+  it('정원 핌 뒤 1클릭 Copy result 버튼이 나타나고, 클릭 시 결과 요약+공유 URL을 복사한다', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<SunflowerDrop />)
+    expect(screen.queryByTestId('drop-share')).toBeNull()
+    aimAndJump(80, 12)
+    const shareBtn = screen.getByTestId('drop-share')
+    expect(shareBtn).toHaveTextContent('Copy result')
+    expect(shareBtn.className).toMatch(/\bmin-h-11\b/)
+    fireEvent.click(shareBtn)
+    await vi.waitFor(() => expect(shareBtn).toHaveTextContent('Copied ✓'))
+    expect(writeText).toHaveBeenCalledWith(
+      '🌻 Sunflower Drop — Garden 1/5 (First Pot) bloomed in 1 jump!\nhttps://quickminigames.site/sunflower-drop?ref=share-copy',
+    )
+    expect(events()).toContain('sunflower-drop:share_copy')
+  })
 })

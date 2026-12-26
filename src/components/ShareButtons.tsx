@@ -83,7 +83,7 @@ export function ShareButtons({
       flash(okMsg)
     } else {
       setManual(url) // 마지막 수단: 링크를 보여 줘서 길게 눌러 복사하게 한다
-      flash('자동 복사가 막혀 있어요. 아래 링크를 길게 눌러 복사해 주세요.')
+      flash('Clipboard blocked — copy the link below.')
     }
   }
   const viaSheetOrCopy = async (channel: ShareChannel, app: string) => {
@@ -97,15 +97,20 @@ export function ShareButtons({
         if (e instanceof DOMException && e.name === 'AbortError') return
       }
     }
-    await copy(url, `링크를 복사했어요 — ${app}에 붙여넣어 주세요`)
+    await copy(url, `Copied — paste into ${app}`)
   }
 
   const go = (channel: ShareChannel) => {
     sendHit(slug, `share_${channel}`)
-    if (channel === 'kakao') void viaSheetOrCopy('kakao', '카카오톡')
-    else if (channel === 'instagram') void viaSheetOrCopy('instagram', '인스타그램')
-    else if (channel === 'native') void viaSheetOrCopy('native', '앱')
-    else if (channel === 'copy') void copy(tagShareUrl(base, 'copy'), '링크를 복사했어요!', false)
+    if (channel === 'kakao') void viaSheetOrCopy('kakao', 'KakaoTalk')
+    else if (channel === 'instagram') void viaSheetOrCopy('instagram', 'Instagram')
+    else if (channel === 'native') void viaSheetOrCopy('native', 'your app')
+    else if (channel === 'copy') void copy(tagShareUrl(base, 'copy'), 'Link copied!', false)
+  }
+
+  const copyResult = () => {
+    sendHit(slug, 'share_copy')
+    void copy(tagShareUrl(base, 'copy'), 'Result copied!', true)
   }
 
   return (
@@ -121,6 +126,11 @@ export function ShareButtons({
         </h2>
       )}
       <div className={compact ? 'flex flex-wrap justify-center gap-1.5' : 'flex flex-wrap gap-2'}>
+        {textOverride && (
+          <button type="button" className={b} onClick={copyResult} data-testid="share-result">
+            Copy result
+          </button>
+        )}
         {canNative && !compact && (
           <button type="button" className={b} onClick={() => go('native')} data-testid="share-native">
             Share…

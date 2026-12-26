@@ -26,6 +26,8 @@ import {
   type ShotResult,
 } from '@/lib/games/dusksling/engine'
 import { sendHit } from '@/lib/hit'
+import { tagShareUrl } from '@/lib/share'
+import { siteConfig } from '@/lib/siteConfig'
 import { useDropAudio } from '@/lib/sound/useDropAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
@@ -151,7 +153,12 @@ export function SunflowerDrop() {
   // 이번 방문의 정원별 핌 기록(저장 안 함 — 새 저장 키 0)과 다섯 정원을 처음 다 채운 점프(그 판정 화면에만 마무리 장면)
   const [record, setRecord] = useState<BloomRecord>(() => emptyRecord(DROP_BOARDS.length))
   const [finaleKey, setFinaleKey] = useState<string | null>(null)
-  useEffect(() => () => window.clearTimeout(curtainTimer.current), [])
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef(0)
+  useEffect(() => () => {
+    window.clearTimeout(curtainTimer.current)
+    window.clearTimeout(copyTimer.current)
+  }, [])
   // 새로 쓰는 표정(우는 얼굴·손 흔들기)과 핌·어지러움 스프라이트를 미리 받아 둔다 — 처음 보일 때 한 프레임 비지 않게
   useEffect(() => {
     for (const k of ['happy', 'dizzy', 'sad', 'wave'] as const) new Image().src = spriteHref(k)
@@ -208,6 +215,8 @@ export function SunflowerDrop() {
       if (c) curtainTimer.current = window.setTimeout(() => setCurtain(null), CURTAIN_MS)
       clearCues()
       clearDrag()
+      setCopied(false)
+      window.clearTimeout(copyTimer.current)
       setFinaleKey(null)
       setRun((n) => n + 1)
       setBi(i)
@@ -823,6 +832,48 @@ export function SunflowerDrop() {
           </button>
         ))}
       </nav>
+      {done && shown.status === 'bloom' && (
+        <div className="mt-2 flex justify-center">
+          <button
+            type="button"
+            data-testid="drop-share"
+            className="min-h-11 rounded-md border-2 border-border bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            onClick={() => {
+              const jumps = shown.shots.length
+              const shareUrl = tagShareUrl(`${siteConfig.url}/sunflower-drop`, 'copy')
+              const summary = `🌻 Sunflower Drop — Garden ${bi + 1}/${DROP_BOARDS.length} (${board.name}) bloomed in ${jumps} ${jumps === 1 ? 'jump' : 'jumps'}!\n${shareUrl}`
+              sendHit(DROP_SLUG, 'share_copy')
+              const doneCopy = () => {
+                setCopied(true)
+                window.clearTimeout(copyTimer.current)
+                copyTimer.current = window.setTimeout(() => setCopied(false), 3000)
+              }
+              const fallbackCopy = () => {
+                try {
+                  const ta = document.createElement('textarea')
+                  ta.value = summary
+                  ta.setAttribute('readonly', '')
+                  ta.style.position = 'fixed'
+                  ta.style.opacity = '0'
+                  document.body.appendChild(ta)
+                  ta.select()
+                  if (document.execCommand('copy')) doneCopy()
+                  document.body.removeChild(ta)
+                } catch {
+                  /* ignore */
+                }
+              }
+              if (navigator.clipboard?.writeText) {
+                void navigator.clipboard.writeText(summary).then(doneCopy, fallbackCopy)
+              } else {
+                fallbackCopy()
+              }
+            }}
+          >
+            {copied ? 'Copied ✓' : 'Copy result'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
