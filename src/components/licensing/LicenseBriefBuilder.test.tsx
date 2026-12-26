@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LicenseBriefBuilder } from './LicenseBriefBuilder'
+import { LicensingSelectionProvider } from './LicensingSelectionContext'
+import { SelectBriefButton } from './SelectBriefButton'
 import { GameLicensingBridge } from './GameLicensingBridge'
 import {
   CATALOG_TITLES,
@@ -81,18 +83,65 @@ describe('LicenseBriefBuilder', () => {
     expect(screen.getByRole('status').textContent).toContain('Brief copied to your clipboard')
   })
 
-  it('shows a helpful fallback status when clipboard API is unavailable', async () => {
+  it('shows a helpful fallback status and read-only textarea when clipboard API is unavailable or rejects', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: undefined,
     })
 
     render(<LicenseBriefBuilder />)
+    expect(screen.getByTestId('brief-copy').textContent).toBe('Copy Ready-to-Send Email Brief')
     fireEvent.click(screen.getByTestId('brief-copy'))
 
     await waitFor(() => {
       expect(screen.getByRole('status').textContent).toContain(siteConfig.contactEmail)
     })
+    const fallback = screen.getByTestId('brief-copy-fallback') as HTMLTextAreaElement
+    expect(fallback).toBeInTheDocument()
+    expect(fallback.readOnly).toBe(true)
+    expect(fallback.value).toContain(`To: ${siteConfig.contactEmail}`)
+    expect(fallback.value).toContain('Subject: [HTML5 Licensing]')
+  })
+
+  it('SelectBriefButton pre-selects daily-precision-trilogy in LicenseBriefBuilder, exits sponsor tier, and scrolls smoothly', () => {
+    const scrollIntoView = vi.fn()
+    render(
+      <LicensingSelectionProvider>
+        <SelectBriefButton titleId="daily-precision-trilogy" data-testid="trilogy-select-brief">
+          Select in brief builder
+        </SelectBriefButton>
+        <section id="brief-builder">
+          <LicenseBriefBuilder />
+        </section>
+      </LicensingSelectionProvider>,
+    )
+
+    const target = document.getElementById('brief-builder')!
+    target.scrollIntoView = scrollIntoView
+
+    // Even if user was on Direct Sponsor tier, clicking Trilogy CTA switches back to licensing and selects the Trilogy
+    fireEvent.click(screen.getByRole('button', { name: /Direct Sponsor/i }))
+    expect(screen.getByTestId('brief-subject').textContent).toContain('[Direct Sponsor]')
+
+    fireEvent.click(screen.getByTestId('trilogy-select-brief'))
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('brief-prefill-note').textContent).toContain('Daily Precision Trilogy')
+    expect(screen.getByTestId('brief-subject').textContent).toContain(
+      'Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)',
+    )
+    expect(screen.getByTestId('brief-preview').textContent).toContain(
+      'Interested Title(s): Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)',
+    )
+    const trilogyChip = screen.getByRole('button', { name: 'Daily Precision Trilogy (3 ZIPs)' })
+    expect(trilogyChip.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('syncs sunflower-drop binary KiB notation (16.51 KiB) in catalog metadata', () => {
+    const sunflower = CATALOG_TITLES.find((item) => item.id === 'sunflower-drop')!
+    expect(sunflower.bundleNote).toContain('16.9 KB')
+    expect(sunflower.bundleNote).toContain('16.51 KiB')
+    expect(sunflower.techSpec.bundleFootprint).toContain('16.51 KiB')
   })
 
   it('catalog & pure brief helpers never expose Trust Nothing and encode mailto cleanly', () => {

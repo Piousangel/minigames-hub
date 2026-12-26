@@ -56,4 +56,28 @@ describe('buildGameJsonLd', () => {
     const turfLd = buildGameJsonLd(turf)
     expect(turfLd.videoGame.numberOfPlayers).toEqual({ '@type': 'QuantitativeValue', minValue: 1, maxValue: 2 })
   })
+
+  it('enriches VideoGame genre and 1:1 FAQPage parity for top-8 high-search classic/puzzle slugs', () => {
+    const expectedGenres: Record<string, string> = {
+      '2048': 'Sliding Tile Number Puzzle',
+      tetris: 'Falling Block Puzzle Arcade',
+      minesweeper: 'Logic Deduction Puzzle',
+      sudoku: 'Number Placement Logic Puzzle',
+      solitaire: 'Klondike Card Solitaire',
+      'word-search': 'Word Find Grid Puzzle',
+      snake: 'Classic Grid Arcade',
+      checkers: 'Strategy Board Game',
+    }
+    for (const [slug, expectedGenre] of Object.entries(expectedGenres)) {
+      const page = gamePages.find((g) => g.slug === slug)!
+      const { videoGame, faqPage } = buildGameJsonLd(page)
+      expect(videoGame.genre, slug).toBe(expectedGenre)
+      expect(videoGame.operatingSystem).toBe('Web Browser')
+      expect(videoGame.inLanguage).toBe('en')
+      expect(videoGame.isAccessibleForFree).toBe(true)
+      const mainEntity = faqPage.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
+      expect(mainEntity.length, slug).toBe(getGameFaq(page).length)
+      expect(mainEntity.length, `${slug} should include extra FAQ`).toBeGreaterThan(page.faq.length)
+    }
+  })
 })

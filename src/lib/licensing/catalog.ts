@@ -102,14 +102,14 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     genre: 'Physics Tower Puzzle',
     sessionLength: '1–3 min',
     controls: 'Tap, drag-to-aim, or keyboard',
-    bundleNote: 'Verified 16.9 KB portal ZIP (9-tier cozy garden drop & merge · QuickGamesBridge v1.1.0, 6/6 hooks)',
+    bundleNote: 'Verified 16.9 KB portal ZIP (16.51 KiB · 9-tier cozy garden drop & merge · QuickGamesBridge v1.1.0, 6/6 hooks)',
     embedHighlight:
-      'Play the live garden physics demo in-browser, or license our verified 16.9 KB 9-tier cozy garden drop & merge puzzle portal ZIP with QuickGamesBridge v1.1.0 (6/6 hooks), 60fps canvas play, and zero external requests.',
+      'Play the live garden physics demo in-browser, or license our verified 16.9 KB (16.51 KiB) 9-tier cozy garden drop & merge puzzle portal ZIP with QuickGamesBridge v1.1.0 (6/6 hooks), 60fps canvas play, and zero external requests.',
     demoHref: '/sunflower-drop',
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
     techSpec: {
-      bundleFootprint: '16.9 KB portal ZIP (QuickGamesBridge v1.1.0, 6/6 hooks) · Custom standalone build (zero external CDN)',
+      bundleFootprint: '16.9 KB portal ZIP (16.51 KiB · QuickGamesBridge v1.1.0, 6/6 hooks) · Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',

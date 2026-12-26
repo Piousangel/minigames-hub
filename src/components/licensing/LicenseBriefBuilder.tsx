@@ -60,6 +60,7 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
   const [domain, setDomain] = useState('')
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const fallbackTextareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   useEffect(() => {
     if (!shared && prefilledIdFromProp) {
@@ -75,13 +76,19 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
     }
   }, [])
 
+  useEffect(() => {
+    if (copyState === 'error' && fallbackTextareaRef.current) {
+      fallbackTextareaRef.current.focus()
+      fallbackTextareaRef.current.select()
+    }
+  }, [copyState])
+
   const tier = shared ? shared.briefTier : localTier
   const titles = shared ? shared.briefTitles : localTitles
-  const prefilledTitle = shared
-    ? resolveLicensableTitle(shared.prefilledTitleId)
-    : localPrefillCleared
-      ? null
-      : prefilledTitleFromProp
+  const prefilledId = shared ? shared.prefilledTitleId : localPrefillCleared ? null : prefilledIdFromProp
+  const prefilledCatalogTitle = resolveLicensableTitle(prefilledId)
+  const prefilledExtraTitle = prefilledId ? BRIEF_EXTRA_TITLE_OPTIONS.find((item) => item.id === prefilledId) : null
+  const prefilledLabel = prefilledCatalogTitle?.name ?? (prefilledExtraTitle ? prefilledExtraTitle.label.replace(/\s*\([^)]*\)$/, '') : null)
 
   const handleSetTier = (nextTier: LicenseTierId) => {
     if (shared) {
@@ -121,18 +128,18 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
   const fullBriefText = `To: ${siteConfig.contactEmail}\nSubject: ${brief.subject}\n\n${brief.body}`
 
   const handleCopy = async () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(fullBriefText)
         setCopyState('copied')
-      } else {
-        setCopyState('error')
+        timerRef.current = setTimeout(() => setCopyState('idle'), 3200)
+        return
       }
+      setCopyState('error')
     } catch {
       setCopyState('error')
     }
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setCopyState('idle'), 2600)
   }
 
   const chipBase = `inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-garden-ink px-3.5 py-2 text-left text-[14px] font-semibold transition-colors ${FOCUS_RING}`
@@ -288,12 +295,12 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-leaf-text">
               Ready-to-Send Email Brief
             </p>
-            {prefilledTitle ? (
+            {prefilledLabel ? (
               <span
                 data-testid="brief-prefill-note"
                 className="inline-flex items-center rounded-full border border-garden-ink/40 bg-garden-sun px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep"
               >
-                Prefilled: {prefilledTitle.name}
+                Prefilled: {prefilledLabel}
               </span>
             ) : (
               <p className="text-[12px] font-medium text-garden-ink-soft">No form submission · No tracking</p>
@@ -332,16 +339,45 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
               type="button"
               data-testid="brief-copy"
               onClick={handleCopy}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
+              className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-4 py-2 text-center text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
             >
-              {copyState === 'copied' ? 'Copied brief' : 'Copy brief'}
+              {copyState === 'copied' ? 'Copied Ready-to-Send Brief' : 'Copy Ready-to-Send Email Brief'}
             </button>
           </div>
 
-          <p role="status" aria-live="polite" className="mt-2.5 min-h-[20px] text-[13px] font-semibold text-garden-leaf-text">
-            {copyState === 'copied' && 'Brief copied to your clipboard — paste it into any email client.'}
-            {copyState === 'error' && `Clipboard unavailable — select the text above or email ${siteConfig.contactEmail}.`}
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="brief-copy-toast"
+            className="mt-2.5 min-h-[20px] text-[13px] font-semibold text-garden-leaf-text"
+          >
+            {copyState === 'copied' &&
+              'Brief copied to your clipboard — paste it straight into Gmail, Outlook, or any email client.'}
+            {copyState === 'error' &&
+              `Clipboard unavailable — copy the ready-to-send brief below or email ${siteConfig.contactEmail}.`}
           </p>
+
+          {copyState === 'error' && (
+            <div className="mt-2.5 rounded-xl border-2 border-garden-ink/40 bg-garden-cream-2 p-3">
+              <label
+                htmlFor="brief-copy-fallback-field"
+                className="block text-[12px] font-semibold uppercase tracking-[0.06em] text-garden-ink"
+              >
+                Manual copy fallback (Ctrl/Cmd + C)
+              </label>
+              <textarea
+                id="brief-copy-fallback-field"
+                ref={fallbackTextareaRef}
+                data-testid="brief-copy-fallback"
+                readOnly
+                rows={7}
+                value={fullBriefText}
+                onFocus={(e) => e.currentTarget.select()}
+                onClick={(e) => e.currentTarget.select()}
+                className={`mt-1.5 w-full resize-y rounded-lg border-2 border-garden-ink bg-garden-paper p-2.5 font-ui text-[13px] leading-[1.45] text-garden-ink ${FOCUS_RING}`}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

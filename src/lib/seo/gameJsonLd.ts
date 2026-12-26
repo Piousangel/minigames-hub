@@ -1,6 +1,6 @@
 import type { GamePage } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { getGameFaq } from '@/lib/games/editorialGuides'
+import { EDITORIAL_GUIDES, getGameFaq } from '@/lib/games/editorialGuides'
 import { resolveLicensableTitle } from '@/lib/licensing/catalog'
 import { ogImage } from '@/lib/og/ogImage'
 import { siteConfig } from '@/lib/siteConfig'
@@ -20,7 +20,8 @@ export interface GameJsonLdBundle {
 export function buildGameJsonLd(page: GamePage): GameJsonLdBundle {
   const url = `${siteConfig.url}/${page.slug}`
   const catalogEntry = resolveLicensableTitle(page.slug)
-  const genre = catalogEntry?.genre ?? gameMeta[page.slug]?.category ?? 'Browser Game'
+  const editorialEntry = EDITORIAL_GUIDES[page.slug]
+  const genre = catalogEntry?.genre ?? editorialEntry?.genre ?? gameMeta[page.slug]?.category ?? 'Browser Game'
   const playMode = page.playMode ?? 'SinglePlayer'
   const supportsMulti = Array.isArray(playMode) ? playMode.includes('MultiPlayer') : playMode === 'MultiPlayer'
   const faqItems = getGameFaq(page)
