@@ -118,6 +118,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
       style={framed ? undefined : { ['--accent' as string]: ROOM_GOLD }}
       data-world={room ? 'garden-room' : 'garden'}
       data-game-page
+      data-game-slug={page.slug}
     >
       <EmbedModeBridge slug={page.slug} />
       <RecordPlay slug={page.slug} />

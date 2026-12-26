@@ -109,26 +109,6 @@ const SCOPED_CSS = `
 .ws-cell-pop { animation: ws-pop 0.3s ease-out; }
 .ws-preview-shake { animation: ws-shake 0.28s ease-out; }
 .ws-hint-pulse { animation: ws-hint-pulse 1.15s ease-in-out infinite; }
-@media (max-width: 639px) {
-  main[data-world="garden"]:has([data-ws-root]) {
-    padding-top: 0.25rem;
-  }
-  main[data-world="garden"]:has([data-ws-root]) > h1.garden-page-title {
-    margin-bottom: 0.1875rem;
-    font-size: 1.375rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-ws-root]) [data-testid="objective"] {
-    margin-bottom: 0.25rem;
-    padding-block: 0.1875rem;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.25;
-  }
-  main[data-world="garden"] [data-garden-board]:has([data-ws-root]) {
-    padding: 0.375rem 0.25rem 0.5rem;
-  }
-}
 [data-ws-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.375rem;
   min-height: 2.75rem;
@@ -1371,11 +1351,20 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
           onToggleMute={toggleMuted}
           maxWidthClassName="max-w-[34rem] lg:max-w-[49.5rem]"
         >
-          <div
-            className="mx-auto aspect-square w-[min(100%,326px)] rounded-xl border-2 min-[380px]:w-[min(100%,352px)] sm:w-[min(100%,440px)] lg:aspect-auto lg:min-h-[547px] lg:w-full"
-            style={{ backgroundColor: WS_COLORS.boardPaper, borderColor: WS_COLORS.boardOuterBorder }}
-            data-testid="wordsearch-loading"
-          />
+          <div className="grid grid-cols-1 gap-2 lg:min-h-[547px] lg:grid-cols-[minmax(0,468px)_minmax(0,296px)] lg:items-start lg:gap-4">
+            <div className="flex flex-col items-center gap-1.5">
+              <div aria-hidden="true" className="ws-board-size h-9 rounded-xl" />
+              <div
+                className="ws-board-frame ws-board-size aspect-square rounded-2xl p-1.5 sm:p-2"
+                style={{ backgroundColor: WS_COLORS.boardPaper, borderColor: WS_COLORS.boardOuterBorder }}
+                data-testid="wordsearch-loading"
+              />
+            </div>
+            <div aria-hidden="true" className="flex flex-col gap-2">
+              <div className="ws-board-size mx-auto h-[72px] rounded-2xl lg:h-[440px] lg:w-full lg:max-w-none" />
+              <div className="ws-board-size mx-auto h-11 lg:hidden" />
+            </div>
+          </div>
         </GameShell>
       </div>
     )

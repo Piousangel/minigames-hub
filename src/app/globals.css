@@ -1614,6 +1614,52 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
   background-color: color-mix(in srgb, var(--garden-ink) 20%, transparent);
 }
 
+/* Classic 4 SSR outer-frame rules: applied from initial HTML via data-game-slug (instead of
+   client-only <style> with :has([data-*-root])) so SSR and hydrated geometry match with 0 CLS. */
+main[data-world='garden'][data-game-slug='solitaire'] [data-testid='objective'] {
+  text-wrap: balance;
+}
+main[data-world='garden'][data-game-slug='solitaire'] [data-testid='objective'] > span:last-child {
+  min-height: 21px;
+}
+main[data-world='garden'][data-game-slug='solitaire'] [data-testid='objective'] span:has(> [data-testid='controls-glyph']) > span,
+main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] span:has(> [data-testid='controls-glyph']) > span {
+  display: none;
+}
+@media (max-width: 639px) {
+  main[data-world='garden'][data-game-slug='sudoku'],
+  main[data-world='garden'][data-game-slug='word-search'],
+  main[data-world='garden'][data-game-slug='checkers'] {
+    padding-top: 0.25rem;
+  }
+  main[data-world='garden'][data-game-slug='sudoku'] [data-testid='objective'] {
+    margin-bottom: 0.25rem;
+    padding-block: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='word-search'] [data-testid='objective'],
+  main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] {
+    margin-bottom: 0.25rem;
+    padding-block: 0.1875rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='sudoku'] [data-garden-board] {
+    padding: 0.375rem 0.75rem 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='solitaire'] [data-garden-board] {
+    padding-inline: 0.25rem;
+  }
+  main[data-world='garden'][data-game-slug='word-search'] [data-garden-board] {
+    padding: 0.375rem 0.25rem 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='checkers'] [data-garden-board] {
+    padding: 0.375rem 0.5rem 0.5rem;
+  }
+}
+
 /* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */
 .snake-board { width: min(100%, max(200px, calc(100svh - 430px))); }
 @media (min-width: 640px) { .snake-board { width: 100%; } }

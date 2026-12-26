@@ -22,6 +22,7 @@ import TermsPage, { metadata as termsMetadata } from '@/app/terms/page'
 import { metadata as dailyMetadata } from '@/app/daily/page'
 import { metadata as homeMetadata } from '@/app/page'
 import { metadata as unblockedMetadata } from '@/app/unblocked/page'
+import { metadata as collectionsMetadata } from '@/app/collections/page'
 import { metadata as licensingMetadata } from '@/app/licensing/page'
 import { metadata as layoutMetadata, viewport as layoutViewport } from '@/app/layout'
 
@@ -177,6 +178,10 @@ describe('SERP metadata, Show HN positioning, and AdSense verification mode', ()
     expect([...titleStr(unblockedMetadata)].length).toBeLessThanOrEqual(55)
     expect([...String(unblockedMetadata.description ?? '')].length).toBeLessThanOrEqual(150)
     expect(unblockedMetadata.robots).toEqual({ index: false, follow: true })
+    expect([...titleStr(collectionsMetadata)].length).toBeLessThanOrEqual(60)
+    expect([...String(collectionsMetadata.description ?? '')].length).toBeLessThanOrEqual(160)
+    expect([...titleStr(licensingMetadata)].length).toBeLessThanOrEqual(60)
+    expect([...String(licensingMetadata.description ?? '')].length).toBeLessThanOrEqual(160)
 
     for (const g of gamePages) {
       expect([...g.title].length, `${g.slug} title`).toBeLessThanOrEqual(60)

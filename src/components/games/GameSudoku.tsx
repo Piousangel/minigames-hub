@@ -100,27 +100,8 @@ function cloneNotes(n: number[][]): number[][] {
   return n.map((arr) => [...arr])
 }
 
-/** Component-scoped Garden Paper Board styling — zero globals.css edits, zero hardcoded hex. */
+/** Component-scoped Garden Paper Board styling — outer-frame mobile spacing lives in globals.css for 0 CLS. */
 const SUDOKU_STYLE = `
-@media (max-width: 639px) {
-  main[data-world="garden"]:has([data-sudoku-root]) {
-    padding-top: 0.25rem;
-  }
-  main[data-world="garden"]:has([data-sudoku-root]) > h1.garden-page-title {
-    margin-bottom: 0.25rem;
-    font-size: 1.375rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-sudoku-root]) [data-testid="objective"] {
-    margin-bottom: 0.25rem;
-    padding-block: 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-  }
-  main[data-world="garden"] [data-garden-board]:has([data-sudoku-root]) {
-    padding: 0.375rem 0.75rem 0.5rem;
-  }
-}
 [data-sudoku-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.25rem;
   gap: 0.25rem;
@@ -1055,6 +1036,22 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
                 }}
                 data-testid="sudoku-loading"
               />
+            </div>
+            {/* Skeleton placeholders matched to mounted toolbar + numpad + shortcuts card -> 0px internal CLS */}
+            <div aria-hidden="true" className="h-11 md:col-start-2 md:row-start-2" />
+            <div aria-hidden="true" className="grid grid-cols-5 gap-1 md:col-start-2 md:row-start-3 md:grid-cols-3 md:gap-1.5">
+              {Array.from({ length: 9 }, (_, i) => (
+                <div key={i} className="h-11 rounded-xl md:min-h-[50px]" />
+              ))}
+              <div className="h-11 rounded-xl md:col-span-3" />
+            </div>
+            <div
+              aria-hidden="true"
+              className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block md:col-start-2 md:row-start-4"
+              style={{ borderColor: 'transparent' }}
+            >
+              <p className="font-bold">&nbsp;</p>
+              <p className="mt-0.5">&nbsp;</p>
             </div>
           </div>
         </GameShell>

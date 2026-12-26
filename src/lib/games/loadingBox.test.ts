@@ -77,6 +77,21 @@ describe('게임 로딩 자리 높이 표(카드 807)', () => {
     }
   })
 
+  it('Classic 4 CLS regression guard: sudoku, solitaire, word-search, checkers loading box heights match mounted heights (+/-2px)', () => {
+    const classic4: Record<string, { cw360: number; h360: number; cw390: number; h390: number; hDesk: number }> = {
+      sudoku: { cw360: 336, h360: 589, cw390: 366, h390: 589, hDesk: 485 },
+      solitaire: { cw360: 352, h360: 487, cw390: 382, h390: 487, hDesk: 649 },
+      'word-search': { cw360: 352, h360: 554, cw390: 382, h390: 580, hDesk: 597 },
+      checkers: { cw360: 344, h360: 488, cw390: 374, h390: 524, hDesk: 517 },
+    }
+    for (const [slug, m] of Object.entries(classic4)) {
+      const box = LOADING_BOX[slug]
+      expect(Math.abs(evalPhone(box.m, m.cw360, 740) - m.h360), `${slug} 360x740`).toBeLessThanOrEqual(2)
+      expect(Math.abs(evalPhone(box.m, m.cw390, 844) - m.h390), `${slug} 390x844`).toBeLessThanOrEqual(2)
+      expect(Math.abs(evalFit(box.l ?? box.d, 736, 900) - m.hDesk), `${slug} 1440x900`).toBeLessThanOrEqual(2)
+    }
+  })
+
   it('표에 없는 게임은 null(예전 420px 상자) — 기본값은 오류 대체 화면 높이와 같다', () => {
     expect(loadingBoxVars('no-such-game')).toBeNull()
     expect(DEFAULT_LOADING_BOX_PX).toBe(420)

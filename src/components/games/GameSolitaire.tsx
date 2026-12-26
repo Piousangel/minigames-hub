@@ -330,20 +330,6 @@ const SOL_STYLE = `
   82%  { transform: translate3d(92px, 192px, 0) rotate(24deg); opacity: 0.85; }
   100% { transform: translate3d(114px, 138px, 0) rotate(28deg); opacity: 0; }
 }
-main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] {
-  text-wrap: balance;
-}
-main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] > span:last-child {
-  min-height: 21px;
-}
-main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
-  display: none;
-}
-@media (max-width: 639px) {
-  main[data-world="garden"] [data-garden-board]:has([data-solitaire-root]) {
-    padding-inline: 0.25rem;
-  }
-}
 [data-solitaire-root] .sol-grid-7 {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
