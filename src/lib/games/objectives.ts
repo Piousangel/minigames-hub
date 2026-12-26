@@ -109,4 +109,5 @@ export const OBJECTIVES: Record<string, string> = {
   'dead-level': 'Position the brass fulcrum or counterweight to balance five daily sculptures.',
   'tile-bloom': 'Fit three botanical pieces onto the 8×8 stone grid to bloom rows, columns, and streaks.',
   'nectar-pour': 'Pour matching botanical nectars until every filled glass vial holds four identical layers.',
+  'petal-stack': 'Peel unblocked botanical tiles into the 7-slot wooden dock and match three identical emblems.',
 }

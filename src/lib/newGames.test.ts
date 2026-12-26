@@ -61,16 +61,16 @@ describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
   const kst = (s: string) => Date.parse(`${s}+09:00`)
   const latest = latestSlug(gameMeta)
 
-  // #655: Sunflower Drop(12-14), #680: Moss Isle(12-19), Halve It(12-26), True Hue·Dead Level·Tile Bloom·Nectar Pour(12-27)가 들어와 → Nectar Pour.
+  // #655: Sunflower Drop(12-14), #680: Moss Isle(12-19), Halve It(12-26), True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack(12-27)이 들어와 → Petal Stack.
   // latestSlug는 시각을 보지 않는다(addedDate 최대, 동률이면 나중 선언).
-  it('전제: 기간 밖 기존 규칙은 addedDate가 가장 늦은 Nectar Pour를 고른다 — 꽃담(12-01)이 아니다', () => {
-    expect(latest).toBe('nectar-pour')
+  it('전제: 기간 밖 기존 규칙은 addedDate가 가장 늦은 Petal Stack을 고른다 — 꽃담(12-01)이 아니다', () => {
+    expect(latest).toBe('petal-stack')
     expect(latest).not.toBe('fence-garden')
     expect(gameMeta['fence-garden']?.addedDate).toBe('2026-12-01') // addedDate는 바꾸지 않는다
   })
   it('12-09 23:59 KST(기간 직전) = 기존 latestSlug', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:00'))).toBe(latest)
-    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:59.999'))).toBe('nectar-pour')
+    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:59.999'))).toBe('petal-stack')
   })
   it('12-10 00:00 KST(기간 첫 순간) = fence-garden', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-10T00:00:00'))).toBe('fence-garden')
@@ -81,11 +81,11 @@ describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
   })
   it('12-17 00:00 KST(기간 끝) = 기존 latestSlug로 자동 복귀', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe(latest)
-    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe('nectar-pour')
+    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe('petal-stack')
   })
-  it('꽃담 addedDate 주(12-01·12-02 KST)는 기간 밖 = 기존 규칙(Nectar Pour) — 기간 상수가 addedDate 쪽으로 어긋나면 여기서 잡힌다', () => {
-    expect(heroNewSlug(gameMeta, kst('2026-12-01T12:00:00'))).toBe('nectar-pour')
-    expect(heroNewSlug(gameMeta, kst('2026-12-02T23:59:00'))).toBe('nectar-pour')
+  it('꽃담 addedDate 주(12-01·12-02 KST)는 기간 밖 = 기존 규칙(Petal Stack) — 기간 상수가 addedDate 쪽으로 어긋나면 여기서 잡힌다', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-01T12:00:00'))).toBe('petal-stack')
+    expect(heroNewSlug(gameMeta, kst('2026-12-02T23:59:00'))).toBe('petal-stack')
   })
   it('기간 안이어도 meta에 꽃담이 없으면(비공개) 기존 규칙', () => {
     const meta = Object.fromEntries(Object.entries(gameMeta).filter(([s]) => s !== 'fence-garden'))

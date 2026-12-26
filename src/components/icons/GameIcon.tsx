@@ -1183,6 +1183,16 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // petal-stack — layered beveled mahogany mahjong tiles with botanical leaf crest
+  'petal-stack': (
+    <>
+      <rect x="6.5" y="7" width="12.5" height="13" rx="2.5" {...soft} />
+      <rect x="4.5" y="4.5" width="12.5" height="13" rx="2.5" {...soft} />
+      <path d="M10.75 7.4C8.9 9.2 8.7 11.7 10.75 13.9C12.8 11.7 12.6 9.2 10.75 7.4Z" {...solid} />
+      <line x1="10.75" y1="8.8" x2="10.75" y2="14.4" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>
