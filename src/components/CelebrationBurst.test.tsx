@@ -35,4 +35,34 @@ describe('CelebrationBurst', () => {
     expect(canvas.textContent).toBe('')
     expect(raf).not.toHaveBeenCalled()
   })
+
+  it('falls back safely to fillRect when canvas 2D context lacks ellipse()', () => {
+    let cb: FrameRequestCallback | null = null
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+      cb = fn
+      return 1
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    const fillRect = vi.fn()
+    const clearRect = vi.fn()
+    const ctx = {
+      setTransform: vi.fn(),
+      clearRect,
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      scale: vi.fn(),
+      fillRect,
+      fillStyle: '',
+      globalAlpha: 1,
+    } as unknown as CanvasRenderingContext2D
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+
+    const { unmount } = render(<CelebrationBurst active count={6} />)
+    expect(() => cb?.(16)).not.toThrow()
+    expect(fillRect).toHaveBeenCalled()
+    unmount()
+    expect(clearRect).toHaveBeenCalled()
+  })
 })

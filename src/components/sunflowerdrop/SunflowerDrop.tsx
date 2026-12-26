@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { CelebrationBurst } from '@/components/CelebrationBurst'
 import { useGameNav } from '@/components/GameNav'
 import { copyText } from '@/lib/clipboard'
-import { sunflowerGrid } from '@/lib/daily/habitSet'
+import { stripTodayPrefix, sunflowerGrid } from '@/lib/daily/habitSet'
 import { DROP_BOARDS } from '@/lib/games/sunflowerdrop/boards'
 import { dragShot } from '@/lib/games/sunflowerdrop/drag'
 import { DROP_SLUG, FRESH, resetEvents, shotEvents, type AttemptMark } from '@/lib/games/sunflowerdrop/events'
@@ -159,6 +159,7 @@ export function SunflowerDrop() {
   const [record, setRecord] = useState<BloomRecord>(() => emptyRecord(DROP_BOARDS.length))
   const [finaleKey, setFinaleKey] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [manualCopy, setManualCopy] = useState('')
   const copyTimer = useRef(0)
   const nav = useGameNav()
   useEffect(() => () => {
@@ -222,6 +223,7 @@ export function SunflowerDrop() {
       clearCues()
       clearDrag()
       setCopyState('idle')
+      setManualCopy('')
       window.clearTimeout(copyTimer.current)
       setFinaleKey(null)
       setRun((n) => n + 1)
@@ -855,30 +857,52 @@ export function SunflowerDrop() {
               className="min-h-11 rounded-md border-2 border-border bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               onClick={async () => {
                 const jumps = shown.shots.length
+                const grid = sunflowerGrid(record, bi, jumps)
                 const shareUrl = tagShareUrl(`${siteConfig.url}/sunflower-drop`, 'copy')
-                const summary = `🌻 Sunflower Drop — Garden ${bi + 1}/${DROP_BOARDS.length} (${board.name}) bloomed in ${jumps} ${jumps === 1 ? 'jump' : 'jumps'}!\n${shareUrl}`
+                const summary = `🌻 Sunflower Drop — Garden ${bi + 1}/${DROP_BOARDS.length} (${board.name}) bloomed in ${jumps} ${jumps === 1 ? 'jump' : 'jumps'}!\n${grid}\n${shareUrl}`
                 sendHit(DROP_SLUG, 'share_copy')
                 const ok = await copyText(summary)
                 setCopyState(ok ? 'copied' : 'failed')
+                setManualCopy(ok ? '' : summary)
                 window.clearTimeout(copyTimer.current)
                 copyTimer.current = window.setTimeout(() => setCopyState('idle'), 3000)
               }}
             >
               {copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Copy failed — retry' : 'Copy result'}
             </button>
-            {nav.picks.today && nav.nextHref && nav.nextTitle && (
+            {nav.picks.today && nav.nextHref && nav.nextTitle ? (
               <Link
                 href={nav.nextHref}
                 onClick={() => sendHit(DROP_SLUG, 'next_ovl')}
                 data-testid="drop-next-daily"
                 className="inline-flex min-h-11 items-center rounded-md border-2 border-accent bg-accent/15 px-4 text-sm font-semibold text-fg transition-colors hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                Next Daily: {nav.nextTitle} →
+                Next Daily: {stripTodayPrefix(nav.nextTitle)} →
               </Link>
-            )}
+            ) : nav.slug ? (
+              <Link
+                href="/daily"
+                data-testid="drop-all-dailies"
+                className="inline-flex min-h-11 items-center rounded-md border-2 border-accent bg-accent/15 px-4 text-sm font-semibold text-fg transition-colors hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                All dailies complete · More puzzles →
+              </Link>
+            ) : null}
           </div>
+          {manualCopy && (
+            <textarea
+              readOnly
+              rows={3}
+              value={manualCopy}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+              aria-label="Result to copy"
+              data-testid="drop-share-manual"
+              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-surface px-2.5 py-1.5 text-[16px] text-fg"
+            />
+          )}
           <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="drop-share-status">
-            {copyState === 'copied' ? 'Result copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Please try again.' : ''}
+            {copyState === 'copied' ? 'Result copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Copy the result below.' : ''}
           </span>
         </div>
       )}

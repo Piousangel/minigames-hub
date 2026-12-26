@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIRST_GARDEN, type Garden } from '@/lib/home/garden'
-import { dailySetGrid, dailySetSummary, sunflowerGrid } from './habitSet'
+import { dailySetGrid, dailySetSummary, stripTodayPrefix, sunflowerGrid } from './habitSet'
 
 describe('habitSet', () => {
   it('computes 0/4 for fresh first visit', () => {
@@ -43,5 +43,11 @@ describe('habitSet', () => {
     expect(sunflowerGrid([1, 2, 0, 0, 0])).toBe('🌻🌼🌱🌱🌱')
     expect(sunflowerGrid([0, 0, 0, 0, 0], 0, 1)).toBe('🌻🌱🌱🌱🌱')
     expect(sunflowerGrid([2, 1, 3, 1, 1], 0, 1)).toBe('🌻🌻🌼🌻🌻')
+  })
+
+  it('strips duplicate Today’s / Today\'s prefixes cleanly', () => {
+    expect(stripTodayPrefix('Today’s Fence Garden')).toBe('Fence Garden')
+    expect(stripTodayPrefix("Today's Unblock")).toBe('Unblock')
+    expect(stripTodayPrefix('Snake')).toBe('Snake')
   })
 })

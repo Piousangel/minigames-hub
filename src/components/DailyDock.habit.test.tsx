@@ -36,6 +36,8 @@ describe('DailyDock — Daily Set progress & Next-Daily Continuum', () => {
     expect(nextBtn.className).toContain('min-h-11')
     expect(nextBtn.getAttribute('href')).toMatch(/^\/[a-z0-9-]+\?ref=next&daily=1$/)
     expect(nextBtn).toHaveTextContent(/Next Daily Challenge:/)
+    expect(nextBtn.textContent).not.toMatch(/→/)
+    expect(nextBtn.querySelector('svg[data-glyph="chevron"]')).not.toBeNull()
     fireEvent.click(nextBtn)
     expect(sendHit).toHaveBeenCalledWith('2048', 'next_daily')
   })

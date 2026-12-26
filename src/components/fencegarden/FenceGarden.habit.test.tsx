@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameNavProvider } from '@/components/GameNav'
+import { recordDoneInBrowser } from '@/lib/daily/result'
 import { cellSides, solveHop } from '@/lib/games/fencegarden/engine'
 import { dailyPuzzle } from '@/lib/games/fencegarden/daily'
 import { progressKey } from '@/lib/games/fencegarden/progress'
@@ -34,6 +35,15 @@ function playLine(label: string, line: { to: number; fence: number }[]) {
   }
 }
 
+function finishAllOtherDailies() {
+  localStorage.setItem('best:unblock:daily', JSON.stringify({ date: DAY, moves: 9 }))
+  localStorage.setItem('best:snake:daily', JSON.stringify({ date: DAY, score: 3 }))
+  for (const slug of ['acorn-hop', 'plop-landing', 'tetris']) {
+    recordDoneInBrowser({ slug, day: DAY, primary: { label: 'points', value: 1 } })
+  }
+  localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: DAY, found: [], tries: [], done: true, won: true, startMs: 1, endMs: 2 }))
+}
+
 describe('FenceGarden DailyResult — Next-Daily Continuum & aria-live share', () => {
   beforeEach(() => {
     window.matchMedia = ((q: string) => ({
@@ -62,7 +72,7 @@ describe('FenceGarden DailyResult — Next-Daily Continuum & aria-live share', (
     window.history.replaceState(null, '', '/fence-garden')
   })
 
-  it('shows Today’s Daily Set progress, 1-tap Next Daily CTA, and aria-live copy confirmation after solving daily', async () => {
+  it('shows Today’s Daily Set progress, 1-tap Next Daily CTA without duplicate prefix, and aria-live copy confirmation', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
@@ -77,7 +87,9 @@ describe('FenceGarden DailyResult — Next-Daily Continuum & aria-live share', (
     expect(screen.getByTestId('fg-daily-set')).toHaveTextContent(/Today’s Daily Set: \d\/4/)
     const nextDaily = screen.getByTestId('fg-next-daily')
     expect(nextDaily.className).toContain('min-h-11')
-    expect(nextDaily.getAttribute('href')).toMatch(/^\/[a-z0-9-]+\?ref=next/)
+    expect(nextDaily.getAttribute('href')).toMatch(/^\/[a-z0-9-]+\?ref=next&daily=1$/)
+    expect(nextDaily.textContent).toMatch(/^Next Daily: /)
+    expect(nextDaily.textContent).not.toMatch(/Next Daily:\s+Today['’]s/i)
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy result' }))
@@ -88,5 +100,21 @@ describe('FenceGarden DailyResult — Next-Daily Continuum & aria-live share', (
 
     fireEvent.click(nextDaily)
     expect(sendHit).toHaveBeenCalledWith('fence-garden', 'next_ovl')
+  })
+
+  it('shows All dailies complete + /daily link instead of mislabeling a non-daily game when nav.picks.today is null', () => {
+    finishAllOtherDailies()
+    render(
+      <GameNavProvider slug="fence-garden">
+        <FenceGarden storageKey={KEY} />
+      </GameNavProvider>,
+    )
+    const p = dailyPuzzle(DAY)
+    playLine('Daily garden #11 board', solveHop(p, 4).line!)
+
+    expect(screen.getByTestId('fg-all-dailies-done')).toHaveTextContent('All dailies complete')
+    const link = screen.getByTestId('fg-next-daily')
+    expect(link).toHaveAttribute('href', '/daily')
+    expect(link.textContent).not.toMatch(/^Next Daily:/i)
   })
 })

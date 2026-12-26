@@ -52,6 +52,14 @@ export function dailySetGrid(summary: DailySetSummary): string {
 }
 
 /**
+ * Strips a leading "Today's " / "Today’s " prefix so combining with
+ * "Next Daily:" never produces redundant copy like "Next Daily: Today’s Fence Garden".
+ */
+export function stripTodayPrefix(title: string): string {
+  return title.replace(/^Today['’]s\s+/i, '')
+}
+
+/**
  * Spoiler-free 5-garden emoji strip for Sunflower Drop:
  * - `🌻`: bloomed in 1 jump (perfect)
  * - `🌼`: bloomed in 2–3 jumps

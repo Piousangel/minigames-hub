@@ -180,7 +180,8 @@ export function DailyDock() {
           data-testid="dock-next-daily"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent/45 bg-accent/10 px-3.5 py-2 text-xs font-bold text-fg transition-colors hover:border-accent hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span>{nextDailyTitle ? `Next Daily Challenge: ${nextDailyTitle} →` : 'Explore all daily challenges →'}</span>
+          <span>{nextDailyTitle ? `Next Daily Challenge: ${nextDailyTitle}` : 'Explore all daily challenges'}</span>
+          <GardenGlyph name="chevron" className="h-3.5 w-3.5 shrink-0" />
         </Link>
       </div>
 

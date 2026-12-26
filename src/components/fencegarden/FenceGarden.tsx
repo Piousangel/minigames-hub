@@ -17,11 +17,10 @@ import Link from 'next/link'
 import { CelebrationBurst } from '@/components/CelebrationBurst'
 import { useGameNav } from '@/components/GameNav'
 import { copyText } from '@/lib/clipboard'
-import { dailySetSummary } from '@/lib/daily/habitSet'
+import { dailySetSummary, stripTodayPrefix } from '@/lib/daily/habitSet'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
 import { useTodayLead } from '@/lib/home/useTodayLead'
-import { playCelebrateChime } from '@/lib/sound/celebrateChime'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
@@ -1167,13 +1166,6 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
   const now = useMinuteClock()
   const nav = useGameNav()
   const { garden, leadDone } = useTodayLead()
-  const { muted } = useGameSound()
-  const chimedRef = useRef(false)
-  useEffect(() => {
-    if (chimedRef.current) return
-    chimedRef.current = true
-    playCelebrateChime(muted)
-  }, [muted])
   const dailySet = dailySetSummary(garden, leadDone)
   const rolled = new Date(now).toISOString().slice(0, 10) !== date
   const next = rolled ? 'New garden ready' : `next garden in ${nextDailyLeft(now)}`
@@ -1225,7 +1217,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="fg-share-status">
         {copyState === 'copied' ? 'Daily result copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Please select and copy above.' : ''}
       </span>
-      {nav.nextSlug && nav.nextHref && nav.nextTitle && (
+      {nav.slug && (
         <div className="mt-2.5 rounded-xl border-2 border-garden-ink/80 bg-garden-paper px-3 py-2">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold text-garden-ink-soft" data-testid="fg-daily-set">
             <span>Today’s Daily Set: {dailySet.completed}/{dailySet.total}</span>
@@ -1238,14 +1230,29 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
               ))}
             </span>
           </div>
-          <Link
-            href={nav.nextHref}
-            onClick={() => sendHit(SLUG, 'next_ovl')}
-            data-testid="fg-next-daily"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-garden-ink bg-garden-cream px-3 text-sm font-black text-garden-ink shadow-garden-button active:translate-y-[2px] active:shadow-none"
-          >
-            Next Daily: {nav.nextTitle} →
-          </Link>
+          {nav.picks.today && nav.nextHref && nav.nextTitle ? (
+            <Link
+              href={nav.nextHref}
+              onClick={() => sendHit(SLUG, 'next_ovl')}
+              data-testid="fg-next-daily"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-garden-ink bg-garden-cream px-3 text-sm font-black text-garden-ink shadow-garden-button active:translate-y-[2px] active:shadow-none"
+            >
+              Next Daily: {stripTodayPrefix(nav.nextTitle)} →
+            </Link>
+          ) : (
+            <>
+              <p data-testid="fg-all-dailies-done" className="mb-1.5 text-center text-xs font-extrabold text-garden-leaf-text">
+                All dailies complete — see you tomorrow!
+              </p>
+              <Link
+                href="/daily"
+                data-testid="fg-next-daily"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-garden-ink bg-garden-cream px-3 text-sm font-black text-garden-ink shadow-garden-button active:translate-y-[2px] active:shadow-none"
+              >
+                More daily puzzles →
+              </Link>
+            </>
+          )}
         </div>
       )}
       <button type="button" className="mt-1 -mb-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>

@@ -136,6 +136,8 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
   onEventRef.current = onEvent
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [savedCopied, setSavedCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [manualShare, setManualShare] = useState('')
+  const [manualSaved, setManualSaved] = useState('')
   const savedSharedRef = useRef(false)
   const nav = useGameNav()
   const { muted } = useGameSound()
@@ -344,6 +346,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         setResumed(d.resumed)
         setSavedRecord(d.saved)
         setSavedCopied('idle')
+        setManualSaved('')
       } else {
         gameRef.current = createGame({ mode: 'practice', seed: practiceSeed() })
         anglesRef.current = []
@@ -358,6 +361,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       fxRef.current = []
       chimedRef.current = false
       setCopied('idle')
+      setManualShare('')
       setMode(m)
       syncHud()
       draw(performance.now())
@@ -451,11 +455,13 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     const ok = await copyText(text)
     if (ok) {
       setCopied('copied')
+      setManualShare('')
       const r = shareEvents(markRef.current)
       markRef.current = r.mark
       for (const e of r.events) onEventRef.current?.(e)
     } else {
       setCopied('failed')
+      setManualShare(text)
     }
   }
   const copySaved = async () => {
@@ -464,12 +470,14 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     const ok = await copyText(text)
     if (ok) {
       setSavedCopied('copied')
+      setManualSaved('')
       if (!savedSharedRef.current) {
         savedSharedRef.current = true
         onEventRef.current?.('share_copy')
       }
     } else {
       setSavedCopied('failed')
+      setManualSaved(text)
     }
   }
   // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지지 않게.
@@ -628,9 +636,21 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
                 {copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Retry copy' : 'Copy'}
               </button>
               <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-                {copied === 'copied' ? 'Moss Isle result copied to clipboard.' : copied === 'failed' ? 'Clipboard blocked.' : ''}
+                {copied === 'copied' ? 'Moss Isle result copied to clipboard.' : copied === 'failed' ? 'Clipboard blocked. Copy the result below.' : ''}
               </span>
             </div>
+            {manualShare && (
+              <textarea
+                readOnly
+                rows={2}
+                value={manualShare}
+                onFocus={(e) => e.currentTarget.select()}
+                onClick={(e) => e.currentTarget.select()}
+                aria-label="Result to copy"
+                data-testid="moss-share-manual"
+                className="mb-2 w-full resize-none rounded-xl border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-2 py-1 text-[16px] font-bold text-[var(--garden-ink)]"
+              />
+            )}
             {/* 오늘의 판의 '다시 하기'는 연습으로 보낸다(같은 판 다시 하기는 보조 버튼 · 기록 안 됨) */}
             <div className="flex flex-wrap justify-center gap-2">
               <button
@@ -650,7 +670,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
                 </button>
               )}
             </div>
-            {nav.picks.today && nav.nextHref && nav.nextTitle && (
+            {nav.picks.today && nav.nextHref && nav.nextTitle ? (
               <div className="mt-2">
                 <Link
                   href={nav.nextHref}
@@ -663,7 +683,17 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
                   Next Daily Challenge →
                 </Link>
               </div>
-            )}
+            ) : nav.slug ? (
+              <div className="mt-2">
+                <Link
+                  href="/daily"
+                  data-testid="moss-all-dailies"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-3 text-xs font-extrabold text-[var(--garden-leaf-text)] hover:bg-[var(--garden-cream-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--garden-ink)]"
+                >
+                  All dailies complete · More puzzles →
+                </Link>
+              </div>
+            ) : null}
             <nav aria-label="Next game" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-[var(--garden-ink-soft)]">
               <span>Next:</span>
               {NEXT_GAMES.map((n) => (
@@ -697,8 +727,20 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
             {savedCopied === 'copied' ? 'Copied' : savedCopied === 'failed' ? 'Retry copy' : 'Copy'}
           </button>
           <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-            {savedCopied === 'copied' ? 'Saved score copied to clipboard.' : savedCopied === 'failed' ? 'Clipboard blocked.' : ''}
+            {savedCopied === 'copied' ? 'Saved score copied to clipboard.' : savedCopied === 'failed' ? 'Clipboard blocked. Copy the result below.' : ''}
           </span>
+          {manualSaved && (
+            <textarea
+              readOnly
+              rows={2}
+              value={manualSaved}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+              aria-label="Saved result to copy"
+              data-testid="moss-saved-manual"
+              className="mt-1 w-full resize-none rounded-xl border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-2 py-1 text-[16px] font-bold text-[var(--garden-ink)]"
+            />
+          )}
         </div>
       )}
 

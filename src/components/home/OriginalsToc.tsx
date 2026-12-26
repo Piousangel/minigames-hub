@@ -61,8 +61,12 @@ export function OriginalsToc({ games }: { games: TocGame[] }) {
             ))}
           </span>
         </span>
-        <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-garden-ink-soft" data-testid="home-daily-reset">
-          Resets in <b className="inline-block min-w-[7.5ch] text-right font-bold text-garden-ink">{countdown || '--:--:--'}</b>
+        <span
+          className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-garden-ink-soft"
+          title="Most daily puzzles reset at midnight UTC. Slime Slide resets at midnight your local time."
+          data-testid="home-daily-reset"
+        >
+          UTC reset in <b className="inline-block min-w-[7.5ch] text-right font-bold text-garden-ink">{countdown || '--:--:--'}</b>
         </span>
       </div>
       <ul className="mt-2 border-t-2 border-garden-ink" data-testid="originals-toc">

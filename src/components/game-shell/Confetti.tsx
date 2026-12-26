@@ -33,7 +33,7 @@ export function Confetti({ active }: { active: boolean }) {
 
   useEffect(() => {
     if (!active) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -43,8 +43,8 @@ export function Confetti({ active }: { active: boolean }) {
     const rect = canvas.getBoundingClientRect()
     const w = rect.width
     const h = rect.height
-    canvas.width = w * dpr
-    canvas.height = h * dpr
+    canvas.width = Math.round(w * dpr)
+    canvas.height = Math.round(h * dpr)
     ctx.scale(dpr, dpr)
 
     const count = 110
@@ -95,7 +95,7 @@ export function Confetti({ active }: { active: boolean }) {
         ctx.rotate(p.rot)
         ctx.scale(1, scaleY)
         ctx.fillStyle = p.color
-        if (p.petal) {
+        if (p.petal && typeof ctx.ellipse === 'function') {
           ctx.beginPath()
           ctx.ellipse(0, 0, p.size * 0.65, p.size * 0.36, 0, 0, Math.PI * 2)
           ctx.fill()
@@ -111,7 +111,10 @@ export function Confetti({ active }: { active: boolean }) {
       }
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      ctx.clearRect(0, 0, w, h)
+    }
   }, [active])
 
   if (!active) return null

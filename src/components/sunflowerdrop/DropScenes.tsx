@@ -139,6 +139,7 @@ export function GardenFinale({ record, reduced, onReplay }: FinaleProps) {
   const { total, perfect, gardens } = finaleSummary(record)
   const anim = !reduced
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [manualCopy, setManualCopy] = useState('')
   const copyTimer = useRef(0)
   useEffect(() => () => window.clearTimeout(copyTimer.current), [])
   const grid = sunflowerGrid(record)
@@ -230,6 +231,7 @@ export function GardenFinale({ record, reduced, onReplay }: FinaleProps) {
               sendHit(DROP_SLUG, 'share_copy')
               const ok = await copyText(summary)
               setCopyState(ok ? 'copied' : 'failed')
+              setManualCopy(ok ? '' : summary)
               window.clearTimeout(copyTimer.current)
               copyTimer.current = window.setTimeout(() => setCopyState('idle'), 3000)
             }}
@@ -238,8 +240,21 @@ export function GardenFinale({ record, reduced, onReplay }: FinaleProps) {
             {copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Copy failed' : 'Copy 5-garden card'}
           </button>
         </div>
+        {manualCopy && (
+          <textarea
+            readOnly
+            rows={3}
+            value={manualCopy}
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+            aria-label="5-garden card to copy"
+            data-testid="drop-finale-manual"
+            className="mt-1.5 w-full max-w-xs resize-none rounded-md border-2 border-border bg-surface px-2 py-1 text-[16px] text-fg shadow-md"
+            style={{ textShadow: 'none' }}
+          />
+        )}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {copyState === 'copied' ? '5-garden card copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked.' : ''}
+          {copyState === 'copied' ? '5-garden card copied to clipboard.' : copyState === 'failed' ? 'Clipboard blocked. Copy the card below.' : ''}
         </span>
       </div>
     </section>

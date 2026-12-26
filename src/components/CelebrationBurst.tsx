@@ -121,7 +121,7 @@ export function CelebrationBurst({
         ctx.rotate(p.tiltAngle)
         ctx.scale(1, scaleY)
         ctx.fillStyle = p.color
-        if (p.petal) {
+        if (p.petal && typeof ctx.ellipse === 'function') {
           ctx.beginPath()
           ctx.ellipse(0, 0, p.size * 0.65, p.size * 0.38, 0, 0, Math.PI * 2)
           ctx.fill()
