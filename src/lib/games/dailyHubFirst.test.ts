@@ -11,23 +11,27 @@ const windows = dailyHubWindows(gameMeta, ORIGINAL_SLUGS)
 const dailyGames = gamePages.filter((g) => gameMeta[g.slug]?.daily).map((g) => ({ slug: g.slug }))
 
 describe('/daily 첫 칸 = 새 오리지널 데일리(카드 593)', () => {
-  it('지금 기준: dailySince가 가장 최근인 오리지널은 Moss Isle(12-21), 그다음 꽃담(12-16) — Falling Blocks(12-19)는 오리지널이 아니라 제외', () => {
+  it('지금 기준: dailySince가 가장 최근인 오리지널은 Halve It(01-01), 그다음 Moss Isle(12-21), 꽃담(12-16) — Falling Blocks(12-19)는 오리지널이 아니라 제외', () => {
     expect(gameMeta.tetris?.dailySince).toBe('2026-12-19')
     expect(ORIGINAL_SLUGS.has('tetris')).toBe(false)
+    expect(gameMeta['halve-it']?.dailySince).toBe('2027-01-01')
     expect(gameMeta['moss-isle']?.dailySince).toBe('2026-12-21')
     expect(gameMeta['fence-garden']?.dailySince).toBe('2026-12-16')
     expect(windows.map((w) => w.slug)).not.toContain('tetris')
-    expect(windows[0]).toEqual({ slug: 'moss-isle', from: at('2026-12-21T00:00:00Z'), until: at('2027-01-12T00:00:00Z') })
-    expect(windows[1]).toEqual({ slug: 'fence-garden', from: at('2026-12-16T00:00:00Z'), until: at('2027-01-07T00:00:00Z') })
+    expect(windows[0]).toEqual({ slug: 'halve-it', from: at('2027-01-01T00:00:00Z'), until: at('2027-01-23T00:00:00Z') })
+    expect(windows[1]).toEqual({ slug: 'moss-isle', from: at('2026-12-21T00:00:00Z'), until: at('2027-01-12T00:00:00Z') })
+    expect(windows[2]).toEqual({ slug: 'fence-garden', from: at('2026-12-16T00:00:00Z'), until: at('2027-01-07T00:00:00Z') })
     expect(DAILY_HUB_DAYS).toBe(21)
   })
 
-  it('오답 검사: 12-16~12-20은 꽃담, 12-21~01-11은 Moss Isle이 첫 칸, now=2027-01-12이면 고정이 풀린다', () => {
+  it('오답 검사: 12-16~12-20은 꽃담, 12-21~12-31은 Moss Isle, 01-01~01-22는 Halve It이 첫 칸, now=2027-01-23이면 고정이 풀린다', () => {
     for (const iso of ['2026-12-18T15:00:00Z', '2026-12-19T00:00:00Z', '2026-12-20T23:59:59Z'])
       expect(dailyHubFirst(windows, at(iso)), iso).toBe('fence-garden')
-    for (const iso of ['2026-12-21T00:00:00Z', '2027-01-01T12:00:00Z', '2027-01-11T23:59:59Z'])
+    for (const iso of ['2026-12-21T00:00:00Z', '2026-12-26T12:00:00Z', '2026-12-31T23:59:59Z'])
       expect(dailyHubFirst(windows, at(iso)), iso).toBe('moss-isle')
-    expect(dailyHubFirst(windows, at('2027-01-12T00:00:00Z'))).toBeNull()
+    for (const iso of ['2027-01-01T00:00:00Z', '2027-01-11T12:00:00Z', '2027-01-22T23:59:59Z'])
+      expect(dailyHubFirst(windows, at(iso)), iso).toBe('halve-it')
+    expect(dailyHubFirst(windows, at('2027-01-23T00:00:00Z'))).toBeNull()
     expect(dailyHubFirst(windows, at('2027-02-01T00:00:00Z'))).toBeNull()
     const order = dailyHubOrder(dailyGames, dailyHubFirst(windows, at('2026-12-20T00:00:00Z')))
     expect(order[0].slug).toBe('fence-garden')
@@ -36,7 +40,7 @@ describe('/daily 첫 칸 = 새 오리지널 데일리(카드 593)', () => {
   })
 
   it('기간 밖 diff 0: 목록은 같은 배열 그대로(registry 순서)', () => {
-    expect(dailyHubOrder(dailyGames, dailyHubFirst(windows, at('2027-01-12T00:00:00Z')))).toBe(dailyGames)
+    expect(dailyHubOrder(dailyGames, dailyHubFirst(windows, at('2027-01-23T00:00:00Z')))).toBe(dailyGames)
     expect(dailyHubOrder(dailyGames, null)).toBe(dailyGames)
     expect(dailyHubOrder(dailyGames, 'not-a-game')).toBe(dailyGames)
   })

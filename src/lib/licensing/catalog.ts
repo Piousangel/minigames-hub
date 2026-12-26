@@ -312,6 +312,8 @@ export interface PrivateEvalTitle {
   highlight: string
   flower: string
   wash: string
+  /** Optional live playable hub demo route */
+  demoHref?: string
 }
 
 /**
@@ -331,6 +333,7 @@ export const PRIVATE_EVAL_TRILOGY: PrivateEvalTitle[] = [
       'Draw one clean cut to split irregular silhouettes into an exact 50/50 area balance — fast daily precision loop built for portals and editorial newsletters.',
     flower: 'var(--garden-lavender)',
     wash: '#f1eafd',
+    demoHref: '/halve-it',
   },
   {
     id: 'true-hue',

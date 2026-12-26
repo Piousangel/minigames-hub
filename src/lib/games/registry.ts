@@ -132,6 +132,7 @@ export type GamePage = GamePageBase &
     | { game: 'sprout-sums' }
     | { game: 'sunflower-drop' }
     | { game: 'moss-isle' }
+    | { game: 'halve-it' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3413,6 +3414,47 @@ export const gamePages: GamePage[] = [
       { q: 'Can I win by dropping everything in the same spot?', a: 'No. In our engine tests, a bot that dropped every piece at one fixed angle crossed the ring within five to nine pieces and scored a median of 6 points, while a bot that chose where to drop scored a median of 318 across 20 daily boards.' },
       { q: 'Is there any luck involved?', a: 'Only in which pieces you get, and on today’s board that is the same for everyone. The physics uses fixed steps and whole-degree aiming, so the same sequence of angles always gives exactly the same result.' },
       { q: 'Is anything saved?', a: 'Moss Isle keeps one record in your browser: your first finished result on today’s board, until a later day’s first result replaces it. There is no account. Like every game page here, a visit also updates the site’s recently played list and daily streak in your browser.' },
+    ],
+  },
+  {
+    slug: 'halve-it',
+    game: 'halve-it',
+    title: 'Halve It — Daily 50/50 Shape Slicing Geometry Puzzle',
+    h1: 'Halve It',
+    metaDescription:
+      'Slice five escalating 2D shapes into exact 50/50 halves in one cut. Daily UTC geometry puzzle with hollow cutouts, 2.5× gold cores, and Endless mode.',
+    shortDescription: 'Slice 2D shapes into exact 50/50 area and mass halves in one single cut.',
+    howToPlay: [
+      'Each Daily challenge serves five escalating sculptural silhouettes generated from today’s UTC date: Pure Form, Hollow Void, Gold Core, In Orbit, and Twin Relics.',
+      'Press and drag straight across the shape on touch or desktop mouse, then release to make your single straight cut. Short taps or cuts that miss the silhouette are safely ignored so you can re-aim.',
+      'Keyboard players can aim directly on the canvas using Left and Right arrow keys to rotate the blade angle (hold Shift for 1-degree micro-adjustments), Up and Down arrow keys to shift the cut offset, and Space or Enter to slice.',
+      'After every slice, the halves separate by mass recoil, reveal their exact percentage split, and draw a dashed gold 50% parallel reference line showing how far your cut sat from perfection.',
+      'Complete all five Daily rounds to inspect your Precision Scorecard and copy a spoiler-free emoji grid, or switch to Endless mode for unlimited practice silhouettes.',
+    ],
+    strategy: [
+      'Estimate the 2D center of mass rather than the midpoint of the bounding box. Protruding arms, stepped ledges, and L-shaped toes carry far less area than thick central lobes, so bisecting the widest span usually yields an uneven 42/58 split.',
+      'In Round II (Hollow Void), treat the punched cutout as negative space that shifts the remaining solid area away from the hole. Aim your blade slightly toward the fuller side opposite the empty cavity.',
+      'In Round III (Gold Core), remember that brushed gold weighs 2.5× the surrounding clay density. Slicing straight through the middle of the gold core lets both halves inherit equal heavy mass, shrinking the penalty of small angle errors.',
+      'In Round IV (In Orbit), choose a clean diagonal or horizontal axis you can judge reliably, then wait for the gently rotating sculpture to sweep into alignment before releasing your stroke.',
+      'In Round V (Twin Relics), mentally balance the larger relic (which often carries a 2× weighted core) against the smaller terracotta companion. A line passing slightly through the larger relic toward the smaller one balances their combined mass.',
+    ],
+    faq: [
+      {
+        q: 'How is precision scored in Halve It?',
+        a: 'Halve It clips every polygon analytically with half-plane geometry and computes exact signed shoelace area multiplied by material density. Your precision score is 100 minus twice the distance from 50.0% — so a 49.5% / 50.5% split scores 99.0% (S+ Razor).',
+      },
+      {
+        q: 'What are the five Daily rounds and rank tiers?',
+        a: 'Every UTC day steps through Pure Form (Round I), Hollow Void (Round II), Gold Core at 2.5× mass (Round III), In Orbit (Round IV), and Twin Relics (Round V). Ranks grade from S+ Razor (98.5%+) and S Surgical (96.0%+) through A Sharp (91.5%+), B Steady (84.0%+), and C Off-Cut.',
+      },
+      {
+        q: 'How is Halve It different from Bisect?',
+        a: 'Bisect is a one-dimensional rhythm and timing game where you tap halfway between two flashes in time. Halve It is a two-dimensional analytic geometry puzzle where you drag a straight line across irregular polygons, cutouts, and weighted gold cores to equalize area and mass.',
+      },
+      {
+        q: 'Does Halve It save data or require an account?',
+        a: 'No account is needed and the Halve It engine writes zero custom browser storage keys. Your Daily session runs in memory with an instant spoiler-free Copy Result button, and every player worldwide receives the exact same five UTC silhouettes each day.',
+      },
     ],
   },
 ]
