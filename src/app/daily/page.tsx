@@ -140,6 +140,13 @@ export default function DailyHub() {
           >
             Play Dead Level →
           </Link>
+          <Link
+            href="/tile-bloom"
+            data-testid="daily-tile-bloom-link"
+            className="garden-jelly inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
+          >
+            Play Tile Bloom →
+          </Link>
         </div>
       </section>
 

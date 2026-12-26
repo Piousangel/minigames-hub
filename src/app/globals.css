@@ -1697,6 +1697,37 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='dead-level'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='tile-bloom'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='tile-bloom'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='tile-bloom'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Tile Bloom botanical studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-tile-bloom] {
+  --tb-bg: #f7f3ea;
+  --tb-bg2: #eee6d6;
+  --tb-card: #fcf9f3;
+  --tb-card-hi: #fffdf8;
+  --tb-ink: #221e1a;
+  --tb-soft: #595046;
+  --tb-bd: #d7cab4;
+  --tb-frame2: #b8a88e;
+  --tb-track: #e6dcc9;
+  --tb-gold: #8f5705;
+  --tb-gold-lo: #6e4203;
+  --tb-gold-bd: #d8bc82;
+  --tb-gold-bg: #faf1dc;
+  --tb-sage: #2f6c4a;
 }
 
 /* Dead Level archival brass-and-wood studio palette (scoped to component root) */

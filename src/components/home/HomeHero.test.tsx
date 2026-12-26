@@ -381,11 +381,11 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Dead Level(addedDate 12-27)이 들어와 true-hue → dead-level.
-    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(dead-level), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
+    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Tile Bloom(addedDate 12-27)이 들어와 dead-level → tile-bloom.
+    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(tile-bloom), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = latest()
-      expect(slug).toBe('dead-level')
+      expect(slug).toBe('tile-bloom')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       expect(html).not.toContain('href="/fence-garden?ref=hero-new"')
@@ -544,27 +544,29 @@ describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
   })
 })
 
-// #680(D-1214-01) + Halve It(12-26) + True Hue & Dead Level(12-27): Dead Level 공개 — New 칸 = latestSlug(dead-level), 같은 주 신작들도 NEW 목록에 남는다.
-describe('New 칸 Dead Level & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
+// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom(12-27): Tile Bloom 공개 — New 칸 = latestSlug(tile-bloom), 같은 주 신작들도 NEW 목록에 남는다.
+describe('New 칸 Tile Bloom & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
   const RELEASE = new Date('2026-12-27T10:07:00+09:00')
-  it('12-27 10:07 KST: New 칸 = dead-level · 라벨 New · NEW 뱃지 · newSlugs 안, true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
+  it('12-27 10:07 KST: New 칸 = tile-bloom · 라벨 New · NEW 뱃지 · newSlugs 안, dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
     vi.setSystemTime(RELEASE)
+    expect(isNew(gameMeta['tile-bloom']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['dead-level']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['true-hue']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['halve-it']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['moss-isle']!.addedDate, RELEASE.getTime())).toBe(true)
+    expect(newSlugs(RELEASE.getTime())).toContain('tile-bloom')
     expect(newSlugs(RELEASE.getTime())).toContain('dead-level')
     expect(newSlugs(RELEASE.getTime())).toContain('true-hue')
     expect(newSlugs(RELEASE.getTime())).toContain('halve-it')
     expect(newSlugs(RELEASE.getTime())).toContain('moss-isle')
     expect(newSlugs(RELEASE.getTime())).toContain('sunflower-drop')
     render(<HomeHero />)
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'dead-level')
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/dead-level?ref=hero-new')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'tile-bloom')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/tile-bloom?ref=hero-new')
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
-    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/dead-level')).toBe(false)
-    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('dead-level')
-    render(<NewBadge slug="dead-level" variant="garden" />)
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/tile-bloom')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('tile-bloom')
+    render(<NewBadge slug="tile-bloom" variant="garden" />)
     expect(screen.getAllByTestId('new-badge').at(-1)).toHaveTextContent('New')
   })
 })

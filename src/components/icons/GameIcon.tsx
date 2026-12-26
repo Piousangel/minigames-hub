@@ -1158,6 +1158,19 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // tile-bloom — botanical ceramic 2x2 block cluster crowned by a 4-petal bloom rosette
+  'tile-bloom': (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" {...soft} />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" {...soft} />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" {...soft} />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" {...solid} />
+      <circle cx="7.25" cy="7.25" r="1.3" {...solid} />
+      <circle cx="16.75" cy="7.25" r="1.3" {...solid} />
+      <circle cx="7.25" cy="16.75" r="1.3" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

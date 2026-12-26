@@ -191,6 +191,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'halve-it': { icon: '✂️', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-26', daily: true, dailySince: '2027-01-01', controls: ['drag', 'arrows'] },
 'true-hue': { icon: '🎨', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-02', controls: ['drag', 'arrows'] },
 'dead-level': { icon: '⚖️', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-03', controls: ['drag', 'arrows'] },
+'tile-bloom': { icon: '🌸', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-04', controls: ['drag', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']
