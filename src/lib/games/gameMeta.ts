@@ -197,6 +197,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'meadow-peaks': { icon: '⛰️', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-07', controls: ['tap', 'arrows'] },
 'nonogram-bloom': { icon: '🌺', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-08', controls: ['drag', 'tap', 'arrows'] },
 'vine-link': { icon: '🌿', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-09', controls: ['drag', 'tap', 'arrows'] },
+'honeycomb-hexa': { icon: '🍯', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-10', controls: ['drag', 'tap', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']
