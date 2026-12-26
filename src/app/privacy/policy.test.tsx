@@ -164,9 +164,10 @@ describe('CCPA / CPRA 조항', () => {
     const contactIdx = headings.indexOf('Changes and contact')
     expect(ccpaIdx).toBeGreaterThan(-1)
     expect(contactIdx).toBeGreaterThan(ccpaIdx)
+    expect(text).toMatch(/Last updated: December 26, 2026/)
     expect(text).toMatch(/We do not sell personal information and do not share personal information/i)
     expect(text).toMatch(/Google Ads Settings/)
     const mailtos = [...container.querySelectorAll('a[href="mailto:hello@quickminigames.site"]')]
-    expect(mailtos.length).toBeGreaterThanOrEqual(2)
+    expect(mailtos).toHaveLength(3)
   })
 })

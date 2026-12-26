@@ -27,15 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // displayFont·uiFont는 CSS 변수(--font-display·--font-ui)로 노출. R2: 헤더·푸터만 font-ui/font-display, body 전체는 R3.
   return (
     <html lang="en" className={`${pixelFont.variable} ${displayFont.variable} ${displayItalicFont.variable} ${uiFont.variable}`} suppressHydrationWarning>
-      <body className="scanlines flex min-h-screen flex-col antialiased">
-        {/* Mark JS as available BEFORE first paint so the scroll-reveal hidden
-            state only applies for JS-capable browsers (no FOUC; no-JS/crawlers
-            always see visible content). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('has-js')",
-          }}
-        />
+      <head>
         {/* AdSense 로더 — 승인 게재(adsenseEnabled) 또는 스니펫 검증 모드(adsenseVerificationScript)에서만 로드. */}
         {(siteConfig.adsenseEnabled || siteConfig.adsenseVerificationScript) && siteConfig.adsenseClientId && (
           <>
@@ -48,13 +40,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 ].join(''),
               }}
             />
+            {/* React 19 hoists <script async src> ahead of inline <script> in <head>;
+                defer preserves strict Consent Mode v2 default-before-loader order without blocking parsing. */}
             <script
-              async
+              defer
               src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}`}
               crossOrigin="anonymous"
             />
           </>
         )}
+      </head>
+      <body className="scanlines flex min-h-screen flex-col antialiased">
+        {/* Mark JS as available BEFORE first paint so the scroll-reveal hidden
+            state only applies for JS-capable browsers (no FOUC; no-JS/crawlers
+            always see visible content). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('has-js')",
+          }}
+        />
         {/* Synthwave background — decorative, fixed, behind all content. */}
         <div aria-hidden="true" className="synthwave-bg" />
         <SiteHeader />

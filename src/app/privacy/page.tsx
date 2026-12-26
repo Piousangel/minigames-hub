@@ -32,7 +32,7 @@ export default function PrivacyPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(privacyJsonLd) }} />
       <ProsePage page="privacy" kicker="Site policy" title="Privacy Policy">
-      <p>Last updated: December 3, 2026</p>
+      <p>Last updated: December 26, 2026</p>
       <p>
         This page describes, in plain language, what {siteConfig.name} stores and sends when you use
         it.{' '}

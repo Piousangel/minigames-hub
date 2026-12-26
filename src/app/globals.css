@@ -1709,12 +1709,3 @@ html[data-embed='1'] [data-garden-board] {
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
-
-/* CLS 안정화: 게임 보드 및 비동기 리더보드 하이드레이션 공간 예약 */
-[data-garden-board] {
-  contain: layout style;
-}
-.qmg-leaderboard-slot {
-  min-height: 22rem;
-  contain: layout;
-}

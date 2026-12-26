@@ -172,11 +172,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
       {/* 공유(Threads·Facebook·KakaoTalk·Instagram·링크 복사) — 유입은 ?ref=share-<채널>로 측정 */}
       <ShareButtons slug={page.slug} title={page.h1} description={page.shortDescription} />
 
-      {hasLeaderboard(page.slug) && (
-        <div className="qmg-leaderboard-slot">
-          <Leaderboard slug={page.slug} />
-        </div>
-      )}
+      {hasLeaderboard(page.slug) && <Leaderboard slug={page.slug} />}
 
       {/* 게임별 익명 댓글 — 리더보드 유무와 무관하게 전 게임 공용(사이트 내장 커뮤니티 Approach A) */}
       <Comments slug={page.slug} />

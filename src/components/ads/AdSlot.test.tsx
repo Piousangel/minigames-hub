@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 // 광고를 '켠' 상태를 흉내 낸다 — 실제 siteConfig.adsenseEnabled·adsenseVerificationScript는 승인 전 false 그대로(마지막 테스트가 지킨다).
-const enabled = vi.hoisted(() => ({ on: true, verify: false }))
+const enabled = vi.hoisted(() => ({ on: true, verify: false, unitOverride: null as { id: string; size?: { width: number; height: number } } | null }))
 vi.mock('@/lib/siteConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/siteConfig')>()
   return {
@@ -15,6 +15,13 @@ vi.mock('@/lib/siteConfig', async (importOriginal) => {
         return t[k as keyof typeof t]
       },
     }),
+  }
+})
+vi.mock('./adSlots', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./adSlots')>()
+  return {
+    ...actual,
+    adUnit: (slot: Parameters<typeof actual.adUnit>[0]) => enabled.unitOverride ?? actual.adUnit(slot),
   }
 })
 vi.mock('@/app/fonts', () => ({
@@ -36,6 +43,7 @@ afterEach(() => {
   cleanup()
   enabled.on = true
   enabled.verify = false
+  enabled.unitOverride = null
   delete (window as { adsbygoogle?: unknown }).adsbygoogle
 })
 
@@ -77,6 +85,22 @@ describe('광고를 켰을 때 HomeAdBand가 그리는 <ins>', () => {
     expect((window as { adsbygoogle?: unknown }).adsbygoogle).toBeUndefined()
   })
 
+  it('반응형(비고정) 슬롯은 display: block, width: 100%, minHeight와 auto/full-width-responsive 속성을 가진다', () => {
+    enabled.unitOverride = { id: '9999999999' }
+    const { container } = render(<AdSlot slot="game-incontent" minHeight={120} />)
+    const ins = container.querySelectorAll('ins.adsbygoogle')
+    expect(ins).toHaveLength(1)
+    const el = ins[0] as HTMLElement
+    expect(el.getAttribute('data-ad-client')).toBe(CLIENT)
+    expect(el.getAttribute('data-ad-slot')).toBe('9999999999')
+    expect(el.getAttribute('data-ad-format')).toBe('auto')
+    expect(el.getAttribute('data-full-width-responsive')).toBe('true')
+    expect(el.style.display).toBe('block')
+    expect(el.style.width).toBe('100%')
+    expect(el.style.minHeight).toBe('120px')
+    expect(el.classList.contains('block')).toBe(true)
+  })
+
   it('광고가 꺼지면(adsenseEnabled false) 띠·ins 모두 DOM 0', () => {
     enabled.on = false
     const { container } = render(
@@ -98,14 +122,25 @@ describe('RootLayout AdSense 로더 가드', () => {
     expect(html).not.toContain("gtag('consent','default'")
   })
 
-  it('adsenseVerificationScript만 true면 Consent Mode v2 기본 거부 + 로더만 주입하고 슬롯은 여전히 비활성', () => {
+  it('adsenseVerificationScript만 true면 <head> 안에서 Consent Mode v2 기본 거부가 adsbygoogle.js보다 먼저 나오고 슬롯은 여전히 비활성', () => {
     enabled.on = false
     enabled.verify = true
     const html = renderToStaticMarkup(<RootLayout><div>ok</div></RootLayout>)
-    expect(html).toContain("gtag('consent','default'")
-    expect(html).toContain(`pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`)
-    const { container } = render(<HomeAdBand slot="home-about" />)
+    const headMatch = html.match(/<head>([\s\S]*?)<\/head>/)
+    expect(headMatch).not.toBeNull()
+    const headHtml = headMatch![1]
+    const consentIdx = headHtml.indexOf("gtag('consent','default'")
+    const loaderIdx = headHtml.indexOf(`pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`)
+    expect(consentIdx).toBeGreaterThan(-1)
+    expect(loaderIdx).toBeGreaterThan(consentIdx)
+    const { container } = render(
+      <>
+        <HomeAdBand slot="home-about" />
+        <AdSlot slot="home-footer" />
+      </>,
+    )
     expect(container).toBeEmptyDOMElement()
+    expect((window as { adsbygoogle?: unknown }).adsbygoogle).toBeUndefined()
   })
 })
 
