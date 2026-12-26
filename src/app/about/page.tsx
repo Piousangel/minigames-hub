@@ -7,13 +7,20 @@ import { siteConfig } from '@/lib/siteConfig'
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { LEADERBOARD_GAMES } from '@/lib/leaderboard'
+import { TRUST_PAGE_META, buildTrustPageJsonLd, serializeJsonLd } from '@/lib/seo/trustJsonLd'
 
 export const metadata: Metadata = {
   title: 'About',
   alternates: { canonical: '/about' },
-  description: 'Who makes Quick MiniGames: one indie developer, 100+ free browser games written for the site, daily puzzles and weekly leaderboards — no account needed, no downloads.',
+  description: TRUST_PAGE_META.about.description,
   // 페이지 openGraph는 layout 것을 덮는다 → siteName을 다시 준다(og:site_name 누락 방지)
-  openGraph: { url: '/about', type: 'website', siteName: siteConfig.name, images: ogImage() },
+  openGraph: {
+    url: '/about',
+    type: 'website',
+    siteName: siteConfig.name,
+    description: TRUST_PAGE_META.about.description,
+    images: ogImage(),
+  },
 }
 
 // 수치는 하드코딩하지 않고 레지스트리에서 계산 — 게임이 늘어도 About이 거짓말을 하지 않게.
@@ -21,15 +28,27 @@ const GAME_COUNT = gamePages.length
 const DAILY_COUNT = gamePages.filter((g) => gameMeta[g.slug]?.daily).length
 const LEADERBOARD_COUNT = Object.keys(LEADERBOARD_GAMES).length
 
+const aboutJsonLd = buildTrustPageJsonLd('about')
+
 export default function AboutPage() {
   return (
-    <ProsePage page="about" kicker="About the garden" title={`About ${siteConfig.name}`} art={{ mascot: 'haessi-guide', wash: HAESSI_SKY }}>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutJsonLd) }} />
+      <ProsePage page="about" kicker="About the garden" title={`About ${siteConfig.name}`} art={{ mascot: 'haessi-guide', wash: HAESSI_SKY }}>
       <p>
         {siteConfig.name} is a collection of {GAME_COUNT} free browser games, designed, coded and
         maintained by one indie developer who goes by <strong>Pious Angel</strong>. There is no studio
         behind it and no catalogue licensed from somewhere else: every game on the site was written
         for it, and dozens of them are original designs you will not find on other game portals —
-        games like Prospector, Ricochet, Decant, Bisect and Strata, each built around a single
+        led by flagship garden originals like{' '}
+        <Link href="/fence-garden">Fence Garden</Link>,{' '}
+        <Link href="/sunflower-drop">Sunflower Drop</Link>,{' '}
+        <Link href="/plop-landing">Plop Landing</Link>,{' '}
+        <Link href="/slime-slide">Slime Slide</Link>,{' '}
+        <Link href="/moss-isle">Moss Isle</Link>,{' '}
+        <Link href="/garden-turf">Garden Turf</Link>,{' '}
+        <Link href="/sprout-sums">Sprout Sums</Link> and{' '}
+        <Link href="/acorn-hop">Acorn Hop</Link>, each built around a single
         mechanic that takes seconds to learn and much longer to master. Alongside them sit careful
         versions of the classics people come back to for years, from 2048 and Minesweeper to
         Solitaire, Sudoku and Chess.
@@ -83,9 +102,9 @@ export default function AboutPage() {
         The site collects as little as it can. Game progress lives in your browser. To understand
         which games people play, each visit sends an anonymous page-view event with a random
         visitor ID generated in your browser — no name, email or account is attached. Leaderboard
-        names and comments are public by design, so please do not use your real name in them. The
-        site may show ads from Google AdSense, which can use cookies. The full details are in the{' '}
-        <Link href="/privacy">privacy policy</Link>, and the rules for using
+        names and comments are public by design, so please do not use your real name in them. Display
+        ads are currently disabled; if Google AdSense is enabled later, any cookie usage is
+        documented in our <Link href="/privacy">privacy policy</Link>, and the rules for using
         the site are in the <Link href="/terms">terms of use</Link>.
       </p>
 
@@ -100,5 +119,6 @@ export default function AboutPage() {
         <Link href="/licensing">HTML5 licensing page</Link>.
       </p>
     </ProsePage>
+    </>
   )
 }

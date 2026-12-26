@@ -27,6 +27,7 @@ export function SeedCard({
   favoritable = true,
   href,
   showDescription = true,
+  deferChrome = false,
 }: {
   slug: string
   title: string
@@ -37,7 +38,20 @@ export function SeedCard({
   href?: string
   /** 640 이상에서 한 줄 설명. 390에선 늘 숨겨 카드 높이를 낮춘다(HTML에는 남는다) */
   showDescription?: boolean
+  /** 처음에 숨겨진 카드(i >= 24): 링크만 남기고 장식 SVG·하트 크롬은 펼칠 때 렌더(초기 HTML 경량화) */
+  deferChrome?: boolean
 }) {
+  if (deferChrome) {
+    return (
+      <div className="relative h-full">
+        <Link href={href ?? `/${slug}`} className="font-ui block text-[15px] leading-5 font-semibold text-garden-ink">
+          {title}
+        </Link>
+        <NewBadge slug={slug} variant="garden" />
+      </div>
+    )
+  }
+
   const tint = CATEGORY_TINT[category]
   return (
     <div className="relative h-full">

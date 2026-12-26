@@ -3194,7 +3194,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Acorn Hop Online — One-Tap Space Squirrel Climber',
     h1: 'Acorn Hop',
     metaDescription:
-      'Play Acorn Hop free online: tap left or right and a space squirrel fires an acorn down while the recoil rockets it up. Grab acorns, dodge brambles and storm clouds, climb as high as you can.',
+      'Play Acorn Hop free online: tap left or right to fire acorns downward and rocket a space squirrel skyward past brambles and storm clouds.',
     shortDescription: 'Tap left or right: Tori fires an acorn down and the recoil rockets it up. How high can you climb?',
     howToPlay: [
       'Tap or click the left or right half of the sky (or press ← / → or A / D). Tori fires an acorn down and away, and the recoil kicks Tori up and toward the side you tapped. Pressing Space repeats your last side.',
@@ -3220,7 +3220,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Plop Landing Online — Hold, Release and Plop Onto the Flower',
     h1: 'Plop Landing',
     metaDescription:
-      'Play Plop Landing free online: press and hold to squash Mallang the jelly, release to spring across a sunset sea of clouds, read the wind and land on the flower before the island sinks.',
+      'Play Plop Landing free online: hold to charge Mallang the jelly, release to leap across cloud islands, read the wind, and land on the flower.',
     shortDescription: 'Hold to charge, release to boing. Read the wind, land on the flower, and hop on before the island sinks.',
     howToPlay: [
       'Press and hold anywhere on the board (or hold Space). Mallang squashes down and a ring around Mallang fills up and drains again, over and over. Release and Mallang springs to the right along a dotted arc.',
@@ -3246,7 +3246,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Slime Slide Online — Draw One Line to the Flower',
     h1: 'Slime Slide',
     metaDescription:
-      'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. Six daily stages with three tries each, reset at your local midnight.',
+      'Play Slime Slide free online: draw one line so Mallang slides to the golden flower past stars and poison blooms. Six daily stages with three tries each.',
     shortDescription: 'Draw one line, watch Mallang slide to the flower. Grab the stars, dodge the poison flowers, save ink.',
     howToPlay: [
       'Draw a slide for Mallang to drop onto: start your line just under or behind the jelly and lead it down to the flower. When you lift your finger, Mallang drops straight down after a very short pause, lands on your line and slides along it. If you start right under Mallang, the game adds a tiny backstop behind it so the jelly lands instead of rolling off the top of your line.',
@@ -3273,7 +3273,7 @@ export const gamePages: GamePage[] = [
     title: 'Fence Garden — Hop-and-Fence Garden Puzzle, 12 Gardens Free',
     h1: 'Fence Garden',
     metaDescription:
-      'Play Fence Garden free online: a 5×5 turn-based garden puzzle. Mallang hops, then builds one fence beside itself each turn. Keep every flower in and every burr out across 12 gardens.',
+      'Play Fence Garden free online: a 5×5 turn-based puzzle where Mallang hops and builds one fence per turn to protect flowers across 12 gardens.',
     shortDescription: 'Hop, then fence beside you. Keep the flowers in and the burrs out in as few turns as you can.',
     howToPlay: [
       'Every turn starts with a hop. The blue tiles are where Mallang can go, up to two tiles away. Fences and burr bushes block the way, and tapping Mallang itself means staying where you are.',
@@ -3305,7 +3305,7 @@ export const gamePages: GamePage[] = [
     title: 'Garden Turf — 2 Player Fence & Flower Board Game, Free',
     h1: 'Garden Turf',
     metaDescription:
-      'Play Garden Turf free: a 2 player garden board game on one device or vs the computer. Move a piece up to two tiles, fence one side of the tile it lands on, and wall more of the 9 flowers into your patches than your rival.',
+      'Play Garden Turf free online: a 2-player local or vs-AI garden board game. Move, build fences, and claim more of the 9 flowers than your rival.',
     shortDescription: 'Move, fence, and wall more flowers into your side of the garden than your rival — with a friend on one device or against the computer.',
     playMode: ['SinglePlayer', 'MultiPlayer'],
     howToPlay: [
@@ -3337,7 +3337,7 @@ export const gamePages: GamePage[] = [
     title: 'Sprout Sums — Daily Number Puzzle in a Flower Bed',
     h1: 'Sprout Sums',
     metaDescription:
-      'Play Sprout Sums free online: a daily number puzzle in a honeycomb flower bed. Join 3 touching pots, water flows from the start number through their tags, and find every vine that makes today’s bloom number.',
+      'Play Sprout Sums free online: a daily honeycomb number puzzle. Link 3 touching pots so flowing water reaches today’s bloom target on every vine.',
     shortDescription: 'Join 3 touching pots so the water makes today’s number. Find every vine before your 3 leaves wilt.',
     howToPlay: [
       'The flower bed has 10 pots in a 3-4-3 honeycomb, and every pot carries a tag such as +4, ×3, −2 or ÷2. The watering can shows today’s Start number and the flower shows today’s Bloom number.',
@@ -3364,7 +3364,7 @@ export const gamePages: GamePage[] = [
     title: 'Sunflower Drop — Tower Puzzle: Land the Flower in the Pot',
     h1: 'Sunflower Drop',
     metaDescription:
-      'Play Sunflower Drop free online: pull back, let Mallang the jelly jump and bump a tower of petal, earth and clay blocks so the sunflower on top lands in the glowing pot. Five gardens, three jumps each.',
+      'Play Sunflower Drop free online: launch Mallang into petal, earth, and clay block towers so the top sunflower lands in the glowing pot in 3 jumps.',
     shortDescription: 'Bump the block tower so the sunflower falls into the glowing pot — three jumps per garden.',
     howToPlay: [
       'Each garden is a small tower of blocks standing on a cloud ledge, with a sunflower on top. Down in the garden strip one pot column glows. Your goal is to bring the sunflower down into that pot without losing it.',
@@ -3392,7 +3392,7 @@ export const gamePages: GamePage[] = [
     title: 'Moss Isle — Free Daily Merge Puzzle Game Online',
     h1: 'Moss Isle',
     metaDescription:
-      'Play Moss Isle free online, no download: drop garden pieces from the orbit ring onto a mossy island and two alike merge into the next stage. Today’s board gives everyone the same 30 pieces.',
+      'Play Moss Isle free online: drop orbiting garden pieces onto a mossy island and merge matching pairs on today’s shared 30-piece daily board.',
     shortDescription: 'Drop garden pieces onto a mossy island — two alike merge into the next stage. Keep the pile inside the dashed ring.',
     howToPlay: [
       'Moss Isle is a round merge puzzle seen from above. A mossy island sits in the middle and pulls every piece toward it. Pieces arrive from the outer orbit ring, and the dashed ring around the island is the line your pile has to stay inside.',

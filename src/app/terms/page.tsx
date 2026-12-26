@@ -5,6 +5,7 @@ import { ProsePage } from '@/components/ProsePage'
 import { siteConfig } from '@/lib/siteConfig'
 import { AUTH_ENABLED } from '@/lib/auth/flag'
 import { ACCOUNT_POLICY, assertPolicyReadyForAuth } from '@/lib/auth/policy'
+import { TRUST_PAGE_META, buildTrustPageJsonLd, serializeJsonLd } from '@/lib/seo/trustJsonLd'
 
 // 로그인을 켠 빌드는 오너 칸이 비면 실패한다(#418, privacy와 같은 관문).
 assertPolicyReadyForAuth(AUTH_ENABLED, ACCOUNT_POLICY)
@@ -12,14 +13,24 @@ assertPolicyReadyForAuth(AUTH_ENABLED, ACCOUNT_POLICY)
 export const metadata: Metadata = {
   title: 'Terms of Use',
   alternates: { canonical: '/terms' },
-  description: 'The terms for using Quick MiniGames: the free games, your saved progress, leaderboard and comment rules, how moderation works, advertising and links.',
+  description: TRUST_PAGE_META.terms.description,
   // 페이지 openGraph는 layout 것을 덮는다 → siteName을 다시 준다(og:site_name 누락 방지)
-  openGraph: { url: '/terms', type: 'website', siteName: siteConfig.name, images: ogImage() },
+  openGraph: {
+    url: '/terms',
+    type: 'website',
+    siteName: siteConfig.name,
+    description: TRUST_PAGE_META.terms.description,
+    images: ogImage(),
+  },
 }
+
+const termsJsonLd = buildTrustPageJsonLd('terms')
 
 export default function TermsPage() {
   return (
-    <ProsePage page="terms" kicker="Site policy" title="Terms of Use">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(termsJsonLd) }} />
+      <ProsePage page="terms" kicker="Site policy" title="Terms of Use">
       <p>Last updated: December 3, 2026</p>
       <p>
         These terms explain how {siteConfig.name} may be used. By using the site, you agree to them.
@@ -106,8 +117,9 @@ export default function TermsPage() {
 
       <h2>Advertising and links</h2>
       <p>
-        The site may show ads from third-party networks such as Google AdSense, and may link to other
-        websites. We are not responsible for the content of ads or external sites.
+        Display ads are currently disabled; if ads from third-party networks such as Google AdSense
+        are enabled later, or when the site links to other websites, we are not responsible for the
+        content of ads or external sites.
       </p>
       <p>
         Where ads appear, they are placed only in the page content around the game — for example
@@ -123,5 +135,6 @@ export default function TermsPage() {
         sent through the <Link href="/contact">contact page</Link>.
       </p>
     </ProsePage>
+    </>
   )
 }

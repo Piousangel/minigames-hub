@@ -4,22 +4,32 @@ import Link from 'next/link'
 import { ProsePage } from '@/components/ProsePage'
 import { CATEGORY_TINT } from '@/components/home/SeedCard'
 import { siteConfig } from '@/lib/siteConfig'
+import { TRUST_PAGE_META, buildTrustPageJsonLd, serializeJsonLd } from '@/lib/seo/trustJsonLd'
 
 export const metadata: Metadata = {
   title: 'Contact',
   alternates: { canonical: '/contact' },
-  description:
-    'Contact Quick MiniGames for bug reports, game ideas, B2B HTML5 game licensing, whitelabel embeds, or tracker-free direct sponsorship. Email hello@quickminigames.site.',
+  description: TRUST_PAGE_META.contact.description,
   // 페이지 openGraph는 layout 것을 덮는다 → siteName을 다시 준다(og:site_name 누락 방지)
-  openGraph: { url: '/contact', type: 'website', siteName: siteConfig.name, images: ogImage() },
+  openGraph: {
+    url: '/contact',
+    type: 'website',
+    siteName: siteConfig.name,
+    description: TRUST_PAGE_META.contact.description,
+    images: ogImage(),
+  },
 }
+
+const contactJsonLd = buildTrustPageJsonLd('contact')
 
 const mailto = (subject: string) =>
   `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}`
 
 export default function ContactPage() {
   return (
-    <ProsePage
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactJsonLd) }} />
+      <ProsePage
       page="contact"
       kicker="Say hello"
       title="Contact"
@@ -102,5 +112,6 @@ export default function ContactPage() {
         games are engineered and tested on the <Link href="/about">about page</Link>.
       </p>
     </ProsePage>
+    </>
   )
 }

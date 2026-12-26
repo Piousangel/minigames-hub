@@ -174,7 +174,13 @@ export function GameBrowser({ items, heading }: { items: BrowseItem[]; heading?:
           >
             {library.map((g, i) => (
               <li key={g.slug} className={expanded ? undefined : i >= LIBRARY_PREVIEW ? 'hidden' : i >= LIBRARY_PREVIEW_MOBILE ? 'max-md:hidden' : undefined}>
-                <SeedCard slug={g.slug} title={g.title} description={g.description} category={g.category} />
+                <SeedCard
+                  slug={g.slug}
+                  title={g.title}
+                  description={g.description}
+                  category={g.category}
+                  deferChrome={!expanded && i >= LIBRARY_PREVIEW}
+                />
               </li>
             ))}
           </ul>

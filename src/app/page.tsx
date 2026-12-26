@@ -21,15 +21,15 @@ import { TodayVisitors } from '@/components/home/TodayVisitors'
 
 // 홈 검색 제목: 키워드 먼저(브랜드 검색이 아직 없는 새 사이트 — 리서치 2), 브랜드는 끝(잘려도 사이트 이름 줄이 따로 보인다).
 // 예전엔 layout 기본값 = 브랜드만("Quick MiniGames"). 게임 페이지 템플릿("… | Quick MiniGames")과 같은 순서.
-const HOME_TITLE = 'Free Online Mini Games: 100+ Games, No Download | Quick MiniGames'
+const HOME_TITLE = 'Free Online Mini Games: Originals & Classics | Quick MiniGames'
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   alternates: { canonical: '/' },
   // 페이지의 openGraph는 layout 것을 통째로 덮는다 → siteName·type을 여기서 다시 준다(없으면 og:site_name이 빠짐).
-  openGraph: { url: '/', type: 'website', siteName: siteConfig.name, title: `${siteConfig.name} — free online mini games` },
+  openGraph: { url: '/', type: 'website', siteName: siteConfig.name, title: `${siteConfig.name} — original & classic browser games` },
   // card를 빼면 Next가 summary(작은 정사각)로 떨어진다(리뷰 must-fix) — 다른 쪽과 같이 큰 카드
-  twitter: { card: 'summary_large_image', title: `${siteConfig.name} — free online mini games` },
+  twitter: { card: 'summary_large_image', title: `${siteConfig.name} — original & classic browser games` },
 }
 
 // Google 사이트 이름(검색 결과 위 이름 줄)용 WebSite 마크업 — 홈에만, 블록 1개. SearchAction(사이트링크 검색창)은
