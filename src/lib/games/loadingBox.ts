@@ -134,10 +134,11 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   polarity: { m: { a: 289, b: 1.242 }, d: 792 },
   'acorn-hop': { m: { a: 58, b: 1.5, c: -152, e: 1 }, d: { a: 658, c: -156, e: 1 } },
   'slime-slide': { m: { a: 221, b: 1.428, c: -18, e: 0.995, lo: 706 }, d: { a: 907, c: -22, e: 1 }, l: { a: 815, c: -30, e: 1 } },
-  'fence-garden': { m: { a: 221, b: 1, c: -223, e: 1, lo: 501 }, d: { a: 504, c: -220, e: 1 } },
+  'fence-garden': { m: { a: 215, b: 1, c: -211, e: 1, lo: 501 }, d: { a: 495, c: -220, e: 1 } },
   'garden-turf': { m: { a: 619, b: -0.245 }, d: 522, l: 548 },
   'sprout-sums': { m: { a: 512, b: -0.284 }, d: 422, l: 414 },
   'sunflower-drop': { m: { a: 226, b: 0.928, c: -146, e: 1 }, d: { a: 643, c: -146, e: 1 } },
+  'moss-isle': { m: { a: 150, b: 1, c: -150, e: 1, lo: 430 }, d: { a: 694, c: -150, e: 1, lo: 430 }, l: { a: 654, c: -246, e: 1, lo: 390 } },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */
