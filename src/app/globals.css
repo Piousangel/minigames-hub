@@ -1736,6 +1736,36 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='petal-stack'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='meadow-peaks'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='meadow-peaks'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='meadow-peaks'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Meadow Peaks botanical Tri-Peaks studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-meadow-peaks] {
+  --mp-bg: #f4f1e8;
+  --mp-bg2: #e7e1d1;
+  --mp-card: #fcfaf3;
+  --mp-card-hi: #fffefb;
+  --mp-ink: #1e2f23;
+  --mp-soft: #4e5e52;
+  --mp-bd: #d2ccb8;
+  --mp-frame2: #aeb8a8;
+  --mp-gold: #8c5504;
+  --mp-gold-lo: #5c3702;
+  --mp-gold-bd: #d4ab5f;
+  --mp-gold-bg: #faefd4;
+  --mp-sage: #2b6445;
 }
 
 /* Petal Stack layered botanical mahjong studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

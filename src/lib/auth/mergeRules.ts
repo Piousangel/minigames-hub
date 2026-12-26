@@ -83,6 +83,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'tile-bloom': 'local', // zero custom browser storage keys
   'nectar-pour': 'local', // zero custom browser storage keys
   'petal-stack': 'local', // zero custom browser storage keys
+  'meadow-peaks': 'local', // zero custom browser storage keys
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */

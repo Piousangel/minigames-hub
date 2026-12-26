@@ -138,6 +138,7 @@ export type GamePage = GamePageBase &
     | { game: 'tile-bloom' }
     | { game: 'nectar-pour' }
     | { game: 'petal-stack' }
+    | { game: 'meadow-peaks' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3664,6 +3665,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'Are the 12 botanical emblems distinguishable for colorblind players?',
         a: 'Yes. Each of the 12 botanical tile emblems pairs a distinct high-contrast palette with an unmistakable hand-drawn vector silhouette: Leaf (veined oval), Blossom (five-petal flower), Acorn (capped nut), Mushroom (spotted toadstool), Sun (eight-ray star), Crescent (moon with four-point sparkle), Droplet (teardrop), Fern (arched frond), Berry (tri-cluster with leaves), Shell (ribbed scallop), Feather (angled quill), and Honey (triple-cell honeycomb).',
+      },
+    ],
+  },
+  {
+    slug: 'meadow-peaks',
+    game: 'meadow-peaks',
+    title: 'Meadow Peaks — Free Botanical TriPeaks Solitaire Online',
+    h1: 'Meadow Peaks',
+    metaDescription:
+      'Play Meadow Peaks free online: clear three botanical linen peaks with ±1 A↔K card streaks, Wild Blossom rescue, Daily UTC deals, and 100 solvable peaks.',
+    shortDescription:
+      'Clear three overlapping botanical card pyramids with ±1 wrap-around streaks, 1× Wild Blossom rescue, Daily UTC deals, and 100 solvable peaks.',
+    howToPlay: [
+      'Select any exposed face-up linen card along the three overlapping mountain pyramids whose rank sits exactly one step higher or lower than the active card resting on the bottom-right Waste foundation. Ranks wrap continuously from Ace to King and back again, meaning an Ace clears smoothly onto either a 2 or a King, while a King clears onto a Queen or an Ace.',
+      'Every deal uses a standard 52-card deck divided into 28 pyramid cards (three peak tips on row 0, six cards on row 1, nine cards on row 2, and ten face-up base cards on row 3), 23 stock cards, and 1 opening Waste card. Face-down cards higher up each pyramid stay shielded until both lower cards overlapping them have been removed, at which moment the newly uncovered card flips face-up automatically.',
+      'Chaining consecutive pyramid removals without drawing from the Stock pile escalates your botanical streak ladder: your first play scores +100 points, the second scores +200, the third scores +300, and each additional uninterrupted play adds another +100 increment. Clearing any of the three summit cards on row 0 awards an instant +500 Peak Bonus, while sweeping all 28 tableau cards grants a +1,000 Full Clear Bonus plus +150 for every unused card remaining in your Stock pile.',
+      'Tap the face-down Stock stack (or press D) whenever no exposed pyramid card connects to the Waste rank; drawing turns a fresh foundation card and resets your active streak back to zero. Once per deal you can also invoke the golden Wild Blossom card (or press W), placing a universal wildcard atop the Waste pile so any exposed pyramid card becomes playable while keeping your streak intact.',
+      'Switch effortlessly between Daily mode and Peaks campaign mode inside the studio header. Daily mode serves one shared UTC 52-card deal every calendar day across 1,000+ pre-verified dates, while Peaks mode lets you explore 100 progressively richer alpine meadows—from Sunlit Clover on Peak 1 through Botanical Crown on Peak 100—each independently proven solvable with zero Wild Blossoms required.',
+    ],
+    strategy: [
+      'Scan the entire ten-card base row before making your opening play and trace two or three moves ahead across both ascending and descending directions. When two exposed cards share the exact same rank, prefer removing the copy that unlocks a face-down parent card—especially a card bridging two adjacent pyramids—rather than stranding an isolated branch.',
+      'Treat summit clearances as momentum catalysts rather than isolated errands. Removing the cards supporting a peak tip early opens vertical sightlines into hidden ranks and lets you collect the +500 summit bonus while your streak multiplier is already running high, turning a modest run into a Par-beating cascade.',
+      'Protect your Stock reserve for genuine dead ends instead of drawing impulsively after a single play. Every unused card left in the 23-card Stock stack when the final tableau card lands adds +150 points to your finishing tally, and conserving draws frequently makes the difference between Silver, Gold, and Grandmaster medals.',
+      'Master Ace-to-King wrap-around pivots so sequences never stall at the ends of the deck. Spotting a Q–K–A–2–A–K hairpin across the lower slopes lets you clear six or more cards in a single breath, pushing your combo counter above ×6 where Grandmaster medals unlock alongside Par score.',
+      'Save your single Wild Blossom card until either a high-value streak hangs on one missing bridge rank or the Stock pile runs dry with only a few summit cards left. Remember that Undo strictly safeguards your Wild Blossom entitlement: if a Wild branch hits an unexpected dead end, stepping back restores the golden Wild card cleanly so you can test an alternate clearing sequence.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign Peaks and Daily UTC deals in Meadow Peaks guaranteed solvable without using Wild Blossom?',
+        a: 'Yes. Every single deal across all 100 Campaign Peaks and more than 1,000 consecutive Daily UTC calendar seeds is generated through constructive ±1 rank-walk synthesis over an exact 52-card unique deck and verified by deterministic forward replay before play begins. Every deal can be cleared completely from start to finish without activating Wild Blossom.',
+      },
+      {
+        q: 'What happens to my 1× Wild Blossom card if I press Undo after playing it?',
+        a: 'Undo strictly preserves your Wild Blossom entitlement. If you activate Wild Blossom, play an exposed card onto it, and then press Undo (or Z), the played card returns to its exact pyramid slot, any newly flipped parent cards fold back face-down, and the golden Wild Blossom card stays active on the Waste pile ready for another choice—never destroyed and never duplicated.',
+      },
+      {
+        q: 'How do medals and Par scores work in Meadow Peaks?',
+        a: 'Each deal derives its Par score from its verified replay score. Clearing all three peaks without activating Wild Blossom while reaching at least 115% of Par—or hitting Par alongside a ×6 or higher streak—awards the Grandmaster Medal. Reaching Par cleanly (or 110% of Par after using Wild Blossom) earns Gold, reaching 75% of Par earns Silver, and any completed sweep earns Bronze.',
+      },
+      {
+        q: 'How does Meadow Peaks make all four card suits easy to read on small mobile screens and for colorblind players?',
+        a: 'Meadow Peaks renders every card on high-DPI canvas using a four-color botanical ink deck paired with bold vector suit silhouettes: Deep Forest Charcoal Spades, Botanical Crimson Hearts, Deep Cobalt Sapphire Diamonds, and Deep Botanical Emerald Clubs. On compact screens under 44 pixels per card width, cards automatically switch to a zero-overlap stacked layout with an oversized rank above a crisp central suit emblem.',
       },
     ],
   },

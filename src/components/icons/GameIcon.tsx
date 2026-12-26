@@ -1193,6 +1193,15 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // meadow-peaks — three botanical mountain peaks over playing card foundation
+  'meadow-peaks': (
+    <>
+      <path d="M3 17.5L7.2 9.5L10.4 14.8L13.6 7.5L17.2 14L19.4 10.6L21.5 17.5Z" {...soft} />
+      <circle cx="13.6" cy="5.2" r="1.4" {...solid} />
+      <line x1="3" y1="19.5" x2="21.5" y2="19.5" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>
