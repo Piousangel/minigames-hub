@@ -262,6 +262,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'petal-stack',
       'meadow-peaks',
       'nonogram-bloom',
+      'vine-link',
       'ricochet',
       'splice',
       'quarry',

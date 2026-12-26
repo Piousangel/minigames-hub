@@ -1762,6 +1762,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='nonogram-bloom'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='vine-link'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='vine-link'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='vine-link'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Vine Link botanical full-cover Numberlink studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-vine-link] {
+  --vl-bg: #f6f2e8;
+  --vl-bg2: #e5decb;
+  --vl-card: #fcfaf3;
+  --vl-card-hi: #fffefb;
+  --vl-ink: #1f3327;
+  --vl-soft: #4e5e52;
+  --vl-bd: #d2cab6;
+  --vl-frame2: #aeb9a7;
+  --vl-forest: #2a4d3e;
+  --vl-gold: #8c5504;
+  --vl-gold-lo: #5c3702;
+  --vl-gold-bd: #d4ab5f;
+  --vl-gold-bg: #f8eccb;
+  --vl-done-bg: #dcf0e2;
+  --vl-done-ink: #164e2e;
+  --vl-warn-bg: #fbe7c2;
+  --vl-warn-ink: #6e3d00;
 }
 
 /* Nonogram Bloom botanical picross studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

@@ -522,6 +522,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'vine-link': {
+    genre: 'Botanical Full-Cover Numberlink & Path Connect Logic Puzzle',
+    controlsTitle: 'One-finger vine dragging, instant backtracking, cross-cut trimming, and full keyboard routing',
+    controls:
+      'Press any botanical emblem node or mid-stem tile and drag orthogonally to grow a glowing vine across the loam grid. Straight two-cell fast swipes interpolate smoothly without skipping tiles, reversing along your active stem backtracks step by step, sweeping across an unlocked vine cleanly trims it at the crossing square, and tapping any completed endpoint clears that vine so you can reshape its path immediately. Keyboard play offers complete parity: press Arrow keys or WASD to move the golden cell cursor, press Space or Enter to grab or commit a vine at the highlighted square (strictly isolated when toolbar buttons hold focus), guide the active stem orthogonally with Arrows or WASD, press U or Z to Undo, H to invoke your 1× Reveal Vine clasp, R to restart the garden, M to mute WebAudio botanical chimes, and Escape to close open dialogs cleanly.',
+    mechanicsTitle: 'Hamiltonian backbite synthesis, chordless DP partitioning, and gold-clasp Undo safety',
+    mechanics:
+      'Every Vine Link board is constructed from a space-filling Hamiltonian tour produced by deterministic backbite Markov steps, then partitioned via dynamic programming into five to nine strictly chordless vine segments. That guarantees every Daily 7×7 UTC board (across more than 1,000 consecutive dates) and all 100 Campaign Gardens (5×5, 6×6, 7×7, and 8×8) hold a valid 100% full-cover solution with zero 2×2 self-loops, minimum path length three, and endpoint separation of at least two grid steps. Linking all pairs while leaving bare soil tiles turns the coverage meter warm amber until every square is occupied. Triggering Reveal Vine locks one canonical route in gold-leaf pins and prunes conflicting coordinates from prior undo history so pressing Undo never corrupts the revealed anchor, while an accumulating solve clock pauses cleanly whenever you open the guide dialog or switch tabs.',
+    accessibilityTitle: 'Twelve colorblind-safe botanical emblems, fixed-height layout stability, and zero-storage privacy',
+    accessibility:
+      'Rather than relying on hue alone, Vine Link stamps twelve distinct white vector emblems inside every endpoint circle—Fern, Marigold, Camellia, Bluebell, Lavender, Berry, Lotus, Olive, Orchid, Poppy, Ochre, and Cedar—paired with subtle alternating leaf buds and soil tints so every vine stays legible for all players on compact 360-pixel screens and desktop displays alike. The studio cabinet preserves an exact fixed height (500 px mobile, 560 px desktop) with 44-pixel minimum touch targets and inline dialogs that eliminate layout shift. Reduced-motion settings disable pulse rings and celebration particle bursts, audio stays muted-safe and gesture-gated, and all game state lives purely in active browser memory with zero custom browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'Does Vine Link pause my solve timer when I check the rules or play without accounts and storage cookies?',
+        a: 'Yes. Vine Link uses a pause-safe accumulating run clock that freezes immediately whenever you open the How to Play dialog or switch away to another browser tab, resuming cleanly from the exact elapsed second when you return. All 100 Campaign Gardens and 1,000+ Daily UTC boards generate deterministically in your browser with zero accounts, zero external font CDNs, and zero custom persistent browser storage keys or tracking cookies.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/nonogram-bloom', label: 'Nonogram Bloom', note: 'zero-guessing daily botanical nonogram puzzle' },
+      { href: '/meadow-peaks', label: 'Meadow Peaks', note: 'daily botanical TriPeaks solitaire puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

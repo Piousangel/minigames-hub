@@ -179,6 +179,8 @@ export const GARDEN_BATCHES = {
   r: ['meadow-peaks'],
   // Nonogram Bloom: zero-guessing botanical picross studio canvas inside paper garden frame
   s: ['nonogram-bloom'],
+  // Vine Link: botanical full-cover Numberlink connect studio canvas inside paper garden frame
+  t: ['vine-link'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -293,6 +295,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'petal-stack',
   'meadow-peaks',
   'nonogram-bloom',
+  'vine-link',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -316,6 +319,7 @@ export const GARDEN_CANVAS = [
   'petal-stack',
   'meadow-peaks',
   'nonogram-bloom',
+  'vine-link',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

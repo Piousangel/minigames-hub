@@ -18,7 +18,7 @@ import { readFile } from 'node:fs/promises'
 
 export const GOOGLE_ASN = '15169'
 export const WINDOW_DAYS = 7
-export const GAME_TOTAL = 126
+export const GAME_TOTAL = 127
 /** 사전 등록 문턱(D-1210-02): 고유 게임 경로 < LOW = 크롤 부족, ≥ PASS = 크롤 단계 통과. */
 export const LOW = 15
 export const PASS = 58
