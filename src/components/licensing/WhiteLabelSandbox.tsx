@@ -5,6 +5,7 @@ import Link from 'next/link'
 import {
   CATALOG_TITLES,
   DEFAULT_BRIEF_TITLE_ID,
+  parseLicensingUtmSource,
   resolveLicensableTitle,
   type CatalogTitle,
 } from '@/lib/licensing/catalog'
@@ -54,6 +55,30 @@ const PACKFORGE_GRID_CELLS: { label: string; kind: 'weapon' | 'relic' | 'buff' |
   { label: '', kind: 'empty' },
 ]
 
+/** Sandlab Blitz 5x4 원소 반응 매트릭스 전용 데이터(PACKFORGE 셀과 완전 분리, 외부 에셋 0건) */
+const SANDLAB_REACTION_CELLS: { label: string; kind: 'thermal' | 'fluid' | 'solid' | 'empty'; metric?: string }[] = [
+  { label: 'STEAM', kind: 'fluid', metric: '100°C' },
+  { label: 'SPARK', kind: 'thermal', metric: 'IGN' },
+  { label: '', kind: 'empty' },
+  { label: 'SEED', kind: 'solid', metric: 'GROW' },
+  { label: 'ICE', kind: 'fluid', metric: '0°C' },
+  { label: 'FIRE', kind: 'thermal', metric: '600°C' },
+  { label: 'OIL', kind: 'fluid', metric: 'BURN' },
+  { label: 'WATER', kind: 'fluid', metric: 'H2O' },
+  { label: 'SAND', kind: 'solid', metric: 'SiO2' },
+  { label: 'GLASS', kind: 'solid', metric: 'FUSE' },
+  { label: 'LAVA', kind: 'thermal', metric: '950°C' },
+  { label: 'ACID', kind: 'thermal', metric: 'pH 1' },
+  { label: 'SAND', kind: 'solid' },
+  { label: 'WATER', kind: 'fluid' },
+  { label: '', kind: 'empty' },
+  { label: 'STONE', kind: 'solid' },
+  { label: 'ASH', kind: 'solid', metric: 'COOL' },
+  { label: 'SAND', kind: 'solid' },
+  { label: 'PLANT', kind: 'solid', metric: '+O2' },
+  { label: 'STONE', kind: 'solid' },
+]
+
 function formatClock(): string {
   const now = new Date()
   return [now.getHours(), now.getMinutes(), now.getSeconds()]
@@ -64,6 +89,8 @@ function formatClock(): string {
 export interface WhiteLabelSandboxProps {
   /** 컨텍스트 없이 단독 렌더할 때 초기 게임 슬러그 */
   initialGame?: string | null
+  /** 컨텍스트 없이 단독 렌더할 때 초기 utm_source */
+  initialUtmSource?: string | null
 }
 
 /**
@@ -72,7 +99,10 @@ export interface WhiteLabelSandboxProps {
  * - 단독 ZIP 번들 2종(PACKFORGE, Sandlab Blitz): 깨진 iframe 없이 인터랙티브 기술 프리뷰 카드 + SDK 시뮬레이터
  * - 뷰포트 3종(Mobile 9:16 / Tablet 4:3 / Desktop 16:9), 화이트라벨 테마 4종, postMessage SDK 콘솔, 스니펫 복사
  */
-export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps = {}) {
+export function WhiteLabelSandbox({
+  initialGame = null,
+  initialUtmSource = null,
+}: WhiteLabelSandboxProps = {}) {
   const shared = useLicensingSelection()
   const [localTitleId, setLocalTitleId] = useState<string>(
     () => resolveLicensableTitle(initialGame)?.id ?? DEFAULT_BRIEF_TITLE_ID,
@@ -81,6 +111,8 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
   const activeTitleId = shared ? shared.activeTitleId : localTitleId
   const activeTitle: CatalogTitle =
     resolveLicensableTitle(activeTitleId) ?? CATALOG_TITLES[0]
+  const utmSource = shared ? shared.utmSource : parseLicensingUtmSource(initialUtmSource)
+  const hasPrefilledGame = Boolean(shared ? shared.prefilledTitleId : resolveLicensableTitle(initialGame))
 
   const [viewportId, setViewportId] = useState<ViewportPresetId>('desktop')
   const [themeId, setThemeId] = useState<WhitelabelThemeId>('studio-clean')
@@ -245,6 +277,27 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
       data-testid="whitelabel-sandbox"
       className="rounded-[18px] border-2 border-garden-ink bg-garden-cream p-4 shadow-[var(--garden-highlight),var(--garden-shadow-seed)] sm:p-6"
     >
+      {utmSource === 'hub_game' && (
+        <div
+          data-testid="sandbox-utm-banner"
+          className="mb-4 rounded-xl border border-garden-ink/35 bg-garden-paper px-3.5 py-2.5 text-[13px] leading-[20px] text-garden-ink-deep"
+        >
+          {hasPrefilledGame ? (
+            <p>
+              <strong className="font-semibold text-garden-ink">Arrived from a live game page:</strong>{' '}
+              previewing <strong className="font-semibold text-garden-ink">{activeTitle.name}</strong> in
+              the white-label sandbox below. Switch viewports, test themes, or copy the embed snippet.
+            </p>
+          ) : (
+            <p>
+              <strong className="font-semibold text-garden-ink">Arrived from Quick MiniGames:</strong>{' '}
+              explore our non-exclusive white-label catalog below, test live embeds across viewports, or
+              build a 10-second inquiry brief.
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Top Controls: Title Picker */}
       <div className="space-y-4">
         <fieldset>
@@ -497,6 +550,7 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
                   {/* Mini Visual Blueprint Preview (PACKFORGE 5x4 Backpack Synergy Grid / Sandlab Reaction Matrix) */}
                   <div
                     data-testid="sandbox-zip-visual"
+                    data-matrix-kind={activeTitle.id === 'packforge' ? 'packforge' : 'sandlab-blitz'}
                     className="min-w-0 rounded-2xl border p-3 sm:p-4"
                     style={{
                       backgroundColor: theme.bezelBg,
@@ -511,7 +565,7 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
                         className="rounded-full px-2 py-0.5 text-[10px]"
                         style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
                       >
-                        {activeTitle.id === 'packforge' ? 'Adjacency +14' : '60fps Canvas'}
+                        {activeTitle.id === 'packforge' ? 'Adjacency +14' : '14 Elements · 60fps'}
                       </span>
                     </div>
                     <div
@@ -519,50 +573,92 @@ export function WhiteLabelSandbox({ initialGame = null }: WhiteLabelSandboxProps
                       aria-label={
                         activeTitle.id === 'packforge'
                           ? 'PACKFORGE 5 by 4 backpack synergy preview'
-                          : 'Sandlab Blitz chain reaction grid preview'
+                          : 'Sandlab Blitz granular element reaction matrix preview'
                       }
                     >
-                      {PACKFORGE_GRID_CELLS.map((cell, idx) => {
-                        const isFilled = cell.kind !== 'empty'
-                        const cellBg =
-                          cell.kind === 'weapon'
-                            ? theme.accentBg
-                            : cell.kind === 'buff'
-                              ? theme.badgeBg
-                              : cell.kind === 'relic'
-                                ? theme.headerBg
-                                : 'transparent'
-                        const cellColor =
-                          cell.kind === 'weapon'
-                            ? theme.accentText
-                            : cell.kind === 'buff'
-                              ? theme.badgeText
-                              : theme.headerText
-                        return (
-                          <div
-                            key={idx}
-                            className="flex aspect-square flex-col items-center justify-center rounded-lg border text-center"
-                            style={{
-                              backgroundColor: cellBg,
-                              borderColor: isFilled ? theme.bezelBorder : `${theme.bezelBorder}44`,
-                              color: cellColor,
-                            }}
-                          >
-                            {isFilled ? (
-                              <>
-                                <span className="text-[10px] leading-none font-bold">{cell.label}</span>
-                                {cell.bonus && (
-                                  <span className="mt-0.5 text-[9px] leading-none font-semibold opacity-90">
-                                    {cell.bonus}
-                                  </span>
+                      {activeTitle.id === 'packforge'
+                        ? PACKFORGE_GRID_CELLS.map((cell, idx) => {
+                            const isFilled = cell.kind !== 'empty'
+                            const cellBg =
+                              cell.kind === 'weapon'
+                                ? theme.accentBg
+                                : cell.kind === 'buff'
+                                  ? theme.badgeBg
+                                  : cell.kind === 'relic'
+                                    ? theme.headerBg
+                                    : 'transparent'
+                            const cellColor =
+                              cell.kind === 'weapon'
+                                ? theme.accentText
+                                : cell.kind === 'buff'
+                                  ? theme.badgeText
+                                  : theme.headerText
+                            return (
+                              <div
+                                key={idx}
+                                className="flex aspect-square flex-col items-center justify-center rounded-lg border text-center"
+                                style={{
+                                  backgroundColor: cellBg,
+                                  borderColor: isFilled ? theme.bezelBorder : `${theme.bezelBorder}44`,
+                                  color: cellColor,
+                                }}
+                              >
+                                {isFilled ? (
+                                  <>
+                                    <span className="text-[10px] leading-none font-bold">{cell.label}</span>
+                                    {cell.bonus && (
+                                      <span className="mt-0.5 text-[9px] leading-none font-semibold opacity-90">
+                                        {cell.bonus}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="text-[10px] opacity-30">·</span>
                                 )}
-                              </>
-                            ) : (
-                              <span className="text-[10px] opacity-30">·</span>
-                            )}
-                          </div>
-                        )
-                      })}
+                              </div>
+                            )
+                          })
+                        : SANDLAB_REACTION_CELLS.map((cell, idx) => {
+                            const isFilled = cell.kind !== 'empty'
+                            const cellBg =
+                              cell.kind === 'thermal'
+                                ? theme.accentBg
+                                : cell.kind === 'fluid'
+                                  ? theme.badgeBg
+                                  : cell.kind === 'solid'
+                                    ? theme.headerBg
+                                    : 'transparent'
+                            const cellColor =
+                              cell.kind === 'thermal'
+                                ? theme.accentText
+                                : cell.kind === 'fluid'
+                                  ? theme.badgeText
+                                  : theme.headerText
+                            return (
+                              <div
+                                key={idx}
+                                className="flex aspect-square flex-col items-center justify-center rounded-lg border text-center"
+                                style={{
+                                  backgroundColor: cellBg,
+                                  borderColor: isFilled ? theme.bezelBorder : `${theme.bezelBorder}44`,
+                                  color: cellColor,
+                                }}
+                              >
+                                {isFilled ? (
+                                  <>
+                                    <span className="text-[9px] leading-none font-bold">{cell.label}</span>
+                                    {cell.metric && (
+                                      <span className="mt-0.5 text-[8px] leading-none font-semibold opacity-90">
+                                        {cell.metric}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="text-[10px] opacity-30">·</span>
+                                )}
+                              </div>
+                            )
+                          })}
                     </div>
                   </div>
                 </div>

@@ -4,8 +4,10 @@ import { createContext, Suspense, useCallback, useContext, useEffect, useRef, us
 import { useSearchParams } from 'next/navigation'
 import {
   DEFAULT_BRIEF_TITLE_ID,
+  parseLicensingUtmSource,
   resolveLicensableTitle,
   type LicenseTierId,
+  type LicensingUtmSource,
 } from '@/lib/licensing/catalog'
 
 export interface LicensingSelectionContextValue {
@@ -17,6 +19,8 @@ export interface LicensingSelectionContextValue {
   briefTitles: string[]
   /** `?game=<slug>` 로 프리필된 타이틀 id(사용자가 수동 편집·전환하면 null로 해제) */
   prefilledTitleId: string | null
+  /** 화이트리스트 검증된 `utm_source` 유입 출처(무저장 메모리 상태) */
+  utmSource: LicensingUtmSource | null
   /** 샌드박스에서 타이틀을 선택 → 브리프 빌더에 즉시 동기화 */
   selectTitleFromSandbox: (titleId: string) => void
   /** 브리프 빌더에서 타이틀 칩 토글 → 샌드박스에 즉시 동기화 */
@@ -30,6 +34,7 @@ interface SelectionState {
   briefTier: LicenseTierId
   briefTitles: string[]
   prefilledTitleId: string | null
+  utmSource: LicensingUtmSource | null
 }
 
 const LicensingSelectionContext = createContext<LicensingSelectionContextValue | null>(null)
@@ -37,13 +42,23 @@ const LicensingSelectionContext = createContext<LicensingSelectionContextValue |
 export interface LicensingSelectionProviderProps {
   /** 테스트·정적 마운트용 초기 게임 슬러그 */
   initialGame?: string | null
+  /** 테스트·정적 마운트용 초기 utm_source */
+  initialUtmSource?: string | null
   children: React.ReactNode
 }
 
-function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null) => void }) {
+function LicensingQuerySync({
+  onQueryGame,
+  onQueryUtmSource,
+}: {
+  onQueryGame: (raw: string | null) => void
+  onQueryUtmSource: (raw: string | null) => void
+}) {
   const searchParams = useSearchParams()
   const gameParam = searchParams?.get('game') ?? null
+  const utmParam = searchParams?.get('utm_source') ?? null
   const lastAppliedRef = useRef<string | null>(null)
+  const lastUtmRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (gameParam === lastAppliedRef.current) return
@@ -51,13 +66,19 @@ function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null)
     onQueryGame(gameParam)
   }, [gameParam, onQueryGame])
 
+  useEffect(() => {
+    if (utmParam === lastUtmRef.current) return
+    lastUtmRef.current = utmParam
+    onQueryUtmSource(utmParam)
+  }, [utmParam, onQueryUtmSource])
+
   // 사용자가 수동으로 타이틀을 바꾼 뒤 같은 `/licensing?game=<slug>` 링크를 다시 눌러도 재반영한다.
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest('a[href]') : null
       if (!target) return
       const href = target.getAttribute('href')
-      if (!href || !href.includes('game=')) return
+      if (!href || (!href.includes('game=') && !href.includes('utm_source='))) return
       try {
         const parsed = new URL(href, window.location.origin)
         if (parsed.pathname !== '/licensing') return
@@ -66,15 +87,26 @@ function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null)
           lastAppliedRef.current = clickedGame
           onQueryGame(clickedGame)
         }
+        const clickedUtm = parsed.searchParams.get('utm_source')
+        if (clickedUtm !== null) {
+          lastUtmRef.current = clickedUtm
+          onQueryUtmSource(clickedUtm)
+        }
       } catch {
         // 잘못된 URL은 무시
       }
     }
     const handlePopOrHash = () => {
-      const current = new URLSearchParams(window.location.search).get('game')
+      const params = new URLSearchParams(window.location.search)
+      const current = params.get('game')
       if (current) {
         lastAppliedRef.current = current
         onQueryGame(current)
+      }
+      const currentUtm = params.get('utm_source')
+      if (currentUtm !== lastUtmRef.current) {
+        lastUtmRef.current = currentUtm
+        onQueryUtmSource(currentUtm)
       }
     }
     document.addEventListener('click', handleClick)
@@ -85,7 +117,7 @@ function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null)
       window.removeEventListener('hashchange', handlePopOrHash)
       window.removeEventListener('popstate', handlePopOrHash)
     }
-  }, [onQueryGame])
+  }, [onQueryGame, onQueryUtmSource])
 
   return null
 }
@@ -96,6 +128,7 @@ function LicensingQuerySync({ onQueryGame }: { onQueryGame: (raw: string | null)
  */
 export function LicensingSelectionProvider({
   initialGame = null,
+  initialUtmSource = null,
   children,
 }: LicensingSelectionProviderProps) {
   const [state, setState] = useState<SelectionState>(() => {
@@ -106,6 +139,7 @@ export function LicensingSelectionProvider({
       briefTier: 'embed',
       briefTitles: [initialId],
       prefilledTitleId: resolved?.id ?? null,
+      utmSource: parseLicensingUtmSource(initialUtmSource),
     }
   })
 
@@ -113,11 +147,17 @@ export function LicensingSelectionProvider({
     const resolved = resolveLicensableTitle(raw)
     if (!resolved) return
     setState((prev) => ({
+      ...prev,
       activeTitleId: resolved.id,
       briefTier: prev.briefTier === 'sponsor' ? 'embed' : prev.briefTier,
       briefTitles: [resolved.id],
       prefilledTitleId: resolved.id,
     }))
+  }, [])
+
+  const applyQueryUtmSource = useCallback((raw: string | null) => {
+    const parsed = parseLicensingUtmSource(raw)
+    setState((prev) => (prev.utmSource === parsed ? prev : { ...prev, utmSource: parsed }))
   }, [])
 
   useEffect(() => {
@@ -126,10 +166,17 @@ export function LicensingSelectionProvider({
     }
   }, [initialGame, applyQueryGame])
 
+  useEffect(() => {
+    if (initialUtmSource !== null) {
+      applyQueryUtmSource(initialUtmSource)
+    }
+  }, [initialUtmSource, applyQueryUtmSource])
+
   const selectTitleFromSandbox = useCallback((titleId: string) => {
     const resolved = resolveLicensableTitle(titleId)
     if (!resolved) return
     setState((prev) => ({
+      ...prev,
       activeTitleId: resolved.id,
       briefTier: prev.briefTier === 'sponsor' ? 'embed' : prev.briefTier,
       briefTitles: [resolved.id],
@@ -190,13 +237,14 @@ export function LicensingSelectionProvider({
         briefTier: state.briefTier,
         briefTitles: state.briefTitles,
         prefilledTitleId: state.prefilledTitleId,
+        utmSource: state.utmSource,
         selectTitleFromSandbox,
         toggleTitleFromBrief,
         setTierFromBrief,
       }}
     >
       <Suspense fallback={null}>
-        <LicensingQuerySync onQueryGame={applyQueryGame} />
+        <LicensingQuerySync onQueryGame={applyQueryGame} onQueryUtmSource={applyQueryUtmSource} />
       </Suspense>
       {children}
     </LicensingSelectionContext.Provider>

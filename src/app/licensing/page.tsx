@@ -632,7 +632,7 @@ export default function LicensingPage() {
           <a href={`mailto:${siteConfig.contactEmail}`} className={gardenLink}>
             {siteConfig.contactEmail}
           </a>{' '}
-          directly, or visit the{' '}
+          directly, visit the{' '}
           <Link href="/contact" className={gardenLink}>
             contact page
           </Link>{' '}
@@ -640,7 +640,11 @@ export default function LicensingPage() {
           <Link href="/about" className={gardenLink}>
             about page
           </Link>{' '}
-          to learn more about how the studio builds and tests every game.
+          to learn how the studio builds and tests every game, or review our{' '}
+          <Link href="/privacy" className={gardenLink}>
+            privacy policy
+          </Link>{' '}
+          for our zero-tracker guarantee.
         </p>
       </section>
 

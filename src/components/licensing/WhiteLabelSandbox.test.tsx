@@ -72,6 +72,50 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(screen.getByTestId('sandbox-zip-preview')).toBeInTheDocument()
     expect(screen.queryByTestId('sandbox-live-iframe')).toBeNull()
     expect(screen.getByTestId('sandbox-tech-specs').textContent).toContain('97.4 KB')
+
+    // Wave 3 PR #1021 residual Low 1 regression: Sandlab Blitz must render its own Granular Reaction Matrix, never PACKFORGE_GRID_CELLS
+    const visual = screen.getByTestId('sandbox-zip-visual')
+    expect(visual.getAttribute('data-matrix-kind')).toBe('sandlab-blitz')
+    const visualText = visual.textContent ?? ''
+    expect(visualText).toContain('Granular Reaction Matrix')
+    expect(visualText).toContain('14 Elements · 60fps')
+    for (const elem of ['SAND', 'WATER', 'FIRE', 'STEAM', 'SEED', 'OIL', 'LAVA', 'ACID', 'ICE', 'GLASS']) {
+      expect(visualText, `missing Sandlab element ${elem}`).toContain(elem)
+    }
+    for (const packforgeLabel of ['SWD', 'AXE', 'SHD', 'BOW', 'POT', 'KEY', 'GEM', 'ORB', 'RUN', 'DAG']) {
+      expect(visualText, `PACKFORGE label ${packforgeLabel} leaked into Sandlab Blitz`).not.toContain(packforgeLabel)
+    }
+  })
+
+  it('shows contextual utm_source=hub_game sandbox banner cleanly and ignores direct or XSS utm values', () => {
+    const { unmount } = render(
+      <LicensingSelectionProvider initialGame="sunflower-drop" initialUtmSource="hub_game">
+        <WhiteLabelSandbox />
+      </LicensingSelectionProvider>,
+    )
+    const banner = screen.getByTestId('sandbox-utm-banner')
+    expect(banner.textContent).toContain('Arrived from a live game page')
+    expect(banner.textContent).toContain('Sunflower Drop')
+    unmount()
+
+    const { unmount: unmountCatalog } = render(
+      <LicensingSelectionProvider initialUtmSource="hub_game">
+        <WhiteLabelSandbox />
+      </LicensingSelectionProvider>,
+    )
+    expect(screen.getByTestId('sandbox-utm-banner').textContent).toContain('Arrived from Quick MiniGames')
+    unmountCatalog()
+
+    for (const raw of [null, 'other', '<script>alert(1)</script>', 'trust-nothing']) {
+      const { unmount: unmountOther } = render(
+        <LicensingSelectionProvider initialGame="sunflower-drop" initialUtmSource={raw}>
+          <WhiteLabelSandbox />
+        </LicensingSelectionProvider>,
+      )
+      expect(screen.queryByTestId('sandbox-utm-banner')).toBeNull()
+      expect(document.body.innerHTML).not.toContain('<script>')
+      unmountOther()
+    }
   })
 
   it('switches viewports (Mobile 9:16, Tablet 4:3, Desktop 16:9) and whitelabel themes live', () => {

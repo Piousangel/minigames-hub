@@ -24,7 +24,7 @@ import { CollectionLinks } from '@/components/CollectionLinks'
 import { RelatedGames } from '@/components/RelatedGames'
 import { GameLicensingBridge } from '@/components/licensing/GameLicensingBridge'
 import { EmbedModeBridge } from '@/components/licensing/EmbedModeBridge'
-import { isLicensableHubGame } from '@/lib/licensing/catalog'
+import { hasGameLicensingBridge } from '@/lib/licensing/catalog'
 import { articlesForGame, guideForGame } from '@/content'
 import { moreGuidesForGame, type GuideLink } from '@/content/related'
 
@@ -281,7 +281,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
         </section>
       </Reveal>
 
-      {isLicensableHubGame(page.slug) && (
+      {hasGameLicensingBridge(page.slug) && (
         <Reveal>
           <GameLicensingBridge slug={page.slug} />
         </Reveal>
