@@ -361,6 +361,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'true-hue': {
+    genre: 'Perceptual Color Matching Puzzle',
+    controlsTitle: 'Retina chromatic dial, Shift micro-tuning, and strict button focus isolation',
+    controls:
+      'Press and drag around the cached high-DPI outer Hue Ring to sweep smoothly across all 360 degrees, or drag inside the rounded Saturation-and-Lightness square to tune chroma and brightness in real time. Full keyboard parity lets you adjust Hue with ArrowLeft and ArrowRight in 4-degree steps, Value with ArrowUp and ArrowDown in 4% steps, and Saturation with [ and ] in 4% steps—holding Shift switches every axis to razor-fine 1-degree or 1% increments. Pressing Enter or Space locks your color or advances to the next round only when focus is outside interactive toolbar buttons, so pressing Enter or Space on Daily, Endless, Info, or Mute never locks a round by mistake.',
+    mechanicsTitle: 'OKLab Delta-E math, 1.8s Afterimage input lock, and Endless color studio',
+    mechanics:
+      'Unlike naive RGB distance formulas that over-penalize green shifts and under-penalize blue shifts, True Hue transforms linearized sRGB into perceptual OKLab (L, a, b) coordinates and grades every submission with 100 × exp(−(d / 0.24)^1.35). During Round II (Afterimage), the 1.8-second memorize window actively locks pointer drags, disables Arrow adjustments, dims the dial, and disables the Lock Color button until the darkroom shutter closes—enforcing genuine recall. After completing all five shared UTC rounds, open the Daily Lab Report to copy a spoiler-free emoji bar (with an inline fallback text box if clipboard access is blocked) or switch to Endless mode for unlimited deterministic color drills.',
+    accessibilityTitle: 'Calm reduced-motion transitions, optional procedural audio, and zero storage',
+    accessibility:
+      'True Hue adapts its darkroom stage and chromatic dial cleanly from 360px phones up to desktop monitors with 44px+ controls throughout and zero layout shifts. When prefers-reduced-motion is active, the touching-seam reveal, shutter blades, and celebratory confetti particles switch to immediate calm states without hiding the target pigment name, accuracy badge, or ring truth marker. Synthesized pentatonic dial pings, shutter clicks, and reveal chords mute cleanly via the top-right button or M shortcut, and the game writes zero custom browser storage keys.',
+    extraFaq: [
+      {
+        q: 'Can I play True Hue using only a keyboard?',
+        a: 'Yes. Use ArrowLeft and ArrowRight to rotate Hue, ArrowUp and ArrowDown to adjust Lightness, [ and ] to tune Saturation, hold Shift for 1-degree or 1% micro-steps, press Enter or Space to lock and advance, M to mute audio, and Escape to close open dialogs.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/halve-it', label: 'Halve It', note: '5-round daily 50/50 geometry slicing puzzle' },
+      { href: '/moss-isle', label: 'Moss Isle', note: '360° radial merge with a 30-piece daily deck' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

@@ -347,6 +347,7 @@ export const PRIVATE_EVAL_TRILOGY: PrivateEvalTitle[] = [
       'Tune lightness, chroma, and hue in perceptual OKLab space across five daily rounds — zero dependencies and instant visual delight for design-savvy audiences.',
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
+    demoHref: '/true-hue',
   },
   {
     id: 'dead-level',

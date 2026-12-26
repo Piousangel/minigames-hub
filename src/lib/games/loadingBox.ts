@@ -140,6 +140,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'sunflower-drop': { m: { a: 226, b: 0.928, c: -146, e: 1 }, d: { a: 643, c: -146, e: 1 } },
   'moss-isle': { m: { a: 150, b: 1, c: -150, e: 1, lo: 430 }, d: { a: 694, c: -150, e: 1, lo: 430 }, l: { a: 654, c: -246, e: 1, lo: 390 } },
   'halve-it': { m: 450, d: 500 },
+  'true-hue': { m: 500, d: 500 },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */

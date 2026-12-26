@@ -26,8 +26,8 @@ const titles = Object.fromEntries(gamePages.filter((g) => rowSlugs.has(g.slug)).
 // page.tsx와 같은 props
 const row = (builtAt: number) => <DailyTodayRow titles={titles} windows={windows} builtAt={builtAt} dailyParamSlugs={DAILY_URL_SLUGS} />
 
-// 기간 밖(01-23 — Halve It dailySince 01-01 + 21일 다음 날): 새 데일리 칸 없이 정원 3칸만 보는 기본 시계
-const OUT = new Date('2027-01-23T12:00:00Z')
+// 기간 밖(01-24 — True Hue dailySince 01-02 + 21일 다음 날): 새 데일리 칸 없이 정원 3칸만 보는 기본 시계
+const OUT = new Date('2027-01-24T12:00:00Z')
 const IN = new Date('2026-12-20T03:00:00Z')
 
 /** 테스트 환경의 현지 날짜(말랑 키는 현지 자정 기준) */

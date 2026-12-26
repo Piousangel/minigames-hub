@@ -133,6 +133,7 @@ export type GamePage = GamePageBase &
     | { game: 'sunflower-drop' }
     | { game: 'moss-isle' }
     | { game: 'halve-it' }
+    | { game: 'true-hue' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3454,6 +3455,47 @@ export const gamePages: GamePage[] = [
       {
         q: 'Does Halve It save data or require an account?',
         a: 'No account is needed and the Halve It engine writes zero custom browser storage keys. Your Daily session runs in memory with an instant spoiler-free Copy Result button, and every player worldwide receives the exact same five UTC silhouettes each day.',
+      },
+    ],
+  },
+  {
+    slug: 'true-hue',
+    game: 'true-hue',
+    title: 'True Hue — Daily OKLab Color Matching & Perception Puzzle',
+    h1: 'True Hue',
+    metaDescription:
+      'Match five daily pigments in perceptual OKLab color space across memory shutter, Albers contrast, blend, and gel lamp twists. Free in-browser, no sign-up.',
+    shortDescription: 'Match five daily pigments in perceptual OKLab space across optical illusions.',
+    howToPlay: [
+      'Each UTC calendar day generates the same five perceptual color challenges worldwide: Pure Swatch (Round I), Afterimage (Round II), Albers Trap (Round III), Pigment Mix (Round IV), and Gel Lamp (Round V).',
+      'Drag the outer chromatic Hue Ring to dial your angle around the spectrum and drag inside the central Chroma and Lightness square to refine saturation and value.',
+      'Keyboard players can focus the dial and tune Hue with ArrowLeft and ArrowRight, Lightness with ArrowUp and ArrowDown, and Saturation with [ and ] (hold Shift for 1-degree and 1% micro-steps), then press Enter or Space to lock.',
+      'During Round II (Afterimage), study the target during the 1.8-second memorize window while your mix card and dial stay veiled; once the darkroom shutter closes, reconstruct the swatch from visual memory.',
+      'Press Lock Color to slide both swatches together into a zero-gap seam, read your OKLab percentage and rank badge, and complete all five rounds to open your Daily Lab Report or jump into Endless mode.',
+    ],
+    strategy: [
+      'Lock value (lightness) and hue family before agonizing over saturation. Human vision notices brightness drift along the OKLab L axis faster than subtle chroma differences, so matching perceived lightness immediately pushes most guesses past 80%.',
+      'In Round II (Afterimage), avoid staring passively at the swatch during the 1.8-second peek. Name the pigment verbally in three quick tags—warm or cool bias, muted or vivid chroma, light or deep value—before the darkroom blades shut.',
+      'In Round III (Albers Trap), simultaneous contrast pulls the center square toward the complement and opposite luminance of its surround frame. Squint slightly or anchor your gaze purely on the center patch so a bright yellow border does not trick you into under-saturating warm pigments.',
+      'In Round IV (Pigment Mix), remember that True Hue blends both droplets linearly inside perceptual OKLab space rather than subtractive paint mixing. Complementary pairs desaturate toward neutral gray near 50/50 ratios, while adjacent hues preserve lively chroma along the chord.',
+      'In Round V (Gel Lamp), mentally subtract the labeled studio gel tint before dialing: under Amber Gel, neutral and cool swatches appear warmer and brighter in red/green channels, whereas Cyan Gel cools warm pigments and shifts reds darker.',
+    ],
+    faq: [
+      {
+        q: 'How does True Hue score color accuracy?',
+        a: 'True Hue converts both the target pigment and your sRGB mix through gamma linearization into perceptual OKLab coordinates (L, a, b), computes Euclidean Delta-E distance d, and maps it to a 0–100% precision score using 100 × exp(−(d / 0.24)^1.35). Ranks grade from S+ Master Eye (94%+) and S Chromatist (88%+) through A Artisan (80%+), B Observer (68%+), and C Apprentice.',
+      },
+      {
+        q: 'Why is the dial locked during the start of Round II (Afterimage)?',
+        a: 'Round II displays the target swatch for 1.8 seconds before closing the darkroom shutter. During that memorize window, Your Mix is veiled and both pointer drags and Arrow keys are locked so players cannot copy the swatch side by side before recalling it from memory.',
+      },
+      {
+        q: 'Do all five daily colors stay distinct from each other?',
+        a: 'Yes. The deterministic UTC daily generator runs an OKLab uniqueness guard requiring at least d >= 0.08 perceptual separation between every pair of target pigments on the same day, so all five rounds test genuinely distinct regions of color space.',
+      },
+      {
+        q: 'Does True Hue store personal data or require audio?',
+        a: 'No account is required and True Hue writes zero custom browser storage keys. Synthesized dial pings, shutter clicks, and reveal chords are optional and toggle cleanly with the mute button or M hotkey, leaving the entire lab 100% playable silently.',
       },
     ],
   },

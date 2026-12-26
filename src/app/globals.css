@@ -1671,6 +1671,39 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='halve-it'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='true-hue'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='true-hue'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='true-hue'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* True Hue neutral D65 darkroom studio palette (scoped to component root) */
+[data-true-hue] {
+  --th-bg: #111318;
+  --th-panel: #181b22;
+  --th-panel2: #1f242e;
+  --th-foot: #151820;
+  --th-hero: #12151c;
+  --th-row: #141720;
+  --th-code: #101218;
+  --th-toast: #252b39;
+  --th-line: #2b313f;
+  --th-line-hi: #3a4357;
+  --th-ink: #f3f5f8;
+  --th-ink-soft: #d4dae6;
+  --th-muted: #959eb0;
+  --th-gold: #e5be67;
+  --th-gold-hi: #f2cf7d;
+  --th-gold-ink: #14120b;
 }
 
 /* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */

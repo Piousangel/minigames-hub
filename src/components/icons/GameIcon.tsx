@@ -1138,6 +1138,16 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // true-hue — chromatic hue ring framing an inner perceptual color specimen square
+  'true-hue': (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="5.3" strokeDasharray="3 2" />
+      <rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1.2" {...soft} />
+      <circle cx="17.6" cy="7.2" r="1.8" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

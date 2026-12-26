@@ -255,6 +255,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'sunflower-drop', // #655 #421 시제품의 공개판(12-14 공개)
       'moss-isle', // #680 원형 중력 떨어뜨려 합치기(12-19 공개, 오늘의 판 30개)
       'halve-it',
+      'true-hue',
       'ricochet',
       'splice',
       'quarry',
