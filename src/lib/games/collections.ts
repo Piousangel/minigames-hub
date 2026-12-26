@@ -258,6 +258,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'true-hue',
       'dead-level',
       'tile-bloom',
+      'nectar-pour',
       'ricochet',
       'splice',
       'quarry',

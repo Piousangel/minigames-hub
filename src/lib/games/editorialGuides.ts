@@ -430,6 +430,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'nectar-pour': {
+    genre: 'Botanical Apothecary Water & Liquid Sort Puzzle',
+    controlsTitle: 'Tap-to-pour glass vials, number hotkeys, and isolated keyboard focus',
+    controls:
+      'Tap or click any active glass vial to lift it above the shelf, then tap or click a receiving vial to stream every contiguous matching top layer that fits inside its four-unit capacity. Keyboard players enjoy complete parity: move the dashed brass focus outline across one-row or two-row shelves with ArrowLeft, ArrowRight, ArrowUp, and ArrowDown, press Space or Enter to lift or pour (strictly isolated so focused toolbar buttons never trigger stray pours), or press digits 1 through 9 and 0 to tap vials one through ten directly. Press Z to undo, R to restart, M to toggle harmonic glass chimes, and Escape to deselect a vial or close any dialog—even while inspecting the read-only share card.',
+    mechanicsTitle: 'Forward-solver verification, Spare Vial Undo preservation, and exact deadlock checks',
+    mechanics:
+      'Every Daily UTC board (six nectars across eight vials) and all 100 Campaign levels (scaling from three to nine nectars across five to eleven vials) are verified solvable by an internal forward best-first solver before play starts, anchoring each par benchmark to a real solution path. When a shelf tightens, tapping +1 Spare Vial appends one extra empty glass vessel (expanding nine-nectar campaign shelves up to twelve vials on two balanced rows). Stepping backward with Undo always preserves an already-unlocked spare vial even across pre-spare snapshots, while exact deadlock detection flags any unsolved shelf with zero remaining legal pours.',
+    accessibilityTitle: 'Twelve colorblind-safe botanical emblems, fixed studio cabinet, and zero custom storage',
+    accessibility:
+      'All 12 plant extracts pair distinct shading with etched geometric emblems—dot, four-petal blossom, chevron, ring, diamond, cross, triangle, wave, twin bars, leaf, six-ray star, and seeded arc—so every band stays legible without relying on hue alone. The apothecary cabinet holds a fixed height (500 px on phones, 560 px on wider displays) with 44 px+ touch buttons, inline win and guide dialogs, reduced-motion instant pours without particle bursts, and WebAudio chimes that mute cleanly. Session moves, undo stacks, and ratings remain purely in active memory with zero custom browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'Can I play Nectar Pour comfortably on small phones and keyboards with zero tracking cookies?',
+        a: 'Yes. Nectar Pour adapts cleanly down to 360 px mobile screens—even on full 12-vial two-row boards with the SPARE label cleanly cleared above the lower dock—while keeping all buttons at 44 px or taller and horizontal overflow at zero. Full keyboard controls (Arrow keys, 1–9/0, Space/Enter, Z, R, M, Escape) work out of the box, and the game stores zero custom browser storage keys or third-party trackers.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/tile-bloom', label: 'Tile Bloom', note: '8×8 daily botanical block-blast combo puzzle' },
+      { href: '/dead-level', label: 'Dead Level', note: '5-round daily brass torque equilibrium lab' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

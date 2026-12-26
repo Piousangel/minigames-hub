@@ -36,7 +36,7 @@ describe('/licensing B2B storefront & /contact depth', () => {
     expect(text).not.toMatch(/trust nothing/i)
 
     // Non-exclusive curated catalog links & standalone bundles
-    for (const slug of ['/fence-garden', '/sunflower-drop', '/plop-landing', '/slime-slide', '/moss-isle', '/halve-it', '/true-hue', '/dead-level', '/tile-bloom']) {
+    for (const slug of ['/fence-garden', '/sunflower-drop', '/plop-landing', '/slime-slide', '/moss-isle', '/halve-it', '/true-hue', '/dead-level', '/tile-bloom', '/nectar-pour']) {
       expect(main.querySelector(`a[href="${slug}"]`), `missing live demo link ${slug}`).not.toBeNull()
     }
     expect(text).toContain('PACKFORGE')

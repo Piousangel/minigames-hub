@@ -493,6 +493,13 @@ export default function LicensingPage() {
                 Play Tile Bloom Demo
               </Link>
               <Link
+                href="/nectar-pour"
+                data-testid="licensing-nectar-pour-demo"
+                className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[13px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${gardenRing}`}
+              >
+                Play Nectar Pour Demo
+              </Link>
+              <Link
                 href="/"
                 className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-[13px] font-semibold text-garden-ink underline decoration-garden-coral-text/70 decoration-2 underline-offset-[3px] hover:text-garden-coral-text ${gardenRing}`}
               >

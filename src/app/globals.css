@@ -1710,6 +1710,36 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='tile-bloom'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='nectar-pour'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='nectar-pour'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='nectar-pour'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Nectar Pour botanical apothecary studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-nectar-pour] {
+  --np-bg: #f6f2e9;
+  --np-bg2: #ece4d5;
+  --np-card: #fcf9f3;
+  --np-card-hi: #fffdf8;
+  --np-ink: #2c241b;
+  --np-soft: #5d4f3f;
+  --np-bd: #d7cbb8;
+  --np-frame2: #b6a68d;
+  --np-gold: #8c5504;
+  --np-gold-lo: #683e02;
+  --np-gold-bd: #d5ab59;
+  --np-gold-bg: #faefd4;
+  --np-sage: #2e6b4a;
 }
 
 /* Tile Bloom botanical studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

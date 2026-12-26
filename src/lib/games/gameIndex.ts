@@ -132,4 +132,5 @@ export const gameIndex: readonly GameIndexEntry[] = [
   { slug: 'true-hue', h1: 'True Hue' },
   { slug: 'dead-level', h1: 'Dead Level' },
   { slug: 'tile-bloom', h1: 'Tile Bloom' },
+  { slug: 'nectar-pour', h1: 'Nectar Pour' },
 ]
