@@ -60,8 +60,8 @@ export const PROOF_BADGES = [
     detail: 'No third-party CDNs, web-font calls, or telemetry beacons',
   },
   {
-    label: 'Sub-100KB Standalone ZIP',
-    detail: 'Verified 52.4 KB and 97.4 KB self-contained builds',
+    label: 'Sub-64 KiB Portal ZIPs',
+    detail: '6-title commercial pack (16.9–57.3 KB, 162.2 KB total) · 97.4 KB Sandlab Blitz build',
   },
   {
     label: 'Mobile 390px + Desktop Ready',
@@ -101,15 +101,15 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     format: 'Live Hub Demo',
     genre: 'Physics Tower Puzzle',
     sessionLength: '1–3 min',
-    controls: 'Drag-to-aim sling or keyboard',
-    bundleNote: '60fps canvas physics · 5 destructible block towers',
+    controls: 'Tap, drag-to-aim, or keyboard',
+    bundleNote: 'Verified 16.9 KB portal ZIP (9-tier cozy garden drop & merge · QuickGamesBridge v1.1.0, 6/6 hooks)',
     embedHighlight:
-      'Pull back and launch a bouncy character into petal, earth, and clay towers so the sunflower lands safely in the pot. High visual clarity and quick retries work well for branded product campaigns.',
+      'Play the live garden physics demo in-browser, or license our verified 16.9 KB 9-tier cozy garden drop & merge puzzle portal ZIP with QuickGamesBridge v1.1.0 (6/6 hooks), 60fps canvas play, and zero external requests.',
     demoHref: '/sunflower-drop',
     flower: 'var(--garden-sunflower)',
     wash: '#fff5d6',
     techSpec: {
-      bundleFootprint: 'Custom standalone build (zero external CDN)',
+      bundleFootprint: '16.9 KB portal ZIP (QuickGamesBridge v1.1.0, 6/6 hooks) · Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -120,17 +120,17 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     id: 'plop-landing',
     name: 'Plop Landing',
     format: 'Live Hub Demo',
-    genre: 'One-Button Timing Arcade',
+    genre: 'One-Tap Hold-Charge Sunset Sky Arcade',
     sessionLength: '1–2 min',
     controls: 'Press & hold or Spacebar',
-    bundleNote: '5-second onboarding · dynamic wind & island arcs',
+    bundleNote: 'Verified 18.5 KB portal ZIP (18.06 KiB · QuickGamesBridge v1.1.0, 6/6 hooks) · dynamic wind arcs',
     embedHighlight:
-      'Charge a jump, read the wind banner, and stick the landing before the cloud island sinks. Single-input accessibility makes it ideal for event kiosks, mobile promos, and short retention loops.',
+      'Charge a jump, read the wind banner, and stick the landing before the cloud island sinks. Ships as a verified 18.5 KB portal-adapted ZIP with single-input accessibility ideal for event kiosks, mobile promos, and short retention loops.',
     demoHref: '/plop-landing',
     flower: 'var(--garden-apricot)',
     wash: '#ffeedd',
     techSpec: {
-      bundleFootprint: 'Custom standalone build (zero external CDN)',
+      bundleFootprint: '18.5 KB portal ZIP (QuickGamesBridge v1.1.0, 6/6 hooks) · Custom standalone build (zero external CDN)',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN built-in · KO / JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -183,16 +183,17 @@ export const CATALOG_TITLES: CatalogTitle[] = [
     id: 'packforge',
     name: 'PACKFORGE',
     format: 'Standalone ZIP Bundle',
-    genre: 'Backpack Synergy Auto-Battler',
+    genre: 'Backpack Synergy Merge Autobattler',
     sessionLength: '4–7 min',
     controls: 'Tap or drag grid placement',
-    bundleNote: 'Verified 52.4 KB ZIP · 0 external requests',
+    bundleNote:
+      'Verified 57.3 KB portal ZIP (55.94 KiB · QuickGamesBridge v1.1.0, 6/6 hooks) · 52.4 KB standalone build · 0 external requests',
     embedHighlight:
-      'Arrange weapons, relics, and adjacency buffs inside a compact inventory grid before each wave resolves. Ships with built-in EN/KO toggle, daily seed support, and an offline SVG build proof card.',
+      'Arrange weapons, relics, and adjacency buffs inside a compact inventory grid before each wave resolves. Ships with QuickGamesBridge v1.1.0 (6/6 portal hooks), built-in EN/KO toggle, daily seed support, and an offline SVG build proof card.',
     flower: 'var(--garden-apricot)',
     wash: '#ffeedd',
     techSpec: {
-      bundleFootprint: '52.4 KB verified standalone ZIP',
+      bundleFootprint: '57.3 KB portal ZIP (QuickGamesBridge v1.1.0, 6/6 hooks) · 52.4 KB standalone build',
       cspOffline: '0 external CDN · 0 trackers · strict CSP & offline-ready',
       languages: 'EN / KO built-in · JA reskin-ready',
       performanceA11y: '60fps · Touch ≥44px · WCAG keyboard',
@@ -300,10 +301,95 @@ export interface SpecComparisonRow {
   typical: string
 }
 
+export interface PrivateEvalTitle {
+  id: string
+  name: string
+  genre: string
+  zipSizeKb: string
+  zipSizeKib: string
+  zipBytes: number
+  bridgeNote: string
+  highlight: string
+  flower: string
+  wash: string
+}
+
+/**
+ * 6종 비독점 상업 포털 포트폴리오(합계 162.2 KB / 158.42 KiB, 전 타이틀 <64 KiB, QuickGamesBridge v1.1.0 6/6 hooks) 중
+ * 프라이빗 평가 ZIP으로 제공되는 Daily Precision Trilogy 3종.
+ */
+export const PRIVATE_EVAL_TRILOGY: PrivateEvalTitle[] = [
+  {
+    id: 'halve-it',
+    name: 'HALVE IT',
+    genre: 'Daily 50/50 Precision Geometry Slice',
+    zipSizeKb: '23.2 KB',
+    zipSizeKib: '22.64 KiB',
+    zipBytes: 23184,
+    bridgeNote: 'QuickGamesBridge v1.1.0 · 6/6 hooks · >=60 FPS · 0 external calls',
+    highlight:
+      'Draw one clean cut to split irregular silhouettes into an exact 50/50 area balance — fast daily precision loop built for portals and editorial newsletters.',
+    flower: 'var(--garden-lavender)',
+    wash: '#f1eafd',
+  },
+  {
+    id: 'true-hue',
+    name: 'TRUE HUE',
+    genre: 'Daily 5-Round Perceptual OKLab Color Lab',
+    zipSizeKb: '21.5 KB',
+    zipSizeKib: '21.04 KiB',
+    zipBytes: 21543,
+    bridgeNote: 'QuickGamesBridge v1.1.0 · 6/6 hooks · >=60 FPS · 0 external calls',
+    highlight:
+      'Tune lightness, chroma, and hue in perceptual OKLab space across five daily rounds — zero dependencies and instant visual delight for design-savvy audiences.',
+    flower: 'var(--garden-sunflower)',
+    wash: '#fff5d6',
+  },
+  {
+    id: 'dead-level',
+    name: 'DEAD LEVEL',
+    genre: 'Daily 5-Round Equilibrium Precision Lab',
+    zipSizeKb: '24.8 KB',
+    zipSizeKib: '24.22 KiB',
+    zipBytes: 24804,
+    bridgeNote: 'QuickGamesBridge v1.1.0 · 6/6 hooks · >=60 FPS · 0 external calls',
+    highlight:
+      'Nudge tilted beams back to dead-zero equilibrium across five brisk daily rounds with crisp tactile feedback and full offline compatibility.',
+    flower: 'var(--garden-clover)',
+    wash: '#eef7e6',
+  },
+]
+
+export const PORTAL_PORTFOLIO_SUMMARY = {
+  totalTitles: 6,
+  combinedZipKb: '162.2 KB',
+  combinedZipKib: '158.42 KiB',
+  combinedZipBytes: 162218,
+  bridgeVersion: 'QuickGamesBridge v1.1.0',
+  hooksSummary: '6/6 hooks',
+} as const
+
+export const BRIEF_EXTRA_TITLE_OPTIONS: { id: string; label: string; briefName: string }[] = [
+  {
+    id: 'daily-precision-trilogy',
+    label: 'Daily Precision Trilogy (3 ZIPs)',
+    briefName: 'Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)',
+  },
+  { id: 'halve-it', label: 'HALVE IT (23.2 KB ZIP)', briefName: 'HALVE IT (23.2 KB Portal ZIP)' },
+  { id: 'true-hue', label: 'TRUE HUE (21.5 KB ZIP)', briefName: 'TRUE HUE (21.5 KB Portal ZIP)' },
+  { id: 'dead-level', label: 'DEAD LEVEL (24.8 KB ZIP)', briefName: 'DEAD LEVEL (24.8 KB Portal ZIP)' },
+]
+
+const BRIEF_EXTRA_TITLE_MAP = new Map(BRIEF_EXTRA_TITLE_OPTIONS.map((item) => [item.id, item]))
+
+export function isBriefExtraTitleId(id: string): boolean {
+  return BRIEF_EXTRA_TITLE_MAP.has(id)
+}
+
 export const SPEC_COMPARISON: SpecComparisonRow[] = [
   {
-    metric: 'Standalone Bundle Size',
-    ours: '52.4 KB – 97.4 KB verified ZIP (sub-100KB class)',
+    metric: 'Standalone & Portal ZIP Size',
+    ours: '16.9 KB – 57.3 KB verified 6-title portal ZIPs (162.2 KB combined; <64 KiB each) · 97.4 KB Sandlab Blitz build',
     typical: '3 MB – 25 MB+ engine runtimes and unoptimized media',
   },
   {
@@ -519,7 +605,9 @@ export function buildLicenseBrief(input: BriefInput): { subject: string; body: s
   }
 
   const titleLabel = (id: string) =>
-    id === 'recommend' ? 'Recommend best fit' : (CATALOG_TITLES.find((c) => c.id === id)?.name ?? id)
+    id === 'recommend'
+      ? 'Recommend best fit'
+      : (BRIEF_EXTRA_TITLE_MAP.get(id)?.briefName ?? CATALOG_TITLES.find((c) => c.id === id)?.name ?? id)
   const chosenNames = input.titles.length ? input.titles.map(titleLabel) : ['Recommend best fit']
 
   const subject = `[HTML5 Licensing] ${tierLabel} — ${chosenNames[0]}`

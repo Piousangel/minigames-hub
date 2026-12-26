@@ -21,12 +21,47 @@ describe('Reactions — 깨진 API 응답 방어', () => {
       await new Promise((r) => setTimeout(r, 0))
     })
     expect(container.querySelector('[data-testid="reactions"]')).toBeNull()
+    const slot = container.firstElementChild
+    expect(slot?.getAttribute('data-reactions-state')).toBe('unavailable')
+    expect(slot?.className).toContain('h-12')
   })
 
-  it('정상 응답이면 버튼과 숫자를 보여 준다', async () => {
+  it('초기 로딩·404 오프라인 모두 동일 높이(h-12) 슬롯을 유지해 CLS를 방지한다', async () => {
+    let resolveFetch!: (res: Response) => void
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>((resolve) => {
+        resolveFetch = resolve
+      })),
+    )
+
+    const { container } = render(<Reactions slug="2048" />)
+    const slot = container.firstElementChild
+    expect(slot).not.toBeNull()
+    expect(slot?.getAttribute('data-reactions-state')).toBe('loading')
+    expect(slot?.className).toContain('h-12')
+    expect(container.querySelector('[data-testid="reactions"]')).toBeNull()
+
+    await act(async () => {
+      resolveFetch(new Response('', { status: 404 }))
+      await new Promise((r) => setTimeout(r, 0))
+    })
+    expect(slot?.getAttribute('data-reactions-state')).toBe('unavailable')
+    expect(slot?.className).toContain('h-12')
+    expect(container.querySelector('[data-testid="reactions"]')).toBeNull()
+  })
+
+  it('정상 응답이면 동일 높이 슬롯 안에 44px 버튼과 숫자를 보여 준다', async () => {
     mockFetch({ counts: { '🔥': 3, '😂': 0, '😭': 0, '💀': 0 } })
     render(<Reactions slug="slime-slide" />)
-    await waitFor(() => expect(screen.getByTestId('reactions')).toBeInTheDocument())
+    const root = await waitFor(() => screen.getByTestId('reactions'))
+    expect(root.getAttribute('data-reactions-state')).toBe('ready')
+    expect(root.className).toContain('h-12')
     expect(screen.getByText('3')).toBeInTheDocument()
+    const buttons = screen.getAllByRole('button')
+    expect(buttons).toHaveLength(4)
+    for (const btn of buttons) {
+      expect(btn.className).toContain('h-11')
+    }
   })
 })

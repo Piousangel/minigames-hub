@@ -4,6 +4,7 @@ import { createContext, Suspense, useCallback, useContext, useEffect, useRef, us
 import { useSearchParams } from 'next/navigation'
 import {
   DEFAULT_BRIEF_TITLE_ID,
+  isBriefExtraTitleId,
   parseLicensingUtmSource,
   resolveLicensableTitle,
   type LicenseTierId,
@@ -194,19 +195,21 @@ export function LicensingSelectionProvider({
         }
       }
       const resolved = resolveLicensableTitle(titleId)
-      if (!resolved) return prev
+      const isExtra = isBriefExtraTitleId(titleId)
+      if (!resolved && !isExtra) return prev
+      const targetId = resolved ? resolved.id : titleId
 
       const withoutRecommend = prev.briefTitles.filter((item) => item !== 'recommend')
       let nextTitles: string[]
-      if (withoutRecommend.includes(resolved.id)) {
-        const remaining = withoutRecommend.filter((item) => item !== resolved.id)
+      if (withoutRecommend.includes(targetId)) {
+        const remaining = withoutRecommend.filter((item) => item !== targetId)
         nextTitles = remaining.length ? remaining : ['recommend']
       } else {
-        nextTitles = [...withoutRecommend, resolved.id]
+        nextTitles = [...withoutRecommend, targetId]
       }
 
       let nextActiveTitleId = prev.activeTitleId
-      if (nextTitles.includes(resolved.id)) {
+      if (resolved && nextTitles.includes(resolved.id)) {
         nextActiveTitleId = resolved.id
       } else if (!nextTitles.includes(prev.activeTitleId)) {
         const firstCatalog = nextTitles.find((item) => Boolean(resolveLicensableTitle(item)))

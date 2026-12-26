@@ -40,9 +40,21 @@ describe('/licensing B2B storefront & /contact depth', () => {
       expect(main.querySelector(`a[href="${slug}"]`), `missing live demo link ${slug}`).not.toBeNull()
     }
     expect(text).toContain('PACKFORGE')
+    expect(text).toContain('57.3 KB')
     expect(text).toContain('52.4 KB')
+    expect(text).toContain('16.9 KB')
+    expect(text).toContain('18.5 KB')
     expect(text).toContain('Sandlab Blitz')
     expect(text).toContain('97.4 KB')
+    expect(text).toContain('Private Evaluation Pack: Daily Precision Trilogy')
+    expect(text).toContain('HALVE IT')
+    expect(text).toContain('23.2 KB')
+    expect(text).toContain('TRUE HUE')
+    expect(text).toContain('21.5 KB')
+    expect(text).toContain('DEAD LEVEL')
+    expect(text).toContain('24.8 KB')
+    expect(text).toContain('162.2 KB')
+    expect(text).toContain('QuickGamesBridge v1.1.0')
 
     // Prefilled mailto links point to siteConfig.contactEmail
     const mailtos = [...main.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute('href')!)

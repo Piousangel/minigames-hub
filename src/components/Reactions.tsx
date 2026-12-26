@@ -30,8 +30,14 @@ export function Reactions({ slug }: { slug: string }) {
         return res.json() as Promise<{ counts: ReactionCounts }>
       })
       .then((data) => {
+        if (cancelled) return
         // 200인데 counts가 없는 응답(프록시·캐시 오염)에도 게임 페이지 전체가 죽지 않게 숨김 처리
-        if (!cancelled) setCounts(data && typeof data.counts === 'object' && data.counts ? data.counts : null)
+        if (data && typeof data.counts === 'object' && data.counts) {
+          setCounts(data.counts)
+        } else {
+          setCounts(null)
+          setAvailable(false)
+        }
       })
       .catch(() => {
         if (!cancelled) setAvailable(false)
@@ -41,8 +47,6 @@ export function Reactions({ slug }: { slug: string }) {
       cancelled = true
     }
   }, [slug])
-
-  if (!available || counts === null) return null
 
   function react(emoji: Reaction) {
     if (reacted[emoji]) return
@@ -68,36 +72,56 @@ export function Reactions({ slug }: { slug: string }) {
       })
   }
 
+  const loaded = available && counts !== null
+
   return (
-    <div data-testid="reactions" className="mx-auto mt-4 flex w-full max-w-100 flex-col items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="font-pixel text-[9px] uppercase tracking-[0.2em] text-neon-cyan"
-      >
-        How was it?
-      </span>
-      <div className="flex items-center justify-center gap-2.5">
-        {REACTIONS.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            onClick={() => react(emoji)}
-            disabled={reacted[emoji]}
-            aria-pressed={!!reacted[emoji]}
-            aria-label={`React with ${emoji}`}
-            className={`btn-press flex flex-col items-center gap-0.5 rounded-2xl border-2 px-4 py-2.5 transition-colors ${
-              reacted[emoji]
-                ? 'border-neon-cyan bg-neon-cyan/15'
-                : 'border-neon-cyan/40 bg-neon-cyan/5 hover:border-neon-cyan hover:bg-neon-cyan/10'
-            }`}
+    <div
+      data-testid={loaded ? 'reactions' : undefined}
+      data-reactions-state={loaded ? 'ready' : available ? 'loading' : 'unavailable'}
+      aria-hidden={!loaded || undefined}
+      className="mx-auto mt-4 flex h-12 w-full max-w-lg items-center justify-center gap-2 sm:gap-3"
+    >
+      {loaded ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="font-pixel hidden shrink-0 text-[9px] uppercase tracking-[0.2em] text-neon-cyan sm:inline"
           >
-            <span aria-hidden="true" className="text-2xl leading-none">
-              {emoji}
-            </span>
-            <span className="text-xs font-bold tabular-nums text-neon-cyan">{counts[emoji]}</span>
-          </button>
-        ))}
-      </div>
+            How was it?
+          </span>
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+            {REACTIONS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => react(emoji)}
+                disabled={reacted[emoji]}
+                aria-pressed={!!reacted[emoji]}
+                aria-label={`React with ${emoji}`}
+                className={`btn-press inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-2xl border-2 px-2.5 transition-colors sm:gap-1.5 sm:px-3 ${
+                  reacted[emoji]
+                    ? 'border-neon-cyan bg-neon-cyan/15'
+                    : 'border-neon-cyan/40 bg-neon-cyan/5 hover:border-neon-cyan hover:bg-neon-cyan/10'
+                }`}
+              >
+                <span aria-hidden="true" className="text-lg leading-none">
+                  {emoji}
+                </span>
+                <span className="text-xs font-bold tabular-nums text-neon-cyan">{counts[emoji]}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : available ? (
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2" aria-hidden="true">
+          {REACTIONS.map((emoji) => (
+            <span
+              key={emoji}
+              className="inline-flex h-11 w-[60px] rounded-2xl border-2 border-neon-cyan/20 bg-neon-cyan/5 opacity-40 sm:w-[68px]"
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

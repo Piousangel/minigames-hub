@@ -20,6 +20,8 @@ import {
   CATALOG_TITLES,
   LICENSE_TIERS,
   LICENSING_FAQ,
+  PORTAL_PORTFOLIO_SUMMARY,
+  PRIVATE_EVAL_TRILOGY,
   PROOF_BADGES,
   SPEC_COMPARISON,
   buildMailtoHref,
@@ -55,6 +57,20 @@ const cardSurface =
 export default function LicensingPage() {
   const standaloneTitles = CATALOG_TITLES.filter((item) => item.format === 'Standalone ZIP Bundle')
   const hubOriginalTitles = CATALOG_TITLES.filter((item) => item.format === 'Live Hub Demo')
+  const trilogyMailto = buildMailtoHref(
+    '[HTML5 Licensing] Private Evaluation Pack — Daily Precision Trilogy (6-Title Catalog)',
+    [
+      'Hi Pious Angel,',
+      '',
+      'I would like to request private evaluation ZIPs for the Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL) and the 6-title non-exclusive commercial portal portfolio (162.2 KB combined ZIPs, QuickGamesBridge v1.1.0).',
+      '',
+      'Company / Portal: ',
+      'Target Domain / Platform: ',
+      'Interested Title(s): Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)',
+      '',
+      'Thanks!',
+    ].join('\n'),
+  )
   const sponsorMailto = buildMailtoHref(
     '[Direct Sponsor] Weekly Static Sponsorship Inquiry',
     [
@@ -218,9 +234,11 @@ export default function LicensingPage() {
           </h2>
           <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
             Every title below is 100% studio-owned and cleared for non-exclusive embeds and branded
-            whitelabel reskins. Test the five live hub originals right in your browser, or request
-            private evaluation builds for our two verified sub-100KB standalone ZIP bundles. Titles
-            committed to exclusive web distribution are kept strictly separate and never offered here.
+            whitelabel reskins. Test our five live hub originals right in your browser, or request
+            private evaluation ZIPs across our 6-title non-exclusive commercial portal portfolio
+            ({PORTAL_PORTFOLIO_SUMMARY.combinedZipKb} combined ZIPs, all &lt;64 KiB,{' '}
+            {PORTAL_PORTFOLIO_SUMMARY.bridgeVersion}) and Sandlab Blitz (97.4 KB). Titles committed to
+            exclusive web distribution are kept strictly separate and never offered here.
           </p>
         </div>
 
@@ -283,6 +301,90 @@ export default function LicensingPage() {
             </li>
           ))}
         </ul>
+
+        {/* Private Evaluation Pack: Daily Precision Trilogy (Completing the 6-Title Commercial Portfolio) */}
+        <div
+          id="daily-precision-trilogy"
+          data-testid="private-eval-trilogy"
+          className={`relative mt-8 overflow-hidden p-5 sm:p-6 ${cardSurface}`}
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+            style={{ background: 'var(--garden-lavender)' }}
+          />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="max-w-3xl">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+                6-Title Non-Exclusive Commercial Catalog · {PORTAL_PORTFOLIO_SUMMARY.combinedZipKb} Combined ZIPs
+              </p>
+              <h3 className="font-display mt-1 text-[22px] leading-[28px] font-semibold tracking-[-0.01em] text-garden-ink sm:text-[25px] sm:leading-[31px]">
+                Private Evaluation Pack: Daily Precision Trilogy
+              </h3>
+              <p className="mt-2 text-[14px] leading-[22px] text-garden-ink-deep">
+                Alongside <strong className="font-semibold text-garden-ink">PACKFORGE</strong> (57.3 KB),{' '}
+                <strong className="font-semibold text-garden-ink">Sunflower Drop</strong> (16.9 KB), and{' '}
+                <strong className="font-semibold text-garden-ink">Plop Landing</strong> (18.5 KB), three
+                additional &lt;64 KiB zero-dependency daily precision titles ship with{' '}
+                <strong className="font-semibold text-garden-ink">
+                  {PORTAL_PORTFOLIO_SUMMARY.bridgeVersion}
+                </strong>{' '}
+                ({PORTAL_PORTFOLIO_SUMMARY.hooksSummary}), &gt;=60 FPS canvas rendering, and 0 external
+                calls. Together they complete our{' '}
+                <strong className="font-semibold text-garden-ink">
+                  {PORTAL_PORTFOLIO_SUMMARY.totalTitles}-title non-exclusive commercial catalog
+                </strong>{' '}
+                ({PORTAL_PORTFOLIO_SUMMARY.combinedZipKb} / {PORTAL_PORTFOLIO_SUMMARY.combinedZipKib}{' '}
+                combined ZIPs)—available as private evaluation ZIPs on request via{' '}
+                <a href={`mailto:${siteConfig.contactEmail}`} className={gardenLink}>
+                  {siteConfig.contactEmail}
+                </a>
+                .
+              </p>
+            </div>
+            <span className="inline-flex items-center rounded-full border border-garden-ink/40 bg-garden-sun px-3 py-1 text-[12px] font-semibold text-garden-ink-deep">
+              All 6 ZIPs &lt; 64 KiB · 6/6 Bridge Hooks
+            </span>
+          </div>
+
+          <ul className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            {PRIVATE_EVAL_TRILOGY.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col rounded-2xl border-2 border-garden-ink/85 bg-garden-paper p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className="inline-flex items-center rounded-full border border-garden-ink/40 px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep"
+                    style={{ background: item.wash }}
+                  >
+                    Private Eval ZIP
+                  </span>
+                  <span className="text-[12px] font-bold text-garden-ink">
+                    {item.zipSizeKb} ({item.zipSizeKib})
+                  </span>
+                </div>
+                <h4 className="font-display mt-2.5 text-[20px] leading-[26px] font-semibold tracking-[-0.01em] text-garden-ink">
+                  {item.name}
+                </h4>
+                <p className="mt-0.5 text-[13px] font-semibold text-garden-coral-text">{item.genre}</p>
+                <p className="mt-2 text-[13px] leading-[20px] text-garden-ink-deep">{item.highlight}</p>
+                <p className="mt-auto border-t border-dashed border-garden-ink/25 pt-2.5 text-[12px] font-semibold text-garden-leaf-text">
+                  {item.bridgeNote}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <a href={trilogyMailto} className={`${gardenPlayButton} justify-center px-5`}>
+              Request private evaluation ZIPs
+            </a>
+            <a href="#brief-builder" className={gardenChip}>
+              Select in brief builder
+            </a>
+          </div>
+        </div>
 
         {/* Live Hub Originals — 5 playable demos + 1 custom/catalog card = balanced 3x2 grid */}
         <h3 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-garden-leaf-text">
