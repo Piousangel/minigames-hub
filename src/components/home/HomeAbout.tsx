@@ -37,24 +37,43 @@ export function HomeAbout({ gameCount, dailyCount }: { gameCount: number; dailyC
             download and no account to make: open a page and the game is ready, on a phone or a computer.
           </p>
           <p>
-            Every game here was designed and coded for this site instead of being embedded from somewhere else, so each
-            one loads quickly and is tuned for both touch and keyboard. Three originals,{' '}
+            Every game here was hand-coded for this site and tuned for touch and keyboard. Eight garden originals —{' '}
+            <Link href="/fence-garden" className={link}>
+              Fence Garden
+            </Link>
+            ,{' '}
+            <Link href="/sunflower-drop" className={link}>
+              Sunflower Drop
+            </Link>
+            ,{' '}
             <Link href="/slime-slide" className={link}>
               Slime Slide
             </Link>
             ,{' '}
             <Link href="/plop-landing" className={link}>
               Plop Landing
+            </Link>
+            ,{' '}
+            <Link href="/moss-isle" className={link}>
+              Moss Isle
+            </Link>
+            ,{' '}
+            <Link href="/garden-turf" className={link}>
+              Garden Turf
+            </Link>
+            ,{' '}
+            <Link href="/sprout-sums" className={link}>
+              Sprout Sums
             </Link>{' '}
             and{' '}
             <Link href="/acorn-hop" className={link}>
               Acorn Hop
-            </Link>
-            , grow in today’s sunset garden on this page, and {dailyCount}{' '}
+            </Link>{' '}
+            — lead the catalogue alongside {dailyCount}{' '}
             <Link href="/daily" className={link}>
               daily games
             </Link>{' '}
-            give everyone the same fresh puzzle each day.
+            with a shared fresh puzzle each day.
           </p>
           <p>
             Everything is free. Your scores, streaks and favorites stay in your own browser. The site has no accounts:

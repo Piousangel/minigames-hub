@@ -5,6 +5,7 @@ import { ProsePage } from '@/components/ProsePage'
 import { siteConfig } from '@/lib/siteConfig'
 import { AUTH_ENABLED } from '@/lib/auth/flag'
 import { ACCOUNT_POLICY, assertPolicyReadyForAuth } from '@/lib/auth/policy'
+import { TRUST_PAGE_META, buildTrustPageJsonLd, serializeJsonLd } from '@/lib/seo/trustJsonLd'
 
 // 로그인을 켠 빌드는 오너 칸(책임자·문의처·보유기간 확인·법 원문 대조)이 비면 여기서 실패한다(#418).
 assertPolicyReadyForAuth(AUTH_ENABLED, ACCOUNT_POLICY)
@@ -12,16 +13,25 @@ assertPolicyReadyForAuth(AUTH_ENABLED, ACCOUNT_POLICY)
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   alternates: { canonical: '/privacy' },
-  description: 'How Quick MiniGames handles your data: scores, streaks and settings stay in your own browser, plus anonymous usage stats, leaderboards, comments, optional sign-in and cookies.',
+  description: TRUST_PAGE_META.privacy.description,
   // 페이지 openGraph는 layout 것을 덮는다 → siteName을 다시 준다(og:site_name 누락 방지)
-  openGraph: { url: '/privacy', type: 'website', siteName: siteConfig.name, images: ogImage() },
+  openGraph: {
+    url: '/privacy',
+    type: 'website',
+    siteName: siteConfig.name,
+    description: TRUST_PAGE_META.privacy.description,
+    images: ogImage(),
+  },
 }
 
 const P = ACCOUNT_POLICY
+const privacyJsonLd = buildTrustPageJsonLd('privacy')
 
 export default function PrivacyPage() {
   return (
-    <ProsePage page="privacy" kicker="Site policy" title="Privacy Policy">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(privacyJsonLd) }} />
+      <ProsePage page="privacy" kicker="Site policy" title="Privacy Policy">
       <p>Last updated: December 3, 2026</p>
       <p>
         This page describes, in plain language, what {siteConfig.name} stores and sends when you use
@@ -227,8 +237,9 @@ export default function PrivacyPage() {
           </>
         ) : (
           <>
-            Requests about your account data can be sent through the{' '}
-            <Link href="/contact">contact page</Link>.
+            Requests about your data can be emailed directly to{' '}
+            <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a> or sent
+            through the <Link href="/contact">contact page</Link>.
           </>
         )}
       </p>
@@ -243,8 +254,8 @@ export default function PrivacyPage() {
       <p>
         The site itself sets no cookies unless you sign in. If you sign in, it sets the one session
         cookie described above, only to keep you signed in; it is not used for analytics or
-        advertising. The site may display ads served by Google AdSense. When ads
-        are shown, Google and its partners may use cookies or similar identifiers to serve ads,
+        advertising. Display ads are currently disabled; if Google AdSense is enabled later, Google
+        and its partners may use cookies or similar identifiers to serve ads,
         including ads based on your prior visits to this or other websites. You can opt out of
         personalised advertising at{' '}
         <a href="https://adssettings.google.com">Google Ads Settings</a>, or
@@ -274,9 +285,11 @@ export default function PrivacyPage() {
       <h2>Changes and contact</h2>
       <p>
         This page will be updated when what the site stores changes, and the date above will change
-        with it. Questions about this policy? Reach us via the{' '}
-        <Link href="/contact">contact page</Link>.
+        with it. Questions or privacy requests? Email us directly at{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a> or reach us via
+        the <Link href="/contact">contact page</Link>.
       </p>
     </ProsePage>
+    </>
   )
 }

@@ -115,4 +115,31 @@ describe('GameBrowser 씨앗 도서관(R4)', () => {
     expect(screen.getByRole('button', { name: 'Daily' }).className).toMatch(/\bh-11\b/)
     expect(screen.getAllByRole('button', { name: /to My Games$/ })[0].className).toMatch(/\bh-11\b/)
   })
+
+  it('deferChrome: 접힌 카드(i >= 24)는 링크를 유지하되 장식 SVG·하트를 생략하고, Show all 클릭 시 즉시 복원한다', () => {
+    render(<GameBrowser items={many} />)
+    const grid = screen.getByTestId('library-grid')
+    const lis = [...grid.querySelectorAll('li')]
+    expect(lis).toHaveLength(30)
+
+    // 앞 24개: 전체 카드(GameIcon SVG + FavoriteHeart 버튼)
+    for (const li of lis.slice(0, 24)) {
+      expect(li.querySelector('a[href^="/g"]')).not.toBeNull()
+      expect(li.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2)
+      expect(li.querySelector('button[aria-label$="to My Games"]')).not.toBeNull()
+    }
+    // 25~30번째(접힌 카드): 크롤 가능한 <a href>는 남기고 장식 SVG·하트 생략
+    for (const li of lis.slice(24)) {
+      expect(li.querySelector('a[href^="/g"]')).not.toBeNull()
+      expect(li.querySelectorAll('svg')).toHaveLength(0)
+      expect(li.querySelector('button')).toBeNull()
+    }
+
+    // Show all 클릭 시 모든 카드에 아이콘·하트 즉시 복원
+    act(() => screen.getByTestId('library-toggle').click())
+    for (const li of [...grid.querySelectorAll('li')]) {
+      expect(li.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2)
+      expect(li.querySelector('button[aria-label$="to My Games"]')).not.toBeNull()
+    }
+  })
 })

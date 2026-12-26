@@ -1283,7 +1283,7 @@ body {
 /* 정원 버튼 젤리 프레스(노란 Play 등). 모션 줄이기에선 위 'Reduced motion' 블록이 끈다(계획서 3장 공통 규칙) */
 .garden-jelly {
   transition:
-    transform 140ms var(--ease-out),
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 140ms var(--ease-out);
 }
 .garden-jelly:hover {
@@ -1306,6 +1306,7 @@ body:has(main[data-game-page]) [data-site-nav-row] {
 .home-body {
   position: relative;
   z-index: 41;
+  color-scheme: light;
   background: var(--garden-paper);
   color: var(--garden-ink);
 }
@@ -1447,6 +1448,9 @@ body:has(main[data-game-page]) [data-site-nav-row] {
 body:has(main[data-world='garden']),
 body:has(main[data-world='garden-hub']) {
   background: var(--garden-paper);
+}
+main[data-world='garden-hub'] {
+  color-scheme: light;
 }
 /* garden-hub = 게임 밖 정원 페이지(/leaderboards). 토큰 재매핑 없이 크림 paper·ink 클래스로 직접 칠하고, 크롬 장식만 끈다 */
 body:has(main[data-world='garden']) .synthwave-bg,

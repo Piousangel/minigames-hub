@@ -18,7 +18,7 @@ import { siteConfig } from '@/lib/siteConfig'
 const H1 = 'Free Daily Puzzle Games'
 const TITLE = 'Daily Puzzle Games — A New Puzzle Every Day, Free Online'
 const META_DESC =
-  'Play a new puzzle every day — daily word, logic and number games, free in your browser. Build a streak, beat the daily challenge, and share your spoiler-free result. No download, no sign-up.'
+  'Play free daily browser puzzles — word, logic, and number games with shared daily boards, local streaks, and spoiler-free sharing. No sign-up.'
 const INTRO =
   'A fresh set of puzzles, every single day — free in your browser with no download and no sign-up. Everyone gets the same daily board, so you and your friends can compare how you did, and each daily game keeps its own day streak you will not want to break. From daily word games and grouping puzzles to logic and number challenges, there is a new reason to come back every morning. Your streaks, best scores and stats all save right in your browser, and a countdown ticks down to the next day’s puzzles. Miss a single day? In most games a streak freeze, if you have earned one, keeps your streak alive. Solve today’s, share the spoiler-free grid, and come back tomorrow for the next one.'
 
