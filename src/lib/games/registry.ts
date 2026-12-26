@@ -139,6 +139,7 @@ export type GamePage = GamePageBase &
     | { game: 'nectar-pour' }
     | { game: 'petal-stack' }
     | { game: 'meadow-peaks' }
+    | { game: 'nonogram-bloom' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3707,6 +3708,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How does Meadow Peaks make all four card suits easy to read on small mobile screens and for colorblind players?',
         a: 'Meadow Peaks renders every card on high-DPI canvas using a four-color botanical ink deck paired with bold vector suit silhouettes: Deep Forest Charcoal Spades, Botanical Crimson Hearts, Deep Cobalt Sapphire Diamonds, and Deep Botanical Emerald Clubs. On compact screens under 44 pixels per card width, cards automatically switch to a zero-overlap stacked layout with an oversized rank above a crisp central suit emblem.',
+      },
+    ],
+  },
+  {
+    slug: 'nonogram-bloom',
+    game: 'nonogram-bloom',
+    title: 'Nonogram Bloom — Free No-Guessing Daily Nonogram Online',
+    h1: 'Nonogram Bloom',
+    metaDescription:
+      'Play Nonogram Bloom free online: zero-guessing daily 10×10 nonogram puzzles and 100 botanical picture logic grids (5×5, 7×7, 10×10) solved by line logic.',
+    shortDescription:
+      'Solve zero-guessing daily 10×10 botanical nonogram grids and 100 progressive campaign blooms using pure line-logic deduction.',
+    howToPlay: [
+      'Read the row numbers along the left margin and column numbers along the top edge to determine every consecutive block of filled botanical tiles in that line. A sequence such as "3 2" instructs you to shade three adjacent squares, leave at least one empty space, and then shade two adjacent squares in that exact left-to-right or top-to-bottom order.',
+      'Choose between the Fill tool (forest square ■) and the Mark tool (terracotta cross ×) from the lower dock, or right-click any cell on desktop to place or erase an × mark without switching modes. Drag across neighboring squares to paint an entire run in one gesture: as soon as your finger or mouse enters a second square, the stroke automatically locks onto that row or column axis so diagonal drift never stains adjacent lines.',
+      'Deduce every square strictly by logical certainty rather than guessing. Every satisfied row or column automatically dims its margin numerals and places terracotta × marks across all remaining blank squares in that line, immediately highlighting new deductions along perpendicular columns and rows.',
+      'Each puzzle grants three hearts. Shading an empty square in Fill mode automatically converts that cell into a terracotta ×, triggers a brief shake, and spends one heart (mistakes cannot be undone so every heart remains meaningful). If all three hearts are spent, you can trigger your once-per-puzzle Botanical Hint to restore +1 heart and cleanly reveal one entire unsolved line.',
+      'Alternate between Daily mode and Blooms campaign mode from the studio header whenever you like. Daily mode serves one shared 10×10 UTC conservatory puzzle per calendar day across 1,000+ verified dates, while Blooms mode walks through 100 progressive botanical grids—climbing from 5×5 study silhouettes on Blooms 1–20 through 7×7 herbarium plates on Blooms 21–50 to 10×10 showcase specimens on Blooms 51–100.',
+    ],
+    strategy: [
+      'Open every grid with overlap arithmetic—often called the left-right push method. Imagine sliding a single clue block all the way to the left boundary and then all the way to the right boundary of its available span: every square covered in both extremes is guaranteed filled. On a 10×10 board, a clue of 7 forces the middle four cells immediately, while a composite clue like "4 3" leaves only two degrees of slack (4 + 1 + 3 = 8), forcing two cells in the first block and one cell in the second.',
+      'Exploit edge pinning whenever an outer border cell gets shaded. If the first or last square of a row is filled and its nearest clue reads 4, you can immediately extend that contiguous block four squares inward and cap its fifth square with a terracotta ×—a fast chain reaction that collapses adjacent perpendicular clues before you even inspect the interior.',
+      'Use terracotta × marks aggressively as deduction walls rather than waiting until a line finishes. Whenever two × marks squeeze an opening narrower than the smallest remaining clue in that region, every cell inside that pocket becomes an impossible fit and can be crossed off immediately, shrinking the sliding window for every remaining block in the line.',
+      'Watch for split-versus-join bridges in the midgame. When two filled islands sit separated by a single blank cell, check whether joining them would create a contiguous run longer than any number listed in that line’s clue header. If joining exceeds the maximum allowable block length, that bridging square must be marked ×, cleanly separating the two blocks.',
+      'Protect your three-star rating by pacing deductions before using Undo or Hints. Completing a grid within 135% of par time (0:45 on 5×5, 1:45–1:50 on 7×7, and 3:30 on 10×10) with all 3 hearts intact and zero hints earns a full 3-star seal plus the +300 Pure Logic bonus. Reserve your single Botanical Hint for genuine bottlenecks—and remember that Undo safely skips hint-locked cells while still rewinding your unlocked strokes.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign Blooms and 1,000+ Daily UTC grids in Nonogram Bloom truly solvable with zero guessing?',
+        a: 'Yes. Every single puzzle across all 100 Campaign Blooms—spanning 20 curated 5×5 icons, 15 curated and 15 procedural 7×7 studies, and 12 curated and 38 procedural 10×10 plates—plus over 1,000 consecutive Daily UTC 10×10 seeds is verified by our internal constraint-propagation line solver. Every cell is uniquely determined through pure single-line deduction without bifurcation or trial-and-error guessing.',
+      },
+      {
+        q: 'What happens if I press Undo after using my 1× Botanical Hint?',
+        a: 'All cells revealed by your once-per-puzzle Botanical Hint become permanently locked with a subtle gold pip and are strictly shielded across Undo. When you apply a hint, the engine immediately prunes locked coordinates from prior undo history so pressing Undo (U or Z) never creates empty no-op steps and cleanly reverts only your earlier unlocked moves.',
+      },
+      {
+        q: 'Does opening the How to Play guide or switching browser tabs add time to my solve clock?',
+        a: 'No. Nonogram Bloom uses a pause-safe accumulating timer that freezes the instant you open the guide dialog, inspect a modal, or switch away to another browser tab. Returning to the puzzle resumes smoothly from the exact second you paused without jumping wall-clock time.',
+      },
+      {
+        q: 'How are stars, par times, and final scores calculated in Nonogram Bloom?',
+        a: 'Finishing a grid awards a base size score of 600 points for 5×5, 1,200 points for 7×7, or 2,400 points for 10×10, plus 200 points per remaining heart, up to 400 par-time bonus points (tapering by 3 points per second past par), and a 300-point Pure Logic bonus for zero mistakes and zero hints. Clearing within 135% of par with 3 hearts and no hint earns 3 stars, finishing with 2 or more hearts earns 2 stars, and any completed reveal earns 1 star.',
       },
     ],
   },

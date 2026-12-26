@@ -261,6 +261,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'nectar-pour',
       'petal-stack',
       'meadow-peaks',
+      'nonogram-bloom',
       'ricochet',
       'splice',
       'quarry',

@@ -1749,6 +1749,37 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='meadow-peaks'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='nonogram-bloom'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='nonogram-bloom'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='nonogram-bloom'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Nonogram Bloom botanical picross studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-nonogram-bloom] {
+  --nb-bg: #f6f2e8;
+  --nb-bg2: #e5decb;
+  --nb-card: #fcfaf3;
+  --nb-card-hi: #fffefb;
+  --nb-ink: #1f3327;
+  --nb-soft: #4e5e52;
+  --nb-bd: #d2cab6;
+  --nb-frame2: #aeb9a7;
+  --nb-forest: #2a4d3e;
+  --nb-terra: #9e3f2b;
+  --nb-gold: #8c5504;
+  --nb-gold-lo: #5c3702;
+  --nb-gold-bd: #d4ab5f;
+  --nb-gold-bg: #f8eccb;
 }
 
 /* Meadow Peaks botanical Tri-Peaks studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

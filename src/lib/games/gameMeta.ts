@@ -195,6 +195,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'nectar-pour': { icon: '🧪', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-05', controls: ['tap', 'arrows'] },
 'petal-stack': { icon: '🍃', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-06', controls: ['tap', 'arrows'] },
 'meadow-peaks': { icon: '⛰️', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-07', controls: ['tap', 'arrows'] },
+'nonogram-bloom': { icon: '🌺', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-08', controls: ['drag', 'tap', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']
