@@ -142,4 +142,22 @@ describe('GameBrowser 씨앗 도서관(R4)', () => {
       expect(li.querySelector('button[aria-label$="to My Games"]')).not.toBeNull()
     }
   })
+
+  it('deferChrome + NewBadge 일관성: addedDate가 있는 신작은 접힌 상태에서도 new-badge를 유지하고 addedDate가 없는 카드는 불필요한 마운트를 생략한다', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-20T12:00:00Z'))
+    const mixed: BrowseItem[] = [
+      ...many.slice(0, 26),
+      { slug: 'sunflower-drop', title: 'Sunflower Drop', description: 'Drop seeds', category: 'Skill' },
+    ]
+    const { container } = render(<GameBrowser items={mixed} />)
+    // sunflower-drop(addedDate: 2026-12-14)는 접힌 상태에서도 NewBadge를 노출한다(e2e/sunflower-drop.spec.ts 계약)
+    const sfCard = container.querySelector('div:has(> a[href="/sunflower-drop"])')!
+    expect(sfCard.querySelector('[data-testid="new-badge"]')).toHaveTextContent('New')
+    expect(sfCard.querySelectorAll('svg')).toHaveLength(0)
+    // addedDate가 없는 접힌 카드는 NewBadge 래퍼 span 자체를 렌더하지 않는다
+    const deferredWithoutDate = container.querySelector('div:has(> a[href="/g25"])')!
+    expect(deferredWithoutDate.querySelector('span')).toBeNull()
+    vi.useRealTimers()
+  })
 })

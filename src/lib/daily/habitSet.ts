@@ -1,5 +1,6 @@
 import { GARDEN_SLUGS, type Garden } from '@/lib/home/garden'
 import { LEAD_SLUG } from '@/lib/home/lead'
+import { siteConfig } from '@/lib/siteConfig'
 
 /**
  * Pure daily-habit summary derived solely from existing read-only garden/lead state
@@ -49,6 +50,22 @@ export function dailySetSummary(garden: Garden, leadDone: boolean): DailySetSumm
 /** NYT-style spoiler-free emoji progress bar for Today's Daily Set. */
 export function dailySetGrid(summary: DailySetSummary): string {
   return summary.slots.map((s) => (s.done ? '🌻' : '🌱')).join('')
+}
+
+/**
+ * Builds a spoiler-free English multi-game emoji digest for 1-click sharing
+ * on `/daily` and `DailyDock`. Never reveals puzzle answers or moves.
+ */
+export function buildDailyRunDigest(summary: DailySetSummary, dateISO: string, streak?: number): string {
+  const header = `Quick MiniGames Daily Run · ${dateISO}${summary.allDone ? ' 🏆' : ''}`
+  const progress = `${dailySetGrid(summary)} ${summary.completed}/${summary.total} Daily Gardens Cleared${summary.allDone ? ' — All Dailies Complete!' : ''}`
+  const stamps = summary.slots.map((s) => `${s.done ? '🌻' : '🌱'} ${s.label}`).join(' · ')
+  const lines = [header, progress, stamps]
+  if (typeof streak === 'number' && streak > 0) {
+    lines.push(`🔥 ${streak}-day visit streak`)
+  }
+  lines.push(`${siteConfig.url}/daily`)
+  return lines.join('\n')
 }
 
 /**

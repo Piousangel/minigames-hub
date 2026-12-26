@@ -136,11 +136,13 @@ describe('SERP metadata, Show HN positioning, and AdSense verification mode', ()
     }
   })
 
-  it('positions homepage description around hand-coded originals with zero trackers and sets light viewport colorScheme', () => {
+  it('positions homepage description around hand-coded originals with honest privacy wording and sets light viewport colorScheme', () => {
     expect(siteConfig.description).toMatch(/hand-coded/i)
     expect(siteConfig.description).toMatch(/original/i)
-    expect(siteConfig.description).toMatch(/zero trackers/i)
+    expect(siteConfig.description).toMatch(/no third-party trackers/i)
+    expect(siteConfig.description).not.toMatch(/zero trackers|zero scripts/i)
     expect(siteConfig.description).not.toMatch(/2048,\s*snake/i)
+    expect(TRUST_PAGE_META.about.description).toMatch(/no third-party trackers/i)
     expect(layoutViewport.colorScheme).toBe('light')
     expect(layoutViewport.themeColor).toBe('#fff3dc')
   })

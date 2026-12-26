@@ -50,6 +50,9 @@ describe('OriginalsToc — Today’s Daily Set rhythm strip', () => {
     expect(resetEl).toHaveTextContent(/UTC reset in \d\d:\d\d:\d\d/)
     expect(resetEl.getAttribute('title')).toMatch(/Slime Slide/i)
     expect(screen.getByTestId('originals-toc').querySelectorAll('a')).toHaveLength(3)
+    // Narrow 360px mobile polish: compact padding/font classes prevent count truncation and horizontal overflow
+    expect(screen.getByTestId('home-daily-set').className).toContain('px-2')
+    expect(screen.getByTestId('home-daily-set').className).toContain('text-[11px]')
     setSpy.mockRestore()
   })
 })

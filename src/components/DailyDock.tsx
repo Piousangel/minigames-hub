@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { LazyAccountTextLink } from '@/components/account/lazy'
+import { CelebrationBurst } from '@/components/CelebrationBurst'
 import { SpotlightTeaser } from '@/components/SpotlightTeaser'
 import { useGameNav } from '@/components/GameNav'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
+import { copyText } from '@/lib/clipboard'
 import {
   currentStreak,
   formatCountdown,
@@ -14,11 +16,14 @@ import {
   msUntilNextUTCDay,
 } from '@/lib/dailyStreak'
 import { msUntilNextLocalDay, todayUTC } from '@/lib/dailyDate'
-import { dailySetSummary } from '@/lib/daily/habitSet'
+import { buildDailyRunDigest, dailySetSummary } from '@/lib/daily/habitSet'
+import { GARDEN_DONE_EVENT } from '@/lib/daily/result'
 import { dailyHref } from '@/lib/games/dailyFirst'
 import { gameIndex } from '@/lib/games/gameIndex'
 import { sendHit } from '@/lib/hit'
 import { useTodayLead } from '@/lib/home/useTodayLead'
+import { playMicroChime } from '@/lib/sound/celebrateChime'
+import { useGameSound } from '@/lib/sound/useGameSound'
 import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
 
 /**
@@ -39,22 +44,37 @@ import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
 export function DailyDock() {
   const nav = useGameNav()
   const localRollover = nav.slug === 'slime-slide'
-  const { garden, leadDone } = useTodayLead()
+  const { edition, garden, leadDone } = useTodayLead()
+  const { muted } = useGameSound()
   const [ready, setReady] = useState(false)
+  const [today, setToday] = useState('')
   const [streak, setStreak] = useState(0)
   const [freezes, setFreezes] = useState(0)
   const [doneToday, setDoneToday] = useState(false)
   const [played, setPlayed] = useState(0)
   const [countdown, setCountdown] = useState('')
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>('idle')
+  const [fallbackText, setFallbackText] = useState<string | null>(null)
+  const resetTimerRef = useRef<number | null>(null)
+  const prevCompletedRef = useRef<number | null>(null)
+  const pendingChimeRef = useRef(false)
+
+  const dailySet = dailySetSummary(garden, leadDone)
 
   useEffect(() => {
-    const today = todayUTC()
+    const day = todayUTC()
     const s = loadStreak('site:streak')
-    setStreak(currentStreak(s, today))
+    setToday(day)
+    setStreak(currentStreak(s, day))
     setFreezes(s?.freezes ?? 0)
-    setDoneToday(s?.lastDate === today)
-    setPlayed(loadPlayedToday(today).length)
+    setDoneToday(s?.lastDate === day)
+    setPlayed(loadPlayedToday(day).length)
     setReady(true)
+    const onDone = () => {
+      pendingChimeRef.current = true
+    }
+    window.addEventListener(GARDEN_DONE_EVENT, onDone)
+    return () => window.removeEventListener(GARDEN_DONE_EVENT, onDone)
   }, [])
 
   useEffect(() => {
@@ -65,22 +85,58 @@ export function DailyDock() {
     return () => clearInterval(id)
   }, [localRollover])
 
+  useEffect(() => {
+    if (!edition) return
+    const prev = prevCompletedRef.current
+    prevCompletedRef.current = dailySet.completed
+    if (pendingChimeRef.current && prev !== null && dailySet.completed > prev) {
+      pendingChimeRef.current = false
+      playMicroChime(dailySet.allDone ? 'complete' : 'milestone', muted, { respectReducedMotion: true })
+    }
+  }, [edition, dailySet.completed, dailySet.allDone, muted])
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current)
+    }
+  }, [])
+
   if (!ready) return null
 
   const done = Math.min(played, QUEST_TARGET)
   const questComplete = done >= QUEST_TARGET
   const milestone = milestoneReached(streak)
-  const dailySet = dailySetSummary(garden, leadDone)
   const nextDailyPick = nav.picks.today
   const nextDailyTitle = nextDailyPick ? (gameIndex.find((g) => g.slug === nextDailyPick.slug)?.h1 ?? nextDailyPick.slug) : null
   const nextDailyUrl = nextDailyPick ? dailyHref(nextDailyPick.slug) : '/daily'
 
+  async function handleCopyDailyRun() {
+    const digest = buildDailyRunDigest(dailySet, today || todayUTC(), streak)
+    const ok = await copyText(digest)
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current)
+    if (ok) {
+      setCopyState('copied')
+      setFallbackText(null)
+      playMicroChime(dailySet.allDone ? 'complete' : 'copy', muted)
+      resetTimerRef.current = window.setTimeout(() => setCopyState('idle'), 2600)
+    } else {
+      setCopyState('fallback')
+      setFallbackText(digest)
+    }
+  }
+
   return (
     <section
       aria-label="Your daily progress"
-      className="mt-8 rounded-xl border border-border bg-surface/60 p-4"
+      className={`relative mt-8 overflow-hidden rounded-xl border bg-surface/60 p-4 ${
+        dailySet.allDone ? 'border-neon-amber/60' : 'border-border'
+      }`}
       data-testid="daily-dock"
+      data-daily-complete={dailySet.allDone ? 'true' : 'false'}
     >
+      <CelebrationBurst active={dailySet.allDone} count={40} />
+
+      <div className="relative z-10">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {/* 사이트 방문 연속(게임 쪽을 연 날) — 게임별 'days in a row'와 다른 이름 */}
         <div className="flex items-baseline gap-2">
@@ -121,20 +177,33 @@ export function DailyDock() {
         </div>
 
         {/* 오늘의 데일리 세트 완료 진행률(기존 garden:done + fence-garden 기록 읽기 전용) */}
-        <div className="flex items-center gap-2" title="Flagship daily puzzles completed today">
-          <span className="text-xs text-fg-muted">Daily Set</span>
+        <div className="flex flex-wrap items-center gap-2" title="Flagship daily gardens cleared today">
+          <span className="text-xs text-fg-muted">Daily Gardens</span>
           <span className="font-bold tabular-nums text-accent" data-testid="dock-daily-set">
             {dailySet.completed}/{dailySet.total}
           </span>
-          <span className="flex gap-1" aria-hidden="true">
+          <span className="flex items-center gap-1" role="img" aria-label={`${dailySet.completed} of ${dailySet.total} Daily Gardens Cleared`}>
             {dailySet.slots.map((slot) => (
               <span
                 key={slot.slug}
-                title={`${slot.label}: ${slot.done ? 'done' : 'ready'}`}
-                className={`h-2.5 w-2.5 rounded-full border border-current/30 ${slot.done ? 'bg-accent' : 'bg-white/10'}`}
-              />
+                title={`${slot.label}: ${slot.done ? 'Cleared' : 'Ready'}`}
+                className={`inline-flex h-4 w-4 items-center justify-center rounded-full border ${
+                  slot.done ? 'border-accent/60 bg-accent/15' : 'border-white/20 bg-white/5'
+                }`}
+              >
+                {slot.done && <GardenGlyph name="bloom" className="h-3 w-3 shrink-0" />}
+              </span>
             ))}
           </span>
+          {dailySet.allDone && (
+            <span
+              data-testid="dock-daily-complete"
+              className="inline-flex items-center gap-1 rounded-full border border-neon-amber/50 bg-neon-amber/15 px-2 py-0.5 text-[11px] font-bold text-neon-amber"
+            >
+              <GardenGlyph name="trophy" className="h-3.5 w-3.5 shrink-0" />
+              All Dailies Complete!
+            </span>
+          )}
         </div>
 
         {/* 다음 데일리 카운트다운 */}
@@ -170,7 +239,7 @@ export function DailyDock() {
         )}
       </p>
 
-      {/* 1-tap Next-Daily Continuum CTA (min-h-11 >= 44px) */}
+      {/* 1-tap Next-Daily Continuum CTA + 1-click Spoiler-Free Daily Share (both min-h-11 >= 44px) */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={nextDailyUrl}
@@ -183,12 +252,50 @@ export function DailyDock() {
           <span>{nextDailyTitle ? `Next Daily Challenge: ${nextDailyTitle}` : 'Explore all daily challenges'}</span>
           <GardenGlyph name="chevron" className="h-3.5 w-3.5 shrink-0" />
         </Link>
+
+        <button
+          type="button"
+          onClick={handleCopyDailyRun}
+          data-testid="dock-copy-daily"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-2/80 px-3.5 py-2 text-xs font-bold text-fg transition-colors hover:border-neon-amber/60 hover:text-neon-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <GardenGlyph name={copyState === 'copied' ? 'check' : 'trophy'} className="h-3.5 w-3.5 shrink-0" />
+          <span>{copyState === 'copied' ? 'Copied Daily Run!' : 'Copy Daily Run'}</span>
+        </button>
+
+        <span
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="dock-copy-status"
+          className="text-xs text-fg-muted"
+        >
+          {copyState === 'copied'
+            ? 'Copied spoiler-free daily run!'
+            : copyState === 'fallback'
+              ? 'Clipboard unavailable — copy below:'
+              : ''}
+        </span>
       </div>
+
+      {copyState === 'fallback' && fallbackText && (
+        <textarea
+          readOnly
+          rows={4}
+          value={fallbackText}
+          aria-label="Spoiler-free daily run digest"
+          data-testid="dock-copy-fallback"
+          onFocus={(e) => e.currentTarget.select()}
+          onClick={(e) => e.currentTarget.select()}
+          className="mt-2 w-full rounded-lg border border-border bg-surface-2/90 p-2 font-mono text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        />
+      )}
 
       {/* 내일의 스포트라이트 예고 + 캘린더 알림(.ics). 게임오버 오버레이는 게임마다 내용 높이가 달라
           카드를 더하면 보드 밖으로 넘칠 수 있어 보드 아래 이곳에 둔다. */}
       <div className="mt-3">
         <SpotlightTeaser />
+      </div>
       </div>
     </section>
   )
