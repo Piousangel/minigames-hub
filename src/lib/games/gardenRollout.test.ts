@@ -85,6 +85,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'true-hue': 'GameTrueHue',
       // 배치 n: Dead Level(캔버스 — GARDEN_CANVAS)
       'dead-level': 'GameDeadLevel',
+      // 배치 o: Tile Bloom(캔버스 — GARDEN_CANVAS)
+      'tile-bloom': 'GameTileBloom',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

@@ -135,6 +135,7 @@ export type GamePage = GamePageBase &
     | { game: 'halve-it' }
     | { game: 'true-hue' }
     | { game: 'dead-level' }
+    | { game: 'tile-bloom' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3538,6 +3539,47 @@ export const gamePages: GamePage[] = [
       {
         q: 'Does Dead Level write browser storage or require audio?',
         a: 'No sign-up is required and Dead Level writes zero custom browser storage keys—Daily scores and Endless session streaks live cleanly in memory for your active visit. Optional synthesized detent ticks, brass harmonic chimes, and wooden tilt thuds mute cleanly via the top-right speaker button or M key.',
+      },
+    ],
+  },
+  {
+    slug: 'tile-bloom',
+    game: 'tile-bloom',
+    title: 'Tile Bloom — Free 8x8 Botanical Block Blast Puzzle',
+    h1: 'Tile Bloom',
+    metaDescription:
+      'Play Tile Bloom free in your browser: fit botanical blocks onto an 8x8 grid, trigger cross-line blooms, chain combo streaks, and master Daily UTC runs.',
+    shortDescription: 'Place botanical blocks on an 8×8 grid to trigger cross-line blooms and combo streaks.',
+    howToPlay: [
+      'Place three ceramic botanical blocks from the lower tray onto the 8×8 carved stone grid. A fresh three-piece tray deals automatically only after all three current pieces are placed, and every newly dealt tray is verified to contain at least one fitting piece whenever any shape in the 25-piece catalog can still fit on the board.',
+      'Fill every cell of any horizontal row or vertical column to bloom and clear those tiles simultaneously. Before you release a piece, every row and column that your placement would complete lights up with a warm gold preview border so you can confirm multi-line setups without guessing.',
+      'Switch between Daily mode and Endless mode at any time from the top pill bar. Daily mode deals a deterministic UTC piece stream seeded from the calendar date—spanning over 1,000 verified daily seeds with a compact opening bag (five cells or fewer)—while Endless mode deals smartly weighted botanical bags for open-ended high-score runs.',
+      'Drag pieces directly onto the 8×8 board with pointer or touch (touch lifts pieces 56 px above your fingertip for unobstructed sightlines), tap a tray slot and tap a board socket to place, or play entirely on keyboard using keys 1, 2, and 3 to pick a piece, Arrow keys to steer the ghost outline, and Enter or Space to place.',
+      'When no remaining piece in your tray can fit on the board, you can spend your one-per-run Bloom Rescue to sweep clear the dashed center 4×4 sanctuary (plus adjacent cardinal breathing cells if a large shape still needs space), or open the summary card to copy a spoiler-free 8×8 botanical mosaic.',
+    ],
+    strategy: [
+      'Protect the dashed center 4×4 sanctuary as your highest-value real estate. Large 3×3 square slabs, 2×3 rectangular blocks, and five-tile L brackets quickly lose legal landing spots when scattered single tiles litter the middle rows, so anchor awkward hooks along outer corners and keep one open 3×3 pocket intact.',
+      'Time your line clears to sustain consecutive combo streaks rather than cashing out one isolated row early. Clearing lines on back-to-back placements multiplies your line points by ×2, ×3, ×4, and beyond—turning a single 20-point line on a ×4 streak into 80 points, or a two-line 50-point Double Bloom into 200 points.',
+      'Engineer Cross Blooms whenever you can intersect a nearly full row with a nearly full column on the same drop. Clearing at least one horizontal row and one vertical column simultaneously adds a flat +30 Cross Bloom bonus before your active combo multiplier applies, making a ×3 Cross Bloom worth (50 + 30) × 3 = 240 bonus points plus placement cells.',
+      'Read all three pieces in the current tray as a single mini-puzzle before placing the first block. Placing a small two-cell or three-cell connector first can open a clean line clear that immediately creates room for a wide five-cell bar or 3×3 slab waiting in the other slots.',
+      'Treat your one-per-run Bloom Rescue as an intentional late-game pivot rather than an accidental safety net. Because Bloom Rescue zeroes your active streak while clearing the center sixteen cells (rows 2 through 5 and columns 2 through 5), pushing through a high streak first and rescuing right after a dry turn preserves maximum scoring momentum.',
+    ],
+    faq: [
+      {
+        q: 'How are points, Cross Blooms, streaks, and All Clears calculated in Tile Bloom?',
+        a: 'Every placement earns 1 point per tile cell placed. Completing lines awards base points of 20 for 1 line, 50 for 2 lines, 100 for 3 lines, 160 for 4 lines, and 220 plus 70 per extra line for 5 or more simultaneous lines. Clearing at least one row and one column together adds +30 Cross Bloom before multiplying by your consecutive clearing streak (×1, ×2, ×3, and up). Clearing the entire 8×8 grid empty awards an additional +500 All Clear bonus.',
+      },
+      {
+        q: 'Can Tile Bloom deal an impossible tray right when a new 3-piece bag arrives?',
+        a: 'No. Whenever a fresh 3-piece tray is dealt—both in Daily mode and Endless mode—the engine scans all 25 botanical shapes against your live 8×8 board. As long as at least one shape in the catalog has a valid placement on the board, the tray generator guarantees at least one immediately placeable piece and biases toward compact four-cell or smaller helpers once occupancy exceeds 40 of 64 cells.',
+      },
+      {
+        q: 'How does Bloom Rescue work and how many times can I use it?',
+        a: 'Bloom Rescue is available once per run when no remaining tray piece can fit on the 8×8 grid. Activating it clears the dashed center 4×4 sanctuary (16 cells across rows 2–5 and columns 2–5)—and clears up to eight cardinal breathing cells along the sanctuary border if a remaining long piece still needs room—resets your active streak to zero, and lets you resume the run immediately.',
+      },
+      {
+        q: 'Are the ceramic tiles distinguishable for colorblind players?',
+        a: 'Yes. Every botanical glaze carries both a distinct hue and a crisp geometric motif etched directly onto the ceramic tile: Terracotta displays a central seed pip, Sage Jade carries twin diagonal leaves, Marigold blooms with a four-petal rosette, Berry Plum features a faceted diamond, and Slate Indigo renders a concentric ring with a central dot.',
       },
     ],
   },

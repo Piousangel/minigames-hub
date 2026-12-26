@@ -107,4 +107,5 @@ export const OBJECTIVES: Record<string, string> = {
   'halve-it': 'Slice each 2D shape into exact 50/50 halves with one straight cut.',
   'true-hue': 'Dial hue, chroma, and lightness to match five daily pigments in OKLab space.',
   'dead-level': 'Position the brass fulcrum or counterweight to balance five daily sculptures.',
+  'tile-bloom': 'Fit three botanical pieces onto the 8×8 stone grid to bloom rows, columns, and streaks.',
 }

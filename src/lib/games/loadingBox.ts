@@ -142,6 +142,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'halve-it': { m: 450, d: 500 },
   'true-hue': { m: 500, d: 500 },
   'dead-level': { m: 500, d: 500 },
+  'tile-bloom': { m: 500, d: 560 },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */

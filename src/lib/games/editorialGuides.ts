@@ -407,6 +407,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'tile-bloom': {
+    genre: '8×8 Botanical Block-Blast & Combo Line-Clear Puzzle',
+    controlsTitle: 'Lifted touch drag-and-drop, gold clear previews, and full keyboard play',
+    controls:
+      'Pick up any piece from the three-slot ceramic tray and drag it smoothly onto the 8×8 stone grid: touch inputs automatically lift the floating block 56 pixels above your thumb so your finger never hides the target socket, while magnetic snap tolerance within 0.75 cells locks cleanly onto the nearest valid anchor. Desktop and mobile players can also tap a tray slot and click or tap a board coordinate to place directly. For full keyboard play, press 1, 2, or 3 to select a tray piece and focus the grid, steer the ghost placement outline with ArrowUp, ArrowDown, ArrowLeft, and ArrowRight, press Enter or Space to place (strictly isolated so focused toolbar buttons never misfire a drop), press M to toggle chimes, and press Escape to close any open modal—even while inspecting the read-only mosaic box.',
+    mechanicsTitle: 'Smart guaranteed-placeable trays, Cross Bloom math, and 4×4 sanctuary rescue',
+    mechanics:
+      'Tile Bloom computes simultaneous horizontal and vertical line completions on every drop without double-counting shared intersection squares, flashing cleared lines in warm amber and scattering gentle botanical petals across the stone bed. Consecutive clearing moves climb an uncapped streak multiplier (×2, ×3, ×4, and beyond) that amplifies both line-clear base values and the +30 Cross Bloom bonus, whereas any non-clearing drop resets the streak back to zero. If a board fills until none of the remaining tray pieces can fit, the one-per-run Bloom Rescue button sweeps clear the dashed center 4×4 zone (rows 2–5, columns 2–5) plus cardinal border cells if needed to restore a valid move.',
+    accessibilityTitle: 'Colorblind botanical motifs, fixed-height layout, and zero custom storage',
+    accessibility:
+      'Every glaze pairs high-contrast ceramic shading with an etched botanical motif—seed pip, twin leaves, four-petal rosette, faceted diamond, and concentric bloom ring—so every tile remains legible regardless of color vision. The studio cabinet holds an exact fixed height (500 px on phones, 560 px on wider displays) with 44 px+ interactive buttons, inline summary and help dialogs that never shift the page below, reduced-motion fallbacks that disable board shake and petal bursts, and optional WebAudio pentatonic kalimba chimes that mute cleanly. Daily and Endless session scores live strictly in active memory with zero custom browser storage keys.',
+    extraFaq: [
+      {
+        q: 'Does Tile Bloom work smoothly on mobile screens and keyboards without saving tracking cookies?',
+        a: 'Yes. Tile Bloom fits cleanly on 360 px and 390 px mobile viewports with zero horizontal overflow, 44 px+ touch buttons, and a 56 px thumb-lift offset during drag-and-drop. Keyboard players have full parity via 1–3, Arrow keys, Enter/Space, M, and Escape, and the game writes zero custom browser storage keys or tracking cookies.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/dead-level', label: 'Dead Level', note: '5-round daily brass torque equilibrium lab' },
+      { href: '/halve-it', label: 'Halve It', note: '5-round daily 50/50 geometry slicing puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

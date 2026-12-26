@@ -80,6 +80,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'halve-it': 'local', // zero custom browser storage keys
   'true-hue': 'local', // zero custom browser storage keys
   'dead-level': 'local', // zero custom browser storage keys
+  'tile-bloom': 'local', // zero custom browser storage keys
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */
