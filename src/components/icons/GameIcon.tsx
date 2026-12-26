@@ -1202,6 +1202,18 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // nonogram-bloom — botanical 2x2 picross logic grid with cross mark and petal blossom tile
+  'nonogram-bloom': (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" {...solid} />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" {...soft} />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" {...soft} />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" {...solid} />
+      <line x1="15.2" y1="5.7" x2="18.3" y2="8.8" />
+      <line x1="18.3" y1="5.7" x2="15.2" y2="8.8" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

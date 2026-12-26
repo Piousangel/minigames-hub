@@ -111,4 +111,5 @@ export const OBJECTIVES: Record<string, string> = {
   'nectar-pour': 'Pour matching botanical nectars until every filled glass vial holds four identical layers.',
   'petal-stack': 'Peel unblocked botanical tiles into the 7-slot wooden dock and match three identical emblems.',
   'meadow-peaks': 'Clear three botanical card peaks with ±1 A↔K streaks and 1× Wild Blossom rescue.',
+  'nonogram-bloom': 'Deduce hidden botanical pixel art from row and column clues with pure zero-guessing line logic.',
 }

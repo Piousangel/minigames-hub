@@ -656,6 +656,16 @@ test('nonogram: 로드 → 보드 표시', async ({ page }) => {
   await expect(page.getByTestId('nonogram-board')).toBeVisible({ timeout: 10_000 })
 })
 
+test('nonogram-bloom: 로드 → 보드·모드 전환·도구·힌트 동작', async ({ page }) => {
+  await page.goto('/nonogram-bloom')
+  await expect(page.getByTestId('nonogram-bloom-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('nonogram-bloom-canvas')).toBeVisible()
+  await page.getByTestId('nonogram-bloom-mode-campaign').click()
+  await expect(page.getByTestId('nonogram-bloom-badge')).toContainText('BLOOM 1/100 · 5×5')
+  await page.getByTestId('nonogram-bloom-hint').click()
+  await expect(page.getByTestId('nonogram-bloom-hint')).toBeDisabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()

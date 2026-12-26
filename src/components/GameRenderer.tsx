@@ -99,6 +99,7 @@ const GameTileBloom = dynamic(() => import('@/components/games/GameTileBloom').t
 const GameNectarPour = dynamic(() => import('@/components/games/GameNectarPour').then((m) => m.GameNectarPour), { ssr: false, loading: Loading })
 const GamePetalStack = dynamic(() => import('@/components/games/GamePetalStack').then((m) => m.GamePetalStack), { ssr: false, loading: Loading })
 const GameMeadowPeaks = dynamic(() => import('@/components/games/GameMeadowPeaks').then((m) => m.GameMeadowPeaks), { ssr: false, loading: Loading })
+const GameNonogramBloom = dynamic(() => import('@/components/games/GameNonogramBloom').then((m) => m.GameNonogramBloom), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -393,6 +394,8 @@ function GameSwitch({ page }: { page: GamePage }) {
       return <GamePetalStack />
     case 'meadow-peaks':
       return <GameMeadowPeaks />
+    case 'nonogram-bloom':
+      return <GameNonogramBloom />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

@@ -499,6 +499,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'nonogram-bloom': {
+    genre: 'Botanical Zero-Guessing Nonogram & Daily Picture Logic Puzzle',
+    controlsTitle: 'Axis-locked drag painting, desktop right-click marking, and full keyboard controls',
+    controls:
+      'Tap or drag across grid cells to apply either the forest Fill tool or terracotta Mark × tool, with single-gesture locking ensuring every stroke paints or erases consistently along one row or column axis until you lift your finger or mouse button. On desktop browsers, right-clicking any cell immediately places or clears an × mark without changing your active dock tool. Keyboard players enjoy complete parity: move the gold cell cursor with Arrow keys or WASD, press Space to fill the highlighted tile, press X to place or clear an × mark directly at the cursor (or toggle the active tool when browsing by mouse), press F for Fill mode, U or Z to Undo, H to trigger Botanical Hint, R to restart, M to mute kalimba audio, and Escape to close any open modal cleanly—even while inspecting the read-only share box.',
+    mechanicsTitle: 'Pure line-logic verification, hint-locked Undo integrity, and pause-safe timing',
+    mechanics:
+      'Every Nonogram Bloom puzzle is validated through recursive bitmask line enumeration that intersects all legal placements of each row and column clue until every coordinate is forced either filled or empty—guaranteeing zero ambiguous 2×2 switch patterns across all 100 Campaign Blooms (5×5, 7×7, and 10×10) and 1,000+ Daily UTC 10×10 seeds. Completing any line dims its margin numerals and automatically places × markers on remaining blank cells, while wrong fills immediately stop an active drag stroke so one slip never drains multiple hearts. Invoking your 1× Botanical Hint solves the unsolved row or column holding the most remaining target cells, locks those squares against accidental reversal, and prunes locked coordinates from the undo history so prior unlocked strokes still rewind cleanly. An accumulating run clock pauses immediately whenever you open the help dialog or switch browser tabs.',
+    accessibilityTitle: 'High-contrast botanical ink, 5-cell quadrant dividers, and zero-storage privacy',
+    accessibility:
+      'Nonogram Bloom pairs deep forest ink against warm ivory parchment with clear 5-cell quadrant shading and bold 5-row/5-column divider lines on 10×10 grids so long runs stay easy to count without squinting, even down to 360-pixel mobile screens. Interactive controls hold 44-pixel minimum touch heights inside a fixed-height studio frame (500 px mobile, 560 px desktop) that prevents layout shift when dialogs open or close. Reduced-motion settings replace radial bloom cascades and petal bursts with crisp instant reveals, WebAudio tones stay gesture-gated and mutable, and all active session state lives strictly in browser memory without custom persistent storage keys or external tracking scripts.',
+    extraFaq: [
+      {
+        q: 'Can I play Nonogram Bloom offline-friendly on mobile or keyboard without accounts or tracking cookies?',
+        a: 'Yes. Every Daily UTC 10×10 grid and all 100 Campaign Blooms generate deterministically inside your browser with zero sign-ups, zero external font CDNs, and zero custom persistent browser storage keys or tracking cookies. Touch dragging stays axis-locked on small phones, keyboard navigation works across every tool and modal, and the victory summary copies a spoiler-free share card with a non-jumping read-only fallback box.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/meadow-peaks', label: 'Meadow Peaks', note: 'daily botanical TriPeaks solitaire puzzle' },
+      { href: '/petal-stack', label: 'Petal Stack', note: 'daily layered botanical triple-tile mahjong puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**
