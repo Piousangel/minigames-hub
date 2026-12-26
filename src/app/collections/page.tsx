@@ -6,7 +6,7 @@ import { siteConfig, thinPageRobots } from '@/lib/siteConfig'
 
 const TITLE = 'Game Collections — Free Browser Games by Theme'
 const META_DESC =
-  'Browse free browser games by theme — daily word-guessing, grouping and equation puzzles, games like 2048, plus word games, number games, 2 player games and logic puzzles. No download, no sign-up.'
+  'Browse free browser games by theme — daily word, grouping, and math puzzles, 2048 merges, logic, and 2-player classics. No download, no sign-up.'
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

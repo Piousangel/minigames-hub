@@ -2,7 +2,7 @@ import { ogImage } from '@/lib/og/ogImage'
 import type { Metadata } from 'next'
 import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf } from '@/components/garden-hub/GardenHub'
+import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf, gardenLink } from '@/components/garden-hub/GardenHub'
 import { DailyHubGrid } from '@/components/garden-hub/DailyHubGrid'
 import { DailySetTrophy } from '@/components/garden-hub/DailySetTrophy'
 import { DailyTodayRow } from '@/components/garden-hub/DailyTodayRow'
@@ -17,7 +17,7 @@ import { siteConfig } from '@/lib/siteConfig'
 // 랜딩이자 데일리 스위트(streak·카운트다운)를 묶는 재방문 허브. 순수 SSG(gameMeta.daily 재사용).
 
 const H1 = 'Free Daily Puzzle Games'
-const TITLE = 'Daily Puzzle Games — A New Puzzle Every Day, Free Online'
+const TITLE = 'Daily Browser Puzzles — Free 90-Second Brain Games'
 const META_DESC =
   'Play free daily browser puzzles — word, logic, and number games with shared daily boards, local streaks, and spoiler-free sharing. No sign-up.'
 const INTRO =
@@ -121,6 +121,17 @@ export default function DailyHub() {
         title="Browse by category"
         links={['puzzle', 'arcade', 'classic', 'skill'].map((c) => ({ href: `/category/${c}`, label: `${c[0].toUpperCase()}${c.slice(1)} games` }))}
       />
+
+      <p className="mt-10 border-t border-dashed border-garden-ink/30 pt-5 text-[14px] leading-6 text-garden-ink-soft">
+        Sister Physics Lab:{' '}
+        <a
+          href="https://sandlab.app/daily"
+          rel="noopener noreferrer"
+          className={`hit-44 ${gardenLink}`}
+        >
+          Play today&apos;s falling-sand physics puzzle on Sandlab →
+        </a>
+      </p>
     </GardenHubPage>
   )
 }

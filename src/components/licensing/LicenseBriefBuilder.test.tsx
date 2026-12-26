@@ -137,6 +137,50 @@ describe('LicenseBriefBuilder', () => {
     expect(trilogyChip.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('SelectBriefButton pre-selects pricing tiers and direct sponsor in LicenseBriefBuilder and scrolls smoothly', () => {
+    const scrollIntoView = vi.fn()
+    render(
+      <LicensingSelectionProvider>
+        <SelectBriefButton tierId="whitelabel" data-testid="tier-select-brief-whitelabel">
+          Select in brief builder
+        </SelectBriefButton>
+        <SelectBriefButton tierId="custom" data-testid="tier-select-brief-custom">
+          Select in brief builder
+        </SelectBriefButton>
+        <SelectBriefButton tierId="embed" data-testid="tier-select-brief-embed">
+          Select in brief builder
+        </SelectBriefButton>
+        <SelectBriefButton tierId="sponsor" data-testid="sponsor-select-brief">
+          Configure in builder
+        </SelectBriefButton>
+        <section id="brief-builder">
+          <LicenseBriefBuilder />
+        </section>
+      </LicensingSelectionProvider>,
+    )
+
+    const target = document.getElementById('brief-builder')!
+    target.scrollIntoView = scrollIntoView
+
+    fireEvent.click(screen.getByTestId('tier-select-brief-whitelabel'))
+    expect(screen.getByTestId('brief-subject').textContent).toContain('Whitelabel Reskin ($1,500–$2,500)')
+    expect(screen.getByRole('button', { name: /Branded Whitelabel Reskin/i }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByTestId('tier-select-brief-custom'))
+    expect(screen.getByTestId('brief-subject').textContent).toContain('Custom + API Hook ($3,000+)')
+    expect(screen.getByRole('button', { name: /Custom Interactive \+ API Hook/i }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByTestId('sponsor-select-brief'))
+    expect(screen.getByTestId('brief-subject').textContent).toContain('[Direct Sponsor]')
+    expect(screen.getByRole('button', { name: /Direct Sponsor/i }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByTestId('tier-select-brief-embed'))
+    expect(screen.getByTestId('brief-subject').textContent).toContain('Embed License ($500–$900)')
+    expect(screen.getByRole('button', { name: /Embed License/i }).getAttribute('aria-pressed')).toBe('true')
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(4)
+  })
+
   it('syncs sunflower-drop binary KiB notation (16.51 KiB) in catalog metadata', () => {
     const sunflower = CATALOG_TITLES.find((item) => item.id === 'sunflower-drop')!
     expect(sunflower.bundleNote).toContain('16.9 KB')
