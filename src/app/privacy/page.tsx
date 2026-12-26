@@ -32,7 +32,7 @@ export default function PrivacyPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(privacyJsonLd) }} />
       <ProsePage page="privacy" kicker="Site policy" title="Privacy Policy">
-      <p>Last updated: December 3, 2026</p>
+      <p>Last updated: December 26, 2026</p>
       <p>
         This page describes, in plain language, what {siteConfig.name} stores and sends when you use
         it.{' '}
@@ -280,6 +280,16 @@ export default function PrivacyPage() {
       <p>
         This is a general-audience site and is not directed to children under 13. We do not knowingly
         collect personal information from children. Sign-in has its own age limit, described above.
+      </p>
+
+      <h2>California privacy rights (CCPA / CPRA)</h2>
+      <p>
+        We do not sell personal information and do not share personal information for
+        cross-context behavioural advertising while display ads remain disabled. If Google AdSense
+        is enabled in the future, California visitors will be provided with opt-out controls for
+        personalised advertising via Google Ads Settings and applicable browser signals. California
+        residents may request access to or deletion of any optional account data by emailing{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
       </p>
 
       <h2>Changes and contact</h2>

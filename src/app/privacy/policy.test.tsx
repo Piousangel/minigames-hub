@@ -150,3 +150,24 @@ describe('리뷰 ② 반영(#426)', () => {
     expect(policyMissing({ ...full, privacyContactEmail: null })).toEqual([expect.stringMatching(/^privacyContactEmail/)])
   })
 })
+
+describe('CCPA / CPRA 조항', () => {
+  it('캘리포니아 개인정보 권리 섹션과 비판매·비공유·연락처 링크를 포함한다', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_AUTH_ENABLED', '')
+    const mod = (await import('@/app/privacy/page')) as { default: () => React.JSX.Element }
+    const Page = mod.default
+    const { container } = render(<Page />)
+    const text = container.textContent ?? ''
+    const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent?.trim())
+    const ccpaIdx = headings.indexOf('California privacy rights (CCPA / CPRA)')
+    const contactIdx = headings.indexOf('Changes and contact')
+    expect(ccpaIdx).toBeGreaterThan(-1)
+    expect(contactIdx).toBeGreaterThan(ccpaIdx)
+    expect(text).toMatch(/Last updated: December 26, 2026/)
+    expect(text).toMatch(/We do not sell personal information and do not share personal information/i)
+    expect(text).toMatch(/Google Ads Settings/)
+    const mailtos = [...container.querySelectorAll('a[href="mailto:hello@quickminigames.site"]')]
+    expect(mailtos).toHaveLength(3)
+  })
+})

@@ -27,6 +27,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // displayFont·uiFont는 CSS 변수(--font-display·--font-ui)로 노출. R2: 헤더·푸터만 font-ui/font-display, body 전체는 R3.
   return (
     <html lang="en" className={`${pixelFont.variable} ${displayFont.variable} ${displayItalicFont.variable} ${uiFont.variable}`} suppressHydrationWarning>
+      <head>
+        {/* AdSense 로더 — 승인 게재(adsenseEnabled) 또는 스니펫 검증 모드(adsenseVerificationScript)에서만 로드. */}
+        {(siteConfig.adsenseEnabled || siteConfig.adsenseVerificationScript) && siteConfig.adsenseClientId && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: [
+                  'window.dataLayer=window.dataLayer||[];',
+                  'function gtag(){window.dataLayer.push(arguments);}',
+                  "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});",
+                ].join(''),
+              }}
+            />
+            {/* React 19 hoists <script async src> ahead of inline <script> in <head>;
+                defer preserves strict Consent Mode v2 default-before-loader order without blocking parsing. */}
+            <script
+              defer
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}`}
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
+      </head>
       <body className="scanlines flex min-h-screen flex-col antialiased">
         {/* Mark JS as available BEFORE first paint so the scroll-reveal hidden
             state only applies for JS-capable browsers (no FOUC; no-JS/crawlers
@@ -36,14 +59,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: "document.documentElement.classList.add('has-js')",
           }}
         />
-        {/* AdSense 로더 — 게재가 켜진 경우에만 로드(승인 전엔 비활성). */}
-        {siteConfig.adsenseEnabled && siteConfig.adsenseClientId && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}`}
-            crossOrigin="anonymous"
-          />
-        )}
         {/* Synthwave background — decorative, fixed, behind all content. */}
         <div aria-hidden="true" className="synthwave-bg" />
         <SiteHeader />
