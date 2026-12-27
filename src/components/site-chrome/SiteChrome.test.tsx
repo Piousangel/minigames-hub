@@ -9,6 +9,7 @@ import { allContent } from '@/content'
 import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
 import { HeaderSearchLink } from './HeaderSearchLink'
+import { OFFLINE_VAULT_FOOTER_URL } from '@/lib/vault'
 
 let pathname = '/2048'
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
@@ -138,5 +139,15 @@ describe('사이트 크롬(헤더·푸터)', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Search games' }))
     expect(document.activeElement).toBe(input)
     expect(window.location.hash).toBe('#search')
+  })
+
+  it('푸터에 24-Game Offline Vault ($4.99) 셀프서브 외부 링크가 안전 속성으로 노출된다', () => {
+    const { container } = render(<SiteFooter />)
+    const vaultLink = screen.getByTestId('footer-vault-link')
+    expect(vaultLink).toHaveTextContent('Offline 24-Game Vault ($4.99)')
+    expect(vaultLink).toHaveAttribute('href', OFFLINE_VAULT_FOOTER_URL)
+    expect(vaultLink).toHaveAttribute('target', '_blank')
+    expect(vaultLink).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(container.textContent ?? '').not.toMatch(/trust[\s_-]*nothing/i)
   })
 })

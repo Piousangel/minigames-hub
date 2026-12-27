@@ -3,6 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import LicensingPage from './page'
 import ContactPage from '@/app/contact/page'
 import { siteConfig } from '@/lib/siteConfig'
+import {
+  OFFLINE_VAULT_LICENSING_CTA_URL,
+  OFFLINE_VAULT_LICENSING_STORE_URL,
+} from '@/lib/vault'
 
 function countWords(text: string): number {
   return text
@@ -81,6 +85,34 @@ describe('/licensing B2B storefront & /contact depth', () => {
     // Direct sponsor spec honesty & rel="sponsored noopener" mention
     expect(text).toContain('rel="sponsored noopener"')
     expect(text).toContain('$50–$200')
+
+    // Self-serve Personal / Offline Classroom Vault tier card ($4.99 Launch Week)
+    const vaultCard = main.querySelector('[data-testid="licensing-offline-vault-card"]')
+    expect(vaultCard).not.toBeNull()
+    const vaultText = (vaultCard!.textContent ?? '').replace(/\s+/g, ' ').trim()
+    expect(vaultText).toContain('Personal / Offline Classroom Vault')
+    expect(vaultText).toContain('24-Game Offline Cozy Arcade Vault')
+    expect(vaultText).toContain('$4.99')
+    expect(vaultText).toContain('Launch Week (-50%, reg. $9.99)')
+    expect(vaultText).toContain('515 KB')
+    expect(vaultText).toContain('Free 3-game browser demo included on the store page before buying')
+    expect(vaultText).toContain('Instant self-serve checkout on itch.io')
+    expect(vaultText).not.toMatch(/ko-fi/i)
+    expect(vaultText).not.toMatch(/trust nothing/i)
+
+    const vaultPrimaryCta = main.querySelector('a[data-testid="licensing-vault-primary-cta"]')
+    expect(vaultPrimaryCta).not.toBeNull()
+    expect(vaultPrimaryCta!.getAttribute('href')).toBe(OFFLINE_VAULT_LICENSING_CTA_URL)
+    expect(vaultPrimaryCta!.getAttribute('target')).toBe('_blank')
+    expect(vaultPrimaryCta!.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(vaultPrimaryCta!.textContent?.trim()).toBe('Get 24-Game Offline Vault ($4.99, -50%) →')
+
+    const vaultSecondaryLink = main.querySelector('a[data-testid="licensing-vault-secondary-link"]')
+    expect(vaultSecondaryLink).not.toBeNull()
+    expect(vaultSecondaryLink!.getAttribute('href')).toBe(OFFLINE_VAULT_LICENSING_STORE_URL)
+    expect(vaultSecondaryLink!.getAttribute('target')).toBe('_blank')
+    expect(vaultSecondaryLink!.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(vaultSecondaryLink!.textContent?.trim()).toBe('View full 24-game roster & free browser demo on itch.io')
 
     // Structured JSON-LD contains Service, FAQPage, BreadcrumbList
     const ldNode = doc.querySelector('script[type="application/ld+json"]')

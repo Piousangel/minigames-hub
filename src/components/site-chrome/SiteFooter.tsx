@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { siteConfig } from '@/lib/siteConfig'
+import { OFFLINE_VAULT_FOOTER_URL } from '@/lib/vault'
 import { FOOTER_GROUPS, chromeFocus } from './chromeLinks'
 import { BrandMark } from './BrandMark'
 
@@ -36,8 +37,8 @@ export function SiteFooter() {
           ))}
         </div>
 
-        {siteConfig.kofiUrl && (
-          <p className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {siteConfig.kofiUrl && (
             <a
               href={siteConfig.kofiUrl}
               target="_blank"
@@ -47,8 +48,17 @@ export function SiteFooter() {
               <span aria-hidden="true">☕</span>
               <span>Enjoying the games? Support the site</span>
             </a>
-          </p>
-        )}
+          )}
+          <a
+            href={OFFLINE_VAULT_FOOTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="footer-vault-link"
+            className={`inline-flex min-h-11 items-center rounded-md px-1 text-[14px] font-medium text-garden-ink underline decoration-garden-coral-text/60 decoration-2 underline-offset-[3px] transition-colors hover:text-garden-coral-text hover:decoration-garden-coral-text ${chromeFocus}`}
+          >
+            Offline 24-Game Vault ($4.99)
+          </a>
+        </div>
 
         <p className="mt-6 flex items-center gap-2 border-t border-garden-ink/30 pt-4 text-[13px] text-garden-ink-soft">
           <BrandMark size={18} className="h-[18px] w-[18px] shrink-0" />

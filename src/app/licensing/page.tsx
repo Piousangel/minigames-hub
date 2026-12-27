@@ -29,6 +29,10 @@ import {
   SPEC_COMPARISON,
   buildMailtoHref,
 } from '@/lib/licensing/catalog'
+import {
+  OFFLINE_VAULT_LICENSING_CTA_URL,
+  OFFLINE_VAULT_LICENSING_STORE_URL,
+} from '@/lib/vault'
 
 const LIVE_CATALOG_COUNT = gamePages.length
 
@@ -761,6 +765,82 @@ export default function LicensingPage() {
             ZIP delivery.
           </p>
         </div>
+
+        {/* Self-Serve Tier Card: Personal / Offline Classroom Vault */}
+        <article
+          id="offline-vault"
+          data-testid="licensing-offline-vault-card"
+          className={`relative mt-4 overflow-hidden p-5 sm:p-6 ${cardSurface}`}
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+            style={{ background: 'var(--garden-clover)' }}
+          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+                  Self-Serve Offline Edition
+                </p>
+                <span className="inline-flex items-center rounded-full border border-garden-ink bg-garden-sun px-2.5 py-0.5 text-[12px] font-semibold text-garden-ink-deep">
+                  Launch Week -50%
+                </span>
+              </div>
+              <h3 className="font-display mt-1.5 text-[22px] leading-[28px] font-semibold tracking-[-0.01em] text-garden-ink sm:text-[26px] sm:leading-[32px]">
+                Personal / Offline Classroom Vault
+              </h3>
+              <p className="mt-0.5 text-[14px] font-semibold text-garden-leaf-text">
+                24-Game Offline Cozy Arcade Vault
+              </p>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-display text-[30px] leading-[34px] font-semibold text-garden-ink">
+                  $4.99
+                </span>
+                <span className="text-[14px] font-medium text-garden-ink-soft">
+                  Launch Week (-50%, reg. $9.99) on itch.io
+                </span>
+              </p>
+              <ul className="mt-4 list-disc space-y-2 border-t border-dashed border-garden-ink/30 pt-4 pl-5 text-[14px] leading-[21px] text-garden-ink-deep marker:text-garden-coral-text">
+                <li>
+                  All 24 ad-free HTML5 games in one <strong className="font-semibold text-garden-ink">515 KB</strong>{' '}
+                  offline ZIP (double-click <code className="rounded bg-garden-cream-2 px-1 py-0.5 text-[12px] font-semibold text-garden-ink">index.html</code>, no Wi-Fi, no account, Windows/macOS/Linux/Chromebook)
+                </li>
+                <li>Free 3-game browser demo included on the store page before buying</li>
+                <li>
+                  Instant self-serve checkout on itch.io (no B2B invoice wait; personal &amp; single-classroom offline use)
+                </li>
+              </ul>
+            </div>
+
+            <div className="min-w-0 rounded-2xl border-2 border-garden-ink bg-garden-paper p-4 sm:p-5">
+              <p className="text-[14px] leading-[21px] text-garden-ink-deep">
+                For individuals, teachers, offline travelers, and indie supporters who want all 24
+                offline HTML5 games right away without a $500+ B2B commercial invoice.
+              </p>
+              <div className="mt-4 flex flex-col gap-2">
+                <a
+                  href={OFFLINE_VAULT_LICENSING_CTA_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="licensing-vault-primary-cta"
+                  className={`garden-jelly inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-garden-ink bg-garden-sun px-4 py-2.5 text-center text-[15px] leading-snug font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] ${gardenRing}`}
+                >
+                  Get 24-Game Offline Vault ($4.99, -50%) →
+                </a>
+                <a
+                  href={OFFLINE_VAULT_LICENSING_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="licensing-vault-secondary-link"
+                  className={`inline-flex min-h-11 w-full items-center justify-center rounded-md px-2 text-center text-[13px] leading-[19px] font-semibold text-garden-ink underline decoration-garden-coral-text/60 decoration-2 underline-offset-[3px] hover:text-garden-coral-text hover:decoration-garden-coral-text ${gardenRing}`}
+                >
+                  View full 24-game roster &amp; free browser demo on itch.io
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
       </section>
 
       {/* 4. Interactive One-Click Brief Builder */}
