@@ -1320,6 +1320,22 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // meadow-2048 — botanical 2x2 merge tile bed with golden lotus bloom (concrete hex, Satori OG safe)
+  'meadow-2048': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3.2" fill="#2e5b3e" />
+      <rect x="3" y="3" width="18" height="18" rx="3.2" />
+      <rect x="5" y="5" width="6.2" height="6.2" rx="1.4" fill="#f8f1dc" stroke="none" />
+      <rect x="12.8" y="5" width="6.2" height="6.2" rx="1.4" fill="#dcf0c8" stroke="none" />
+      <rect x="5" y="12.8" width="6.2" height="6.2" rx="1.4" fill="#ffe0cc" stroke="none" />
+      <rect x="12.8" y="12.8" width="6.2" height="6.2" rx="1.4" fill="#f7cd4f" stroke="none" />
+      <circle cx="8.1" cy="8.1" r="1.4" fill="#8b5e1a" stroke="none" />
+      <circle cx="15.9" cy="8.1" r="1.5" fill="#2c7330" stroke="none" />
+      <circle cx="8.1" cy="15.9" r="1.5" fill="#c2410c" stroke="none" />
+      <path d="M15.9 13.9L17.6 16.9H14.2Z" fill="#2a1900" stroke="none" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

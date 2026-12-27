@@ -149,6 +149,7 @@ export type GamePage = GamePageBase &
     | { game: 'spider-bloom' }
     | { game: 'meadow-sudoku' }
     | { game: 'clover-klondike' }
+    | { game: 'meadow-2048' }
   )
 
 export const gamePages: GamePage[] = [
@@ -4137,6 +4138,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'Can I switch between the 4-Color Botanical Deck and Classic 2-Color cards, and when does Auto-Complete appear?',
         a: 'Yes. Press key C, tap the desktop 4-Col/2-Col toolbar button, or toggle the deck switch inside the Help dialog to flip instantly between 4-Color Botanical ink (Emerald Leaf Spades, Crimson Rose Hearts, Slate Clover Clubs, Amber Sunburst Diamonds) and Classic 2-Color ink while preserving identical alternating warm-on-cool stacking rules. Auto-Complete appears automatically once every tableau card is face up and the Stock/Waste is empty or cleanly sweepable in Draw-1 or single-card Waste endgames.',
+      },
+    ],
+  },
+  {
+    slug: 'meadow-2048',
+    game: 'meadow-2048',
+    title: 'Meadow 2048 — Free Daily Botanical 2048 Merge Puzzle',
+    h1: 'Meadow 2048',
+    metaDescription:
+      'Play Meadow 2048 free: botanical 2048 merge puzzle with 100 campaign gardens, daily UTC goals, Classic Endless, smart hints, undo, and 1× Sunbeam Prune.',
+    shortDescription:
+      'Slide and merge matching botanical tiles from Seed 2 to Golden Lotus 2048 and Eternal Canopy 8192 across 100 campaign gardens, daily UTC goals, and Classic Endless.',
+    howToPlay: [
+      'Slide every movable tile across the greenhouse bed together in one cardinal direction by swiping anywhere on the board, dragging with a mouse, or pressing Arrow keys or WASD. Whenever two matching tiles collide along the slide direction, they fuse into the next botanical tier along the 13-stage ladder: Seed 2, Sprout 4, Clover 8, Fern 16, Daisy 32, Tulip 64, Poppy 128, Iris 256, Orchid 512, Magnolia 1024, Golden Lotus 2048, Solar Crown 4096, and Eternal Canopy 8192.',
+      'Strict 2048 single-merge discipline applies on every turn: each tile can fuse at most once per swipe, so a row holding [2, 2, 2, 2] compacts left into [4, 4, 0, 0] rather than collapsing into an 8. Every valid swipe that changes at least one tile position plants a fresh Seed 2 (90% probability) or Sprout 4 (10% probability) into an open plot via a deterministic per-board Mulberry32 stream.',
+      'Explore three distinct modes directly from the top mode pill without losing in-progress session runs. Shared Daily UTC goals rotate cleanly through Orchard Daily (4×4, goal 512), Canopy Daily (5×5 with 1 Mossy Stone, goal 1024), and Lotus Daily (5×5 with 1 Mossy Stone, goal 2048); the 100-level Campaign climbs through Meadow (Levels 1–25, 4×4, goal 128 then 256), Orchard (Levels 26–55, 4×4, goal 512), Canopy (Levels 56–85, 5×5 with 2 Mossy Stones, goal 1024), and Master (Levels 86–100, 5×5 with 1 Mossy Stone, goal 2048); and Classic Endless runs a pure 4×4 garden past 2048, 4096, 8192, and 16384 milestones.',
+      'Mossy Stones on 5×5 Canopy, Master, and Daily boards act as stationary granite garden boulders that split rows and columns into separate sliding segments—tiles pack cleanly against stones without shifting or merging across them, while board generation guarantees zero dead single-cell pockets and keeps corners stone-free.',
+      'Keep momentum flowing with three tactical garden tools built into the action dock: Hint (key H) runs a two-ply evaluation across all four cardinal slides and names the highest-scoring move in the dedicated status strip; multi-step Undo (keys U, Z, or Ctrl+Z, up to 60 steps) restores the exact board, score, move tally, and PRNG seed stream; and once-per-board Sunbeam Prune clears every tile of the lowest active value whenever a garden tightens.',
+    ],
+    strategy: [
+      'Anchor your highest botanical tile firmly inside one chosen corner and restrict almost all slides to the two primary directions that push toward that corner. On standard 4×4 Meadow, Orchard, and Classic Endless grids, building a descending snake along the home edge lets newly spawned Seeds climb steadily into Sprouts, Clovers, and Daisies before folding seamlessly into your anchor chain without displacing the leader.',
+      'Keep the home row or column completely filled before sliding perpendicular to your anchor edge so the corner tile never drifts into the center. Accidentally pulling a 256 Iris or 512 Orchid away from its corner opens a gap where a fresh Seed 2 can sprout behind your tallest tile—forcing costly recovery turns that burn through your par budget.',
+      'On 5×5 Canopy, Master, and Daily grids containing one or two Mossy Stones, treat each boulder as an extra interior corner rather than a nuisance. Because tiles halt cleanly against stone edges, you can park a high-tier Magnolia 1024 or Orchid 512 safely against a boulder face and feed mid-tier merges into it from perpendicular lanes.',
+      'Use Smart Hint (key H) proactively when deciding between two merge directions rather than waiting until the grid is nearly full. The hint heuristic balances empty plot count, row and column monotonicity, neighbor smoothness, corner anchoring, and immediate two-ply merge points—revealing when a quieter zero-merge slide preserves vital breathing room over a greedy merge that breaks your gradient.',
+      'Aim for pure, par-beating blooms to maximize your final rating and earn all three stars. Every merge adds the newly formed tile value to your live score, while clearing a Daily or Campaign target awards a +500 pure bonus whenever Sunbeam Prune stayed unused plus +10 par bonus points for each move saved under par. Earning 3 stars requires finishing within par using zero Undo steps and zero Sunbeam Prunes.',
+    ],
+    faq: [
+      {
+        q: 'How are the 100 Campaign gardens and Daily UTC Meadow 2048 boards generated?',
+        a: 'Every board is synthesized deterministically via 32-bit FNV-1a hashing and Mulberry32 randomness, guaranteeing valid opening moves, zero dead cells boxed in by boulders, and opening sums below one-quarter of the goal tile. All 100 Campaign levels hold unique board signatures and 100 unique conservatory names across Meadow, Orchard, Canopy, and Master tiers, while Daily UTC boards pair three rotating Daily tiers with seven coprime titles (Morning Dew, Bee Trail, Sun Dial, Rain Garden, Moon Bloom, Wild Hedge, and Lotus Pond) plus three de-aliased par-slack rhythms across 1,000+ consecutive days with zero modulo aliasing.',
+      },
+      {
+        q: 'How does the once-per-board Sunbeam Prune work, and how does it interact with Undo?',
+        a: 'Activating Sunbeam Prune removes every tile matching the lowest active positive value on the board—such as clearing all 2-value Seeds in one burst—so a jammed grid opens up immediately. If every active tile happens to share that single lowest value, Sunbeam Prune removes only the one lowest tile closest to a corner so the board is never emptied. Triggering Sunbeam Prune seals pre-prune history by clearing the Undo stack and latches rescueUsed permanently for that board, so later Undo steps can never re-grant a second free prune.',
+      },
+      {
+        q: 'Does multi-step Undo replay the same spawned tiles deterministically?',
+        a: 'Yes. Each Undo snapshot (up to 60 steps deep via U, Z, or Ctrl+Z) captures the exact board array, score, move counter, max tile, and uint32 Mulberry32 generator state. Stepping back and repeating the exact same directional slide produces the identical spawned tile location and value, while trying a different swipe explores an alternate branch cleanly.',
+      },
+      {
+        q: 'When does a Meadow 2048 board jam or end in a loss?',
+        a: 'A board jams only when zero empty cells remain and zero orthogonally adjacent matching positive tiles exist anywhere on the grid (Mossy Stones never merge with tiles). When jammed with Sunbeam Prune still available, a rescue banner offers one-tap Sunbeam Prune, Undo, or Reset; if the grid jams again after Sunbeam Prune has already been spent, the garden withers cleanly and invites a fresh reset.',
       },
     ],
   },

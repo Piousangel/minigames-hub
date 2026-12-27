@@ -205,6 +205,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'spider-bloom': { icon: '🕷️', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-15', controls: ['drag', 'tap', 'arrows'] },
 'meadow-sudoku': { icon: '🌿', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-16', controls: ['tap', 'arrows', 'type'] },
 'clover-klondike': { icon: '🍀', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-17', controls: ['drag', 'tap', 'arrows'] },
+'meadow-2048': { icon: '🌼', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-18', controls: ['arrows', 'drag'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

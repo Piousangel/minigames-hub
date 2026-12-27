@@ -381,11 +381,11 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Clover Klondike(addedDate 12-27)가 들어와 meadow-sudoku → clover-klondike.
-    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(clover-klondike), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
+    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Meadow 2048(addedDate 12-27)이 들어와 clover-klondike → meadow-2048.
+    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(meadow-2048), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = latest()
-      expect(slug).toBe('clover-klondike')
+      expect(slug).toBe('meadow-2048')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       expect(html).not.toContain('href="/fence-garden?ref=hero-new"')
@@ -544,11 +544,12 @@ describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
   })
 })
 
-// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack·Meadow Peaks·Nonogram Bloom·Vine Link·Honeycomb Hexa·Dewdrop Pop·Bloom Cascade·Botanical Mahjong·Meadow FreeCell·Spider Bloom·Meadow Sudoku·Clover Klondike(12-27): Clover Klondike 공개 — New 칸 = latestSlug(clover-klondike), 같은 주 신작들도 NEW 목록에 남는다.
-describe('New 칸 Clover Klondike & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
+// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack·Meadow Peaks·Nonogram Bloom·Vine Link·Honeycomb Hexa·Dewdrop Pop·Bloom Cascade·Botanical Mahjong·Meadow FreeCell·Spider Bloom·Meadow Sudoku·Clover Klondike·Meadow 2048(12-27): Meadow 2048 공개 — New 칸 = latestSlug(meadow-2048), 같은 주 신작들도 NEW 목록에 남는다.
+describe('New 칸 Meadow 2048 & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
   const RELEASE = new Date('2026-12-27T10:07:00+09:00')
-  it('12-27 10:07 KST: New 칸 = clover-klondike · 라벨 New · NEW 뱃지 · newSlugs 안, meadow-sudoku·spider-bloom·meadow-freecell·botanical-mahjong·bloom-cascade·dewdrop-pop·honeycomb-hexa·vine-link·nonogram-bloom·meadow-peaks·petal-stack·nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
+  it('12-27 10:07 KST: New 칸 = meadow-2048 · 라벨 New · NEW 뱃지 · newSlugs 안, clover-klondike·meadow-sudoku·spider-bloom·meadow-freecell·botanical-mahjong·bloom-cascade·dewdrop-pop·honeycomb-hexa·vine-link·nonogram-bloom·meadow-peaks·petal-stack·nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
     vi.setSystemTime(RELEASE)
+    expect(isNew(gameMeta['meadow-2048']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['clover-klondike']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['meadow-sudoku']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['spider-bloom']!.addedDate, RELEASE.getTime())).toBe(true)
@@ -567,6 +568,7 @@ describe('New 칸 Clover Klondike & Trilogy — 공개 당일, 오늘 카드와 
     expect(isNew(gameMeta['true-hue']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['halve-it']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['moss-isle']!.addedDate, RELEASE.getTime())).toBe(true)
+    expect(newSlugs(RELEASE.getTime())).toContain('meadow-2048')
     expect(newSlugs(RELEASE.getTime())).toContain('clover-klondike')
     expect(newSlugs(RELEASE.getTime())).toContain('meadow-sudoku')
     expect(newSlugs(RELEASE.getTime())).toContain('spider-bloom')
@@ -587,12 +589,12 @@ describe('New 칸 Clover Klondike & Trilogy — 공개 당일, 오늘 카드와 
     expect(newSlugs(RELEASE.getTime())).toContain('moss-isle')
     expect(newSlugs(RELEASE.getTime())).toContain('sunflower-drop')
     render(<HomeHero />)
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'clover-klondike')
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/clover-klondike?ref=hero-new')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'meadow-2048')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/meadow-2048?ref=hero-new')
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
-    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/clover-klondike')).toBe(false)
-    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('clover-klondike')
-    render(<NewBadge slug="clover-klondike" variant="garden" />)
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/meadow-2048')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('meadow-2048')
+    render(<NewBadge slug="meadow-2048" variant="garden" />)
     expect(screen.getAllByTestId('new-badge').at(-1)).toHaveTextContent('New')
   })
 })

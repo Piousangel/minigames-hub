@@ -729,6 +729,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'meadow-2048': {
+    genre: 'Botanical 2048 Goal-Ladder, Daily UTC & Classic Endless Merge Puzzle',
+    controlsTitle: 'Fluid touch swipes, pointer drags, and immediate keyboard play from document focus',
+    controls:
+      'Swipe across the botanical tile bed on touchscreens, click-drag in any cardinal direction with a mouse, or steer straight from document focus without clicking the canvas first: Arrow keys and WASD slide tiles Up, Right, Down, or Left while preventing page scroll; H triggers a two-ply Smart Move Hint that names the strongest slide inside the dedicated status strip and overlays a soft directional chevron on the board; U, Z, or Ctrl+Z steps backward through up to 60 deterministic Undo snapshots; R resets the active Daily, Campaign, or Endless board; M toggles synthesized Web Audio marimba chimes; ? opens the compact rules reference; and Escape dismisses open overlays or clears an active hint arrow while preserving native Space and Enter activation on focused toolbar buttons.',
+    mechanicsTitle: 'Single-merge 2048 physics, 5×5 Mossy Stone geometry, and deterministic PRNG Undo',
+    mechanics:
+      'Meadow 2048 pairs strict single-merge-per-tile 2048 physics (90% Seed 2 and 10% Sprout 4 spawns) with three distinct botanical tracks: 100 unique Campaign gardens spanning Meadow (Levels 1–25, 4×4, target 128 then 256), Orchard (Levels 26–55, 4×4, target 512), Canopy (Levels 56–85, 5×5 with 2 Mossy Stones, target 1024), and Master (Levels 86–100, 5×5 with 1 Mossy Stone, target 2048); deterministic Daily UTC goals rotating coprime Orchard Daily (512), Canopy Daily (1024), and Lotus Daily (2048) grids across seven garden names and three par-slack rhythms with zero modulo aliasing; and Classic Endless 4×4 play tracking 2048, 4096, 8192, and 16384 blooms. Every Undo snapshot preserves the exact uint32 Mulberry32 state, whereas the once-per-board Sunbeam Prune clears every lowest-value tile (or one corner-nearest tile on an all-equal board), clears pre-prune history, and stays monotonically used across later Undo steps.',
+    accessibilityTitle: 'WCAG AAA 7.79:1+ tile contrast, shape-coded silhouettes, and zero-shift reduced motion',
+    accessibility:
+      'Every tile across all thirteen botanical ranks—from Seed 2 (#2b2413 on #f8f1dc–#ecdfbd, 11.62:1–13.64:1) and Daisy 32 (#2c2206 on #fff6c4–#fde68f, 12.62:1–14.37:1) through Magnolia 1024 (#fff5fb on #7a3563–#57224a, 7.83:1–11.37:1), Golden Lotus 2048 (#2a1900 on #f7cd4f–#e5a91f, 8.10:1–11.15:1), Solar Crown 4096 (#fff8ec on #8a2d0f–#66200a, 8.08:1–11.20:1), and Eternal Canopy 8192 (#f4ffe8 on #155c30–#0d3f20, 7.80:1–11.62:1)—pairs a unique colorblind-safe vector silhouette with mathematically verified WCAG AAA numeral ink strictly above 7.79:1 on both gradient stops. Companion HUD and status tokens uphold the same AAA standard: primary ink on card (#17261d on #fffef8, 15.61:1), secondary ink (#314431 on #fffef8, 10.38:1), inverted status toast (#fffef8 on #17261d, 15.61:1), Sunbeam gold pill (#542e00 on #fcebc4, 10.08:1), score badge (#0e4729 on #dcf0e3, 9.02:1), over-par alert (#7d0d1d on #fde4e4, 8.93:1), and jammed rescue prompt (#fbf7ea on #14261a, 14.82:1). Hints wrap cleanly inside a dedicated fixed-height strip (36 px mobile, 32 px desktop) strictly below the canvas with instant color swap and zero layout shift (512 px / 580 px cabinet, CLS 0.000000), while prefers-reduced-motion disables tile slide flights, pop scaling, petal bursts, score popups, and blocked-move shake with zero idle animation frames.',
+    extraFaq: [
+      {
+        q: 'Does the Meadow 2048 timer pause when reading Help or switching tabs, and does it require an account?',
+        a: 'Yes. The active-play timer halts immediately the moment you open the rules overlay, inspect a victory scorecard, or switch browser tabs, then resumes cleanly without counting idle seconds. All 100 campaign gardens, daily UTC boards, and Classic Endless runs work immediately in memory inside your browser with zero sign-up, zero downloads, and zero custom storage keys or tracking cookies.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/meadow-sudoku', label: 'Meadow Sudoku', note: 'daily pure-logic 9×9 botanical sudoku' },
+      { href: '/clover-klondike', label: 'Clover Klondike', note: 'daily 52-card Draw-1 & Draw-3 solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**
