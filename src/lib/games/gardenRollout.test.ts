@@ -99,6 +99,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'vine-link': 'GameVineLink',
       // 배치 u: Honeycomb Hexa(캔버스 — GARDEN_CANVAS)
       'honeycomb-hexa': 'GameHoneycombHexa',
+      // 배치 v: Dewdrop Pop(캔버스 — GARDEN_CANVAS)
+      'dewdrop-pop': 'GameDewdropPop',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

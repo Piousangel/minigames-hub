@@ -1234,6 +1234,17 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // dewdrop-pop — trio of luminous botanical glass dewdrops with aim reticle arc
+  'dewdrop-pop': (
+    <>
+      <circle cx="8.5" cy="9.2" r="4.1" {...soft} />
+      <circle cx="15.8" cy="8.8" r="3.6" />
+      <circle cx="12.2" cy="15.5" r="4.3" {...solid} />
+      <circle cx="7.3" cy="7.9" r="0.9" {...solid} />
+      <circle cx="14.7" cy="7.6" r="0.8" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

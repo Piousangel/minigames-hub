@@ -114,4 +114,5 @@ export const OBJECTIVES: Record<string, string> = {
   'nonogram-bloom': 'Deduce hidden botanical pixel art from row and column clues with pure zero-guessing line logic.',
   'vine-link': 'Connect every matching botanical emblem without crossing vines and cover 100% of the garden tiles.',
   'honeycomb-hexa': 'Stack matching botanical hex tiles to trigger flip-cascade merges and burst 10+ runs across the hive.',
+  'dewdrop-pop': 'Bank sunlit glass dewdrops off conservatory walls to match 3+ emblems and drop hanging islands.',
 }

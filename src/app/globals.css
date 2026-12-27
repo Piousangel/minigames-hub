@@ -1788,6 +1788,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='honeycomb-hexa'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='dewdrop-pop'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='dewdrop-pop'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='dewdrop-pop'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Dewdrop Pop botanical conservatory bubble shooter palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-dewdrop-pop] {
+  --dp-bg: #f4f2e6;
+  --dp-bg2: #e2e6d5;
+  --dp-card: #fcfbf5;
+  --dp-card-hi: #fffefb;
+  --dp-ink: #1e2b1f;
+  --dp-soft: #4c5b48;
+  --dp-bd: #c7d0b8;
+  --dp-frame2: #a5b396;
+  --dp-forest: #1f5c3c;
+  --dp-gold: #8c5200;
+  --dp-gold-lo: #573100;
+  --dp-gold-bd: #c99636;
+  --dp-gold-bg: #f8e5b4;
+  --dp-done-bg: #daf0e1;
+  --dp-done-ink: #154d2d;
+  --dp-hot-bg: #fce6b0;
+  --dp-hot-ink: #5e3400;
 }
 
 /* Honeycomb Hexa 2.5D botanical stack-sort studio palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

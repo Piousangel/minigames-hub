@@ -142,6 +142,7 @@ export type GamePage = GamePageBase &
     | { game: 'nonogram-bloom' }
     | { game: 'vine-link' }
     | { game: 'honeycomb-hexa' }
+    | { game: 'dewdrop-pop' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3836,6 +3837,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'What happens to Undo history after using Honey Clear (1×) or checking Hint?',
         a: 'Pressing Hint (H) is purely advisory and never mutates board state, score, or Undo snapshots. Invoking Honey Clear (Clear 1×, key C) removes your tapped stack (or the tallest open stack by default), deals a fresh three-stack tray, marks the once-per-board rescue spent, and intentionally clears pre-rescue Undo snapshots so rewinding can never restore the removed blocker or reset your 1× rescue charge—while subsequent placements after the rescue remain fully undoable up to 10 steps.',
+      },
+    ],
+  },
+  {
+    slug: 'dewdrop-pop',
+    game: 'dewdrop-pop',
+    title: 'Dewdrop Pop — Free Online Daily Bubble Shooter Game',
+    h1: 'Dewdrop Pop',
+    metaDescription:
+      'Play Dewdrop Pop free online: daily bubble pop game and 100 botanical conservatories with wall-bounce aiming, avalanche drops, and 7 colorblind emblems.',
+    shortDescription:
+      'Aim wall-bounced glass dewdrops across an offset hex conservatory, pop 3+ matches, and drop floating islands in Daily UTC and 100 Campaign levels.',
+    howToPlay: [
+      'Aim anywhere inside the conservatory playfield using a mouse, finger, or keyboard to project a live dotted bank-shot trajectory plus a translucent target ring marking the exact empty socket where your dewdrop will latch. Dragging and releasing fires smoothly along that angle, while tapping a destination launches immediately; pulling your pointer beneath the launcher cancels an aim without wasting a shot.',
+      'Pop any connected group of three or more identical glass dewdrops to score 25 points per orb multiplied by your consecutive streak multiplier (up to ×5). Every orb color pairs a distinct luminous glaze with a crisp white botanical icon so matching clusters stand out at a glance under any lighting.',
+      'Target upper anchor bridges whenever possible: after every pop, Dewdrop Pop runs a ceiling breadth-first scan starting from row zero and immediately drops every hanging island severed from the top beam. Detached avalanche orbs tumble downward under gravity for double 50 points each multiplied by your live streak.',
+      'Manage your smart launcher queue and Drop Pips beside the pedestal. The launcher only deals pigments still present on the playfield; click or tap the NEXT orb dock, hit the Swap button, or press S to switch between your active and queued spheres. Non-popping shots spend one green Drop Pip, and depleting the last pip lowers a fresh ceiling row while alternating horizontal row parity so existing spheres never shift sideways.',
+      'Switch anytime between Daily mode and Levels mode from the header pill. Daily mode generates a shared date-hashed conservatory each UTC day across five or six hues, five or six opening rows, and five Drop Pips. Levels mode progresses across 100 deterministic conservatories cycling through Archway, Blossom, Honeycomb, Vine Spiral, Dew Canopy, and Chandelier silhouettes—and a single-use Sunbeam Clear (key C) vaporizes the lowest two occupied rows whenever orbs creep toward the Row 12 Danger Line.',
+    ],
+    strategy: [
+      'Prioritize ceiling-anchor severing over easy bottom-edge triples. A bottom match of three orbs yields 75 base points, whereas bouncing a single shot off the left or right greenhouse wall to break a two-orb stem holding ten suspended spheres produces a massive avalanche paying 50 × streak points per dropped sphere and dramatically cuts your total shot count below par.',
+      'Read the live wall-bank guide carefully when angles approach the side glass at x = 1 or x = 21. Because the offset hex lattice alternates eleven even-row columns with ten indented odd-row columns, a steep single-bank or double-bank angle often threads cleanly through a half-orb corridor that looks blocked from a straight vertical line—especially inside Archway vaults and narrow Chandelier stems.',
+      'Use Next-Orb Swap relentlessly to preserve consecutive pop streaks. Streak multipliers climb from ×1 up to ×5 across back-to-back scoring shots, boosting both direct pops and falling avalanche spheres while also protecting your Drop Pips from draining. Checking whether your queued sphere finishes an upper triple before firing a dead setup orb can easily double your final conservatory score.',
+      'Watch the remaining Drop Pips whenever a formation reaches six or seven starting rows on upper campaign levels where the miss allowance shrinks to four pips. A ceiling descent toggles row parity cleanly and spawns a full top row drawn from active board colors, pushing low-hanging tendrils perilously close to the dashed Danger Line at row twelve—so eliminate scarce hues early to shrink the launcher color pool.',
+      'Hold Sunbeam Clear for genuine Danger Line emergencies or keep it unused to earn a spotless three-star rating. Completing a conservatory without invoking Sunbeam Clear adds +250 purity points on top of up to +400 par-shot bonus points (tapering 18 points for each shot above par), and staying within 125% of par shots with zero rescues unlocks all three gold stars.',
+    ],
+    faq: [
+      {
+        q: 'How does the offset hex grid work during wall bounces and ceiling drops in Dewdrop Pop?',
+        a: 'Dewdrop Pop arranges orbs on a thirteen-row offset hex lattice where even rows hold eleven columns and indented odd rows hold ten columns, spaced √3 radii vertically. The raycaster steps 0.08 orb-radii per increment between clamped launch angles (-π + 0.14 to -0.14 rad), reflects cleanly off both side walls, detects contact within 1.78 radii, and snaps onto the nearest ceiling-anchored empty neighbor. When Drop Pips empty and a new ceiling row descends, row parity flips (0 ↔ 1) so every existing orb shifts down one row while keeping its exact horizontal X coordinate.',
+      },
+      {
+        q: 'How are 3+ pops, floating-island avalanches, and star ratings scored?',
+        a: 'Matching three or more identical orbs awards 25 × popped × min(5, streak) points, and any disconnected cluster severed from row zero falls for 50 × dropped × min(5, streak) avalanche points. Clearing the final orb adds up to +400 shot efficiency points (full +400 at or under par, minus 18 per extra shot) plus +250 purity points when Sunbeam Clear goes unused. Zero-rescue clears within 125% of par shots earn three stars, clears within 185% of par or with a ×3+ peak streak earn two stars, and all other clears earn one star.',
+      },
+      {
+        q: 'How do Campaign Levels 1–100 differ from Daily UTC conservatories?',
+        a: 'Campaign mode advances through 100 deterministic boards cycling across six botanical silhouettes—Archway, Blossom, Honeycomb, Vine Spiral, Dew Canopy, and Chandelier—scaling active colors from 4 (Levels 1–20) to 5 (21–45), 6 (46–75), and 7 (76–100), initial rows from 4 to 7, and Drop Pips from 6 down to 4. Daily UTC mode hashes the exact YYYY-MM-DD calendar date via FNV-1a and Mulberry32 across 1,000+ unique dates with zero modulo repetition, dealing 5–6 colors, 5–6 rows, and 5 Drop Pips.',
+      },
+      {
+        q: 'What does Sunbeam Clear (1×) do, and how does Undo interact with it?',
+        a: 'Triggering Sunbeam Clear (key C) sweeps a golden beam across the lowest two occupied rows, vaporizing every orb there and immediately dropping any clusters detached above them for +50 points per falling orb while resetting Drop Pips to zero. Sunbeam Clear can be used once per conservatory and intentionally clears pre-rescue Undo history so rewinding cannot restore vaporized rows or recharge the 1× rescue; shots fired afterward remain undoable up to 10 steps.',
       },
     ],
   },
