@@ -35,8 +35,51 @@ function Shelf({ id, title, children }: { id: string; title: string; children: R
 export default function GuidesHub() {
   const design = ARTICLES.filter((a) => a.kind === 'design-notes')
   const data = ARTICLES.filter((a) => a.kind === 'data')
+  const renderedItems = [
+    ...GUIDES.map((g) => ({ name: g.title, url: `${siteConfig.url}/guides/${g.slug}` })),
+    ...data.map((a) => ({ name: a.title, url: `${siteConfig.url}/guides/${a.slug}` })),
+    ...design.map((a) => ({ name: a.title, url: `${siteConfig.url}/guides/${a.slug}` })),
+  ]
+  const guidesJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${siteConfig.url}/guides#webpage`,
+        name: `${TITLE} — ${siteConfig.name}`,
+        url: `${siteConfig.url}/guides`,
+        description: DESCRIPTION,
+        inLanguage: 'en',
+        mainEntity: { '@id': `${siteConfig.url}/guides#itemlist` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${siteConfig.url}/guides#itemlist`,
+        name: TITLE,
+        numberOfItems: renderedItems.length,
+        itemListElement: renderedItems.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          url: item.url,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteConfig.url}/guides` },
+        ],
+      },
+    ],
+  }
+
   return (
     <GardenHubPage page="guides">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(guidesJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* 안내 = 해씨(D5), 생각하는 포즈(기존 160px 사본) */}
       <GardenHubHead kicker={`${GUIDES.length + ARTICLES.length} guides and articles`} title={TITLE} art={{ mascot: 'haessi-think', wash: HAESSI_SKY }}>
         <p>

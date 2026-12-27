@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ogImage } from '@/lib/og/ogImage'
 import { siteConfig } from '@/lib/siteConfig'
+import { gamePages } from '@/lib/games/registry'
 import {
   GardenChipNav,
   GardenFaq,
@@ -18,6 +19,7 @@ import { LicensingSelectionProvider } from '@/components/licensing/LicensingSele
 import { SelectBriefButton } from '@/components/licensing/SelectBriefButton'
 import { WhiteLabelSandbox } from '@/components/licensing/WhiteLabelSandbox'
 import {
+  BUYER_VERTICALS,
   CATALOG_TITLES,
   LICENSE_TIERS,
   LICENSING_FAQ,
@@ -28,10 +30,12 @@ import {
   buildMailtoHref,
 } from '@/lib/licensing/catalog'
 
+const LIVE_CATALOG_COUNT = gamePages.length
+
 const H1 = 'Zero-Bloat HTML5 Games Built for Instant Embeds & Branded Campaigns'
 const TITLE = 'HTML5 Game Licensing & Whitelabel Embeds'
 const META_DESC =
-  'License zero-bloat HTML5 browser games (<100KB ZIP, zero external requests, zero trackers) for instant embeds, branded reskins, or static direct sponsorship.'
+  'License zero-bloat HTML5 browser games (<64 KiB ZIP, zero external calls, zero trackers) for instant embeds, whitelabel reskins, or static sponsorships.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -471,7 +475,7 @@ export default function LicensingPage() {
               Need a Different Mechanic?
             </h4>
             <p className="mt-0.5 text-[13px] font-semibold text-garden-coral-text">
-              100+ Additional Hub Games &amp; Custom Builds
+              {LIVE_CATALOG_COUNT}+ Live Browser Games &amp; Custom Builds
             </p>
             <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-deep">
               Browse the full free browser catalog for classic board, word, logic, and arcade engines
@@ -601,7 +605,50 @@ export default function LicensingPage() {
         </ul>
       </section>
 
-      {/* 3. Transparent 3-Tier B2B Licensing & Pricing */}
+      {/* 2.5 Buyer Verticals */}
+      <section id="verticals" aria-labelledby="verticals-heading" className="scroll-mt-20 pb-14">
+        <div className="max-w-3xl">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
+            Built for Four Core Buyer Verticals
+          </p>
+          <h2
+            id="verticals-heading"
+            className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
+          >
+            Match Your Surface to the Right Zero-Bloat Package
+          </h2>
+        </div>
+
+        <ul
+          data-testid="buyer-verticals"
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {BUYER_VERTICALS.map((item) => (
+            <li
+              key={item.id}
+              className={`relative flex flex-col overflow-hidden px-4 pt-5 pb-4 ${cardSurface}`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
+                style={{ background: item.flower }}
+              />
+              <h3 className="font-display text-[19px] leading-[24px] font-semibold text-garden-ink">
+                {item.vertical}
+              </h3>
+              <p className="mt-1 text-[12px] font-semibold text-garden-coral-text">
+                {item.recommendedPack}
+              </p>
+              <p className="mt-2 text-[13px] leading-[20px] text-garden-ink-deep">{item.summary}</p>
+              <p className="mt-auto border-t border-dashed border-garden-ink/25 pt-2.5 text-[12px] font-semibold text-garden-leaf-text">
+                {item.highlights}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 3. Transparent 4-Option B2B Licensing & Sponsorship Pricing */}
       <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 pb-14">
         <div className="max-w-3xl">
           <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
@@ -611,12 +658,12 @@ export default function LicensingPage() {
             id="pricing-heading"
             className="font-display mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.015em] text-garden-ink sm:text-[32px] sm:leading-[38px]"
           >
-            Three Clear Licensing Tiers — No Hidden Revenue Splits
+            Four Transparent Commercial Options — No Hidden Revenue Splits
           </h2>
           <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
-            Every license is priced upfront in USD with clear deliverables and fixed turnaround
-            windows. You host the static assets directly on your own infrastructure with full control
-            over uptime, privacy, and page performance.
+            Every license and sponsorship slot is priced upfront in USD with clear deliverables and
+            fixed turnaround windows. You host static builds directly on your own infrastructure with
+            full control over uptime, privacy, and page performance.
           </p>
         </div>
 
@@ -676,6 +723,44 @@ export default function LicensingPage() {
             </article>
           ))}
         </div>
+
+        {/* Option 4: Weekly Static Direct Sponsor Summary + Multi-Title Bundle Savings Anchor */}
+        <div
+          data-testid="pricing-bundle-anchor"
+          className={`mt-4 flex flex-col gap-3 px-5 py-4 ${cardSurface}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-garden-ink/30 pb-3">
+            <div className="min-w-0">
+              <p className="text-[14px] font-semibold text-garden-ink">
+                Option 4 — Weekly Static Direct Sponsor:{' '}
+                <span className="text-garden-coral-text">$50–$200 / week</span>
+              </p>
+              <p className="mt-0.5 text-[13px] leading-[20px] text-garden-ink-deep">
+                Pure static HTML card on {siteConfig.name} with 0 third-party scripts and{' '}
+                <code className="rounded bg-garden-cream-2 px-1 py-0.5 text-[12px] font-semibold text-garden-ink">
+                  rel=&quot;sponsored noopener&quot;
+                </code>
+                .
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a href="#sponsor" className={gardenChip}>
+                View media spec
+              </a>
+              <SelectBriefButton tierId="sponsor" className={gardenChip}>
+                Configure sponsor slot
+              </SelectBriefButton>
+            </div>
+          </div>
+          <p className="text-[14px] leading-[22px] text-garden-ink-deep">
+            <strong className="font-semibold text-garden-ink">Multi-Title Savings:</strong> Daily
+            Precision Trilogy (3 ZIPs):{' '}
+            <strong className="font-semibold text-garden-ink">$1,200–$1,900 (Save ~25%)</strong> · Full
+            6-Title Commercial Pack ({PORTAL_PORTFOLIO_SUMMARY.combinedZipKb}):{' '}
+            <strong className="font-semibold text-garden-ink">$2,200–$3,600 (Save ~35%)</strong> — 48h
+            ZIP delivery.
+          </p>
+        </div>
       </section>
 
       {/* 4. Interactive One-Click Brief Builder */}
@@ -693,12 +778,20 @@ export default function LicensingPage() {
           <p className="mt-2.5 text-[16px] leading-[26px] text-garden-ink-deep">
             Pick a tier, choose the game(s) you have in mind, and pick a rough timeline. This tool runs
             strictly in your browser memory—no form scripts, no CRM trackers, and nothing stored. Open
-            the prefilled email directly or copy the brief to paste into your own client. Replies come
-            directly from {siteConfig.contactEmail} within one to two business days.
+            the prefilled brief directly in your mail app, Gmail Web, or Outlook Web, or copy it in
+            one click. Replies come directly from {siteConfig.contactEmail} within one business day.
           </p>
         </div>
 
-        <div className="mt-6">
+        <p
+          data-testid="procurement-trust-bar"
+          className="mt-5 rounded-xl border-2 border-garden-ink bg-garden-paper px-4 py-3 text-[13px] leading-[20px] font-semibold text-garden-ink shadow-[var(--garden-shadow-seed)]"
+        >
+          Procurement Ready: 1-Business-Day Written Scope · USD Wire or MoR Invoice (VAT/GST) · W-8BEN
+          Ready · Zero-Tracker Security Sheet Included
+        </p>
+
+        <div className="mt-4">
           <LicenseBriefBuilder />
         </div>
       </section>
@@ -734,8 +827,8 @@ export default function LicensingPage() {
               </p>
               <p className="mt-2.5 text-[14px] leading-[22px] text-garden-ink-soft">
                 We never publish inflated reach numbers. {siteConfig.name} is a growing independent
-                catalog of 100+ free browser games and data-backed strategy guides; email to request
-                an honest weekly analytics snapshot and open dates before committing.
+                catalog of {LIVE_CATALOG_COUNT}+ live browser games and data-backed strategy guides;
+                email to request an honest weekly analytics snapshot and open dates before committing.
               </p>
             </div>
 

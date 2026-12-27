@@ -25,6 +25,7 @@ import {
   type WhitelabelThemeId,
 } from '@/lib/licensing/sandbox'
 import { useLicensingSelection } from '@/components/licensing/LicensingSelectionContext'
+import { siteConfig } from '@/lib/siteConfig'
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-paper'
@@ -128,15 +129,18 @@ export function WhiteLabelSandbox({
     },
   ])
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [embedUrlCopyState, setEmbedUrlCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
 
   const nextLogIdRef = useRef(2)
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const embedUrlTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const activeTitleIdRef = useRef(activeTitle.id)
   activeTitleIdRef.current = activeTitle.id
 
   const viewport = getViewportPreset(viewportId)
   const theme = getWhitelabelTheme(themeId)
   const embedSnippet = buildEmbedSnippet({ title: activeTitle, theme, viewport })
+  const liveEmbedTestUrl = `${siteConfig.url}${activeTitle.demoHref ?? '/halve-it'}?embed=1`
 
   const pushLogEntry = useCallback(
     (
@@ -182,6 +186,7 @@ export function WhiteLabelSandbox({
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (embedUrlTimerRef.current) clearTimeout(embedUrlTimerRef.current)
     }
   }, [])
 
@@ -250,6 +255,7 @@ export function WhiteLabelSandbox({
   }
 
   const handleCopySnippet = async () => {
+    setEmbedUrlCopyState('idle')
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(embedSnippet)
@@ -262,6 +268,22 @@ export function WhiteLabelSandbox({
     }
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
     copyTimerRef.current = setTimeout(() => setCopyState('idle'), 2600)
+  }
+
+  const handleCopyEmbedUrl = async () => {
+    setCopyState('idle')
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(liveEmbedTestUrl)
+        setEmbedUrlCopyState('copied')
+      } else {
+        setEmbedUrlCopyState('error')
+      }
+    } catch {
+      setEmbedUrlCopyState('error')
+    }
+    if (embedUrlTimerRef.current) clearTimeout(embedUrlTimerRef.current)
+    embedUrlTimerRef.current = setTimeout(() => setEmbedUrlCopyState('idle'), 2600)
   }
 
   const specItems = [
@@ -322,7 +344,7 @@ export function WhiteLabelSandbox({
                 >
                   <span>{item.name}</span>
                   <span className="rounded-full border border-garden-ink/30 bg-garden-cream-2 px-2 py-0.5 text-[11px] font-semibold text-garden-ink-deep">
-                    {item.demoHref ? 'Live' : 'ZIP'}
+                    {item.demoHref ? 'Live' : 'ZIP Spec'}
                   </span>
                 </button>
               )
@@ -834,14 +856,24 @@ export function WhiteLabelSandbox({
             <h3 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-garden-leaf-text">
               Standard Embed &amp; SDK Snippet
             </h3>
-            <button
-              type="button"
-              data-testid="sandbox-copy-snippet"
-              onClick={handleCopySnippet}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-4 text-[13px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
-            >
-              {copyState === 'copied' ? 'Copied snippet' : 'Copy embed snippet'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="sandbox-copy-embed-url"
+                onClick={handleCopyEmbedUrl}
+                className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-sun px-3.5 text-[13px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
+              >
+                {embedUrlCopyState === 'copied' ? 'Copied ?embed=1 URL' : 'Copy Live ?embed=1 Test URL'}
+              </button>
+              <button
+                type="button"
+                data-testid="sandbox-copy-snippet"
+                onClick={handleCopySnippet}
+                className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-4 text-[13px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
+              >
+                {copyState === 'copied' ? 'Copied snippet' : 'Copy embed snippet'}
+              </button>
+            </div>
           </div>
 
           <pre
@@ -858,6 +890,8 @@ export function WhiteLabelSandbox({
           >
             {copyState === 'copied' && 'Embed iframe + postMessage snippet copied to clipboard.'}
             {copyState === 'error' && 'Clipboard unavailable — select and copy the snippet above.'}
+            {embedUrlCopyState === 'copied' && `Live test URL copied: ${liveEmbedTestUrl}`}
+            {embedUrlCopyState === 'error' && `Clipboard unavailable — test ${liveEmbedTestUrl} directly.`}
           </p>
         </div>
       </div>

@@ -24,6 +24,7 @@ import {
   isHoneypotTripped,
   type CommentRow,
 } from '../src/lib/comments'
+import { moderateComment } from '../src/lib/comments/moderation'
 import { isValidGameSlug } from '../src/lib/slug'
 import { RATE_LIMIT_PRUNE_BATCH, rateLimitPruneCutoff, shouldPruneRateLimits } from '../src/lib/rateLimitPrune'
 import { buildPopularSql, createTtlCache, parsePopularRows, type PopularResponse } from '../src/lib/popular'
@@ -580,6 +581,10 @@ export default {
       // 링크 차단은 본문·이름 둘 다 검사한다 — 본문만 검사하면 이름 필드(최대 16자, 짧은
       // 링크엔 충분)로 통째로 우회된다(리뷰에서 발견된 실제 우회 경로).
       if (containsLink(text) || containsLink(name)) return json({ error: 'links not allowed' }, 400)
+
+      // 욕설·혐오·성인/도박·우회 URL 스팸 자동 필터(저장 전 400 차단)
+      const mod = moderateComment({ name, text })
+      if (!mod.allowed) return json({ error: mod.reason, message: mod.message }, 400)
 
       // IP당 30초 쿨다운(passCooldown — 원자적 UPSERT, TOCTOU 없음).
       const ipKey = await clientKey(request, env)

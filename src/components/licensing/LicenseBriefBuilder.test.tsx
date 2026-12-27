@@ -30,14 +30,31 @@ describe('LicenseBriefBuilder', () => {
     })
   })
 
-  it('builds a valid prefilled mailto brief by default with zero Trust Nothing references', () => {
+  it('builds a valid prefilled mailto, Gmail Web, and Outlook Web brief by default with zero Trust Nothing references', () => {
     render(<LicenseBriefBuilder />)
 
     const mailto = screen.getByTestId('brief-mailto')
     const href = mailto.getAttribute('href') ?? ''
     expect(href).toMatch(new RegExp(`^mailto:${siteConfig.contactEmail.replace('.', '\\.')}\\?subject=`))
-    expect(decodeURIComponent(href)).toContain('[HTML5 Licensing] Embed License ($500–$900) — PACKFORGE')
-    expect(screen.getByTestId('brief-preview').textContent).toContain('Interested Title(s): PACKFORGE')
+    expect(decodeURIComponent(href)).toContain('[HTML5 Licensing] Embed License ($500–$900) — HALVE IT (23.2 KB Portal ZIP)')
+    expect(screen.getByTestId('brief-preview').textContent).toContain('Interested Title(s): HALVE IT (23.2 KB Portal ZIP)')
+
+    const gmail = screen.getByTestId('brief-gmail')
+    expect(gmail.getAttribute('target')).toBe('_blank')
+    expect(gmail.getAttribute('rel')).toBe('noopener noreferrer')
+    const gmailHref = gmail.getAttribute('href') ?? ''
+    expect(gmailHref).toContain('https://mail.google.com/mail/?view=cm&fs=1&to=')
+    expect(decodeURIComponent(gmailHref)).toContain(siteConfig.contactEmail)
+    expect(decodeURIComponent(gmailHref)).toContain('HALVE IT (23.2 KB Portal ZIP)')
+
+    const outlook = screen.getByTestId('brief-outlook')
+    expect(outlook.getAttribute('target')).toBe('_blank')
+    expect(outlook.getAttribute('rel')).toBe('noopener noreferrer')
+    const outlookHref = outlook.getAttribute('href') ?? ''
+    expect(outlookHref).toContain('https://outlook.office.com/mail/deeplink/compose?to=')
+    expect(decodeURIComponent(outlookHref)).toContain(siteConfig.contactEmail)
+    expect(decodeURIComponent(outlookHref)).toContain('HALVE IT (23.2 KB Portal ZIP)')
+
     expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
   })
 
@@ -52,10 +69,12 @@ describe('LicenseBriefBuilder', () => {
 
     const preview = screen.getByTestId('brief-preview').textContent ?? ''
     expect(screen.getByTestId('brief-subject').textContent).toContain('Whitelabel Reskin ($1,500–$2,500)')
-    expect(preview).toContain('PACKFORGE, Fence Garden')
+    expect(preview).toContain('HALVE IT (23.2 KB Portal ZIP), Fence Garden')
     expect(preview).toContain('Target Timeline: ASAP (48h–1 week)')
     expect(preview).toContain('Company / Project: Acme Studio')
     expect(preview).toContain('Target Domain / Surface: play.acme.test')
+    expect(decodeURIComponent(screen.getByTestId('brief-gmail').getAttribute('href') ?? '')).toContain('Acme Studio')
+    expect(decodeURIComponent(screen.getByTestId('brief-outlook').getAttribute('href') ?? '')).toContain('play.acme.test')
 
     // Direct Sponsor mode swaps title chips for static sponsor slot options
     fireEvent.click(screen.getByRole('button', { name: /Direct Sponsor/i }))
@@ -225,11 +244,12 @@ describe('LicenseBriefBuilder', () => {
     render(<LicenseBriefBuilder />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Daily Precision Trilogy (3 ZIPs)' }))
-    fireEvent.click(screen.getByRole('button', { name: 'HALVE IT (23.2 KB ZIP)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'TRUE HUE (21.5 KB ZIP)' }))
 
     const preview = screen.getByTestId('brief-preview').textContent ?? ''
     expect(preview).toContain('Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL)')
     expect(preview).toContain('HALVE IT (23.2 KB Portal ZIP)')
+    expect(preview).toContain('TRUE HUE (21.5 KB Portal ZIP)')
     expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
   })
 
@@ -244,7 +264,7 @@ describe('LicenseBriefBuilder', () => {
     expect(screen.getByTestId('brief-subject').textContent).toContain('— Fence Garden')
   })
 
-  it('blocks trust-nothing variants and unknown/XSS inputs, safely falling back to default PACKFORGE', () => {
+  it('blocks trust-nothing variants and unknown/XSS inputs, safely falling back to default HALVE IT', () => {
     const blockedOrInvalid = [
       'trust-nothing',
       'TRUST-NOTHING',
@@ -259,7 +279,7 @@ describe('LicenseBriefBuilder', () => {
       expect(resolveLicensableTitle(raw), `should reject ${raw}`).toBeNull()
       const { unmount } = render(<LicenseBriefBuilder initialGame={raw} />)
       expect(screen.queryByTestId('brief-prefill-note')).toBeNull()
-      expect(screen.getByTestId('brief-subject').textContent).toContain('— PACKFORGE')
+      expect(screen.getByTestId('brief-subject').textContent).toContain('— HALVE IT (23.2 KB Portal ZIP)')
       expect(document.body.textContent ?? '').not.toMatch(/trust nothing/i)
       expect(document.body.innerHTML).not.toContain('<script>')
       expect(document.body.innerHTML).not.toContain('onerror=')

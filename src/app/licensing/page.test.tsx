@@ -34,6 +34,23 @@ describe('/licensing B2B storefront & /contact depth', () => {
 
     // Poki 5-year exclusivity guard: Trust Nothing must never appear
     expect(text).not.toMatch(/trust nothing/i)
+    // B2B surface hygiene: no Ko-fi tip framing inside /licensing <main>
+    expect(text).not.toMatch(/ko-fi/i)
+    // Catalog count synced dynamically (136+), zero stale "100+" copy
+    expect(text).toContain('136+')
+    expect(text).not.toContain('100+')
+    // Verified CLS 0.0000 proof + Buyer Verticals + Pricing unification + Procurement trust bar + W-8BEN FAQ
+    expect(text).toContain('Verified CLS 0.0000 (390×844 mobile) · 60fps+')
+    expect(text).toContain('Four Transparent Commercial Options — No Hidden Revenue Splits')
+    expect(text).toContain('Multi-Title Savings:')
+    expect(text).toContain('$1,200–$1,900 (Save ~25%)')
+    expect(text).toContain('$2,200–$3,600 (Save ~35%)')
+    expect(text).toContain('Procurement Ready: 1-Business-Day Written Scope')
+    expect(text).toContain('W-8BEN')
+    expect(main.querySelectorAll('[data-testid="buyer-verticals"] > li')).toHaveLength(4)
+    expect(main.querySelector('a[data-testid="brief-gmail"]')).not.toBeNull()
+    expect(main.querySelector('a[data-testid="brief-outlook"]')).not.toBeNull()
+    expect(main.querySelector('button[data-testid="sandbox-copy-embed-url"]')).not.toBeNull()
 
     // Non-exclusive curated catalog links & standalone bundles
     for (const slug of ['/fence-garden', '/sunflower-drop', '/plop-landing', '/slime-slide', '/moss-isle', '/halve-it', '/true-hue', '/dead-level', '/tile-bloom', '/nectar-pour', '/petal-stack', '/meadow-peaks', '/nonogram-bloom', '/vine-link', '/honeycomb-hexa', '/dewdrop-pop', '/bloom-cascade', '/botanical-mahjong', '/meadow-freecell', '/spider-bloom', '/meadow-sudoku', '/clover-klondike', '/meadow-2048']) {

@@ -5,7 +5,7 @@ export const guide: GameGuide = {
   title: '2048 Strategy Tested: Corner Rules vs Lookahead Over 8,200 Games',
   seoTitle: '2048 Strategy Tested: Corner vs Lookahead',
   description:
-    'I ran 8,200 simulated games of this site’s 2048 to test corner and snake strategies. Rules of thumb never reached 2048; one step of lookahead did in 76% of games.',
+    '8,200 simulated 2048 games comparing corner rules against lookahead: rules of thumb missed 2048, while 1-step lookahead won 76%.',
   updated: '2026-10-09',
   sections: [
     {

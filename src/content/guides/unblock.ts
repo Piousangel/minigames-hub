@@ -3,9 +3,9 @@ import type { GameGuide } from '../types'
 export const guide: GameGuide = {
   slug: 'unblock',
   title: 'Unblock Guide: Par, Opening Moves and the Shape of All 42 Levels',
-  seoTitle: 'Unblock Guide: Par, Openings and All 42 Levels',
+  seoTitle: 'Unblock Guide: Par, Openings & 42 Levels',
   description:
-    'I mapped every reachable position in all 42 Unblock levels and measured which ones random or greedy play can solve. See the recommended path, the traps and how to hit par.',
+    'Every reachable state mapped across all 42 Unblock levels: see which puzzles trap greedy play, recommended paths, and how to hit par.',
   updated: '2026-12-07',
   sections: [
     {

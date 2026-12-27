@@ -9,8 +9,10 @@ import {
   LICENSE_TIERS,
   SPONSOR_SLOT_OPTIONS,
   TIMELINES,
+  buildGmailWebHref,
   buildLicenseBrief,
   buildMailtoHref,
+  buildOutlookWebHref,
   resolveLicensableTitle,
   type LicenseTierId,
   type TimelineId,
@@ -29,7 +31,10 @@ const TIER_CHOICES: { id: LicenseTierId; label: string; hint: string }[] = [
 ]
 
 const TITLE_CHOICES = [
-  ...CATALOG_TITLES.map((t) => ({ id: t.id, label: t.format === 'Standalone ZIP Bundle' ? `${t.name} (ZIP)` : t.name })),
+  ...CATALOG_TITLES.map((t) => ({
+    id: t.id,
+    label: t.briefLabel ?? (t.format === 'Standalone ZIP Bundle' ? `${t.name} (ZIP)` : t.name),
+  })),
   ...BRIEF_EXTRA_TITLE_OPTIONS.map((t) => ({ id: t.id, label: t.label })),
   { id: 'recommend', label: 'Recommend best fit' },
 ]
@@ -125,6 +130,8 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
     domain,
   })
   const mailtoHref = buildMailtoHref(brief.subject, brief.body)
+  const gmailWebHref = buildGmailWebHref(brief.subject, brief.body)
+  const outlookWebHref = buildOutlookWebHref(brief.subject, brief.body)
   const fullBriefText = `To: ${siteConfig.contactEmail}\nSubject: ${brief.subject}\n\n${brief.body}`
 
   const handleCopy = async () => {
@@ -334,6 +341,24 @@ export function LicenseBriefBuilder({ initialGame = null }: LicenseBriefBuilderP
               className={`${PLAY_BUTTON} justify-center px-5`}
             >
               Open prefilled email
+            </a>
+            <a
+              href={gmailWebHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="brief-gmail"
+              className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 py-2 text-center text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
+            >
+              Open in Gmail Web
+            </a>
+            <a
+              href={outlookWebHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="brief-outlook"
+              className={`inline-flex min-h-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 py-2 text-center text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] transition-colors hover:bg-garden-cream-2 ${FOCUS_RING}`}
+            >
+              Open in Outlook Web
             </a>
             <button
               type="button"

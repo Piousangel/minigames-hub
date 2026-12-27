@@ -16,7 +16,7 @@ export const guide: GameGuide = {
   slug: 'slime-slide',
   title: 'Slime Slide Strategy: Stage-by-Stage Lines That Reach the Flower',
   seoTitle: 'Slime Slide Strategy: All Six Stages',
-  description: `Per stage, ${v.randomLines.toLocaleString('en-US')} random strokes and ${v.humanRuns} wobbly tracings of the recommended route per stage, on the game’s own physics. Which stages reward the right idea, which reward a steady hand, and how to draw each one.`,
+  description: `${v.randomLines.toLocaleString('en-US')} random strokes and ${v.humanRuns} wobbly tracings per stage on Slime Slide's physics: which stages reward route design vs steady hands.`,
   updated: '2026-12-13',
   sections: [
     {

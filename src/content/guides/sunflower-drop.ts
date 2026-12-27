@@ -8,7 +8,7 @@ export const guide: GameGuide = {
   title: 'Sunflower Drop Guide: How to Land the Flower in the Pot',
   seoTitle: 'Sunflower Drop Guide and Tips',
   description:
-    'Why hitting the tower is not enough in Sunflower Drop, how far a light or hard bump slides a block, which layer to push, and how to use your last paths to fix a near miss.',
+    'Why hitting the tower is not enough in Sunflower Drop: bump distances, which layer to push, and using your last paths to save near misses.',
   updated: '2026-12-12',
   sections: [
     {

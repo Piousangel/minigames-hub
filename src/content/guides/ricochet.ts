@@ -12,7 +12,7 @@ export const guide: GameGuide = {
   slug: 'ricochet',
   title: 'Ricochet Strategy: Tracing the Bolt Before You Tap',
   seoTitle: 'Ricochet Strategy: Trace Before You Tap',
-  description: `Every one of the 49 opening shots measured on ${v.boards.toLocaleString('en-US')} seeded boards, plus ${v.runs} twenty-tap sessions for two styles of play. Why one long trail outscores a pile of short ones, and how the board gets harder as it refills.`,
+  description: `All 49 opening shots measured on ${v.boards.toLocaleString('en-US')} seeded Ricochet boards plus ${v.runs} sessions: why one long trail beats many short taps.`,
   updated: '2026-12-09',
   sections: [
     {

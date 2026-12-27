@@ -8,7 +8,7 @@ export const guide: GameGuide = {
   title: 'Fence Garden Strategy: Solve It Backwards From the Last Fence',
   seoTitle: 'Fence Garden Strategy and Solutions',
   description:
-    'A solver checked all 305 opening moves across Fence Garden’s 12 gardens: only 16 keep the fewest turns. How the puzzles work, how to solve gardens 1 to 3, and the mistakes that cost turns.',
+    'A solver checked all 305 opening moves across 12 Fence Garden puzzles: only 16 keep minimum turns. Learn how to solve gardens 1–3 cleanly.',
   updated: '2026-12-14',
   sections: [
     {

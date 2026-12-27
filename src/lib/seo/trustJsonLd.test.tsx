@@ -24,6 +24,8 @@ import { metadata as homeMetadata } from '@/app/page'
 import { metadata as unblockedMetadata } from '@/app/unblocked/page'
 import { metadata as collectionsMetadata } from '@/app/collections/page'
 import { metadata as licensingMetadata } from '@/app/licensing/page'
+import GuidesHub from '@/app/guides/page'
+import { allContent } from '@/content'
 import { metadata as layoutMetadata, viewport as layoutViewport } from '@/app/layout'
 
 const FLAGSHIP_SLUGS = [
@@ -181,11 +183,33 @@ describe('SERP metadata, Show HN positioning, and AdSense verification mode', ()
     expect([...titleStr(collectionsMetadata)].length).toBeLessThanOrEqual(60)
     expect([...String(collectionsMetadata.description ?? '')].length).toBeLessThanOrEqual(160)
     expect([...titleStr(licensingMetadata)].length).toBeLessThanOrEqual(60)
-    expect([...String(licensingMetadata.description ?? '')].length).toBeLessThanOrEqual(160)
+    expect([...String(licensingMetadata.description ?? '')].length).toBeLessThanOrEqual(155)
+    expect([...TRUST_PAGE_META.about.description].length).toBeLessThanOrEqual(155)
 
     for (const g of gamePages) {
       expect([...g.title].length, `${g.slug} title`).toBeLessThanOrEqual(60)
-      expect([...g.metaDescription].length, `${g.slug} metaDescription`).toBeLessThanOrEqual(160)
+      expect([...g.metaDescription].length, `${g.slug} metaDescription`).toBeLessThanOrEqual(155)
     }
+
+    for (const c of allContent()) {
+      const renderedTitle = `${c.entry.seoTitle ?? c.entry.title} — ${siteConfig.name}`
+      expect([...renderedTitle].length, `/guides/${c.entry.slug} title`).toBeLessThanOrEqual(60)
+      expect([...c.entry.description].length, `/guides/${c.entry.slug} description`).toBeLessThanOrEqual(155)
+    }
+  })
+
+  it('/guides index emits valid CollectionPage + ItemList + BreadcrumbList JSON-LD matching all rendered guides', () => {
+    const { container } = render(<GuidesHub />)
+    const scripts = container.querySelectorAll('script[type="application/ld+json"]')
+    expect(scripts).toHaveLength(1)
+    const ld = JSON.parse(scripts[0].textContent ?? '{}') as { '@graph': Record<string, unknown>[] }
+    const types = ld['@graph'].map((n) => n['@type'])
+    expect(types).toEqual(['CollectionPage', 'ItemList', 'BreadcrumbList'])
+    const list = ld['@graph'].find((n) => n['@type'] === 'ItemList')!
+    const items = list.itemListElement as { position: number; name: string; url: string }[]
+    expect(list.numberOfItems).toBe(allContent().length)
+    expect(items).toHaveLength(allContent().length)
+    expect(items[0].position).toBe(1)
+    expect(items[items.length - 1].position).toBe(allContent().length)
   })
 })

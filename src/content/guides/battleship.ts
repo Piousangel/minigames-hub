@@ -3,9 +3,9 @@ import type { GameGuide } from '../types'
 export const guide: GameGuide = {
   slug: 'battleship',
   title: 'Sea Battle Strategy: Where to Hide Your Fleet and How the Hard CPU Hunts',
-  seoTitle: 'Sea Battle Strategy: Hide Your Fleet vs the CPU',
+  seoTitle: 'Sea Battle Strategy: Hide Fleet vs CPU',
   description:
-    'I ran this site’s real Sea Battle engine thousands of times. How many shots each CPU level needs, which placements slow Hard down, and a hunt routine that matches it.',
+    'Thousands of simulated Sea Battle games: shot counts per CPU tier, fleet placements that slow Hard down, and a matching hunt routine.',
   updated: '2026-11-13',
   sections: [
     {

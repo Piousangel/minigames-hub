@@ -31,7 +31,7 @@ export default function TermsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(termsJsonLd) }} />
       <ProsePage page="terms" kicker="Site policy" title="Terms of Use">
-      <p>Last updated: December 3, 2026</p>
+      <p>Last updated: December 27, 2026</p>
       <p>
         These terms explain how {siteConfig.name} may be used. By using the site, you agree to them.
       </p>
@@ -93,14 +93,16 @@ export default function TermsPage() {
 
       <h2>How comments are moderated</h2>
       <p>
-        Comments appear as soon as they are posted; they are not linked to accounts and there is no pre-approval
-        queue. To keep them on topic, the server applies automatic limits to every comment: text is
-        capped at 240 characters, anything containing a web link (in the name or the text) is
-        rejected, the same connection can post at most once every 30 seconds, and a hidden form
-        field filters out most automated spam. Comments that break the rules above are deleted when
-        we find them or when someone reports them. To report a comment, email the address on the{' '}
-        <Link href="/contact">contact page</Link> with the game page and
-        the text of the comment.
+        Comments are not linked to accounts and there is no manual pre-approval queue, but every
+        submission passes automated server-side checks before it is posted: text is capped at 240
+        characters, both the name and comment body pass an automated profanity, hate-speech, and
+        adult/gambling spam filter, direct and obfuscated web links are rejected, the same
+        connection can post at most once every 30 seconds, and a hidden form field filters out
+        automated spam. Every posted comment also includes a one-click <strong>Report</strong> link
+        that opens a prefilled removal-request email to{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a> (or you can
+        email us via the <Link href="/contact">contact page</Link>). Comments that break the rules
+        above are removed when we find them or when someone reports them.
       </p>
 
       <h2>Content</h2>

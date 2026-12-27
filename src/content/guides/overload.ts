@@ -14,7 +14,7 @@ export const guide: GameGuide = {
   slug: 'overload',
   title: 'Overload Strategy: Building a Board That Sweeps Itself in One Tap',
   seoTitle: 'Overload Strategy: Plan the One-Tap Storm',
-  description: `All 36 opening taps tested on ${v.boards} seeded grids at three stages. How capacity and waves really work, why the obvious tap is rarely the best one, and how a planned build beat random tapping on every stage.`,
+  description: `All 36 opening taps tested on ${v.boards} seeded Overload grids across three stages: how capacity and cascades work, and why planned builds win.`,
   updated: '2026-12-08',
   sections: [
     {

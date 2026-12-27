@@ -5,7 +5,7 @@ export const guide: GameGuide = {
   title: 'Quarry Strategy: Tracking the Quarry Instead of Chasing It',
   seoTitle: "Quarry Strategy: Track It, Don't Chase It",
   description:
-    'How Quarry really works: the exact flee rule, par and star maths, and an exhaustive analysis showing every start cell can be caught in four probes or fewer.',
+    'How Quarry really works: exact flee rules, par and star math, and full analysis proving every start cell can be caught in four probes.',
   updated: '2026-10-09',
   sections: [
     {

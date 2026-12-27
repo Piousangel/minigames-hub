@@ -9,7 +9,7 @@ export const guide: GameGuide = {
   slug: 'reversi',
   title: 'Reversi Strategy: Corners, Quiet Moves and Why the Score Lies Until the End',
   seoTitle: 'Reversi Strategy: Corners and Mobility',
-  description: `${v.mixedGames} games between the Easy and Hard computer levels and ${v.easyGames.toLocaleString('en-US')} more of the light level against itself. What decides a game on this 8x8 board, and how to beat the Hard computer at its own priorities.`,
+  description: `${v.mixedGames} Easy-vs-Hard matches and ${v.easyGames.toLocaleString('en-US')} Easy mirror games on this 8x8 Reversi board: what decides games and how to beat Hard.`,
   updated: '2026-12-16',
   sections: [
     {

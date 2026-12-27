@@ -12,7 +12,7 @@ export const guide: GameGuide = {
   slug: 'snake',
   title: 'Snake Strategy: Why Open Space Beats Chasing Every Apple',
   seoTitle: 'Snake Strategy: Space Beats Speed',
-  description: `Two autopilots on this site's real ${v.grid}×${v.grid} board: one races to each apple, one checks free space first. The space check averaged ${v.space.meanScore} points against ${v.chase.meanScore}. What that means for your own runs.`,
+  description: `Two autopilots on this ${v.grid}×${v.grid} Snake grid: chasing apples averaged ${v.chase.meanScore} points while checking free space first averaged ${v.space.meanScore}.`,
   updated: '2026-12-08',
   sections: [
     {

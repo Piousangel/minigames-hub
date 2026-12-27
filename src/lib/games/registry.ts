@@ -338,7 +338,7 @@ export const gamePages: GamePage[] = [
     title: 'Typing Speed Test — Free Online WPM Test',
     h1: 'Typing Speed Test',
     metaDescription:
-      'Test your typing speed online for free. Type common English words for 60 seconds and get your WPM and accuracy instantly. No sign-up, works on any keyboard.',
+      'Test your typing speed free online. Type common English words for 60 seconds and get instant WPM and accuracy. No sign-up, works on any keyboard.',
     shortDescription: 'How fast can you type? 60-second WPM test.',
     howToPlay: [
       'Click the input box and start typing the highlighted word — the 60-second timer starts on your first keystroke.',
@@ -405,7 +405,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Sliding Puzzle Online — Free 15 Puzzle Game',
     h1: 'Sliding Puzzle',
     metaDescription:
-      'Play the classic 15 puzzle online for free. Slide the numbered tiles into order using the empty space, in as few moves as you can. No download, works on mobile.',
+      'Play the classic 15 puzzle free online. Slide numbered tiles into order using the empty space in as few moves as you can. No download, mobile-ready.',
     shortDescription: 'Slide the tiles back into order.',
     howToPlay: [
       'The board is a 4x4 grid of tiles numbered 1 to 15, with one empty space.',
@@ -459,7 +459,7 @@ export const gamePages: GamePage[] = [
     title: 'Word Guess — Free Online 5-Letter Word Game',
     h1: 'Word Guess',
     metaDescription:
-      'Play Word Guess free online — guess the hidden 5-letter word in six tries. Green, yellow, and gray clues guide you. No download, no sign-up, works on mobile.',
+      'Play Word Guess free online — guess the hidden 5-letter word in six tries using green, yellow, and gray clues. No download or sign-up, mobile-ready.',
     shortDescription: 'Guess the hidden 5-letter word.',
     howToPlay: [
       'Type any valid 5-letter word and press Enter to make a guess.',
@@ -513,7 +513,7 @@ export const gamePages: GamePage[] = [
     title: 'Reaction Time Test — Free Online Reflex Test',
     h1: 'Reaction Time Test',
     metaDescription:
-      'Test your reaction time online for free. Wait for green, then click as fast as you can to measure your reflexes in milliseconds. No download, works on mobile.',
+      'Test your reaction time free online. Wait for green, then tap as fast as you can to measure your reflexes in milliseconds. No download, mobile-ready.',
     shortDescription: 'How fast are your reflexes?',
     howToPlay: [
       'Click Start, then wait for the red screen to turn green.',
@@ -710,7 +710,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Rock Paper Scissors Online — Free vs Computer',
     h1: 'Rock Paper Scissors',
     metaDescription:
-      'Play Rock Paper Scissors online for free against the computer. Pick rock, paper, or scissors and watch the reveal. Win streaks and a running tally. No download.',
+      'Play Rock Paper Scissors free online vs the computer. Pick rock, paper, or scissors with win streaks and a running tally. No download required.',
     shortDescription: 'Rock, paper, scissors vs the computer.',
     howToPlay: [
       'Pick rock, paper, or scissors.',
@@ -770,7 +770,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Lights Out Online — Free Classic Logic Puzzle',
     h1: 'Lights Out',
     metaDescription:
-      'Play Lights Out online for free. Turn off every light on the 5x5 grid — each tap flips a light and its neighbors. Always solvable. No download, works on mobile.',
+      'Play Lights Out free online. Turn off every light on the 5x5 grid — each tap flips a light and its neighbors. Always solvable, no download needed.',
     shortDescription: 'Switch every light off.',
     howToPlay: [
       'The board is a 5x5 grid of lights, some on and some off.',
@@ -851,7 +851,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Nonogram Online — Free Picture Logic Puzzle',
     h1: 'Nonogram',
     metaDescription:
-      'Play Nonogram online for free. Use the row and column number clues to fill the grid and reveal a hidden picture. Easy and hard sizes. No download, on mobile.',
+      'Play Nonogram free online. Use row and column number clues to fill the grid and reveal a hidden picture across multiple sizes. No download needed.',
     shortDescription: 'Solve the picture from number clues.',
     howToPlay: [
       'Numbers along each row and column tell you the runs of filled cells in order.',
@@ -986,7 +986,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Maze Online — Free Labyrinth Puzzle Game',
     h1: 'Maze',
     metaDescription:
-      'Play Maze online for free. Navigate from the start to the exit of a randomly generated labyrinth. Easy, medium, and hard sizes. No download, works on mobile.',
+      'Play Maze free online. Navigate from start to exit through a generated labyrinth in easy, medium, and hard sizes. No download, works on mobile.',
     shortDescription: 'Find your way to the exit.',
     howToPlay: [
       'Move with the arrow keys, WASD, swipe, or the on-screen D-pad.',
@@ -2717,7 +2717,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Prismbox Online — Free Light Beam Deduction Puzzle',
     h1: 'Prismbox',
     metaDescription:
-      'Play Prismbox free online — fire beams of light from the edge of a hidden grid and deduce where the atoms are from how each beam exits. No download, no sign-up.',
+      'Play Prismbox free online — fire light beams from the edge of a hidden grid and deduce where atoms sit from how each beam exits. No sign-up needed.',
     shortDescription: 'Fire light beams, deduce the hidden atoms.',
     howToPlay: [
       'Hidden atoms sit somewhere on the grid — you cannot see them directly.',

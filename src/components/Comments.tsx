@@ -3,6 +3,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { MAX_COMMENT_LEN, type CommentRow } from '@/lib/comments'
 import { MAX_NAME_LEN } from '@/lib/leaderboard'
+import { siteConfig } from '@/lib/siteConfig'
+
+function buildReportCommentHref(slug: string, comment: CommentRow): string {
+  const subject = `Report comment on /${slug}`
+  const body = [
+    `Game page: /${slug}`,
+    `Name: ${comment.name}`,
+    `Comment: ${comment.text}`,
+    'Reason: ',
+  ].join('\n')
+  return `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
 
 /**
  * 게임별 익명 댓글(design doc Approach A, 2026-08-10) — 계정 불필요, 즉시공개. 리액션과
@@ -67,8 +79,12 @@ export function Comments({ slug }: { slug: string }) {
         return
       }
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null
-        setError(data?.error === 'links not allowed' ? 'Links aren’t allowed in comments.' : 'Could not post — try again.')
+        const data = (await res.json().catch(() => null)) as { error?: string; message?: string } | null
+        setError(
+          data?.error === 'links not allowed'
+            ? 'Links aren’t allowed in comments.'
+            : (data?.message ?? 'Could not post — try again.'),
+        )
         return
       }
       const data = (await res.json()) as { comments: CommentRow[] }
@@ -164,9 +180,21 @@ export function Comments({ slug }: { slug: string }) {
       {!empty && (
         <ol className="flex flex-col gap-2">
           {comments.map((c, i) => (
-            <li key={i} className="rounded-lg border border-border bg-surface/60 px-3 py-2 text-sm">
-              <span className="font-semibold text-neon-lime">{c.name}</span>{' '}
-              <span className="text-fg">{c.text}</span>
+            <li
+              key={i}
+              className="flex items-start justify-between gap-2 rounded-lg border border-border bg-surface/60 px-3 py-2 text-sm"
+            >
+              <div className="min-w-0 flex-1 break-words">
+                <span className="font-semibold text-neon-lime">{c.name}</span>{' '}
+                <span className="text-fg">{c.text}</span>
+              </div>
+              <a
+                href={buildReportCommentHref(slug, c)}
+                aria-label={`Report comment by ${c.name}`}
+                className="shrink-0 text-xs text-fg-muted underline-offset-2 hover:text-fg hover:underline"
+              >
+                Report
+              </a>
             </li>
           ))}
         </ol>
