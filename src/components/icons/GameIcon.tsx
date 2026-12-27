@@ -1291,6 +1291,20 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // meadow-sudoku — botanical 3x3 garden sudoku grid with concrete hex sunbeam blossom center (Satori OG safe)
+  'meadow-sudoku': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" fill="#fffef7" />
+      <rect x="3" y="3" width="18" height="18" rx="3" {...soft} />
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M9 3V21M15 3V21M3 9H21M3 15H21" />
+      <circle cx="6" cy="6" r="1.2" {...solid} />
+      <circle cx="18" cy="18" r="1.2" {...solid} />
+      <circle cx="12" cy="12" r="2.1" fill="#d9921c" stroke="none" />
+      <circle cx="12" cy="12" r="0.85" fill="#fffef7" stroke="none" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

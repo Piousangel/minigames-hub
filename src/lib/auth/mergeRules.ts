@@ -92,6 +92,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'botanical-mahjong': 'local', // zero custom browser storage keys
   'meadow-freecell': 'local', // zero custom browser storage keys
   'spider-bloom': 'local', // zero custom browser storage keys
+  'meadow-sudoku': 'local', // zero custom browser storage keys
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */

@@ -1853,6 +1853,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='spider-bloom'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='meadow-sudoku'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='meadow-sudoku'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='meadow-sudoku'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Meadow Sudoku 9x9 botanical pure-logic sudoku palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-meadow-sudoku] {
+  --ms-bg: #f2eee2;
+  --ms-bg2: #dde3cf;
+  --ms-card: #fffef8;
+  --ms-card-hi: #fffffc;
+  --ms-ink: #17261d;
+  --ms-soft: #3e503d;
+  --ms-bd: #c2ccb2;
+  --ms-frame2: #9eae8c;
+  --ms-forest: #1b5c3a;
+  --ms-gold: #8c5200;
+  --ms-gold-lo: #573100;
+  --ms-gold-bd: #c99636;
+  --ms-gold-bg: #fcebc4;
+  --ms-done-bg: #dcf0e3;
+  --ms-done-ink: #144f2e;
+  --ms-rose-bg: #fceef1;
+  --ms-rose-ink: #8e1930;
 }
 
 /* Spider Bloom 104-card botanical Spider Solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

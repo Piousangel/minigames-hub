@@ -109,6 +109,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'meadow-freecell': 'GameMeadowFreecell',
       // 배치 z: Spider Bloom(캔버스 — GARDEN_CANVAS)
       'spider-bloom': 'GameSpiderBloom',
+      // 배치 aa: Meadow Sudoku(캔버스 — GARDEN_CANVAS)
+      'meadow-sudoku': 'GameMeadowSudoku',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

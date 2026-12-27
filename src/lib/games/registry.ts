@@ -147,6 +147,7 @@ export type GamePage = GamePageBase &
     | { game: 'botanical-mahjong' }
     | { game: 'meadow-freecell' }
     | { game: 'spider-bloom' }
+    | { game: 'meadow-sudoku' }
   )
 
 export const gamePages: GamePage[] = [
@@ -4051,6 +4052,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How do unlimited Undo, the Golden Pocket Rescue, and star ratings work together?',
         a: 'Undo (keys U or Z) rewinds your entire move history with no cap, faithfully restoring moved runs, newly hidden face-down cards, dealt Stock rows, and collapsed K→A trophy sequences with exact 104-card conservation. Activating ★ Pocket (key G) once per board unlocks a single reserve slot for any top tableau card and highlights the strongest play; once unlocked, the Golden Pocket remains monotonically active across subsequent undos and resets only when you start or restart a deal. Three stars require zero Golden Pocket use and moves at or below par + 25; two stars require either zero rescue or moves at or below par + 65.',
+      },
+    ],
+  },
+  {
+    slug: 'meadow-sudoku',
+    game: 'meadow-sudoku',
+    title: 'Meadow Sudoku — Free Daily Zero-Guessing Botanical Sudoku',
+    h1: 'Meadow Sudoku',
+    metaDescription:
+      'Play Meadow Sudoku free: zero-guessing 9×9 botanical Sudoku with 100 campaign gardens, daily UTC boards, auto-pruning pencil marks, and logic hints.',
+    shortDescription:
+      'Solve zero-guessing 9×9 botanical Sudoku across 100 Campaign Gardens and Daily UTC boards with auto-pruning pencil marks, Smart Logic Hints, and 1× Sunbeam Reveal.',
+    howToPlay: [
+      'Complete the classic 9×9 botanical grid so every horizontal row, every vertical column, and each bold-bordered 3×3 garden box contains the digits 1 through 9 with zero repeats. Starting givens appear in bold serif charcoal on warm stone cells and remain permanently locked, while your own entries appear in crisp forest green on ivory squares so you can always distinguish fixed clues from deduced placements at a glance.',
+      'Select any open square by tapping it on the canvas or steering across the grid with Arrow keys or WASD, then enter a digit using the tactile number pad or keys 1 through 9. Selecting a cell immediately tints its peer row, column, and 3×3 box in soft sage and highlights every matching digit across the entire board—along with matching micro-digits inside pencil-mark cells—making cross-hatching fast and calm.',
+      'Switch on Notes (key N) whenever you want to jot 3×3 pencil-mark candidates inside empty squares without committing a final answer. Whenever you later place a confirmed digit in any square, Meadow Sudoku automatically prunes that digit from every unlocked peer note in the same row, column, and 3×3 box—and restores those exact notes cleanly if you press Undo (U, Z, or Ctrl+Z).',
+      'Watch the remaining-count pip beneath each numeral button on the pad count down toward zero; once all nine accurate placements of a digit stand on the grid, that button settles into a calm dimmed state marked with a checkmark. If an entry conflicts with a peer or disagrees with the unique solution, the cell flashes soft rose with a gentle horizontal shake and logs a mistake without locking you out from erasing (E, Backspace, Delete, or ⌫) or undoing.',
+      'Flip between today’s synchronized Daily UTC board and the 100-stage Gardens campaign using the upper mode switch. Campaign Gardens progress smoothly through Gentle (Levels 1–25, 38–42 givens, 5:00 par), Meadow (Levels 26–55, 32–36 givens, 8:00 par), Canopy (Levels 56–85, 28–31 givens, 11:00 par), and Master (Levels 86–100, 24–27 givens, 15:00 par). Press Hint (H) for a non-mutating deduction explanation or tap Sunbeam Reveal (B, once per board) to lock one logically forced cell with golden petals.',
+    ],
+    strategy: [
+      'Open every board with systematic digit-by-digit cross-hatching before scribbling full candidate lists. Tap an already placed digit—or select a square holding that numeral—to light up all matching instances across the grid, then scan the remaining 3×3 boxes to see where two rows and two columns squeeze that numeral into a single Hidden Single square.',
+      'Keep your pencil marks disciplined by entering notes mainly inside boxes where a numeral fits only two or three squares (often called Snyder notation). Because Meadow Sudoku highlights matching micro-digits whenever you focus a matching numeral and automatically clears peer notes upon placement, clean sparse notation makes Pointing Pairs and Box-Line Reductions jump right off the parchment.',
+      'When singles dry up on Meadow, Canopy, or Master gardens, inspect intersections between 3×3 boxes and lines before scanning whole rows for pairs. If all remaining spots for a digit inside one box sit along a single row or column, that Pointing Pair or Triple forbids the digit elsewhere along that line; conversely, if a row or column confines a digit solely to one box, Box-Line Reduction clears that digit from the rest of the box.',
+      'Look for Naked Pairs—two open cells sharing the exact same two candidates inside a shared row, column, or 3×3 box—whenever Canopy or Master puzzles tighten. Even though you do not yet know which cell holds which numeral, locking both digits to those two squares strips them from every other peer in that house and frequently cascades straight into fresh Naked Singles.',
+      'Aim for pure, zero-mistake finishes within par to capture three gold stars and peak scores. Each accurate player placement adds 50 points, every completed row, column, or 3×3 box awards a 150-point ripple bonus, and mistakes subtract 40 points. Finishing without Sunbeam Reveal grants a 400-point pure-logic bonus, zero mistakes add a 350-point clean bonus, and finishing ahead of your tier par adds two speed points per saved second. Save Sunbeam Reveal strictly as an emergency nudge—once spent, its locked cell remains fixed even if you undo earlier steps.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign Gardens and Daily UTC boards genuinely zero-guessing with a single unique solution?',
+        a: 'Yes. Every single Campaign Garden (Levels 1 through 100) and more than 1,000 consecutive Daily UTC editions are synthesized deterministically and verified by both an exact backtracking uniqueness counter (strictly 1 solution) and a pure human-logic solver restricted to Naked Singles, Hidden Singles, Pointing Pairs/Triples, Box-Line Reduction, and Naked Pairs—never guessing or bifurcation.',
+      },
+      {
+        q: 'How do the four difficulty tiers and seven garden titles scale across Campaign and Daily modes?',
+        a: 'Campaign Gardens advance across Gentle (Levels 1–25, 38–42 givens, 300s par), Meadow (Levels 26–55, 32–36 givens, 480s par), Canopy (Levels 56–85, 28–31 givens, 660s par), and Master (Levels 86–100, 24–27 givens, 900s par). Both modes pair those four tiers with seven coprime botanical titles—Clover Meadow, Sunlit Conservatory, Willow Brook, Wildflower Glade, Cedar Solarium, Amber Orchard, and Fern Hollow—producing all 28 rotating combinations with zero cycle aliasing.',
+      },
+      {
+        q: 'How do Smart Logic Hints differ from the once-per-board Sunbeam Reveal?',
+        a: 'Smart Logic Hint (key H) never mutates the grid: it first flags any incorrect player entry, then highlights the exact cells and unit for the next logical deduction—naming whether it is a Naked Single, Hidden Single, Pointing Pair, Box-Line Reduction, or Naked Pair. Sunbeam Reveal (key B, once per board) commits and permanently locks one logically forced cell with a golden sunbeam pip and prunes conflicting peer notes; once activated, it remains monotonically used and locked across subsequent Undo steps until you reset or switch boards.',
+      },
+      {
+        q: 'Does placing a digit automatically clean up pencil-mark notes, and does Undo restore them?',
+        a: 'Yes. Whenever you enter a digit on an open square, Meadow Sudoku automatically removes that numeral from all unlocked pencil-mark notes in the same row, column, and 3×3 box. Pressing Undo (U, Z, or Ctrl+Z) has no move cap and restores both the erased cell and every peer note that placement had pruned, while keeping your mistake counter fair and preserving any Sunbeam-revealed locked cell.',
       },
     ],
   },
