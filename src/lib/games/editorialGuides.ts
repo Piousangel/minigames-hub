@@ -637,6 +637,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'meadow-freecell': {
+    genre: '52-Card Botanical FreeCell Solitaire & Daily Strategy Card Puzzle',
+    controlsTitle: '1-Tap Smart Move, lifted stack dragging, and complete keyboard table command',
+    controls:
+      'Tap or click any exposed card or valid alternating descending sequence to launch 1-Tap Smart Move along a crisp four-step priority ladder: suit foundation first, longest matching ordered cascade second, an empty column third (skipping pointless whole-column shuffles), and an open FreeCell fourth. Prefer direct manipulation? Drag any legal card or supermove run across the table and watch valid landing wells glow emerald. Keyboard players enjoy zero-mouse ergonomics: pressing Arrow keys from the page body focuses the card table automatically and glides a dashed emerald reticle between FreeCells (ArrowUp) and cascades (ArrowDown); keys 1 through 8 select or target tableau columns (repeating a column key extends a valid run upward card by card); Q, W, E, R, and T address FreeCells one through five; A, Space, or Enter fires Smart Move (while respecting focused toolbar buttons); C switches 4-Color and 2-Color decks; H highlights a Smart Hint; Z or U performs unlimited Undo; G unlocks the 5th Gold FreeCell; Shift+R resets; M mutes audio; and Escape clears selections or closes dialogs.',
+    mechanicsTitle: 'Exact supermove arithmetic, protected auto-glides, and solver-proven deals',
+    mechanics:
+      'Meadow FreeCell enforces pure 52-card conservation across eight cascades (4×7 plus 4×6 cards), four standard reserve cells, and four ascending suit foundations. Multi-card transfers obey the exact FreeCell supermove formula (1 + emptyFreeCells) × 2^(emptyTargetableCascades), automatically deducting one staging column whenever the destination column itself is empty so oversized runs never sneak into blank slots. Safe Auto-Foundation Glide accelerates routine cleanups by sending Aces and 2s home immediately and promoting rank three or higher solely when both opposite-color foundations have reached rank minus one. All 100 Campaign deals across Meadow Breeze, Sunlit Terrace, Botanical Grove, and Grand Arboretum plus 1,000 consecutive Daily UTC editions pass an independent best-first solver using only four standard FreeCells—while a once-per-board 5th Gold FreeCell remains monotonically unlocked across Undo whenever players opt for tactical breathing room.',
+    accessibilityTitle: 'Colorblind-safe four-color botanical suits, locked zero-shift cabinet, and pause-safe clock',
+    accessibility:
+      'Default 4-Color Botanical Deck styling pairs unmistakable custom suit geometry—pointed Spade leaf, crimson Heart, three-leaf clover Club, and sharp Diamond—with distinct high-contrast hues (forest slate, crimson rose, emerald clover, and amber marigold) plus matching top card accent bars so every Warm-on-Cool alternation reads instantly even at 360-pixel handheld widths. Players who prefer traditional crimson-and-ink contrast can switch to Classic 2-Color mode in one tap or press C. Fixed cabinet height (500 px handheld, 560 px wide), single-row 45-pixel dock buttons, and contained inline overlays keep cumulative layout shift strictly at zero. Reduced-motion settings suppress flying arcs, victory waterfalls, and particle bursts, Web Audio unlocks strictly after player input, and every deal runs purely inside tab memory with zero cookies or browser storage keys.',
+    extraFaq: [
+      {
+        q: 'Does Meadow FreeCell pause the elapsed clock during Help or tab switches, and is it completely free with no sign-up?',
+        a: 'Yes. The elapsed deal timer records active play milliseconds only, pausing the instant you open the How to Play overlay, view the victory or no-moves summary, or background the browser tab, then resuming with zero clock jump. All 100 Campaign Gardens and every Daily UTC deal run 100% free in your browser with no account, no external scripts or fonts, and zero cookies or browser storage writes.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/botanical-mahjong', label: 'Botanical Mahjong', note: 'daily 3D botanical Shanghai mahjong solitaire' },
+      { href: '/meadow-peaks', label: 'Meadow Peaks', note: 'daily botanical TriPeaks card solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

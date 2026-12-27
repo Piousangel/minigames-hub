@@ -145,6 +145,7 @@ export type GamePage = GamePageBase &
     | { game: 'dewdrop-pop' }
     | { game: 'bloom-cascade' }
     | { game: 'botanical-mahjong' }
+    | { game: 'meadow-freecell' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3965,6 +3966,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How are scores, bonuses, and three-star ratings calculated in Botanical Mahjong?',
         a: 'Standard pairs award 100 base points and Season or Blossom pairs award 160 base points, plus +20 per consecutive match step (up to +160 at streak 9+) and (layerA + layerB) × 15 elevation bonus. Clearing the entire board adds a +400 no-shuffle purity bonus plus a speed bonus equal to max(0, round((totalTiles × 3.5 − elapsedSeconds) × 3)). Three stars require zero shuffles and at most one hint; two stars require either zero shuffles or at most three hints; all other clears earn one star.',
+      },
+    ],
+  },
+  {
+    slug: 'meadow-freecell',
+    game: 'meadow-freecell',
+    title: 'Meadow FreeCell — Free Daily Botanical Solitaire Game',
+    h1: 'Meadow FreeCell',
+    metaDescription:
+      'Play Meadow FreeCell free online: 100% solvable 52-card botanical FreeCell solitaire with 100 campaign deals, daily UTC boards, and smart supermoves.',
+    shortDescription:
+      'Solve 100% verified 52-card botanical FreeCell solitaire across 100 Campaign Gardens and Daily UTC deals with smart supermoves and a 1× 5th Gold FreeCell.',
+    howToPlay: [
+      'Start every Meadow FreeCell deal with all 52 standard playing cards dealt face-up into eight tableau cascades—four columns of seven cards on the left and four columns of six cards on the right. Because every card is visible from move one, pure tactical foresight replaces hidden-deck guesswork. Your objective is to assemble all four suit foundations in ascending order from Ace through King across Spades (♠), Hearts (♥), Clubs (♣), and Diamonds (♦).',
+      'Build descending alternating-color runs across the eight tableau cascades by placing Warm suits (Hearts ♥ and Diamonds ♦) onto Cool suits (Spades ♠ and Clubs ♣), or Cool onto Warm, stepping down strictly by one rank—for instance, resting a six of Hearts onto a seven of Clubs or seven of Spades. Any single exposed top card may also rest temporarily inside one of the four open FreeCell wells along the upper-left ledge.',
+      'Move multi-card ordered sequences in a single gesture using authentic Smart Supermove arithmetic. The engine automatically computes your exact legal stack capacity using (1 + emptyFreeCells) × 2^(emptyTargetableCascades): whenever you drop a sequence onto an occupied cascade, every empty cascade doubles your transfer power; whenever you drop a sequence into an empty cascade, that destination column cannot act as a staging buffer, reducing the exponent by one.',
+      'Enjoy brisk, safe pacing thanks to Safe Auto-Foundation Glide. Aces and 2s glide automatically to their home wells the moment they become exposed, while cards of rank three or higher auto-glide only after both opposite-color foundations have already reached at least rank minus one—ensuring an automatic promotion never steals a card you still need as a tableau stepping stone. Tap any playable card or run for 1-Tap Smart Move, or drag stacks directly with live green target halos.',
+      'Switch between today’s globally synchronized Daily UTC deal and the 100-stage Gardens campaign using the top pill switch. Toggle the 4-Color Botanical Deck (button 4-Col or key C) to color-code all four suits independently, press Hint (key H) to highlight the strongest heuristic play, rewind freely with unlimited Undo (keys Z or U), or activate your once-per-deal 5th Gold FreeCell (key G) to unlock a gleaming fifth reserve slot and reveal the top move.',
+    ],
+    strategy: [
+      'Keep at least two FreeCells open throughout the opening and mid-game whenever possible. Each occupied FreeCell shrinks your Smart Supermove ceiling dramatically—dropping from four empty cells (capacity five with zero empty columns) down to zero empty cells (capacity one) locks multi-card transfers immediately. Park cards in FreeCells only when doing so unburies a low Ace, two, or three, or opens an empty cascade column.',
+      'Race to vacate your first empty cascade column early, then guard it like a vault. Remember the exponential power of the supermove formula: one empty cascade doubles your movable sequence size, and two empty cascades quadruple it. Resist dumping an uncoordinated mid-rank card into an open column unless it directly chains into a foundation ascent or lets you park a King carrying a long alternating run.',
+      'Audit buried Aces and 2s during your very first scan before touching a single card. Identify which column traps the deepest Ace or 2—especially inside Grand Arboretum deals (Levels 76 through 100), where low cards sit deliberately deep—and map a three-to-five-move excavation lane toward that column rather than chasing surface pairings that merely shuffle upper cards sideways.',
+      'Watch Safe Auto-Foundation thresholds when deciding whether to promote a three, four, or five manually. Because Meadow FreeCell auto-glides a card of rank three or higher only after both opposite-color foundations reach rank minus one, keeping a red four temporarily on the tableau lets you catch a stranded black three if needed. Conversely, evening out both opposite-color foundations unlocks cascading automatic glides that clear cluttered tables rapidly.',
+      'Aim for pure four-cell clears under 120 moves to capture three gold stars and peak leaderboard scores. Finishing without activating the 5th Gold FreeCell earns a +500 pure mastery bonus alongside an efficiency bonus of ten points per move under 115 and a speed bonus of three points per second under six minutes. Whenever an aggressive line backfires, unlimited Undo lets you step back cleanly without touching your fifth cell.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign Gardens and every Daily UTC deal in Meadow FreeCell guaranteed solvable without the 5th Gold FreeCell?',
+        a: 'Yes. Every single Campaign deal from Level 1 through Level 100 and more than 1,000 consecutive Daily UTC deals are generated deterministically via FNV-1a and Mulberry32 and independently verified by an automated best-first FreeCell solver using only the four standard FreeCells—zero 5th Gold FreeCell rescue required. Four progressive tiers (Meadow Breeze, Sunlit Terrace, Botanical Grove, and Grand Arboretum) pair with seven coprime garden titles so all 28 tier-and-title combinations rotate evenly with zero modulo aliasing.',
+      },
+      {
+        q: 'How does the exact Smart Supermove capacity formula differ between occupied and empty destination cascades?',
+        a: 'Meadow FreeCell calculates maximum movable run length with the exact FreeCell rule (1 + emptyFreeCells) × 2^(emptyTargetableCascades). When moving a valid alternating descending sequence onto an occupied cascade, every empty cascade acts as a temporary buffer. When moving into an empty cascade, that target column cannot simultaneously serve as a staging buffer, so the engine subtracts one empty column from the exponent—preventing illegal over-sized transfers into blank columns.',
+      },
+      {
+        q: 'When does Safe Auto-Foundation Glide trigger, and can it ever ruin a tableau move?',
+        a: 'Safe Auto-Foundation Glide never breaks a needed tableau parent. Aces (rank 1) and 2s (rank 2) glide home automatically as soon as their suit foundation is ready. Any card of rank 3 or higher auto-glides strictly when both opposite-color foundations have already reached at least rank minus one—meaning neither opposite-color card one rank lower can still exist on the tableau needing that card as a landing spot.',
+      },
+      {
+        q: 'How do unlimited Undo, the 5th Gold FreeCell Rescue, and scoring stars interact?',
+        a: 'Undo (keys Z or U) lets you step backward across your entire move history without any move cap. Once per deal, activating the 5th Gold FreeCell (key G) opens a fifth reserve slot for the remainder of that deal and spotlights the strongest available move; once unlocked, that fifth cell remains monotonically active even if you undo back to earlier moves. Live board score equals 100 points per foundation card plus 15 points per ordered cascade pair; clearing adds +500 pure four-cell bonus, max(0, (115 − moves) × 10) efficiency bonus, and max(0, round((360 − elapsedSeconds) × 3)) speed bonus. Three stars require zero rescue and at most 120 moves; two stars require either zero rescue or at most 145 moves.',
       },
     ],
   },

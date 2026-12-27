@@ -1266,6 +1266,17 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // meadow-freecell — botanical playing card with spade-leaf emblem & golden seed center
+  'meadow-freecell': (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2.4" {...soft} />
+      <rect x="5" y="3" width="14" height="18" rx="2.4" />
+      <path d="M12 6.8L15.6 11.4C15.6 13.2 14.3 14.2 13.1 14.2C12.5 14.2 12.2 13.9 12 13.5C11.8 13.9 11.5 14.2 10.9 14.2C9.7 14.2 8.4 13.2 8.4 11.4L12 6.8Z" {...solid} />
+      <path d="M12 13.6L10.4 17.4H13.6L12 13.6Z" {...solid} />
+      <circle cx="12" cy="11.2" r="1.2" fill="var(--garden-paper, #fffef7)" stroke="none" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

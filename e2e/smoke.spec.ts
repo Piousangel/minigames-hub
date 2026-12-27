@@ -768,6 +768,45 @@ test('botanical-mahjong: 로드 → 보드·모드 전환·힌트·키보드 매
   await expect(page.getByTestId('botanical-mahjong-rescue-badge')).toHaveText('0×')
 })
 
+test('meadow-freecell: 로드 → 보드·모드 전환·힌트·키보드 스마트 이동·실행취소·5th Gold Cell·리셋 동작', async ({ page }) => {
+  await page.goto('/meadow-freecell')
+  await expect(page.getByTestId('meadow-freecell-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('meadow-freecell-canvas')).toBeVisible()
+  await page.getByTestId('meadow-freecell-mode-campaign').click()
+  await expect(page.getByTestId('meadow-freecell-badge')).toContainText('LVL 1/100 · Meadow Breeze')
+  await expect(page.getByTestId('meadow-freecell-moves')).toHaveText('0m')
+  await expect(page.getByTestId('meadow-freecell-root')).toHaveAttribute('data-max-supermove', '5')
+
+  // Smart Hint highlights best legal move
+  await page.getByTestId('meadow-freecell-hint').click()
+  await expect(page.getByTestId('meadow-freecell-toast')).toContainText('Hint:')
+
+  // Keyboard Arrow from canvas + Space executes Smart Move (moves >= 1)
+  await page.getByTestId('meadow-freecell-canvas').focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('meadow-freecell-moves')).toHaveText('1m')
+  await expect(page.getByTestId('meadow-freecell-undo')).toBeEnabled()
+
+  // Unlock 5th Gold FreeCell Rescue (1x per deal)
+  await page.getByTestId('meadow-freecell-rescue').click()
+  await expect(page.getByTestId('meadow-freecell-rescue')).toBeDisabled()
+  await expect(page.getByTestId('meadow-freecell-rescue-badge')).toHaveText('0×')
+  await expect(page.getByTestId('meadow-freecell-root')).toHaveAttribute('data-max-freecells', '5')
+
+  // Undo reverts move cleanly while preserving unlocked 5th Gold FreeCell monotonically
+  await page.getByTestId('meadow-freecell-undo').click()
+  await expect(page.getByTestId('meadow-freecell-moves')).toHaveText('0m')
+  await expect(page.getByTestId('meadow-freecell-undo')).toBeDisabled()
+  await expect(page.getByTestId('meadow-freecell-root')).toHaveAttribute('data-max-freecells', '5')
+  await expect(page.getByTestId('meadow-freecell-root')).toHaveAttribute('data-rescue-used', 'true')
+
+  // Reset restores fresh 4-FreeCell deal
+  await page.getByTestId('meadow-freecell-restart').click()
+  await expect(page.getByTestId('meadow-freecell-root')).toHaveAttribute('data-max-freecells', '4')
+  await expect(page.getByTestId('meadow-freecell-rescue')).toBeEnabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1242,7 +1281,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

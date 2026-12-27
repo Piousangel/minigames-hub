@@ -1827,6 +1827,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='botanical-mahjong'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='meadow-freecell'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='meadow-freecell'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='meadow-freecell'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Meadow FreeCell 52-card botanical solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-meadow-freecell] {
+  --mf-bg: #f2eee2;
+  --mf-bg2: #dde3cf;
+  --mf-card: #fffef7;
+  --mf-card-hi: #fffffc;
+  --mf-ink: #1d2b1d;
+  --mf-soft: #4c5e48;
+  --mf-bd: #c4ceb4;
+  --mf-frame2: #9eae8c;
+  --mf-forest: #1d5e3d;
+  --mf-gold: #8c5200;
+  --mf-gold-lo: #573100;
+  --mf-gold-bd: #c99636;
+  --mf-gold-bg: #fcebc4;
+  --mf-done-bg: #dcf0e3;
+  --mf-done-ink: #155231;
+  --mf-low-bg: #fde2e6;
+  --mf-low-ink: #8b1b2e;
 }
 
 /* Botanical Mahjong 2.5D Shanghai solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
