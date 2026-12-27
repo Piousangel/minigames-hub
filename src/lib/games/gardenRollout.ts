@@ -187,6 +187,8 @@ export const GARDEN_BATCHES = {
   v: ['dewdrop-pop'],
   // Bloom Cascade: botanical 8x8 swap match-3 & cascade combo canvas inside paper garden frame
   w: ['bloom-cascade'],
+  // Botanical Mahjong: 2.5D botanical Shanghai mahjong solitaire canvas inside paper garden frame
+  x: ['botanical-mahjong'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -305,6 +307,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'honeycomb-hexa',
   'dewdrop-pop',
   'bloom-cascade',
+  'botanical-mahjong',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -332,6 +335,7 @@ export const GARDEN_CANVAS = [
   'honeycomb-hexa',
   'dewdrop-pop',
   'bloom-cascade',
+  'botanical-mahjong',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

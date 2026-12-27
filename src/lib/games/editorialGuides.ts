@@ -614,6 +614,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'botanical-mahjong': {
+    genre: '3D Botanical Shanghai Mahjong Solitaire & Daily Tile-Pair Puzzle',
+    controlsTitle: 'Reverse painter-order tapping, Free-tile contrast toggle, and full keyboard navigation',
+    controls:
+      'Tap or click any unobstructed ivory tile to lift it in a warm golden selection ring, then tap a matching free tile to clear the pair immediately; tapping a non-matching free tile smoothly switches your selection, while tapping a blocked tile triggers a brief shake cue without breaking your streak. On desktop keyboards, pressing Arrow keys focuses the canvas automatically and glides a dashed emerald reticle spatially across free tiles, Tab and Shift+Tab cycle every open piece in reading order, and Space or Enter selects or clears pairs. Dedicated single-key shortcuts keep pace effortless: F toggles blocked-tile dimming, H highlights the top-layer open pair, Z or U rewinds up to 80 moves, S fires Sunbeam Shuffle & Reveal once per sanctuary, R resets the layout, M mutes Web Audio chimes, and Escape clears selection or closes modals.',
+    mechanicsTitle: 'Half-unit 2.5D occlusion graph, reverse-pair generation, and forward solvability proof',
+    mechanics:
+      'Botanical Mahjong models each ceramic piece on a half-unit 2.5D grid spanning [x, x+2) × [y, y+2) at height z, matching classic Shanghai overhang physics down to single-corner overlaps. A tile unlocks strictly when zero active pieces on z+1 intersect its footprint and either x−2 or x+2 on layer z is clear across its vertical span. Six sculpted layouts—Seedbed (72), Greenhouse (84), Lotus Terrace (96), Garden Bridge (108), Pagoda Courtyard (120), and five-tier Botanical Turtle (144)—rotate across 100 deterministic Campaign Gardens and 108-tile Daily UTC challenges hashed with FNV-1a and Mulberry32. Every deal is peeled top-down in solvable pairs and verified by an independent forward solver before play begins, and the once-per-board Sunbeam Shuffle re-solves any remaining tiles (even unstacking vertical towers) while keeping shuffle usage monotonic across subsequent undos.',
+    accessibilityTitle: 'Colorblind-safe 42-face botanical iconography, zero-shift cabinet, and pause-safe clock',
+    accessibility:
+      'Every tile family combines high-contrast ink tones with unmistakable geometric silhouettes and bold corner indices: vertical green Bamboo stalks, ringed cobalt Seeds, crimson Petals numeral medallions with three dots, violet compass-cross Winds (N/E/S/W), Sun rays, Dew teardrop, and Moss trefoil Dragons, plus gold-badged Seasons (S1–S4) and rose-badged Blossoms (F1–F4). Fixed cabinet proportions (500 px mobile, 560 px wide), single-row 45-pixel dock buttons, and contained inline modals maintain strict zero cumulative layout shift from 360-pixel screens to wide desktop monitors. Reduced-motion settings disable burst particles and shake oscillations, Web Audio stays silent until gesture, and every session runs purely in tab memory with zero cookies or browser storage writes.',
+    extraFaq: [
+      {
+        q: 'Does Botanical Mahjong pause the timer during Help or tab switches, and is it free with no sign-up?',
+        a: 'Yes. The elapsed timer accumulates active play milliseconds only, freezing immediately when you open the How to Play dialog, view the win or deadlock summary, or switch browser tabs, then resuming seamlessly with zero clock jump. All 100 Campaign Gardens and every Daily UTC deal play 100% free in your browser with no account, no external scripts, and zero cookies or browser storage keys.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/bloom-cascade', label: 'Bloom Cascade', note: 'daily 8×8 botanical match-3 cascade puzzle' },
+      { href: '/meadow-peaks', label: 'Meadow Peaks', note: 'daily botanical TriPeaks card solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

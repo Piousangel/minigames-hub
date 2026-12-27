@@ -200,6 +200,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'honeycomb-hexa': { icon: '🍯', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-10', controls: ['drag', 'tap', 'arrows'] },
 'dewdrop-pop': { icon: '💧', accent: 'amber', category: 'Arcade', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-11', controls: ['drag', 'tap', 'arrows'] },
 'bloom-cascade': { icon: '🌸', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-12', controls: ['drag', 'tap', 'arrows'] },
+'botanical-mahjong': { icon: '🀄', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-13', controls: ['tap', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

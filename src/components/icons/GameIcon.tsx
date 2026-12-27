@@ -1256,6 +1256,16 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // botanical-mahjong — layered 3D mahjong tile with bamboo leaf & sunlit seed crest
+  'botanical-mahjong': (
+    <>
+      <rect x="6.5" y="4.5" width="12.5" height="16.5" rx="2.2" {...soft} />
+      <rect x="4.5" y="2.8" width="12.5" height="16.5" rx="2.2" />
+      <path d="M10.75 6.4C8.9 8.7 8.2 11 8.2 13.1C8.2 14.9 9.3 16 10.75 16.3C12.2 16 13.3 14.9 13.3 13.1C13.3 11 12.6 8.7 10.75 6.4Z" {...soft} />
+      <circle cx="10.75" cy="11.4" r="1.4" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>
