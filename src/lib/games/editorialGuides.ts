@@ -568,6 +568,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'dewdrop-pop': {
+    genre: 'Botanical Offset-Hex Bubble Shooter & Daily Aim Puzzle',
+    controlsTitle: 'Wall-bounce drag aiming, direct tap launch, Next-orb swap, and keyboard fine-tuning',
+    controls:
+      'Glide your cursor or hold a finger anywhere across the conservatory glass to bend the live dotted wall-bounce preview onto your target socket, then release to launch—or simply tap a spot above the launcher for brisk one-hand shooting. Pulling the pointer noticeably below the pedestal aborts aim cleanly, and tapping the recessed NEXT orb dock beside the launcher swaps active and queued colors without firing. Desktop keyboard play matches pointer precision with focus-safe button isolation: tap ArrowLeft, ArrowRight, A, or D to steer (hold Shift for ultra-fine 0.025-radian steps), press ArrowUp, Space, or Enter to shoot while the stage holds focus, S to swap spheres, Z or U to undo, C to activate Sunbeam Clear, R to restart, M to mute glassy chimes, and Escape to dismiss open modals.',
+    mechanicsTitle: 'Exact raycast wall reflections, parity-safe ceiling drops, and double-point avalanches',
+    mechanics:
+      'Dewdrop Pop models thirteen offset hex rows (11 even columns alternating with 10 indented odd columns) inside a 22-unit wide glass frame. Every preview and live launch shares one deterministic raycast stepping 0.08 radii per increment, reflecting accurately off left and right panes at x = 1 and x = 21 before snapping onto the nearest ceiling-anchored empty neighbor within 1.78 radii. Pops of three or more score 25 × popped × streak (capped at ×5), immediately followed by a row-zero connectivity sweep that drops detached floating clusters for 50 × dropped × streak avalanche points. Depleting the green Drop Pips adds a seeded ceiling row while flipping row parity so standing spheres keep exact horizontal positions, and crossing Row 12 triggers Danger Line recovery.',
+    accessibilityTitle: 'Seven colorblind-ready dewdrop emblems, locked stage dimensions, and session-only privacy',
+    accessibility:
+      'Each botanical glaze embeds a crisp white vector symbol—sunburst, leaf, four-petal blossom, teardrop, diamond, crescent moon, or three-berry cluster—ensuring effortless match recognition for players with color vision deficiency on compact 360-pixel screens. Fixed cabinet geometry (500 px handheld, 560 px wide) with single-line 44-pixel dock buttons and contained dialogs eliminates cumulative layout shift completely. Reduced-motion settings skip flying travel arcs and sparkle bursts, Web Audio unlocks strictly after input and mutes cleanly, and every conservatory board executes locally in volatile tab memory with zero browser storage entries, accounts, or tracking scripts.',
+    extraFaq: [
+      {
+        q: 'Does Dewdrop Pop pause the run clock during the help overlay, and can I play free without sign-up or cookies?',
+        a: 'Yes. The conservatory timer accumulates only active play seconds, freezing immediately whenever you open the How to Play guide or background the browser tab and resuming cleanly without elapsed jumps. All 100 Campaign conservatories and every Daily UTC board run completely free in your browser with no account registration, no external font requests, and no browser storage keys or tracking cookies.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/honeycomb-hexa', label: 'Honeycomb Hexa', note: '2.5D daily botanical hexa stack-sort puzzle' },
+      { href: '/vine-link', label: 'Vine Link', note: 'full-cover daily botanical Numberlink puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**
