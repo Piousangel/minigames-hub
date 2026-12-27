@@ -1305,6 +1305,21 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // clover-klondike — stacked botanical Klondike card with concrete hex emerald clover emblem (Satori OG safe)
+  'clover-klondike': (
+    <>
+      <rect x="3" y="4" width="12" height="16" rx="2.4" fill="#e6f2ea" />
+      <rect x="3" y="4" width="12" height="16" rx="2.4" />
+      <rect x="9" y="3" width="12" height="18" rx="2.6" fill="#fffef8" />
+      <rect x="9" y="3" width="12" height="18" rx="2.6" />
+      <circle cx="15" cy="9.4" r="2.0" fill="#0e4729" stroke="none" />
+      <circle cx="13" cy="12.2" r="2.0" fill="#0e4729" stroke="none" />
+      <circle cx="17" cy="12.2" r="2.0" fill="#0e4729" stroke="none" />
+      <circle cx="15" cy="11.6" r="1.1" fill="#d9921c" stroke="none" />
+      <path d="M15 13.2L13.7 17.6H16.3Z" fill="#0e4729" stroke="none" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

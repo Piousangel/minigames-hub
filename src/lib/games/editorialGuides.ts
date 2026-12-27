@@ -706,6 +706,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'clover-klondike': {
+    genre: 'Botanical 52-Card Classic Draw-1 & Draw-3 Klondike Solitaire',
+    controlsTitle: '1-Tap Smart Move, direct drag-and-drop runs, and full keyboard table control',
+    controls:
+      'Click or tap any eligible waste card, reserve pocket card, or face-up tableau sequence to send it via 1-Tap Smart Move to its strongest legal destination, or drag single cards and contiguous alternating-color runs directly onto glowing green drop targets. You can also command the entire card table immediately from document focus without reaching for a pointer: Arrow keys focus the canvas smoothly and glide the dashed gold cursor across Stock, Waste, Golden Pocket, all four Suit Foundations, and tableau columns 1 through 7; number keys 1 through 7 select a column (pressing the same column repeatedly walks selection upward along a movable alternating run before clearing); Space or Enter activates the focused slot or dispatches a smart move while preserving native button activation on focused toolbar controls; D draws one or three cards from Stock or recycles Waste; H displays a Smart Hint in the dedicated status strip; U, Z, or Ctrl+Z steps backward through unrestricted Undo history; G or P unlocks or uses the 1× Golden Pocket; C toggles 4-Color Botanical versus Classic 2-Color ink; T jumps between Level 1 Draw-1 and Level 51 Draw-3 in Gardens mode; R resets the active deal; M silences synthesized Web Audio harp tones; ? reveals the rules reference overlay; and Escape closes dialogs or clears selection.',
+    mechanicsTitle: 'Reverse-constructed 52-card solvability, Draw-3 fan parity, and monotonic Golden Pocket',
+    mechanics:
+      'Every Clover Klondike layout across the 100-stage campaign (Levels 1–50 Draw-1 Sunlit Meadow with par 90–102 and Levels 51–100 Draw-3 Royal Conservatory with par 118–130) alongside 1,000 sequential UTC calendar layouts starts as four completed Ace-to-King suit stacks unwound deterministically through legal Klondike draws, recycles, and alternating transfers into the authentic 28-card sloped tableau plus 24-card Stock. Independent clean-room forward replay proves exact 52-card conservation and 100% winnability without Golden Pocket. Moving off a hidden card flips the exposed leaf automatically, Safe Auto-Foundation Glide advances Aces, Twos, and protected ranks whose opposite-color parents already stand on foundations, and Auto-Complete sweeps uncovered sweepable endgames to 52/52. Scoring awards +100 per foundation card (5,200 maximum), +20 per newly revealed card beyond the opening seven, and +10 per valid alternating tableau pair, topped by a +500 pure no-rescue bonus, up to (par + 30 − moves) × 12 efficiency points, and up to (360 − elapsed seconds) × 3 speed points. Unlocking the 1× Golden Pocket opens one reserve slot for a single top card and remains monotonically latched across unlimited Undo steps.',
+    accessibilityTitle: 'WCAG AAA 7.21:1+ contrast palette, non-overlapping hint strip, and zero-shift cabinet',
+    accessibility:
+      'High-DPI canvas rendering enforces mathematically verified WCAG AAA contrast strictly above 7.0:1 across every card stop (#fffef9, #faf5e8, #f2ead6), tinted center medallion, dimmed fanned Draw-3 waste strip, greenhouse felt surface (#21543a to #113423), and status bar—pairing Emerald Leaf Spades (#0e4729, 7.88:1–10.65:1), Crimson Rose Hearts (#820d23, 7.57:1–10.24:1), Slate Clover Clubs (#1c2d42, 10.23:1–13.83:1), Amber Sunburst Diamonds (#6e2e00, 7.49:1–10.13:1), Classic 2-Color ink (#17241c, 13.42:1 on #f2ead6), Stock badge (#fcebc4 on #102418, 13.84:1), unlocked Golden Pocket (#4d2800 on #ecd286–#fef4d4, 8.73:1–11.80:1), felt labels (#f4faf5 and #fae8b4, >= 7.21:1), and status strip text (#17261d and #314431 on #fffef8, 15.61:1 and 10.38:1). Transient Smart Hints wrap inside a dedicated fixed-height strip (34 px handheld, 30 px desktop) strictly below the canvas so hints never overlap cards or truncate on 360-pixel screens, while fixed 512 px / 580 px cabinet geometry keeps Cumulative Layout Shift at 0.000000. Reduced-motion mode suppresses flights, ripples, particles, win waterfalls, shakes, and pulsing outlines with zero idle animation frames, while an active-play millisecond timer halts whenever the rules overlay, completion card, or background tab takes focus—keeping state wholly in memory without cookies or analytics.',
+    extraFaq: [
+      {
+        q: 'Will the elapsed clock freeze during rules review or tab switches, and is registration needed?',
+        a: 'Yes. The elapsed timer measures live card-table intervals exclusively—pausing instantly whenever you inspect the rules sheet, examine the victory breakdown, or leave the tab, then continuing cleanly without adding idle seconds. Both the 100-level campaign and every UTC calendar deal launch free right inside your browser without registration, installs, cookies, or tracking tags.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/meadow-freecell', label: 'Meadow FreeCell', note: 'daily 52-card supermove FreeCell solitaire' },
+      { href: '/spider-bloom', label: 'Spider Bloom', note: 'daily 104-card botanical Spider Solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

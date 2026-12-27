@@ -120,4 +120,5 @@ export const OBJECTIVES: Record<string, string> = {
   'meadow-freecell': 'Build all four suit foundations from Ace to King using smart supermoves, four FreeCells, and a 1× 5th Gold FreeCell.',
   'spider-bloom': 'Weave eight same-suit King-to-Ace runs across ten columns using smart moves, five Stock deals, and a 1× Golden Pocket.',
   'meadow-sudoku': 'Fill every row, column, and 3×3 garden box with 1–9 using pure logic, auto-pruning notes, and 1× Sunbeam Reveal.',
+  'clover-klondike': 'Build all four suit foundations from Ace to King across seven tableau columns with Draw-1 & Draw-3 stock and 1× Golden Pocket.',
 }
