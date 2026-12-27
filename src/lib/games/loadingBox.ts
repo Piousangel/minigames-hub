@@ -154,7 +154,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'botanical-mahjong': { m: 500, d: 560 },
   'meadow-freecell': { m: 500, d: 560 },
   'spider-bloom': { m: 500, d: 560 },
-  'meadow-sudoku': { m: 524, d: 620 },
+  'meadow-sudoku': { m: 540, d: 620 },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */

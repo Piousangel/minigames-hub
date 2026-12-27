@@ -539,8 +539,10 @@ export function GameMeadowSudoku() {
 
       if (res.mistake) {
         audioRef.current?.bad()
-        e.anims.shakeIdx = idx
-        e.anims.shakeT0 = now
+        if (!e.reduced) {
+          e.anims.shakeIdx = idx
+          e.anims.shakeT0 = now
+        }
         const msg =
           res.peerConflict && res.peerConflict.length > 0
             ? `Conflict: ${digit} already appears in this row, column, or box`
@@ -554,9 +556,11 @@ export function GameMeadowSudoku() {
         }
         if (res.newUnits && res.newUnits.length > 0) {
           audioRef.current?.unit()
-          res.newUnits.forEach((u, i) => {
-            e.anims.ripples.push({ unit: u, t0: now + i * 70, dur: 520 })
-          })
+          if (!e.reduced) {
+            res.newUnits.forEach((u, i) => {
+              e.anims.ripples.push({ unit: u, t0: now + i * 70, dur: 520 })
+            })
+          }
           if (cellRect) {
             e.anims.popups.push({
               x: cellRect.x + cellRect.w / 2,
@@ -659,9 +663,11 @@ export function GameMeadowSudoku() {
         now,
       )
     }
-    res.newUnits.forEach((u, i) => {
-      e.anims.ripples.push({ unit: u, t0: now + 60 + i * 70, dur: 520 })
-    })
+    if (!e.reduced) {
+      res.newUnits.forEach((u, i) => {
+        e.anims.ripples.push({ unit: u, t0: now + 60 + i * 70, dur: 520 })
+      })
+    }
     syncHud()
     scheduleAnimRef.current()
     const msg = `Sunbeam Reveal locked ${res.digit} at ${rcLabel(res.idx)}!`
@@ -1026,7 +1032,7 @@ export function GameMeadowSudoku() {
     }
   }
 
-  // Exact-height SSR / pre-effect skeleton (524px mobile, 620px desktop -> 0.000000 CLS)
+  // Exact-height SSR / pre-effect skeleton (540px mobile, 620px desktop -> 0.000000 CLS)
   if (!hud) {
     return (
       <div
@@ -1035,7 +1041,7 @@ export function GameMeadowSudoku() {
         data-meadow-sudoku
       >
         <div
-          className="h-[524px] w-full rounded-2xl border-2 border-garden-ink/30 bg-garden-cream/60 sm:h-[620px]"
+          className="h-[540px] w-full rounded-2xl border-2 border-garden-ink/30 bg-garden-cream/60 sm:h-[620px]"
           aria-hidden="true"
         />
       </div>
@@ -1223,9 +1229,9 @@ export function GameMeadowSudoku() {
         </div>
       </div>
 
-      {/* Main Botanical Sudoku Cabinet (fixed 436px mobile / 532px desktop -> 524px / 620px exact total) */}
+      {/* Main Botanical Sudoku Cabinet (fixed 452px mobile / 532px desktop -> 540px / 620px exact total) */}
       <div
-        className="relative mt-1.5 flex h-[436px] w-full flex-col overflow-hidden rounded-2xl border-2 border-garden-ink bg-[var(--ms-bg)] text-[var(--ms-ink)] sm:h-[532px]"
+        className="relative mt-1.5 flex h-[452px] w-full flex-col overflow-hidden rounded-2xl border-2 border-garden-ink bg-[var(--ms-bg)] text-[var(--ms-ink)] sm:h-[532px]"
         data-testid="meadow-sudoku-workspace"
       >
         {/* High-DPI 9×9 Botanical Sudoku Canvas */}
@@ -1242,17 +1248,30 @@ export function GameMeadowSudoku() {
             data-testid="meadow-sudoku-canvas"
             className="block h-full w-full cursor-pointer touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ms-gold)]"
           />
+        </div>
 
-          {/* Non-overlapping Bottom Toast */}
-          {toast && !showScorecard && !showInfo && (
-            <div
+        {/* Dedicated Fixed-Height Non-Overlapping Status & Smart Logic Hint Strip (zero Row-9 overlap, zero truncation, 0.000000 CLS) */}
+        <div
+          className={`flex h-[34px] shrink-0 items-center justify-center border-t border-[var(--ms-bd)] px-2 text-center transition-colors sm:h-[30px] ${
+            toast && !showScorecard && !showInfo
+              ? 'bg-[var(--ms-ink)] text-[var(--ms-card)]'
+              : 'bg-[var(--ms-card)] text-[var(--ms-soft)]'
+          }`}
+          data-testid="meadow-sudoku-status-bar"
+        >
+          {toast && !showScorecard && !showInfo ? (
+            <p
               role="status"
               aria-live="polite"
               data-testid="meadow-sudoku-toast"
-              className="pointer-events-none absolute bottom-2 left-1/2 z-10 max-w-[94%] -translate-x-1/2 truncate rounded-full border border-[var(--ms-gold-bd)] bg-[var(--ms-ink)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--ms-card)] shadow-md"
+              className="w-full text-[10.5px] leading-[1.2] font-semibold sm:text-[11.5px]"
             >
               {toast}
-            </div>
+            </p>
+          ) : (
+            <p className="w-full font-mono text-[10px] leading-tight font-semibold sm:text-[11px]">
+              {rcLabel(hud.selected)} · {hud.selectedLocked ? 'Locked clue' : hud.notesMode ? 'Notes ON' : 'Open square'} · Press H for Logic Hint
+            </p>
           )}
         </div>
 

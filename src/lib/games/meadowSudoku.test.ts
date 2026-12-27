@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SUDOKU_PALETTE } from './meadowSudokuCanvas'
 import {
   MAX_CAMPAIGN_LEVEL,
   PEERS,
@@ -557,5 +558,60 @@ describe('Meadow Sudoku Gameplay — Notes Pruning, 9-of-9 Counts, Undo + Sunbea
     expect(updateRunTimer(tm, 19500, true)).toBe(3)
     expect(updateRunTimer(tm, 21500, true)).toBe(5)
     expect(formatTime(125)).toBe('2:05')
+  })
+
+  it('WCAG AAA numeral & pencil-mark contrast strictly exceeds 7.0:1 across all 25 cell states', () => {
+    const hexToRgb = (h: string): [number, number, number] => {
+      const n = parseInt(h.slice(1), 16)
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    }
+    const lum = ([r, g, b]: [number, number, number]) => {
+      const f = (v: number) => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+    }
+    const ratio = (a: [number, number, number], b: [number, number, number]) => {
+      const x = lum(a)
+      const y = lum(b)
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+    }
+    const pairs: [string, string, string][] = [
+      ['given normal', SUDOKU_PALETTE.givenInk, '#f0ecdc'],
+      ['given peer', SUDOKU_PALETTE.givenInk, '#e2e9da'],
+      ['given same-digit', SUDOKU_PALETTE.givenInk, '#d0e7d4'],
+      ['given hint-unit', SUDOKU_PALETTE.givenInk, '#f6efd1'],
+      ['given selected', SUDOKU_PALETTE.givenInk, '#c5e3cb'],
+      ['player normal', SUDOKU_PALETTE.playerInk, '#fffef9'],
+      ['player peer', SUDOKU_PALETTE.playerInk, '#e7f1e6'],
+      ['player same-digit', SUDOKU_PALETTE.playerInk, '#d0e7d4'],
+      ['player hint-unit', SUDOKU_PALETTE.playerInk, '#f6efd1'],
+      ['player selected', SUDOKU_PALETTE.playerInk, '#c5e3cb'],
+      ['revealed normal', SUDOKU_PALETTE.revealedInk, '#fdf2cf'],
+      ['revealed peer', SUDOKU_PALETTE.revealedInk, '#f7e8b4'],
+      ['revealed same-digit', SUDOKU_PALETTE.revealedInk, '#f5de96'],
+      ['revealed hint-unit', SUDOKU_PALETTE.revealedInk, '#f6efd1'],
+      ['revealed selected', SUDOKU_PALETTE.revealedInk, '#f8df8c'],
+      ['conflict normal', SUDOKU_PALETTE.conflictInk, '#fde2e6'],
+      ['conflict selected', SUDOKU_PALETTE.conflictInk, '#f9c8d0'],
+      ['note normal', SUDOKU_PALETTE.noteInk, '#fffef9'],
+      ['note peer', SUDOKU_PALETTE.noteInk, '#e7f1e6'],
+      ['note hint-unit', SUDOKU_PALETTE.noteInk, '#f6efd1'],
+      ['note selected', SUDOKU_PALETTE.noteInk, '#c5e3cb'],
+    ]
+    for (const [label, fg, bg] of pairs) {
+      expect(ratio(hexToRgb(fg), hexToRgb(bg)), label).toBeGreaterThan(7.0)
+    }
+    const haloFg = hexToRgb('#1d5939')
+    for (const bg of ['#fffef9', '#e7f1e6', '#f6efd1', '#c5e3cb']) {
+      const b = hexToRgb(bg)
+      const comp: [number, number, number] = [
+        haloFg[0] * 0.16 + b[0] * 0.84,
+        haloFg[1] * 0.16 + b[1] * 0.84,
+        haloFg[2] * 0.16 + b[2] * 0.84,
+      ]
+      expect(ratio(hexToRgb(SUDOKU_PALETTE.noteHiInk), comp), `note-hi ${bg}`).toBeGreaterThan(7.0)
+    }
   })
 })

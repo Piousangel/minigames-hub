@@ -21,6 +21,19 @@ const SERIF_FONT = 'Georgia,"Times New Roman",serif'
 const SANS_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))
 
+/**
+ * WCAG AAA (> 7.0:1 across every cell state: normal, peer, same-digit, hint-unit, selected, conflict)
+ * verified via WCAG 2.1 relative luminance (minimum ratio 7.48:1 on #7a0c1e over #f9c8d0).
+ */
+export const SUDOKU_PALETTE = {
+  givenInk: '#17261d',
+  playerInk: '#0c4226',
+  revealedInk: '#542e00',
+  conflictInk: '#7a0c1e',
+  noteInk: '#213327',
+  noteHiInk: '#0a351e',
+} as const
+
 export interface SudokuLayout {
   readonly stageW: number
   readonly stageH: number
@@ -211,13 +224,15 @@ export function drawSudokuStage(params: DrawSudokuStageParams): boolean {
   if (hintActive && !reduced) needsMore = true
 
   let shkX = 0
-  if (anims.shakeIdx >= 0) {
+  if (reduced) {
+    anims.shakeIdx = -1
+  } else if (anims.shakeIdx >= 0) {
     const p = clamp(Math.max(0, now - anims.shakeT0) / 240, 0, 1)
     if (p >= 1) {
       anims.shakeIdx = -1
     } else {
       needsMore = true
-      if (!reduced) shkX = Math.sin(p * Math.PI * 6) * 4 * (1 - p)
+      shkX = Math.sin(p * Math.PI * 6) * 4 * (1 - p)
     }
   }
 
@@ -277,33 +292,37 @@ export function drawSudokuStage(params: DrawSudokuStageParams): boolean {
     }
   }
 
-  // Unit completion wave ripples (Wave 14 safe: elapsed >= 0, stagger wait)
-  for (let i = anims.ripples.length - 1; i >= 0; i--) {
-    const rp = anims.ripples[i]
-    if (now < rp.t0) {
+  // Unit completion wave ripples (suppressed completely under prefers-reduced-motion; Wave 14 safe)
+  if (reduced) {
+    anims.ripples.length = 0
+  } else {
+    for (let i = anims.ripples.length - 1; i >= 0; i--) {
+      const rp = anims.ripples[i]
+      if (now < rp.t0) {
+        needsMore = true
+        continue
+      }
+      const p = clamp(Math.max(0, now - rp.t0) / Math.max(1, rp.dur), 0, 1)
+      if (p >= 1) {
+        anims.ripples.splice(i, 1)
+        continue
+      }
       needsMore = true
-      continue
+      const cells = UNITS[rp.unit]
+      c.save()
+      for (let k = 0; k < 9; k++) {
+        const delay = k * 0.065
+        const lp = clamp((p - delay) / (1 - delay * 0.6), 0, 1)
+        if (lp <= 0 || lp >= 1) continue
+        const a = Math.sin(lp * Math.PI) * 0.34
+        const ci = cells[k]
+        const x = ox + (ci % 9) * cell
+        const y = oy + ((ci / 9) | 0) * cell
+        c.fillStyle = `rgba(44,148,88,${a.toFixed(3)})`
+        c.fillRect(x, y, cell, cell)
+      }
+      c.restore()
     }
-    const p = clamp(Math.max(0, now - rp.t0) / Math.max(1, rp.dur), 0, 1)
-    if (p >= 1) {
-      anims.ripples.splice(i, 1)
-      continue
-    }
-    needsMore = true
-    const cells = UNITS[rp.unit]
-    c.save()
-    for (let k = 0; k < 9; k++) {
-      const delay = k * 0.065
-      const lp = clamp((p - delay) / (1 - delay * 0.6), 0, 1)
-      if (lp <= 0 || lp >= 1) continue
-      const a = Math.sin(lp * Math.PI) * 0.34
-      const ci = cells[k]
-      const x = ox + (ci % 9) * cell
-      const y = oy + ((ci / 9) | 0) * cell
-      c.fillStyle = `rgba(44,148,88,${a.toFixed(3)})`
-      c.fillRect(x, y, cell, cell)
-    }
-    c.restore()
   }
 
   // Placement & Sunbeam pulses (clamped >= 0, radius >= 0.5)
@@ -387,7 +406,7 @@ export function drawSudokuStage(params: DrawSudokuStageParams): boolean {
     c.restore()
   }
 
-  // Digits & 3×3 pencil-mark micro-digits (WCAG AAA >= 7:1 contrast)
+  // Digits & 3×3 pencil-mark micro-digits (WCAG AAA > 7.0:1 across all 25 states; min 7.48:1)
   const digFont = Math.max(15, Math.round(cell * 0.58))
   const noteFont = Math.max(8, Math.min(12.5, cell * 0.285))
 
@@ -413,13 +432,13 @@ export function drawSudokuStage(params: DrawSudokuStageParams): boolean {
           TAU,
         )
         c.fill()
-        c.fillStyle = '#6e4100'
+        c.fillStyle = SUDOKU_PALETTE.revealedInk
         c.font = `700 ${digFont}px ${SERIF_FONT}`
       } else if (st.givens[i]) {
-        c.fillStyle = conf[i] ? '#9e152c' : '#17261d'
+        c.fillStyle = conf[i] ? SUDOKU_PALETTE.conflictInk : SUDOKU_PALETTE.givenInk
         c.font = `700 ${digFont}px ${SERIF_FONT}`
       } else {
-        c.fillStyle = conf[i] ? '#9e152c' : '#145232'
+        c.fillStyle = conf[i] ? SUDOKU_PALETTE.conflictInk : SUDOKU_PALETTE.playerInk
         c.font = `700 ${digFont}px ${SANS_FONT}`
       }
       c.textAlign = 'center'
@@ -445,7 +464,7 @@ export function drawSudokuStage(params: DrawSudokuStageParams): boolean {
           c.arc(nx, ny - 0.4, Math.max(1.8, sub * 0.44), 0, TAU)
           c.fill()
         }
-        c.fillStyle = hi ? '#11472a' : '#35483b'
+        c.fillStyle = hi ? SUDOKU_PALETTE.noteHiInk : SUDOKU_PALETTE.noteInk
         c.font = `${hi ? '800' : '600'} ${noteFont.toFixed(1)}px ${SANS_FONT}`
         c.fillText(String(n), nx, ny)
       }
