@@ -53,6 +53,8 @@ export interface LicenseTier {
   name: string
   shortLabel: string
   price: string
+  minPrice: number
+  maxPrice?: number
   unit: string
   badge?: string
   audience: string
@@ -349,6 +351,8 @@ export const LICENSE_TIERS: LicenseTier[] = [
     name: 'Non-Exclusive Embed License',
     shortLabel: 'Embed License ($500–$900)',
     price: '$500–$900',
+    minPrice: 500,
+    maxPrice: 900,
     unit: 'per game',
     audience: 'HTML5 game portals, education platforms, newsletters, and corporate intranets',
     summary:
@@ -368,6 +372,8 @@ export const LICENSE_TIERS: LicenseTier[] = [
     name: 'Branded Whitelabel Reskin',
     shortLabel: 'Whitelabel Reskin ($1,500–$2,500)',
     price: '$1,500–$2,500',
+    minPrice: 1500,
+    maxPrice: 2500,
     unit: 'per campaign',
     badge: 'Popular for Campaigns',
     audience: 'Startups, marketing teams, product launches, and in-app retention widgets',
@@ -388,6 +394,7 @@ export const LICENSE_TIERS: LicenseTier[] = [
     name: 'Custom Interactive + API Hook',
     shortLabel: 'Custom + API Hook ($3,000+)',
     price: '$3,000+',
+    minPrice: 3000,
     unit: 'per project',
     audience: 'EdTech products, media publishers, and B2B SaaS loyalty or promo programs',
     summary:

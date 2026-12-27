@@ -4,8 +4,14 @@ import LicensingPage from './page'
 import ContactPage from '@/app/contact/page'
 import { siteConfig } from '@/lib/siteConfig'
 import {
+  OFFLINE_VAULT_FILE_SIZE,
   OFFLINE_VAULT_LICENSING_CTA_URL,
   OFFLINE_VAULT_LICENSING_STORE_URL,
+  OFFLINE_VAULT_NAME,
+  OFFLINE_VAULT_PRICE_VALID_UNTIL,
+  OFFLINE_VAULT_SALE_PRICE,
+  OFFLINE_VAULT_SALE_URL,
+  OFFLINE_VAULT_STORE_URL,
 } from '@/lib/vault'
 
 function countWords(text: string): number {
@@ -107,21 +113,99 @@ describe('/licensing B2B storefront & /contact depth', () => {
     expect(vaultPrimaryCta!.getAttribute('rel')).toBe('noopener noreferrer')
     expect(vaultPrimaryCta!.textContent?.trim()).toBe('Get 24-Game Offline Vault ($4.99, -50%) →')
 
+    const heroVaultChip = main.querySelector('a[data-testid="hero-offline-vault-chip"]')
+    expect(heroVaultChip).not.toBeNull()
+    expect(heroVaultChip!.getAttribute('href')).toBe('#offline-vault')
+    expect(heroVaultChip!.textContent?.trim()).toBe('Offline 24-Game Vault ($4.99)')
+
     const vaultSecondaryLink = main.querySelector('a[data-testid="licensing-vault-secondary-link"]')
     expect(vaultSecondaryLink).not.toBeNull()
     expect(vaultSecondaryLink!.getAttribute('href')).toBe(OFFLINE_VAULT_LICENSING_STORE_URL)
     expect(vaultSecondaryLink!.getAttribute('target')).toBe('_blank')
     expect(vaultSecondaryLink!.getAttribute('rel')).toBe('noopener noreferrer')
-    expect(vaultSecondaryLink!.textContent?.trim()).toBe('View full 24-game roster & free browser demo on itch.io')
+    expect(vaultSecondaryLink!.textContent?.trim()).toBe('View 24-game roster & free demo on itch.io')
 
-    // Structured JSON-LD contains Service, FAQPage, BreadcrumbList
+    // Structured JSON-LD contains Service, SoftwareApplication/Product Vault Offer, FAQPage, BreadcrumbList
     const ldNode = doc.querySelector('script[type="application/ld+json"]')
     expect(ldNode).not.toBeNull()
-    const ld = JSON.parse(ldNode!.textContent!) as { '@graph': { '@type': string }[] }
-    const types = ld['@graph'].map((n) => n['@type'])
-    expect(types).toContain('Service')
-    expect(types).toContain('FAQPage')
-    expect(types).toContain('BreadcrumbList')
+    const ld = JSON.parse(ldNode!.textContent!) as { '@graph': Record<string, unknown>[] }
+    const flatTypes = ld['@graph'].flatMap((n) =>
+      Array.isArray(n['@type']) ? (n['@type'] as string[]) : [String(n['@type'])],
+    )
+    expect(flatTypes).toContain('Service')
+    expect(flatTypes).toContain('SoftwareApplication')
+    expect(flatTypes).toContain('Product')
+    expect(flatTypes).toContain('FAQPage')
+    expect(flatTypes).toContain('BreadcrumbList')
+
+    // Assert $4.99 Launch Week Vault Offer JSON-LD
+    const vaultNode = ld['@graph'].find((n) => n['@id'] === `${siteConfig.url}/licensing#offline-vault`) as
+      | Record<string, unknown>
+      | undefined
+    expect(vaultNode).toBeDefined()
+    expect(vaultNode!.name).toBe(OFFLINE_VAULT_NAME)
+    expect(vaultNode!.url).toBe(OFFLINE_VAULT_STORE_URL)
+    expect(vaultNode!.fileSize).toBe(OFFLINE_VAULT_FILE_SIZE)
+    const vaultOffer = vaultNode!.offers as Record<string, unknown>
+    expect(vaultOffer['@type']).toBe('Offer')
+    expect(vaultOffer.price).toBe(OFFLINE_VAULT_SALE_PRICE)
+    expect(vaultOffer.priceCurrency).toBe('USD')
+    expect(vaultOffer.priceValidUntil).toBe(OFFLINE_VAULT_PRICE_VALID_UNTIL)
+    expect(vaultOffer.availability).toBe('https://schema.org/InStock')
+    expect(vaultOffer.url).toBe(OFFLINE_VAULT_SALE_URL)
+
+    // Assert structured B2B Offer prices ($500 / $1,500 / $3,000 + $50/week sponsor)
+    const serviceNode = ld['@graph'].find((n) => n['@type'] === 'Service') as Record<string, unknown>
+    const offerCatalog = serviceNode.hasOfferCatalog as { itemListElement: Record<string, unknown>[] }
+    expect(offerCatalog.itemListElement).toHaveLength(4)
+    const byName = new Map(offerCatalog.itemListElement.map((o) => [String(o.name), o]))
+
+    const embedOffer = byName.get('Non-Exclusive Embed License')!
+    expect(embedOffer.price).toBe('500')
+    expect(embedOffer.priceCurrency).toBe('USD')
+    expect(embedOffer.availability).toBe('https://schema.org/InStock')
+    expect(embedOffer.url).toBe(`${siteConfig.url}/licensing#pricing`)
+    expect(embedOffer.priceSpecification).toEqual({
+      '@type': 'PriceSpecification',
+      minPrice: 500,
+      maxPrice: 900,
+      priceCurrency: 'USD',
+    })
+
+    const whitelabelOffer = byName.get('Branded Whitelabel Reskin')!
+    expect(whitelabelOffer.price).toBe('1500')
+    expect(whitelabelOffer.priceCurrency).toBe('USD')
+    expect(whitelabelOffer.availability).toBe('https://schema.org/InStock')
+    expect(whitelabelOffer.priceSpecification).toEqual({
+      '@type': 'PriceSpecification',
+      minPrice: 1500,
+      maxPrice: 2500,
+      priceCurrency: 'USD',
+    })
+
+    const customOffer = byName.get('Custom Interactive + API Hook')!
+    expect(customOffer.price).toBe('3000')
+    expect(customOffer.priceCurrency).toBe('USD')
+    expect(customOffer.availability).toBe('https://schema.org/InStock')
+    expect(customOffer.priceSpecification).toEqual({
+      '@type': 'PriceSpecification',
+      minPrice: 3000,
+      priceCurrency: 'USD',
+    })
+
+    const sponsorOffer = byName.get('Static Direct Sponsorship')!
+    expect(sponsorOffer.price).toBe('50')
+    expect(sponsorOffer.priceCurrency).toBe('USD')
+    expect(sponsorOffer.availability).toBe('https://schema.org/InStock')
+    expect(sponsorOffer.url).toBe(`${siteConfig.url}/licensing#sponsor`)
+    expect(sponsorOffer.priceSpecification).toEqual({
+      '@type': 'UnitPriceSpecification',
+      minPrice: 50,
+      maxPrice: 200,
+      priceCurrency: 'USD',
+      unitCode: 'WEE',
+      unitText: 'week',
+    })
   })
 
   it('/contact renders 450–650 words with 4 inquiry tracks, /licensing link, and mailto links', () => {

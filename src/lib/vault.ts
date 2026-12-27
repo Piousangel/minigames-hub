@@ -3,6 +3,12 @@
  * 24-Game Offline Cozy Arcade Vault self-serve checkout bridge.
  * Pure static external links — zero third-party scripts, zero trackers, zero storage keys.
  */
+export const OFFLINE_VAULT_NAME = '24-Game Offline Cozy Arcade Vault'
+export const OFFLINE_VAULT_SALE_PRICE = '4.99'
+export const OFFLINE_VAULT_REGULAR_PRICE = '9.99'
+export const OFFLINE_VAULT_PRICE_VALID_UNTIL = '2027-01-04'
+export const OFFLINE_VAULT_FILE_SIZE = '515 KB'
+
 export const OFFLINE_VAULT_SALE_URL =
   'https://itch.io/s/250403/launch-week-50-off-24-offline-cozy-games'
 
