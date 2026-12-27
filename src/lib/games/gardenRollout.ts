@@ -197,6 +197,8 @@ export const GARDEN_BATCHES = {
   aa: ['meadow-sudoku'],
   // Clover Klondike: 52-card botanical Draw-1/Draw-3 Klondike Solitaire canvas inside paper garden frame
   ab: ['clover-klondike'],
+  // Meadow 2048: botanical 2048 goal-ladder merge puzzle canvas inside paper garden frame
+  ac: ['meadow-2048'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -320,6 +322,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'spider-bloom',
   'meadow-sudoku',
   'clover-klondike',
+  'meadow-2048',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -352,6 +355,7 @@ export const GARDEN_CANVAS = [
   'spider-bloom',
   'meadow-sudoku',
   'clover-klondike',
+  'meadow-2048',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

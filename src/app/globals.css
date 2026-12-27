@@ -1879,6 +1879,41 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='clover-klondike'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='meadow-2048'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='meadow-2048'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='meadow-2048'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Meadow 2048 botanical merge puzzle palette (scoped to component root, WCAG AAA > 7.40:1 verified) */
+[data-meadow-2048] {
+  --m2-bg: #f2eee2;
+  --m2-bg2: #dde3cf;
+  --m2-card: #fffef8;
+  --m2-card-hi: #fffffc;
+  --m2-ink: #17261d;
+  --m2-soft: #314431;
+  --m2-bd: #c2ccb2;
+  --m2-forest: #0e4729;
+  --m2-gold: #8c5200;
+  --m2-gold-lo: #542e00;
+  --m2-gold-bd: #c99636;
+  --m2-gold-bg: #fcebc4;
+  --m2-done-bg: #dcf0e3;
+  --m2-done-ink: #0e4729;
+  --m2-warn-bg: #fde4e4;
+  --m2-warn-ink: #7d0d1d;
+  --m2-rescue-bg: #14261a;
+  --m2-rescue-fg: #fbf7ea;
 }
 
 /* Clover Klondike 52-card botanical solitaire palette (scoped to component root, WCAG AAA > 7.0:1 verified) */

@@ -12,7 +12,7 @@ import { DEFAULT_META, gameMeta, type GameMeta } from '@/lib/games/gameMeta'
  */
 const EXTRA_ORIGINALS = [
   'recoil', 'lagline', 'hunch', 'fizzbeat', 'siteswap', 'shadowfit', 'slosh', 'polarity',
-  'bisect', 'plop-landing', 'acorn-hop', 'slime-slide', 'fence-garden', 'garden-turf', 'sprout-sums', 'sunflower-drop', 'moss-isle', 'halve-it', 'true-hue', 'dead-level', 'tile-bloom', 'nectar-pour', 'petal-stack', 'meadow-peaks', 'nonogram-bloom', 'vine-link', 'honeycomb-hexa', 'dewdrop-pop', 'bloom-cascade', 'botanical-mahjong', 'meadow-freecell', 'spider-bloom', 'meadow-sudoku', 'clover-klondike',
+  'bisect', 'plop-landing', 'acorn-hop', 'slime-slide', 'fence-garden', 'garden-turf', 'sprout-sums', 'sunflower-drop', 'moss-isle', 'halve-it', 'true-hue', 'dead-level', 'tile-bloom', 'nectar-pour', 'petal-stack', 'meadow-peaks', 'nonogram-bloom', 'vine-link', 'honeycomb-hexa', 'dewdrop-pop', 'bloom-cascade', 'botanical-mahjong', 'meadow-freecell', 'spider-bloom', 'meadow-sudoku', 'clover-klondike', 'meadow-2048',
 ]
 export const ORIGINAL_SLUGS: ReadonlySet<string> = new Set([
   ...(collectionIndex['original-games']?.games ?? []),

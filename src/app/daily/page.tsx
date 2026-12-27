@@ -238,6 +238,13 @@ export default function DailyHub() {
           >
             Play Clover Klondike →
           </Link>
+          <Link
+            href="/meadow-2048"
+            data-testid="daily-meadow-2048-link"
+            className="garden-jelly inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-paper px-4 text-[14px] font-semibold text-garden-ink shadow-[var(--garden-shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
+          >
+            Play Meadow 2048 →
+          </Link>
         </div>
       </section>
 

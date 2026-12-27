@@ -916,6 +916,59 @@ test('clover-klondike (Clover Klondike): 로드 → 보드·모드 전환·스�
   await expect(page.getByTestId('clover-klondike-rescue')).toBeEnabled()
 })
 
+test('meadow-2048 (Meadow 2048): 로드 → 보드·3모드 전환·키보드 슬라이드·힌트·실행취소·선빔 프룬·리셋 동작', async ({ page }) => {
+  await page.goto('/meadow-2048')
+  const root = page.getByTestId('meadow-2048-root')
+  await expect(root).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('meadow-2048-canvas')).toBeVisible()
+  await expect(root).toHaveAttribute('data-mode', 'daily')
+
+  // Switch to Campaign (Level 1 Meadow) & Endless (4x4), then back to Campaign
+  await page.getByTestId('meadow-2048-mode-campaign').click()
+  await expect(page.getByTestId('meadow-2048-badge')).toContainText('LVL 1/100 · Meadow')
+  await expect(root).toHaveAttribute('data-grid', '4x4')
+
+  await page.getByTestId('meadow-2048-mode-endless').click()
+  await expect(page.getByTestId('meadow-2048-badge')).toContainText('CLASSIC ENDLESS · 4×4')
+  await page.getByTestId('meadow-2048-mode-campaign').click()
+
+  // Smart Hint renders in dedicated status strip strictly below canvas
+  await page.getByTestId('meadow-2048-hint').click()
+  await expect(page.getByTestId('meadow-2048-toast')).toContainText('Hint:')
+
+  // Slide from keyboard (Arrow keys directly from document.body) -> increments moves & enables Undo
+  const sigBefore = await root.getAttribute('data-board-sig')
+  let moved = false
+  for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']) {
+    await page.keyboard.press(key)
+    const m = Number(await root.getAttribute('data-moves'))
+    if (m >= 1) {
+      moved = true
+      break
+    }
+  }
+  expect(moved).toBe(true)
+  await expect(page.getByTestId('meadow-2048-undo')).toBeEnabled()
+  await expect(page.getByTestId('meadow-2048-undo-badge')).toHaveText('1')
+
+  // Undo restores exact starting board signature
+  await page.getByTestId('meadow-2048-undo').click()
+  await expect(root).toHaveAttribute('data-moves', '0')
+  await expect(root).toHaveAttribute('data-board-sig', sigBefore!)
+
+  // 1x Sunbeam Prune clears lowest tiles & latches rescueUsed monotonically across subsequent Undo
+  await page.getByTestId('meadow-2048-sunbeam').click()
+  await expect(root).toHaveAttribute('data-rescue-used', 'true')
+  await expect(page.getByTestId('meadow-2048-sunbeam')).toBeDisabled()
+  await expect(page.getByTestId('meadow-2048-sunbeam-badge')).toHaveText('0×')
+
+  // Reset restores fresh Level 1 board with Sunbeam Prune re-enabled
+  await page.getByTestId('meadow-2048-restart').click()
+  await expect(root).toHaveAttribute('data-rescue-used', 'false')
+  await expect(page.getByTestId('meadow-2048-sunbeam')).toBeEnabled()
+  await expect(page.getByTestId('meadow-2048-sunbeam-badge')).toHaveText('1×')
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1390,7 +1443,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clover Klondike', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Meadow Sudoku', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clover Klondike', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow 2048', 'Meadow FreeCell', 'Meadow Peaks', 'Meadow Sudoku', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

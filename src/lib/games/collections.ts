@@ -271,6 +271,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'spider-bloom',
       'meadow-sudoku',
       'clover-klondike',
+      'meadow-2048',
       'ricochet',
       'splice',
       'quarry',
