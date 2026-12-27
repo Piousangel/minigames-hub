@@ -30,8 +30,15 @@ import {
   buildMailtoHref,
 } from '@/lib/licensing/catalog'
 import {
+  OFFLINE_VAULT_FILE_SIZE,
   OFFLINE_VAULT_LICENSING_CTA_URL,
   OFFLINE_VAULT_LICENSING_STORE_URL,
+  OFFLINE_VAULT_NAME,
+  OFFLINE_VAULT_PRICE_VALID_UNTIL,
+  OFFLINE_VAULT_REGULAR_PRICE,
+  OFFLINE_VAULT_SALE_PRICE,
+  OFFLINE_VAULT_SALE_URL,
+  OFFLINE_VAULT_STORE_URL,
 } from '@/lib/vault'
 
 const LIVE_CATALOG_COUNT = gamePages.length
@@ -125,7 +132,16 @@ export default function LicensingPage() {
               '@type': 'Offer',
               name: tier.name,
               description: tier.summary,
+              url: `${siteConfig.url}/licensing#pricing`,
+              price: String(tier.minPrice),
               priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              priceSpecification: {
+                '@type': 'PriceSpecification',
+                minPrice: tier.minPrice,
+                ...(tier.maxPrice !== undefined ? { maxPrice: tier.maxPrice } : {}),
+                priceCurrency: 'USD',
+              },
               category: tier.price,
             })),
             {
@@ -133,10 +149,55 @@ export default function LicensingPage() {
               name: 'Static Direct Sponsorship',
               description:
                 'Weekly flat-rate static sponsorship slot with zero third-party tracker scripts and rel="sponsored noopener" links.',
+              url: `${siteConfig.url}/licensing#sponsor`,
+              price: '50',
               priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              priceSpecification: {
+                '@type': 'UnitPriceSpecification',
+                minPrice: 50,
+                maxPrice: 200,
+                priceCurrency: 'USD',
+                unitCode: 'WEE',
+                unitText: 'week',
+              },
               category: '$50–$200/week',
             },
           ],
+        },
+      },
+      {
+        '@type': ['SoftwareApplication', 'Product'],
+        '@id': `${siteConfig.url}/licensing#offline-vault`,
+        name: OFFLINE_VAULT_NAME,
+        description: `All 24 ad-free offline HTML5 games in one ${OFFLINE_VAULT_FILE_SIZE} ZIP archive (double-click index.html, no Wi-Fi, no account, Windows/macOS/Linux/Chromebook) with a free 3-game browser demo on itch.io.`,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Windows, macOS, Linux, ChromeOS, Web Browser',
+        fileSize: OFFLINE_VAULT_FILE_SIZE,
+        url: OFFLINE_VAULT_STORE_URL,
+        image: `${siteConfig.url}${ogImage()[0].url}`,
+        brand: {
+          '@type': 'Brand',
+          name: siteConfig.name,
+        },
+        author: {
+          '@type': 'Person',
+          name: siteConfig.author,
+          url: `${siteConfig.url}/about`,
+        },
+        offers: {
+          '@type': 'Offer',
+          name: `Personal / Offline Classroom Vault — Launch Week (-50%, reg. $${OFFLINE_VAULT_REGULAR_PRICE})`,
+          url: OFFLINE_VAULT_SALE_URL,
+          price: OFFLINE_VAULT_SALE_PRICE,
+          priceCurrency: 'USD',
+          priceValidUntil: OFFLINE_VAULT_PRICE_VALID_UNTIL,
+          availability: 'https://schema.org/InStock',
+          seller: {
+            '@type': 'Person',
+            name: siteConfig.author,
+            url: `${siteConfig.url}/about`,
+          },
         },
       },
       {
@@ -185,6 +246,13 @@ export default function LicensingPage() {
           </a>
           <a href="#catalog" className={gardenChip}>
             Explore live demos
+          </a>
+          <a
+            href="#offline-vault"
+            data-testid="hero-offline-vault-chip"
+            className={gardenChip}
+          >
+            Offline 24-Game Vault ($4.99)
           </a>
         </div>
       </GardenHubHead>
@@ -770,14 +838,14 @@ export default function LicensingPage() {
         <article
           id="offline-vault"
           data-testid="licensing-offline-vault-card"
-          className={`relative mt-4 overflow-hidden p-5 sm:p-6 ${cardSurface}`}
+          className={`relative mt-4 scroll-mt-20 overflow-hidden p-5 sm:p-6 ${cardSurface}`}
         >
           <span
             aria-hidden="true"
             className="absolute inset-x-0 top-0 h-1.5 border-b-[1.5px] border-garden-ink"
             style={{ background: 'var(--garden-clover)' }}
           />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-garden-coral-text">
@@ -791,19 +859,19 @@ export default function LicensingPage() {
                 Personal / Offline Classroom Vault
               </h3>
               <p className="mt-0.5 text-[14px] font-semibold text-garden-leaf-text">
-                24-Game Offline Cozy Arcade Vault
+                {OFFLINE_VAULT_NAME}
               </p>
               <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-display text-[30px] leading-[34px] font-semibold text-garden-ink">
-                  $4.99
+                  ${OFFLINE_VAULT_SALE_PRICE}
                 </span>
                 <span className="text-[14px] font-medium text-garden-ink-soft">
-                  Launch Week (-50%, reg. $9.99) on itch.io
+                  Launch Week (-50%, reg. ${OFFLINE_VAULT_REGULAR_PRICE}) on itch.io · through Jan 4, 2027
                 </span>
               </p>
               <ul className="mt-4 list-disc space-y-2 border-t border-dashed border-garden-ink/30 pt-4 pl-5 text-[14px] leading-[21px] text-garden-ink-deep marker:text-garden-coral-text">
                 <li>
-                  All 24 ad-free HTML5 games in one <strong className="font-semibold text-garden-ink">515 KB</strong>{' '}
+                  All 24 ad-free HTML5 games in one <strong className="font-semibold text-garden-ink">{OFFLINE_VAULT_FILE_SIZE}</strong>{' '}
                   offline ZIP (double-click <code className="rounded bg-garden-cream-2 px-1 py-0.5 text-[12px] font-semibold text-garden-ink">index.html</code>, no Wi-Fi, no account, Windows/macOS/Linux/Chromebook)
                 </li>
                 <li>Free 3-game browser demo included on the store page before buying</li>
@@ -835,7 +903,7 @@ export default function LicensingPage() {
                   data-testid="licensing-vault-secondary-link"
                   className={`inline-flex min-h-11 w-full items-center justify-center rounded-md px-2 text-center text-[13px] leading-[19px] font-semibold text-garden-ink underline decoration-garden-coral-text/60 decoration-2 underline-offset-[3px] hover:text-garden-coral-text hover:decoration-garden-coral-text ${gardenRing}`}
                 >
-                  View full 24-game roster &amp; free browser demo on itch.io
+                  View 24-game roster &amp; free demo on itch.io
                 </a>
               </div>
             </div>
