@@ -1277,6 +1277,20 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // spider-bloom — cascading botanical spider solitaire cards with spade-leaf bloom & concrete hex seed dot (Satori OG safe)
+  'spider-bloom': (
+    <>
+      <rect x="3.5" y="2.6" width="11.5" height="15.4" rx="2" {...soft} />
+      <rect x="3.5" y="2.6" width="11.5" height="15.4" rx="2" />
+      <rect x="8.8" y="6" width="11.7" height="15.4" rx="2" fill="#fffef7" />
+      <rect x="8.8" y="6" width="11.7" height="15.4" rx="2" {...soft} />
+      <rect x="8.8" y="6" width="11.7" height="15.4" rx="2" />
+      <path d="M14.65 9.2L17.9 13.2C17.9 14.7 16.8 15.6 15.7 15.6C15.2 15.6 14.9 15.3 14.65 14.9C14.4 15.3 14.1 15.6 13.6 15.6C12.5 15.6 11.4 14.7 11.4 13.2L14.65 9.2Z" {...solid} />
+      <path d="M14.65 15.1L13.25 18.4H16.05L14.65 15.1Z" {...solid} />
+      <circle cx="14.65" cy="13.1" r="1.15" fill="#fffef7" stroke="none" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

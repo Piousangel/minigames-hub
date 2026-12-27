@@ -118,4 +118,5 @@ export const OBJECTIVES: Record<string, string> = {
   'bloom-cascade': 'Swap botanical gems on an 8×8 bed to spark cascade combos, craft boosters, and clear frost or petal goals.',
   'botanical-mahjong': 'Match open pairs of 3D botanical mahjong tiles—including wildcard Seasons and Blossoms—to clear every layer.',
   'meadow-freecell': 'Build all four suit foundations from Ace to King using smart supermoves, four FreeCells, and a 1× 5th Gold FreeCell.',
+  'spider-bloom': 'Weave eight same-suit King-to-Ace runs across ten columns using smart moves, five Stock deals, and a 1× Golden Pocket.',
 }

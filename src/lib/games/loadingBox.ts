@@ -153,6 +153,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'bloom-cascade': { m: 500, d: 560 },
   'botanical-mahjong': { m: 500, d: 560 },
   'meadow-freecell': { m: 500, d: 560 },
+  'spider-bloom': { m: 500, d: 560 },
 }
 
 /** 폰 식을 잰 칸 폭 범위(360·430 폭 → 328·398px) */

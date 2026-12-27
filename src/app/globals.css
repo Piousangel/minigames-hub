@@ -1840,6 +1840,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='meadow-freecell'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='spider-bloom'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='spider-bloom'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='spider-bloom'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Spider Bloom 104-card botanical Spider Solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-spider-bloom] {
+  --sb-bg: #f2eee2;
+  --sb-bg2: #dce3ce;
+  --sb-card: #fffef8;
+  --sb-card-hi: #fffffc;
+  --sb-ink: #1b2b1d;
+  --sb-soft: #4c5f4a;
+  --sb-bd: #c2ccb2;
+  --sb-frame2: #9eae8c;
+  --sb-forest: #1b5c3a;
+  --sb-gold: #8c5200;
+  --sb-gold-lo: #573100;
+  --sb-gold-bd: #c99636;
+  --sb-gold-bg: #fcebc4;
+  --sb-done-bg: #dcf0e3;
+  --sb-done-ink: #144f2e;
+  --sb-rose-bg: #fceef1;
+  --sb-rose-ink: #8e1930;
 }
 
 /* Meadow FreeCell 52-card botanical solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
