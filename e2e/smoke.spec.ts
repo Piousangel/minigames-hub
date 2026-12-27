@@ -879,6 +879,43 @@ test('meadow-sudoku (Meadow Sudoku): 로드 → 보드·모드 전환·메모·�
   await expect(page.getByTestId('meadow-sudoku-sunbeam')).toBeEnabled()
 })
 
+test('clover-klondike (Clover Klondike): 로드 → 보드·모드 전환·스톡 드로우·힌트·골든 포켓·실행취소·리셋 동작', async ({ page }) => {
+  await page.goto('/clover-klondike')
+  await expect(page.getByTestId('clover-klondike-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('clover-klondike-canvas')).toBeVisible()
+  await page.getByTestId('clover-klondike-mode-campaign').click()
+  await expect(page.getByTestId('clover-klondike-badge')).toContainText('LVL 1/100 · Sunlit Meadow')
+  await expect(page.getByTestId('clover-klondike-draw-pill')).toHaveText('Draw-1')
+  await expect(page.getByTestId('clover-klondike-foundations')).toHaveText('0/52')
+
+  // Smart Hint explains next move in dedicated status strip
+  await page.getByTestId('clover-klondike-hint').click()
+  await expect(page.getByTestId('clover-klondike-toast')).toContainText('Hint:')
+
+  // Draw Stock moves 1 card to Waste (24 -> 23) and enables Undo
+  await page.getByTestId('clover-klondike-draw').click()
+  await expect(page.getByTestId('clover-klondike-draw-badge')).toHaveText('23')
+  await expect(page.getByTestId('clover-klondike-undo')).toBeEnabled()
+
+  // Unlock 1x Golden Pocket -> stays monotonically unlocked across Undo
+  await page.getByTestId('clover-klondike-rescue').click()
+  await expect(page.getByTestId('clover-klondike-rescue')).toBeDisabled()
+  await expect(page.getByTestId('clover-klondike-rescue-badge')).toHaveText('0×')
+  await expect(page.getByTestId('clover-klondike-root')).toHaveAttribute('data-rescue-used', 'true')
+  await expect(page.getByTestId('clover-klondike-root')).toHaveAttribute('data-pocket-enabled', 'true')
+
+  // Undo restores Stock back to 24 while keeping Golden Pocket monotonically unlocked
+  await page.getByTestId('clover-klondike-undo').click()
+  await expect(page.getByTestId('clover-klondike-draw-badge')).toHaveText('24')
+  await expect(page.getByTestId('clover-klondike-root')).toHaveAttribute('data-rescue-used', 'true')
+  await expect(page.getByTestId('clover-klondike-rescue')).toBeDisabled()
+
+  // Reset restores fresh deal with Golden Pocket re-enabled
+  await page.getByTestId('clover-klondike-restart').click()
+  await expect(page.getByTestId('clover-klondike-root')).toHaveAttribute('data-rescue-used', 'false')
+  await expect(page.getByTestId('clover-klondike-rescue')).toBeEnabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1353,7 +1390,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Meadow Sudoku', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clover Klondike', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Meadow Sudoku', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

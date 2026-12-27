@@ -148,6 +148,7 @@ export type GamePage = GamePageBase &
     | { game: 'meadow-freecell' }
     | { game: 'spider-bloom' }
     | { game: 'meadow-sudoku' }
+    | { game: 'clover-klondike' }
   )
 
 export const gamePages: GamePage[] = [
@@ -4094,6 +4095,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'Does placing a digit automatically clean up pencil-mark notes, and does Undo restore them?',
         a: 'Yes. Whenever you enter a digit on an open square, Meadow Sudoku automatically removes that numeral from all unlocked pencil-mark notes in the same row, column, and 3×3 box. Pressing Undo (U, Z, or Ctrl+Z) has no move cap and restores both the erased cell and every peer note that placement had pruned, while keeping your mistake counter fair and preserving any Sunbeam-revealed locked cell.',
+      },
+    ],
+  },
+  {
+    slug: 'clover-klondike',
+    game: 'clover-klondike',
+    title: 'Clover Klondike — Free Daily Botanical Klondike Solitaire',
+    h1: 'Clover Klondike',
+    metaDescription:
+      'Play Clover Klondike free: 52-card Draw-1 and Draw-3 botanical solitaire with 100 winnable deals, daily UTC boards, smart hints, and 1× Golden Pocket.',
+    shortDescription:
+      'Play authentic 52-card Draw-1 and Draw-3 Klondike Solitaire across 100 guaranteed-winnable botanical gardens and daily UTC deals with 4-color linen cards and 1× Golden Pocket.',
+    howToPlay: [
+      'Arrange a full 52-card deck onto four upper-right suit foundations ascending from Ace through King for Spades, Hearts, Clubs, and Diamonds. Each opening deal places 28 cards across seven sloped tableau columns holding one through seven cards left to right—with the bottom zero through six cards hidden face down and the top card exposed—while the remaining 24 face-down cards wait inside the upper-left Stock pile.',
+      'Build descending alternating-color sequences across the seven tableau lanes by placing warm suits (Hearts and Diamonds) atop cool suits (Spades and Clubs) one rank higher, such as a Crimson Rose Queen beneath an Emerald Leaf King. Any contiguous face-up alternating run transfers together as a single stack, revealing buried face-down cards automatically whenever you vacate the card resting above them. Empty tableau columns strictly accept only Kings or King-headed alternating runs.',
+      'Tap the Stock pile, click Draw, or press key D to turn cards into the Waste pile according to the active tier rule: Sunlit Meadow (Campaign Levels 1–50) deals crisp Draw-1 singles, whereas Royal Conservatory (Campaign Levels 51–100) deals fanned Draw-3 triples where only the rightmost top waste card is playable while exposed left strips show both rank and suit pip cleanly. Clicking an empty Stock recycles the entire Waste back into Stock in exact original order with unlimited passes.',
+      'Move cards effortlessly with 1-Tap Smart Move—tapping any playable waste, pocket, or tableau card sends it to its highest-value legal destination automatically—or drag single cards and valid alternating stacks directly onto highlighted green landing targets. Safe Auto-Foundation Glide promotes Aces, Twos, and protected higher ranks whose opposite-color parents already rest on foundations, and once every face-down card flips open and the deck is cleanly sweepable, an Auto-Complete button sweeps all remaining cards home.',
+      'Toggle freely between today’s shared UTC calendar challenge and the 100-stage campaign ladder via the header selector. Tap Hint (key H) to spotlight a strong legal play without altering cards, tap Undo (keys U, Z, or Ctrl+Z) with unrestricted history to test alternate lines, press C to swap between 4-Color Botanical and Classic 2-Color suit palettes, or unlock the single-use Golden Pocket (key G) to shelter any exposed tableau or waste card.',
+    ],
+    strategy: [
+      'Prioritize moves that uncover face-down tableau cards over cosmetic transfers between exposed stacks, especially inside the deepest right-hand columns holding five or six hidden cards. Opening buried ranks early expands your active card pool, exposes low Aces and Twos sooner, and prevents late-game bottlenecks where a crucial mid-rank card stays trapped beneath a tall face-down column.',
+      'Resist emptying a tableau column prematurely unless a reachable King—either sitting atop a buried column or resting cleanly in the Waste pile—is ready to claim the vacancy immediately. Leaving a bare column empty without a King gains no holding power under authentic Klondike rules, whereas moving a King off a hidden card into an empty lane unlocks both a fresh face-down reveal and a permanent 13-rank anchor.',
+      'In Draw-3 Royal Conservatory deals (Levels 51–100 and alternating Daily UTC boards), treat the 24-card Stock as an ordered cycle of triplets rather than isolated cards. Playing a single card from the Waste shifts the alignment of every downstream triplet on the next recycle pass—so when two choices exist, favor the Waste play that brings a blocked Ace, King, or needed alternating parent into the third exposed slot on the following pass.',
+      'Keep both opposite-color foundations advancing at a balanced tempo instead of rushing one suit far ahead of the others. Clover Klondike’s Safe Auto-Foundation Glide intentionally leaves mid-rank cards on the tableau whenever an opposite-color card one rank lower still needs a landing perch—mirror that discipline manually before sending a 6, 7, or 8 upward so you never strand a critical cross-color link.',
+      'Pursue clean, par-beating solves without touching the Golden Pocket to maximize both your point total and star badge. Live scoring awards +100 points per foundation card (up to 5,200), +20 points for every face-up reveal beyond the opening seven cards, and +10 points per valid alternating tableau pair. Clearing without Golden Pocket earns a +500 pure bonus, beating par + 30 adds 12 efficiency points per saved move, and finishing under 360 seconds adds 3 speed points per second—with 3 stars awarded for pure finishes within par + 25 moves.',
+    ],
+    faq: [
+      {
+        q: 'Are every one of the 100 campaign deals and UTC calendar Klondike boards guaranteed winnable without Golden Pocket?',
+        a: 'Yes. Every single stage across the 100-level campaign (Levels 1–50 Draw-1 Sunlit Meadow and Levels 51–100 Draw-3 Royal Conservatory) alongside over a thousand sequential UTC calendar layouts is synthesized deterministically by unwinding finished foundations backward and re-checked forward under strict 52-card Klondike legality—including King-only empty columns and exact-order Stock recycles—confirming 100% clean solvability without ever opening the Golden Pocket.',
+      },
+      {
+        q: 'How do Draw-1 Sunlit Meadow and Draw-3 Royal Conservatory differ across Campaign and Daily play?',
+        a: 'Draw-1 deals one Stock card at a time into the Waste pile with campaign pars ranging from 90 to 102 moves across Levels 1–50, while Draw-3 fans up to three cards per Stock pull (only the rightmost top card playable, with rank and suit visible on the left strips) and carries campaign pars of 118 to 130 moves across Levels 51–100. Daily UTC boards alternate Draw-1 and Draw-3 day by day across seven coprime conservatory names—Clover Veranda, Sunlit Glasshouse, Dewdrop Terrace, Amber Orangery, Fern Courtyard, Rosewood Pavilion, and Botanical Atrium—producing all 14 tier-title pairings with zero modulo aliasing.',
+      },
+      {
+        q: 'How does the once-per-deal Golden Pocket work, and what happens if I press Undo afterward?',
+        a: 'Activating Golden Pocket (button ★ Pocket or key G/P) opens one temporary golden reserve slot in the upper dock capable of holding any single top tableau card or playable top waste card whenever a tight line needs one extra buffer. Once unlocked, Golden Pocket remains monotonically used and open across subsequent unlimited Undo steps—restoring every card cleanly with exact 52-card conservation without allowing a second free rescue on the same deal.',
+      },
+      {
+        q: 'Can I switch between the 4-Color Botanical Deck and Classic 2-Color cards, and when does Auto-Complete appear?',
+        a: 'Yes. Press key C, tap the desktop 4-Col/2-Col toolbar button, or toggle the deck switch inside the Help dialog to flip instantly between 4-Color Botanical ink (Emerald Leaf Spades, Crimson Rose Hearts, Slate Clover Clubs, Amber Sunburst Diamonds) and Classic 2-Color ink while preserving identical alternating warm-on-cool stacking rules. Auto-Complete appears automatically once every tableau card is face up and the Stock/Waste is empty or cleanly sweepable in Draw-1 or single-card Waste endgames.',
       },
     ],
   },

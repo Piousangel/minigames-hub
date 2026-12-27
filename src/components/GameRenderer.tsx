@@ -108,6 +108,7 @@ const GameBotanicalMahjong = dynamic(() => import('@/components/games/GameBotani
 const GameMeadowFreecell = dynamic(() => import('@/components/games/GameMeadowFreecell').then((m) => m.GameMeadowFreecell), { ssr: false, loading: Loading })
 const GameSpiderBloom = dynamic(() => import('@/components/games/GameSpiderBloom').then((m) => m.GameSpiderBloom), { ssr: false, loading: Loading })
 const GameMeadowSudoku = dynamic(() => import('@/components/games/GameMeadowSudoku').then((m) => m.GameMeadowSudoku), { ssr: false, loading: Loading })
+const GameCloverKlondike = dynamic(() => import('@/components/games/GameCloverKlondike').then((m) => m.GameCloverKlondike), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -420,6 +421,8 @@ function GameSwitch({ page }: { page: GamePage }) {
       return <GameSpiderBloom />
     case 'meadow-sudoku':
       return <GameMeadowSudoku />
+    case 'clover-klondike':
+      return <GameCloverKlondike />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

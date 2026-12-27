@@ -1866,6 +1866,37 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='meadow-sudoku'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='clover-klondike'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='clover-klondike'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='clover-klondike'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Clover Klondike 52-card botanical solitaire palette (scoped to component root, WCAG AAA > 7.0:1 verified) */
+[data-clover-klondike] {
+  --ck-bg: #f2eee2;
+  --ck-bg2: #dde3cf;
+  --ck-card: #fffef8;
+  --ck-card-hi: #fffffc;
+  --ck-ink: #17261d;
+  --ck-soft: #314431;
+  --ck-bd: #c2ccb2;
+  --ck-forest: #0e4729;
+  --ck-gold: #8c5200;
+  --ck-gold-lo: #542e00;
+  --ck-gold-bd: #c99636;
+  --ck-gold-bg: #fcebc4;
+  --ck-done-bg: #dcf0e3;
+  --ck-done-ink: #0e4729;
 }
 
 /* Meadow Sudoku 9x9 botanical pure-logic sudoku palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
