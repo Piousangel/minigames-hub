@@ -143,6 +143,7 @@ export type GamePage = GamePageBase &
     | { game: 'vine-link' }
     | { game: 'honeycomb-hexa' }
     | { game: 'dewdrop-pop' }
+    | { game: 'bloom-cascade' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3879,6 +3880,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'What does Sunbeam Clear (1×) do, and how does Undo interact with it?',
         a: 'Triggering Sunbeam Clear (key C) sweeps a golden beam across the lowest two occupied rows, vaporizing every orb there and immediately dropping any clusters detached above them for +50 points per falling orb while resetting Drop Pips to zero. Sunbeam Clear can be used once per conservatory and intentionally clears pre-rescue Undo history so rewinding cannot restore vaporized rows or recharge the 1× rescue; shots fired afterward remain undoable up to 10 steps.',
+      },
+    ],
+  },
+  {
+    slug: 'bloom-cascade',
+    game: 'bloom-cascade',
+    title: 'Bloom Cascade — Free Online Daily Botanical Match-3 Game',
+    h1: 'Bloom Cascade',
+    metaDescription:
+      'Play Bloom Cascade free online: daily 8×8 botanical match-3 & 100 gardens with striped petals, blossom bombs, cascade combos, and 6 colorblind emblems.',
+    shortDescription:
+      'Swap botanical tiles on an 8×8 conservatory bed to craft Striped Petals, Blossom Bombs, and Rainbow Sunbursts across Daily UTC and 100 Campaign gardens.',
+    howToPlay: [
+      'Swipe a gemstone tile toward an orthogonal neighbor or tap two touching squares to swap their positions and align three or more matching botanical blooms horizontally or vertically. Every valid swap deducts one move, dissolves the aligned blossoms, damages any crystalline frost sitting underneath those squares, and lets upper tiles tumble smoothly downward under gravity.',
+      'Craft special garden boosters by shaping larger matches during either direct swaps or falling gravity waves. Linking four identical blossoms in a straight line produces a Striped Petal oriented along the sweep axis (+120 creation bonus) that clears an entire row or column when activated. Intersecting horizontal and vertical runs in an L-shape or T-shape forges a pulsing Blossom Bomb (+180 bonus) that blasts a 3×3 neighborhood, while aligning five straight blooms yields a spinning Rainbow Sunburst (+300 bonus) capable of clearing every tile of one hue.',
+      'Combine any two touching special boosters by swapping them directly—even when their base pigments differ—to trigger six dramatic board-clearing reactions. Pairing two Striped Petals fires a full-board Petal Cross; Striped plus Bomb unleashes a three-row by three-column Mega Cross; double Bombs detonate a massive 5×5 Super Blossom; Sunburst paired with Striped or Bomb transforms every tile of that emblem across the grid into active boosters before firing them all; and twin Sunbursts sweep all sixty-four cells simultaneously.',
+      'Track the live stage banner resting just above the 8×8 bed to match each garden’s win objective before your move counter reaches zero. Gardens alternate rhythmically across three goal families: shattering every crystalline Frost pane (including reinforced double-layer ice starting on Campaign Garden 34), harvesting paired Petal quotas for two featured botanical hues, or reaching a crisp Target Score benchmark.',
+      'Switch seamlessly between today’s globally shared Daily UTC puzzle and the 100-stage Gardens campaign using the top pill toggle. Whenever a layout tightens, tap Hint (key H) to spotlight the highest-priority swap or booster combo, press Undo (key Z or U) to step back up to ten moves, or activate your once-per-board +5 & Bomb rescue (key B) to gain five extra moves alongside a freshly placed Blossom Bomb.',
+    ],
+    strategy: [
+      'Hunt for bottom-half swaps before touching quiet top-row triples. Clearing blossoms near rows five through seven forces tall vertical columns to drop through the middle of the matrix, creating far more spontaneous secondary gravity matches—where every consecutive cascade wave climbs the scoring multiplier from ×1 up to ×6 for both tile clears (20 × wave) and frost shatters (60 × wave).',
+      'Treat isolated Striped Petals and Blossom Bombs as ingredients rather than immediate firecrackers. Waiting one turn to slide an adjacent Sunburst or second booster next to an existing special unlocks exponentially higher value: a single Striped + Bomb Mega Cross strikes up to thirty-nine squares and cracks thick two-layer frost down by one layer across every crossed cell in one sweep, often saving six or seven individual turns on late campaign beds.',
+      'Study frost geometry early on Clear Frost stages, especially Corner Glass, Greenhouse Frame, and Royal Lattice layouts where edge squares resist accidental cascades. Because gravity refills strictly vertically, lower corner frost panes receive very little passive churn—so aim horizontal Striped Petals along row seven or drop a Blossom Bomb near corner pockets well before your final five moves.',
+      'Respect the move-conservation bonus on Collect Petals and Target Score gardens. Finishing a stage early converts every remaining turn into +150 bonus points on top of a +250 purity reward whenever you finish without invoking +5 & Bomb. On petal-harvest runs, sweeping a Rainbow Sunburst into whichever target emblem currently dominates the board can clear a dozen quota petals in a single turn while thinning the grid for rapid chain reactions.',
+      'Use Undo deliberately to test whether a four-match or L-shape setup drops an even stronger booster on the follow-up wave, and remember that +5 & Bomb intentionally targets frosted central squares when choosing where to spawn its Blossom Bomb. Saving that single charge until four or fewer moves remain lets you convert a narrow near-miss into a clean garden finish—or keep it unused for a pristine three-star scorecard.',
+    ],
+    faq: [
+      {
+        q: 'How are Striped Petals, Blossom Bombs, Rainbow Sunbursts, and booster combos triggered in Bloom Cascade?',
+        a: 'Matching four straight blooms spawns a Striped Petal that clears its full row or column (+120 bonus), an L-shape or T-shape intersection spawns a 3×3 Blossom Bomb (+180 bonus), and five straight blooms spawn a Rainbow Sunburst (+300 bonus). Swapping any two adjacent boosters activates a special combo regardless of color: Striped+Striped fires a Petal Cross (+320), Striped+Bomb fires a 3×3 Mega Cross (+480), Bomb+Bomb blasts a 5×5 Super Blossom (+520), Sunburst+Striped or Sunburst+Bomb upgrades every tile of that color into boosters (+600 / +650), and Sunburst+Sunburst executes a full 64-tile Solar Sweep (+800).',
+      },
+      {
+        q: 'How do cascade multipliers, frost layers, and three-star ratings work?',
+        a: 'Every wave inside a chain reaction multiplies cleared tiles by 20 × min(6, wave) points and shattered frost layers by 60 × min(6, wave) points. Clearing a garden adds +150 points per remaining move plus +250 purity points if you never used +5 & Bomb. Zero-rescue clears with at least five leftover moves or 3,200+ final points earn three gold stars; finishing with two or more leftover moves or achieving a ×3+ peak cascade earns two stars; all other completed gardens earn one star.',
+      },
+      {
+        q: 'Can a Bloom Cascade board ever deadlock with no valid swaps?',
+        a: 'No. Both initial generation and post-cascade settlement verify playable swaps automatically. Every starting board across all 100 Campaign Gardens and 1,000+ Daily UTC dates opens with zero pre-existing matches and at least one legal move. If cascades ever leave zero valid swaps, the engine performs a deterministic anti-deadlock shuffle that preserves every Striped Petal, Blossom Bomb, and Rainbow Sunburst already on the bed while guaranteeing a fresh legal opening.',
+      },
+      {
+        q: 'What is the difference between Daily UTC mode and the 100 Campaign Gardens?',
+        a: 'Daily mode hashes the exact YYYY-MM-DD UTC calendar date with FNV-1a and Mulberry32 across more than a thousand consecutive dates with zero cycle aliasing, cycling Clear Frost, Collect Petals, and Target Score across five or six emblems and 20–23 moves. Campaign Gardens unfold across 100 deterministic stages—moving from five hues on Gardens 1–24 to six hues on Gardens 25–100, introducing reinforced two-layer thick frost from Garden 34 onward across all six frost patterns and six garden titles.',
       },
     ],
   },

@@ -708,6 +708,29 @@ test('dewdrop-pop: 로드 → 보드·모드 전환·스왑·발사·실행취�
   await expect(page.getByTestId('dewdrop-pop-undo')).toBeDisabled()
 })
 
+test('bloom-cascade: 로드 → 보드·모드 전환·힌트·키보드 스왑·실행취소 동작', async ({ page }) => {
+  await page.goto('/bloom-cascade')
+  await expect(page.getByTestId('bloom-cascade-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('bloom-cascade-canvas')).toBeVisible()
+  await page.getByTestId('bloom-cascade-mode-campaign').click()
+  await expect(page.getByTestId('bloom-cascade-badge')).toContainText('LVL 1/100 · Frost Bed')
+  await page.getByTestId('bloom-cascade-hint').click()
+  await expect(page.getByTestId('bloom-cascade-toast')).toContainText('Hint')
+  const hintPair = await page.getByTestId('bloom-cascade-root').getAttribute('data-hint-pair')
+  expect(hintPair).toMatch(/^\d,\d,\d,\d$/)
+  const [r1, c1, r2, c2] = hintPair!.split(',').map(Number)
+  await page.getByTestId('bloom-cascade-canvas').focus()
+  // Cursor starts at (3,3); navigate to (r1,c1), select with Space, swap toward (r2,c2)
+  for (let i = 0; i < Math.abs(r1 - 3); i++) await page.keyboard.press(r1 < 3 ? 'ArrowUp' : 'ArrowDown')
+  for (let i = 0; i < Math.abs(c1 - 3); i++) await page.keyboard.press(c1 < 3 ? 'ArrowLeft' : 'ArrowRight')
+  await page.keyboard.press('Space')
+  const swapKey = r2 > r1 ? 'ArrowDown' : r2 < r1 ? 'ArrowUp' : c2 > c1 ? 'ArrowRight' : 'ArrowLeft'
+  await page.keyboard.press(swapKey)
+  await expect(page.getByTestId('bloom-cascade-undo')).toBeEnabled()
+  await page.getByTestId('bloom-cascade-undo').click()
+  await expect(page.getByTestId('bloom-cascade-undo')).toBeDisabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1182,7 +1205,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

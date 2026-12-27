@@ -591,6 +591,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'bloom-cascade': {
+    genre: 'Botanical 8×8 Swap Match-3 & Cascade Combo Puzzle',
+    controlsTitle: 'Fluid pointer swiping, tap-to-swap tiles, and full keyboard cursor control',
+    controls:
+      'Swipe any gemstone across a neighboring border with a mouse or finger to swap immediately, or tap one blossom to frame it in warm gold and tap an adjacent square to exchange them. Invalid swaps bounce softly back without consuming moves or cluttering undo history. Desktop keyboard play mirrors touch speed cleanly: move the dashed emerald focus reticle with Arrow keys, press Space or Enter to select a blossom, tap an Arrow key while selected to swap in that direction, hit H to highlight the strongest legal move, Z or U to undo up to ten turns, B to trigger +5 Moves & Blossom Bomb, R to reset the bed, M to toggle pentatonic audio, and Escape to clear selection or dismiss open overlays.',
+    mechanicsTitle: 'Deterministic gravity cascades, special booster synthesis, and deadlock-proof beds',
+    mechanics:
+      'Bloom Cascade simulates a 64-tile 8×8 matrix where every match wave resolves sequentially up to forty bounded cascade steps. Match-4 lines synthesize directional Striped Petals (+120), intersecting L/T shapes forge 3×3 Blossom Bombs (+180), and five-in-a-row alignments create color-sweeping Rainbow Sunbursts (+300). Swapping any adjacent special pair ignites six bespoke reactions—Petal Cross, Mega Cross, 5×5 Super Blossom, Sunburst Stripes, Sunburst Bombs, and 64-cell Solar Sweep—while wave multipliers climb from ×1 to ×6 across tile clears (20 × wave) and frost layers (60 × wave). Seeded refill streams drop fresh tiles cleanly from above, and any deadlocked arrangement triggers an automatic shuffle that keeps all crafted boosters intact.',
+    accessibilityTitle: 'Six colorblind-friendly floral crests, locked zero-shift layout, and zero-cookie privacy',
+    accessibility:
+      'Every gemstone hue pairs distinct warm shading with a bold white silhouette—five-petal Rose, eight-ray Sunburst, veined Fern leaf, hanging Bluebell, four-point Lavender star, and capped Amber Acorn—so players with color vision deficiency distinguish every match and booster chevron effortlessly even on 360-pixel screens. Fixed cabinet proportions (500 px mobile, 560 px wide), single-row 44-pixel dock buttons, and contained inline modals keep cumulative layout shift strictly at zero. Reduced-motion preferences suppress confetti bursts and spinning animations, Web Audio initializes strictly on player gesture, and every garden runs purely inside volatile tab memory with zero browser storage keys or tracking cookies.',
+    extraFaq: [
+      {
+        q: 'Does Bloom Cascade pause the elapsed clock when I open Help or switch tabs, and is it completely free without sign-up?',
+        a: 'Yes. The garden clock counts only active play seconds, freezing immediately whenever you open the How to Play dialog, reach the win/out-of-moves summary, or switch browser tabs, then resuming smoothly with zero elapsed jumps. All 100 Campaign Gardens and every Daily UTC puzzle play 100% free in your browser with no account creation, no third-party fonts, and no cookies or browser storage entries.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/dewdrop-pop', label: 'Dewdrop Pop', note: 'daily botanical wall-bounce bubble shooter' },
+      { href: '/honeycomb-hexa', label: 'Honeycomb Hexa', note: '2.5D daily botanical hexa stack-sort puzzle' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

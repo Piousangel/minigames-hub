@@ -101,6 +101,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'honeycomb-hexa': 'GameHoneycombHexa',
       // 배치 v: Dewdrop Pop(캔버스 — GARDEN_CANVAS)
       'dewdrop-pop': 'GameDewdropPop',
+      // 배치 w: Bloom Cascade(캔버스 — GARDEN_CANVAS)
+      'bloom-cascade': 'GameBloomCascade',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)
