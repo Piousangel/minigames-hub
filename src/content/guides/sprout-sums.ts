@@ -7,7 +7,7 @@ export const guide: GameGuide = {
   title: 'Sprout Sums Strategy: How to Find Every Vine Without Guessing',
   seoTitle: 'Sprout Sums Strategy and Tips',
   description:
-    'Every Sprout Sums garden has exactly 40 possible vines. How the water order works, which pots to check first, why ÷ tags are your friend, and how the weekday sets the number of vines.',
+    'Every Sprout Sums garden has 40 possible vines. Learn the watering order, first pots to check, why ÷ tags help, and weekday vine counts.',
   updated: '2026-12-03',
   sections: [
     {

@@ -15,7 +15,7 @@ export const guide: GameGuide = {
   slug: 'plop-landing',
   title: 'Plop Landing Strategy: Timing, Wind and the Sinking Clock',
   seoTitle: 'Plop Landing Strategy: Timing and Wind',
-  description: `${v.games} simulated runs per player at three levels of timing error on the real jump, wind and island code. How far a steady release takes you, what changes as the islands get small, and where the time pressure comes from.`,
+  description: `${v.games} simulated Plop Landing runs per timing-error tier on real jump, wind, and island physics: steady-release reach and shrinking-island pressure.`,
   updated: '2026-12-08',
   sections: [
     {

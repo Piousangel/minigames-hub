@@ -6,9 +6,9 @@ import type { GameGuide } from '../types'
 export const guide: GameGuide = {
   slug: 'garden-turf',
   title: 'Garden Turf Strategy: How to Win the Flower Race',
-  seoTitle: 'Garden Turf Strategy & 2-Player Fence Guide',
+  seoTitle: 'Garden Turf: 2-Player Fence Strategy',
   description:
-    'Master Garden Turf strategy for this 2 player fence board game online: why the 9 flowers beat big empty fields, how to open on the middle flower line, and how to beat the Normal computer.',
+    'Master Garden Turf 2-player fence strategy: why the 9 flowers beat empty fields, how to open on the center line, and beating the Normal CPU.',
   updated: '2026-12-22',
   sections: [
     {

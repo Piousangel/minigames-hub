@@ -9,7 +9,7 @@ export const guide: GameGuide = {
   title: 'Moss Isle Guide: How to Keep the Pile Inside the Ring',
   seoTitle: 'Moss Isle Guide and Tips',
   description:
-    'How pieces move on the round Moss Isle board, why dropping in one spot ends the game within nine pieces, which stage is worth what, and a simple routine for longer chains.',
+    'How pieces slide on the round Moss Isle board, why stacking one spot ends runs in nine drops, stage values, and a routine for longer chains.',
   updated: '2026-12-19',
   sections: [
     {

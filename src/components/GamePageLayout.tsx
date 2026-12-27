@@ -4,6 +4,7 @@ import { GARDEN_PAPER_BOARD, gameWorld } from '@/lib/games/gardenRollout'
 import { roundFont } from '@/app/roundFont'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
 import { EDITORIAL_GUIDES, getGameFaq } from '@/lib/games/editorialGuides'
+import { getEditionInfo } from '@/lib/games/editionPairs'
 import { MEASURED, measuredScriptUrl, type MeasuredBlock } from '@/lib/games/measured'
 import { hasLeaderboard } from '@/lib/leaderboard'
 import type { GamePage } from '@/lib/games/registry'
@@ -109,6 +110,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
   const more = moreGuidesForGame(page.slug)
   const own = Boolean(guide) || related.length > 0
   const editorialGuide = EDITORIAL_GUIDES[page.slug]
+  const editionInfo = getEditionInfo(page.slug)
   const faqItems = getGameFaq(page)
   return (
     // --accent를 페이지 스코프로 깔아 게임 컴포넌트 밖(스탯 패널 등)에서도 text-accent가 먹게 한다.
@@ -182,6 +184,30 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
         <Reveal>
           <section className="mt-12">
             <SectionHeading garden={framed}>About {page.h1}</SectionHeading>
+            {editionInfo && (
+              <aside
+                data-testid="edition-note"
+                aria-label="Edition note"
+                className="mb-5 rounded-xl border border-accent/35 bg-accent/5 px-4 py-3 text-sm leading-relaxed text-fg-muted"
+              >
+                <p>
+                  <strong className="font-semibold text-fg">
+                    Edition Note ({editionInfo.currentEdition}):
+                  </strong>{' '}
+                  {editionInfo.note}
+                </p>
+                <p className="mt-1.5">
+                  <Link
+                    href={`/${editionInfo.counterpartSlug}`}
+                    data-testid="edition-cross-link"
+                    className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
+                  >
+                    {editionInfo.currentEdition} ↔ {editionInfo.counterpartEdition}: Play{' '}
+                    {editionInfo.counterpartName} →
+                  </Link>
+                </p>
+              </aside>
+            )}
             <div className="space-y-4 leading-relaxed text-fg-muted">
               {GAME_INTROS[page.slug].split('\n\n').map((para) => (
                 <p key={para.slice(0, 32)}>{para}</p>

@@ -3,9 +3,9 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'connect-four-first-player-vs-our-ai',
   title: 'Does Going First Win at Four in a Row? 114,000 Bot Games Against My AI',
-  seoTitle: 'Four in a Row: Does Going First Win? 114K Games',
+  seoTitle: 'Four in a Row: First-Move Odds (114K)',
   description:
-    'I pitted four bots against my Four in a Row AI. Random play never won in 2,000 games; one safety rule raised it to 13.9%. And the AI does better going second.',
+    'Four bots tested across 114,000 Four in a Row games vs our AI: random play won 0/2,000, one safety rule reached 13.9%, and AI plays stronger second.',
   published: '2026-10-09',
   kind: 'data',
   relatedGames: ['connect-four'],

@@ -3,9 +3,9 @@ import type { GameGuide } from '../types'
 export const guide: GameGuide = {
   slug: 'mahjong',
   title: 'Mahjong Solitaire: Why Solvable Deals Still Get Stuck',
-  seoTitle: 'Mahjong Solitaire: Why Solvable Deals Get Stuck',
+  seoTitle: 'Mahjong Solitaire: Why Deals Get Stuck',
   description:
-    'I played 500 deals of this site’s Mahjong Solitaire with different habits. What the layout, scoring, Hint and Shuffle really do, and the habits that clear boards.',
+    '500 simulated Mahjong Solitaire deals testing clearing habits: what layout rules, scoring, Hint, and Shuffle do, and how to win more boards.',
   updated: '2026-10-09',
   sections: [
     {

@@ -26,9 +26,22 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('renders PACKFORGE standalone ZIP preview with 5x4 synergy grid, live CTA, unclipped minHeight stage, and zero Trust Nothing (M1/L2)', () => {
+  it('defaults to playable HALVE IT live iframe, keeps PACKFORGE as tab #2 (ZIP Spec) with 5x4 synergy grid, and exposes zero Trust Nothing (M1/L2)', () => {
     render(<WhiteLabelSandbox />)
 
+    // Playable-first default: HALVE IT live iframe loads immediately on entry
+    expect(screen.getByTestId('whitelabel-frame').getAttribute('data-game')).toBe('halve-it')
+    expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/halve-it?embed=1')
+    expect(screen.queryByTestId('sandbox-zip-preview')).toBeNull()
+
+    // PACKFORGE is tab #2 with "ZIP Spec" badge
+    const titleButtons = screen.getAllByTestId(/^sandbox-title-/)
+    expect(titleButtons[0].getAttribute('data-testid')).toBe('sandbox-title-halve-it')
+    expect(titleButtons[1].getAttribute('data-testid')).toBe('sandbox-title-packforge')
+    expect(titleButtons[1].textContent).toContain('ZIP Spec')
+
+    // Selecting PACKFORGE shows the 5x4 synergy grid ZIP Spec preview cleanly
+    fireEvent.click(screen.getByTestId('sandbox-title-packforge'))
     expect(screen.getByTestId('whitelabel-frame').getAttribute('data-game')).toBe('packforge')
     const zipPreview = screen.getByTestId('sandbox-zip-preview')
     expect(zipPreview).toBeInTheDocument()
@@ -56,8 +69,18 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(screen.getByTestId('sandbox-live-iframe').getAttribute('src')).toBe('/sunflower-drop?embed=1')
   })
 
-  it('mounts a live ?embed=1 same-origin iframe for all 5 hub originals and never shows unverified ~KB estimates (M2/M3)', () => {
+  it('mounts a live ?embed=1 same-origin iframe for Daily Precision Trilogy (HALVE IT, TRUE HUE, DEAD LEVEL) and all 5 hub originals without unverified ~KB estimates (M2/M3)', () => {
     render(<WhiteLabelSandbox />)
+
+    for (const slug of ['halve-it', 'true-hue', 'dead-level']) {
+      fireEvent.click(screen.getByTestId(`sandbox-title-${slug}`))
+      const iframe = screen.getByTestId('sandbox-live-iframe')
+      expect(iframe.getAttribute('src')).toBe(`/${slug}?embed=1`)
+      expect(screen.queryByTestId('sandbox-zip-preview')).toBeNull()
+      const specText = screen.getByTestId('sandbox-tech-specs').textContent ?? ''
+      expect(specText).toContain('QuickGamesBridge v1.1.0')
+      expect(specText).toContain('CLS 0.0000')
+    }
 
     for (const slug of ['sunflower-drop', 'fence-garden', 'plop-landing', 'slime-slide', 'moss-isle']) {
       fireEvent.click(screen.getByTestId(`sandbox-title-${slug}`))
@@ -232,6 +255,19 @@ describe('WhiteLabelSandbox & bidirectional licensing sync', () => {
     expect(copied).toContain('QuickGamesBridge')
     expect(copied).toContain('window.addEventListener("message"')
     expect(copied).toContain('qg:session_complete')
+
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    // Copy Live ?embed=1 Test URL button copies active live game's ?embed=1 URL
+    fireEvent.click(screen.getByTestId('sandbox-copy-embed-url'))
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(2)
+    })
+    expect(writeText.mock.calls[1][0]).toBe('https://quickminigames.site/fence-garden?embed=1')
+    expect(screen.getByRole('status').textContent).toContain('https://quickminigames.site/fence-garden?embed=1')
 
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,

@@ -93,6 +93,34 @@ describe('Comments', () => {
     expect(alert).toHaveTextContent('Links aren’t allowed')
   })
 
+  it('shows a friendly server moderation message on 400 and renders a 1-click mailto Report link on each comment', async () => {
+    mockFetchSequence([
+      () => jsonResponse({ comments: [{ name: 'Alice', text: 'fun game', createdAt: 1 }] }),
+      () =>
+        jsonResponse(
+          { error: 'profanity', message: 'Please keep comments friendly — profanity is not allowed.' },
+          400,
+        ),
+    ])
+
+    render(<Comments slug="snake" />)
+    await screen.findByTestId('comments')
+
+    const reportLink = screen.getByRole('link', { name: 'Report comment by Alice' })
+    expect(reportLink).toHaveTextContent('Report')
+    const href = reportLink.getAttribute('href') ?? ''
+    expect(href).toMatch(/^mailto:hello@quickminigames\.site\?subject=Report%20comment%20/)
+    expect(decodeURIComponent(href)).toContain('/snake')
+    expect(decodeURIComponent(href)).toContain('fun game')
+
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Your comment'), 'bad words')
+    await user.click(screen.getByRole('button', { name: 'Post' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Please keep comments friendly — profanity is not allowed.')
+  })
+
   it('0건이면 목록·폼을 접고 버튼 한 줄만 둔다(No comments yet 없음, #730)', async () => {
     mockFetchSequence([() => jsonResponse({ comments: [] })])
     render(<Comments slug="snake" />)
