@@ -146,6 +146,7 @@ export type GamePage = GamePageBase &
     | { game: 'bloom-cascade' }
     | { game: 'botanical-mahjong' }
     | { game: 'meadow-freecell' }
+    | { game: 'spider-bloom' }
   )
 
 export const gamePages: GamePage[] = [
@@ -4008,6 +4009,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'How do unlimited Undo, the 5th Gold FreeCell Rescue, and scoring stars interact?',
         a: 'Undo (keys Z or U) lets you step backward across your entire move history without any move cap. Once per deal, activating the 5th Gold FreeCell (key G) opens a fifth reserve slot for the remainder of that deal and spotlights the strongest available move; once unlocked, that fifth cell remains monotonically active even if you undo back to earlier moves. Live board score equals 100 points per foundation card plus 15 points per ordered cascade pair; clearing adds +500 pure four-cell bonus, max(0, (115 − moves) × 10) efficiency bonus, and max(0, round((360 − elapsedSeconds) × 3)) speed bonus. Three stars require zero rescue and at most 120 moves; two stars require either zero rescue or at most 145 moves.',
+      },
+    ],
+  },
+  {
+    slug: 'spider-bloom',
+    game: 'spider-bloom',
+    title: 'Spider Bloom — Free Daily Botanical Spider Solitaire',
+    h1: 'Spider Bloom',
+    metaDescription:
+      'Play Spider Bloom free online: 104-card botanical Spider Solitaire with 1, 2, and 4-suit modes, 100 campaign gardens, daily deals & Golden Pocket.',
+    shortDescription:
+      'Master 104-card botanical Spider Solitaire across 1, 2, and 4-suit tiers, 100 Campaign Gardens, and Daily UTC deals with smart moves and a 1× Golden Pocket.',
+    howToPlay: [
+      'Begin every Spider Bloom deal with 104 playing cards drawn from two complete decks (eight sets of thirteen ranks from Ace through King). Fifty-four cards populate ten tableau columns at opening—six cards each in the four leftmost columns and five cards each in the six rightmost columns, with every column’s top card revealed and the remaining forty-four cards face-down—while fifty Stock cards wait in five ten-card rows in the upper-left stack. Your objective is to assemble all eight complete King-through-Ace same-suit runs.',
+      'Build descending stacks across the ten tableau lanes by moving any exposed card onto a card exactly one rank higher regardless of suit, or into any blank column. Whenever multiple face-up cards form a contiguous descending sequence of the exact same suit—such as ten, nine, and eight of Emerald Leaf Spades—the entire matched chain glides together as one movable unit. Dimmed face-up cards above a suit break stay parked until you clear the cards resting over them.',
+      'Complete a contiguous thirteen-card same-suit run from King down to Ace and watch it automatically blossom into one of the eight golden Trophy slots across the upper rail, rewarding an immediate +250 score burst and flipping any hidden card newly uncovered beneath that column. Clearing all eight trophy slots wins the deal and triggers a celebratory botanical card waterfall.',
+      'Tap the Stock pile, click Deal, or press D whenever you need fresh cards to distribute ten face-up cards—one onto each column. Following classic Spider discipline, all ten tableau columns must hold at least one card before a Stock row can be dealt whenever ten or more cards occupy the tableau; any empty column flashes gold with a FILL cue if you attempt to deal prematurely. In a late seven-run endgame where fewer than ten tableau cards remain, dealing is permitted immediately so no board can ever deadlock.',
+      'Switch effortlessly between today’s synchronized Daily UTC challenge and the 100-stage Gardens campaign using the top pill switch. Inside Gardens, navigate Levels 1–35 (1-Suit Emerald, eight sets of Spades), Levels 36–75 (2-Suit Leaf & Rose, four Spades and four Hearts), and Levels 76–100 (4-Suit Royal Bloom, two sets of all four suits)—or press S to leap straight to the next suit tier. Use Hint (H) for heuristic guidance, unlimited Undo (U or Z) to rewind any step, or ★ Pocket (G) once per board to unlock the Golden Pocket reserve slot for any single top card.',
+    ],
+    strategy: [
+      'Prioritize turning over face-down cards ahead of neat-looking horizontal shuffles. Every newly exposed card expands your information horizon, creates fresh landing ranks, and brings you closer to opening an empty column—the single most powerful tactical asset in two-deck Spider Solitaire. When choosing between two equally ranked landing spots, always favor the move that flips a hidden card or extends a pure same-suit chain.',
+      'Treat open tableau columns like precious conservatory workbenches rather than permanent King parking lots. Moving an off-suit run temporarily into an empty column lets you split tangled ranks, marry matching suits into long movable chains, and then vacate that column again before the next Stock deal. Only park a King in a blank lane when it anchors a substantial same-suit run or when no lower off-suit cards still need sorting space.',
+      'Build same-suit sequences whenever possible, especially in 2-Suit Leaf & Rose and 4-Suit Royal Bloom boards. Mixed-suit descending piles keep cards tidy on the surface but freeze every card beneath the suit seam until you relocate the upper tail elsewhere. If you must make an off-suit placement to expose a face-down card, prefer stacking a higher-rank sequence onto a column that already holds an off-suit break rather than polluting a pristine single-suit pillar.',
+      'Milk every productive tableau reorganization before pressing Deal on one of your five Stock rows. Dealing ten random-rank cards across all ten lanes simultaneously buries active sequences and multiplies suit breaks; spending two extra moves beforehand to consolidate same-suit chains or finish a near-complete K→A run often prevents a messy mid-game jam.',
+      'Target pure, no-pocket victories near or under par to capture three gold stars and maximum scores. Completing a board without unlocking the Golden Pocket earns a +600 pure mastery bonus on top of 250 points per K→A run, 15 points per same-suit link, 5 points per revealed card beyond the opening ten, an efficiency bonus of max(0, (par + 35 − moves) × 12), and a speed bonus of max(0, round((480 − elapsedSeconds) × 2.5)). Save the once-per-board Golden Pocket strictly for genuine late-game bottlenecks after all five Stock deals are spent.',
+    ],
+    faq: [
+      {
+        q: 'How are the 104 cards distributed across 1-Suit, 2-Suit, and 4-Suit modes in Spider Bloom?',
+        a: 'Every Spider Bloom deal contains exactly 104 cards (eight complete Ace-to-King sequences), dealt as 54 tableau cards across ten columns (four columns of six cards and six columns of five cards, top card face-up) plus 50 Stock cards in five ten-card deals. 1-Suit Emerald (Gardens Levels 1–35) uses eight sets of Spades; 2-Suit Leaf & Rose (Levels 36–75) splits evenly into four sets of Spades and four sets of Hearts; 4-Suit Royal Bloom (Levels 76–100) deals two sets each of Spades, Hearts, Clubs, and Diamonds.',
+      },
+      {
+        q: 'Why does dealing from the Stock sometimes flash empty columns with a FILL cue?',
+        a: 'Spider Bloom enforces the authentic Spider Stock rule: whenever ten or more cards occupy the tableau, every one of the ten columns must contain at least one card before dealing a ten-card Stock row. If any column is blank, tapping Stock or Deal highlights the empty lane in amber with a FILL cue until you place a card there. Only in the rare late-game scenario where fewer than ten total cards remain on the tableau does the engine permit dealing directly so you can never get deadlocked.',
+      },
+      {
+        q: 'Are all 100 Campaign Gardens and Daily UTC deals deterministic and genuinely solvable?',
+        a: 'Yes. Every Campaign Garden (Levels 1 through 100) and more than 1,000 consecutive Daily UTC deals are generated deterministically via FNV-1a and Mulberry32 using reverse-constructive Spider synthesis—starting from eight completed K→A runs and reversing legal moves and five Stock pulls into the exact opening deal. Daily UTC editions pair three suit tiers with seven coprime conservatory titles so all 21 tier-and-title combinations cycle evenly with zero modulo aliasing.',
+      },
+      {
+        q: 'How do unlimited Undo, the Golden Pocket Rescue, and star ratings work together?',
+        a: 'Undo (keys U or Z) rewinds your entire move history with no cap, faithfully restoring moved runs, newly hidden face-down cards, dealt Stock rows, and collapsed K→A trophy sequences with exact 104-card conservation. Activating ★ Pocket (key G) once per board unlocks a single reserve slot for any top tableau card and highlights the strongest play; once unlocked, the Golden Pocket remains monotonically active across subsequent undos and resets only when you start or restart a deal. Three stars require zero Golden Pocket use and moves at or below par + 25; two stars require either zero rescue or moves at or below par + 65.',
       },
     ],
   },

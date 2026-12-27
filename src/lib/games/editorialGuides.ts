@@ -660,6 +660,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'spider-bloom': {
+    genre: '104-Card Botanical Spider Solitaire & Daily 1/2/4-Suit Card Strategy',
+    controlsTitle: '1-Tap Smart Move, same-suit run dragging, and complete keyboard conservatory controls',
+    controls:
+      'Tap or click any exposed card or contiguous same-suit descending chain to invoke 1-Tap Smart Move, which ranks destinations from automatic King-to-Ace completions first, longest same-suit extensions second, off-suit rank matches third, empty lanes fourth (ignoring redundant full-column transfers), and an open Golden Pocket fifth. Dragging any valid same-suit chain lifts the stack smoothly while glowing emerald drop halos highlight every legal column or pocket slot. Keyboard navigation works straight from the page body: pressing Arrow keys automatically focuses the card table and steers a dashed golden reticle between the top Stock/Pocket rail (ArrowUp) and all ten columns (ArrowDown, ArrowLeft, ArrowRight); keys 1 through 9 and 0 address columns one through ten (repeating a column key walks selection upward across the movable run); Space or Enter triggers Smart Move without overriding focused toolbar buttons; D deals ten Stock cards; H spotlights a Smart Hint; U or Z fires unlimited Undo; G unlocks or parks/retrieves the Golden Pocket; S cycles suit tiers inside Gardens (1-Suit Level 1, 2-Suit Level 36, 4-Suit Level 76); Shift+R resets; M mutes audio; and Escape clears selection or dismisses modals.',
+    mechanicsTitle: 'Strict 104-card conservation, automatic K→A collapses, and constructive solvable deals',
+    mechanics:
+      'Spider Bloom conserves every one of its 104 cards across ten tableau lanes (4×6 plus 6×5 opening layout), five ten-card Stock deals, eight Trophy slots, and the optional Golden Pocket. Only contiguous same-suit descending sequences travel together, yet any rank-plus-one exposed card of any suit accepts a landing run—creating the signature Spider tension between unlocking hidden cards via off-suit links and keeping columns fluid with pure same-suit runs. Finishing a face-up thirteen-card King-through-Ace sequence of one suit automatically harvests the run to a Trophy slot (+250 points) and flips any face-down card underneath. Every Campaign Garden from Level 1 through Level 100 and 1,000 consecutive Daily UTC deals are synthesized deterministically in reverse from eight completed runs, guaranteeing mathematical solvability while rotating three suit tiers against seven coprime conservatory titles with zero cycle aliasing.',
+    accessibilityTitle: 'Distinct four-color botanical emblems, zero-shift 500/560px cabinet, and pause-safe timer',
+    accessibility:
+      'Every playing card renders on a high-DPI canvas with crisp four-color botanical styling—Emerald Leaf Spades (#145c38), Crimson Rose Hearts (#b81d38), Indigo Clover Clubs (#243b8c), and Amber Sun Diamonds (#b85a08)—reinforced by unique geometric suit silhouettes, matching top accent ribbons, and subtle dimming on non-movable upper cards so ten columns stay readable down to 360-pixel handheld screens. Fixed cabinet geometry (500 px handheld, 560 px wide), single-row 45-pixel dock buttons, non-overlapping bottom-band toast alerts, and compact inline overlays guarantee zero cumulative layout shift. Reduced-motion preferences suppress flying card arcs, particle bursts, and victory waterfalls, synthesized Web Audio initializes strictly on player interaction, and every deal executes purely inside tab memory with zero cookies or tracking scripts.',
+    extraFaq: [
+      {
+        q: 'Does Spider Bloom pause the timer when opening Help or switching tabs, and does it require an account?',
+        a: 'Yes, the deal timer accumulates active play milliseconds only—pausing immediately whenever you open the How to Play overlay, view the victory summary, or switch away from the browser tab, and resuming with zero clock jump. All 100 Campaign Gardens across 1-Suit, 2-Suit, and 4-Suit tiers plus every Daily UTC deal play 100% free in your browser with no sign-up, no downloads, and zero cookies or external scripts.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/meadow-freecell', label: 'Meadow FreeCell', note: 'daily 52-card botanical FreeCell solitaire' },
+      { href: '/meadow-peaks', label: 'Meadow Peaks', note: 'daily botanical TriPeaks card solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

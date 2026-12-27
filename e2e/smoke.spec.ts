@@ -807,6 +807,45 @@ test('meadow-freecell: 로드 → 보드·모드 전환·힌트·키보드 스�
   await expect(page.getByTestId('meadow-freecell-rescue')).toBeEnabled()
 })
 
+test('spider-bloom: 로드 → 보드·모드 전환·힌트·스톡 딜·실행취소·Golden Pocket·리셋 동작', async ({ page }) => {
+  await page.goto('/spider-bloom')
+  await expect(page.getByTestId('spider-bloom-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('spider-bloom-canvas')).toBeVisible()
+  await page.getByTestId('spider-bloom-mode-campaign').click()
+  await expect(page.getByTestId('spider-bloom-badge')).toContainText('LVL 1/100 · 1-Suit Emerald')
+  await expect(page.getByTestId('spider-bloom-moves')).toHaveText('0m')
+  await expect(page.getByTestId('spider-bloom-deal-badge')).toHaveText('5')
+
+  // Smart Hint highlights best legal move
+  await page.getByTestId('spider-bloom-hint').click()
+  await expect(page.getByTestId('spider-bloom-toast')).toContainText('Hint:')
+
+  // Deal 10 cards from Stock (5 -> 4, moves 0m -> 1m)
+  await page.getByTestId('spider-bloom-deal').click()
+  await expect(page.getByTestId('spider-bloom-deal-badge')).toHaveText('4')
+  await expect(page.getByTestId('spider-bloom-moves')).toHaveText('1m')
+  await expect(page.getByTestId('spider-bloom-undo')).toBeEnabled()
+
+  // Unlock Golden Pocket Rescue (1x per deal)
+  await page.getByTestId('spider-bloom-rescue').click()
+  await expect(page.getByTestId('spider-bloom-rescue')).toBeDisabled()
+  await expect(page.getByTestId('spider-bloom-rescue-badge')).toHaveText('0×')
+  await expect(page.getByTestId('spider-bloom-root')).toHaveAttribute('data-pocket-enabled', 'true')
+
+  // Undo reverts stock deal cleanly while preserving unlocked Golden Pocket monotonically
+  await page.getByTestId('spider-bloom-undo').click()
+  await expect(page.getByTestId('spider-bloom-deal-badge')).toHaveText('5')
+  await expect(page.getByTestId('spider-bloom-moves')).toHaveText('0m')
+  await expect(page.getByTestId('spider-bloom-undo')).toBeDisabled()
+  await expect(page.getByTestId('spider-bloom-root')).toHaveAttribute('data-pocket-enabled', 'true')
+  await expect(page.getByTestId('spider-bloom-root')).toHaveAttribute('data-rescue-used', 'true')
+
+  // Reset restores fresh locked-pocket deal
+  await page.getByTestId('spider-bloom-restart').click()
+  await expect(page.getByTestId('spider-bloom-root')).toHaveAttribute('data-pocket-enabled', 'false')
+  await expect(page.getByTestId('spider-bloom-rescue')).toBeEnabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1281,7 +1320,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 
