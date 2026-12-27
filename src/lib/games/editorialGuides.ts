@@ -683,6 +683,29 @@ export const EDITORIAL_GUIDES: Readonly<Record<string, GameEditorialGuide>> = {
       { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
     ],
   },
+  'meadow-sudoku': {
+    genre: 'Zero-Guessing Botanical 9×9 Classic Sudoku & Daily Pure-Logic Puzzle',
+    controlsTitle: 'Tap-to-fill canvas, auto-pruning pencil marks, and complete keyboard grid navigation',
+    controls:
+      'Tap or click any square inside the 9×9 botanical grid to focus it and highlight its peer row, column, 3×3 box, matching numerals, and matching micro-digit notes simultaneously. Use the responsive number pad—organized as a balanced 5×2 touch grid (digits 1–9 plus Erase) on compact screens and a single 10-key strip on wide displays—or drive the entire puzzle straight from the page body with your keyboard. Arrow keys or WASD automatically focus the canvas and step across rows and columns with clean wraparound; keys 1 through 9 place digits or toggle 3×3 pencil marks when Notes mode is enabled; N toggles Notes; Backspace, Delete, or E erases an open cell; U, Z, or Ctrl+Z fires unlimited Undo; H triggers a Smart Logic Hint; B activates the once-per-board Sunbeam Reveal; R resets the puzzle; M mutes Web Audio chimes; question mark opens the How to Play guide; and Escape dismisses dialogs or clears active hint outlines while preserving standard Space and Enter behavior on focused toolbar controls.',
+    mechanicsTitle: 'Proven unique-solution synthesis, pure human-logic solver, and monotonic Sunbeam Reveal',
+    mechanics:
+      'Every Meadow Sudoku board is carved deterministically from a seeded 9×9 Latin solution via symmetric cell-pair digging while an internal human-logic verifier confirms full solvability using only Naked Singles, Hidden Singles, Pointing Pairs/Triples, Box-Line Reduction, and Naked Pairs—never guessing or brute-force trial. Independent backtracking uniqueness checks guarantee strictly one valid completion across all 100 Campaign Gardens (Gentle 38–42 givens, Meadow 32–36, Canopy 28–31, Master 24–27) and over 1,000 consecutive Daily UTC boards. Placing a digit automatically removes matching pencil marks across all 20 peer squares and awards +50 points per accurate player entry plus +150 per newly completed row, column, or box, while mistakes deduct 40 points and flag conflicts in soft rose. Activating the 1× Sunbeam Reveal locks one logically forced cell with a golden sunbeam dot, prunes conflicting peer notes, and stays monotonically locked across subsequent Undo actions so exploratory backtracking never undoes the rescue.',
+    accessibilityTitle: 'WCAG AAA numeral contrast, zero-shift 524/620px studio cabinet, and pause-safe timer',
+    accessibility:
+      'High-DPI canvas rendering draws crisp half-pixel inner borders, bold 3×3 botanical dividers, serif charcoal givens (#17261d on #f0ecdc), emerald player entries (#145232 on #fffef9), warm amber Sunbeam-revealed digits (#6e4100 on #fdf2cf), and crimson conflict accents (#9e152c on #fde2e6) exceeding 7:1 contrast across every state from 360-pixel phones to 1440-pixel monitors. Each numpad key pairs a live remaining counter with a checkmark state when all nine true instances of a digit are placed, and fixed cabinet heights (524 px handheld, 620 px desktop) plus single-row 45-pixel action buttons eliminate layout shift completely. Reduced-motion settings suppress placement pulses, wave ripples, horizontal error shakes, and victory petals; synthesized Web Audio unlocks strictly on user gesture; and the pause-safe millisecond clock freezes whenever How to Play, the completion summary, or another browser tab takes focus—all inside tab memory with zero cookies or third-party scripts.',
+    extraFaq: [
+      {
+        q: 'Does Meadow Sudoku pause the clock when opening Help or switching tabs, and does it require an account?',
+        a: 'Yes. The puzzle timer accumulates active play milliseconds only—freezing immediately whenever you open the How to Play overlay, view the victory summary, or switch away from the browser tab, and resuming with zero clock jump. All 100 Campaign Gardens across Gentle, Meadow, Canopy, and Master tiers plus every Daily UTC board play 100% free in your browser with no sign-up, no downloads, and zero cookies or tracking scripts.',
+      },
+    ],
+    dailyCrossLinks: [
+      { href: '/nonogram-bloom', label: 'Nonogram Bloom', note: 'daily zero-guessing botanical picross logic' },
+      { href: '/spider-bloom', label: 'Spider Bloom', note: 'daily 104-card botanical Spider Solitaire' },
+      { href: '/daily', label: 'All Daily Puzzles →', note: 'chain today’s seeded browser puzzles' },
+    ],
+  },
 }
 
 /**

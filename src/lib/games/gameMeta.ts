@@ -203,6 +203,7 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'botanical-mahjong': { icon: '🀄', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-13', controls: ['tap', 'arrows'] },
 'meadow-freecell': { icon: '🃏', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-14', controls: ['drag', 'tap', 'arrows'] },
 'spider-bloom': { icon: '🕷️', accent: 'amber', category: 'Classic', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-15', controls: ['drag', 'tap', 'arrows'] },
+'meadow-sudoku': { icon: '🌿', accent: 'amber', category: 'Puzzle', addedDate: '2026-12-27', daily: true, dailySince: '2027-01-16', controls: ['tap', 'arrows', 'type'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

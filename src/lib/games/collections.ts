@@ -269,6 +269,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'botanical-mahjong',
       'meadow-freecell',
       'spider-bloom',
+      'meadow-sudoku',
       'ricochet',
       'splice',
       'quarry',

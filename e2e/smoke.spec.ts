@@ -846,6 +846,39 @@ test('spider-bloom: 로드 → 보드·모드 전환·힌트·스톡 딜·실행
   await expect(page.getByTestId('spider-bloom-rescue')).toBeEnabled()
 })
 
+test('meadow-sudoku (Meadow Sudoku): 로드 → 보드·모드 전환·메모·힌트·Sunbeam Reveal·실행취소·리셋 동작', async ({ page }) => {
+  await page.goto('/meadow-sudoku')
+  await expect(page.getByTestId('meadow-sudoku-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('meadow-sudoku-canvas')).toBeVisible()
+  await page.getByTestId('meadow-sudoku-mode-campaign').click()
+  await expect(page.getByTestId('meadow-sudoku-badge')).toContainText('LVL 1/100 · Gentle')
+  await expect(page.getByTestId('meadow-sudoku-mistakes')).toHaveText('0 err')
+
+  // Smart Logic Hint explains exact human deduction without mutating board
+  await page.getByTestId('meadow-sudoku-hint').click()
+  await expect(page.getByTestId('meadow-sudoku-toast')).toContainText('Hint:')
+
+  // Notes mode toggles pencil marks on the selected open cell
+  await page.getByTestId('meadow-sudoku-notes').click()
+  await expect(page.getByTestId('meadow-sudoku-root')).toHaveAttribute('data-notes-mode', 'true')
+  await page.getByTestId('meadow-sudoku-num-1').click()
+  await expect(page.getByTestId('meadow-sudoku-root')).toHaveAttribute('data-selected-notes', '1')
+  await expect(page.getByTestId('meadow-sudoku-undo')).toBeEnabled()
+
+  // Turn Notes OFF and trigger Sunbeam Reveal (1x per board)
+  await page.getByTestId('meadow-sudoku-notes').click()
+  await page.getByTestId('meadow-sudoku-sunbeam').click()
+  await expect(page.getByTestId('meadow-sudoku-sunbeam')).toBeDisabled()
+  await expect(page.getByTestId('meadow-sudoku-sunbeam-badge')).toHaveText('0×')
+  await expect(page.getByTestId('meadow-sudoku-root')).toHaveAttribute('data-rescue-used', 'true')
+  await expect(page.getByTestId('meadow-sudoku-root')).toHaveAttribute('data-revealed-count', '1')
+
+  // Reset restores fresh board with Sunbeam Reveal re-enabled
+  await page.getByTestId('meadow-sudoku-restart').click()
+  await expect(page.getByTestId('meadow-sudoku-root')).toHaveAttribute('data-rescue-used', 'false')
+  await expect(page.getByTestId('meadow-sudoku-sunbeam')).toBeEnabled()
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1320,7 +1353,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow FreeCell', 'Meadow Peaks', 'Meadow Sudoku', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Spider Bloom', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

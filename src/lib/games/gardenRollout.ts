@@ -193,6 +193,8 @@ export const GARDEN_BATCHES = {
   y: ['meadow-freecell'],
   // Spider Bloom: 104-card botanical Spider Solitaire canvas inside paper garden frame
   z: ['spider-bloom'],
+  // Meadow Sudoku: 9x9 pure-logic zero-guessing botanical Sudoku canvas inside paper garden frame
+  aa: ['meadow-sudoku'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -314,6 +316,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'botanical-mahjong',
   'meadow-freecell',
   'spider-bloom',
+  'meadow-sudoku',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -344,6 +347,7 @@ export const GARDEN_CANVAS = [
   'botanical-mahjong',
   'meadow-freecell',
   'spider-bloom',
+  'meadow-sudoku',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES
