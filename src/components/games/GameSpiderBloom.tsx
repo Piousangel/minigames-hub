@@ -1046,7 +1046,7 @@ export function GameSpiderBloom() {
       }
 
       const col = st.tableau[colIndex]
-      e.selected = col.length > 0 ? { type: 'tableau', col: colIndex, cardIndex: runStartIndex(col) } : null
+      e.selected = col.length > 0 ? { type: 'tableau', col: colIndex, cardIndex: col.length - 1 } : null
       if (e.selected) audioRef.current?.flick(1040)
       syncHud()
       scheduleAnimRef.current()
@@ -1614,13 +1614,13 @@ export function GameSpiderBloom() {
             className="block h-full w-full cursor-pointer touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sb-gold)]"
           />
 
-          {/* Non-overlapping Bottom Toast (sits cleanly in bottom legend band — never overlaps top row cards!) */}
+          {/* Non-overlapping Bottom Toast (sits cleanly above bottom legend pill — never overlaps legend or top row cards!) */}
           {toast && !showScorecard && !showInfo && (
             <div
               role="status"
               aria-live="polite"
               data-testid="spider-bloom-toast"
-              className="pointer-events-none absolute bottom-1.5 left-1/2 z-10 max-w-[94%] -translate-x-1/2 truncate rounded-full border border-[var(--sb-gold-bd)] bg-[var(--sb-ink)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--sb-card)] shadow-md"
+              className="pointer-events-none absolute bottom-7 left-1/2 z-10 max-w-[94%] -translate-x-1/2 truncate rounded-full border border-[var(--sb-gold-bd)] bg-[var(--sb-ink)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--sb-card)] shadow-md"
             >
               {toast}
             </div>
