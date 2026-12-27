@@ -731,6 +731,43 @@ test('bloom-cascade: 로드 → 보드·모드 전환·힌트·키보드 스왑�
   await expect(page.getByTestId('bloom-cascade-undo')).toBeDisabled()
 })
 
+test('botanical-mahjong: 로드 → 보드·모드 전환·힌트·키보드 매칭·실행취소·셔플 동작', async ({ page }) => {
+  await page.goto('/botanical-mahjong')
+  await expect(page.getByTestId('botanical-mahjong-root')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('botanical-mahjong-canvas')).toBeVisible()
+  await page.getByTestId('botanical-mahjong-mode-campaign').click()
+  await expect(page.getByTestId('botanical-mahjong-badge')).toContainText('LVL 1/100 · Seedbed')
+  await expect(page.getByTestId('botanical-mahjong-tiles')).toHaveText('72t')
+
+  // Request Smart Hint to highlight a guaranteed open pair (idA, idB) and focus cursor on idA
+  await page.getByTestId('botanical-mahjong-hint').click()
+  await expect(page.getByTestId('botanical-mahjong-toast')).toContainText('Hint:')
+  const hintPair = await page.getByTestId('botanical-mahjong-root').getAttribute('data-hint-pair')
+  expect(hintPair).toMatch(/^\d+,\d+$/)
+  const [, idB] = hintPair!.split(',')
+
+  // Select idA via Space from canvas, cycle Tab until cursor reaches idB, then Space to match!
+  await page.getByTestId('botanical-mahjong-canvas').focus()
+  await page.keyboard.press('Space')
+  for (let step = 0; step < 80; step++) {
+    const cur = await page.getByTestId('botanical-mahjong-root').getAttribute('data-cursor-id')
+    if (cur === idB) break
+    await page.keyboard.press('Tab')
+  }
+  await page.keyboard.press('Space')
+
+  await expect(page.getByTestId('botanical-mahjong-tiles')).toHaveText('70t')
+  await expect(page.getByTestId('botanical-mahjong-undo')).toBeEnabled()
+  await page.getByTestId('botanical-mahjong-undo').click()
+  await expect(page.getByTestId('botanical-mahjong-tiles')).toHaveText('72t')
+  await expect(page.getByTestId('botanical-mahjong-undo')).toBeDisabled()
+
+  // Sunbeam Shuffle & Reveal (1x per board)
+  await page.getByTestId('botanical-mahjong-rescue').click()
+  await expect(page.getByTestId('botanical-mahjong-rescue')).toBeDisabled()
+  await expect(page.getByTestId('botanical-mahjong-rescue-badge')).toHaveText('0×')
+})
+
 test('sokoban: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/sokoban')
   await expect(page.getByTestId('sokoban-board')).toBeVisible()
@@ -1205,7 +1242,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Bloom Cascade', 'Botanical Mahjong', 'Clusters', 'Dead Level', 'Decant', 'Deepdive', 'Dewdrop Pop', 'Duplex', 'Equate', 'Falling Blocks', 'Fence Garden', 'Flapjack', 'Gravwell', 'Grasp', 'Halve It', 'Handful', 'Hogline', 'Honeycomb Hexa', 'Hunch', 'Interlock', 'Loopgrid', 'Meadow Peaks', 'Moss Isle', 'Nectar Pour', 'Nonogram Bloom', 'Overfold', 'Petal Stack', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Sprout Sums', 'Stackpot', 'Strata', 'Tile Bloom', 'True Hue', 'Turntile', 'Unblock', 'Vine Link', 'Word Guess'].sort(),
   )
 })
 

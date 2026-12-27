@@ -381,11 +381,11 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Bloom Cascade(addedDate 12-27)가 들어와 dewdrop-pop → bloom-cascade.
-    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(bloom-cascade), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
+    // latestSlug는 시각을 보지 않고 addedDate 최대(동률이면 나중 선언)를 고른다 — Botanical Mahjong(addedDate 12-27)가 들어와 bloom-cascade → botanical-mahjong.
+    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(botanical-mahjong), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = latest()
-      expect(slug).toBe('bloom-cascade')
+      expect(slug).toBe('botanical-mahjong')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       expect(html).not.toContain('href="/fence-garden?ref=hero-new"')
@@ -544,11 +544,12 @@ describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
   })
 })
 
-// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack·Meadow Peaks·Nonogram Bloom·Vine Link·Honeycomb Hexa·Dewdrop Pop·Bloom Cascade(12-27): Bloom Cascade 공개 — New 칸 = latestSlug(bloom-cascade), 같은 주 신작들도 NEW 목록에 남는다.
-describe('New 칸 Bloom Cascade & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
+// #680(D-1214-01) + Halve It(12-26) + True Hue·Dead Level·Tile Bloom·Nectar Pour·Petal Stack·Meadow Peaks·Nonogram Bloom·Vine Link·Honeycomb Hexa·Dewdrop Pop·Bloom Cascade·Botanical Mahjong(12-27): Botanical Mahjong 공개 — New 칸 = latestSlug(botanical-mahjong), 같은 주 신작들도 NEW 목록에 남는다.
+describe('New 칸 Botanical Mahjong & Trilogy — 공개 당일, 오늘 카드와 중복 0', () => {
   const RELEASE = new Date('2026-12-27T10:07:00+09:00')
-  it('12-27 10:07 KST: New 칸 = bloom-cascade · 라벨 New · NEW 뱃지 · newSlugs 안, dewdrop-pop·honeycomb-hexa·vine-link·nonogram-bloom·meadow-peaks·petal-stack·nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
+  it('12-27 10:07 KST: New 칸 = botanical-mahjong · 라벨 New · NEW 뱃지 · newSlugs 안, bloom-cascade·dewdrop-pop·honeycomb-hexa·vine-link·nonogram-bloom·meadow-peaks·petal-stack·nectar-pour·tile-bloom·dead-level·true-hue·halve-it·moss-isle·sunflower-drop도 newSlugs 안', () => {
     vi.setSystemTime(RELEASE)
+    expect(isNew(gameMeta['botanical-mahjong']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['bloom-cascade']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['dewdrop-pop']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['honeycomb-hexa']!.addedDate, RELEASE.getTime())).toBe(true)
@@ -562,6 +563,7 @@ describe('New 칸 Bloom Cascade & Trilogy — 공개 당일, 오늘 카드와 �
     expect(isNew(gameMeta['true-hue']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['halve-it']!.addedDate, RELEASE.getTime())).toBe(true)
     expect(isNew(gameMeta['moss-isle']!.addedDate, RELEASE.getTime())).toBe(true)
+    expect(newSlugs(RELEASE.getTime())).toContain('botanical-mahjong')
     expect(newSlugs(RELEASE.getTime())).toContain('bloom-cascade')
     expect(newSlugs(RELEASE.getTime())).toContain('dewdrop-pop')
     expect(newSlugs(RELEASE.getTime())).toContain('honeycomb-hexa')
@@ -577,12 +579,12 @@ describe('New 칸 Bloom Cascade & Trilogy — 공개 당일, 오늘 카드와 �
     expect(newSlugs(RELEASE.getTime())).toContain('moss-isle')
     expect(newSlugs(RELEASE.getTime())).toContain('sunflower-drop')
     render(<HomeHero />)
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'bloom-cascade')
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/bloom-cascade?ref=hero-new')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'botanical-mahjong')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/botanical-mahjong?ref=hero-new')
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
-    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/bloom-cascade')).toBe(false)
-    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('bloom-cascade')
-    render(<NewBadge slug="bloom-cascade" variant="garden" />)
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/botanical-mahjong')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('botanical-mahjong')
+    render(<NewBadge slug="botanical-mahjong" variant="garden" />)
     expect(screen.getAllByTestId('new-badge').at(-1)).toHaveTextContent('New')
   })
 })

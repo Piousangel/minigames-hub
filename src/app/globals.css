@@ -1814,6 +1814,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='bloom-cascade'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='botanical-mahjong'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='botanical-mahjong'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='botanical-mahjong'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Botanical Mahjong 2.5D Shanghai solitaire palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-botanical-mahjong] {
+  --bm-bg: #f2eee2;
+  --bm-bg2: #dde3cf;
+  --bm-card: #fffef7;
+  --bm-card-hi: #fffffc;
+  --bm-ink: #1d2b1d;
+  --bm-soft: #4c5e48;
+  --bm-bd: #c4ceb4;
+  --bm-frame2: #9eae8c;
+  --bm-forest: #1d5e3d;
+  --bm-gold: #8c5200;
+  --bm-gold-lo: #573100;
+  --bm-gold-bd: #c99636;
+  --bm-gold-bg: #fcebc4;
+  --bm-done-bg: #dcf0e3;
+  --bm-done-ink: #155231;
+  --bm-low-bg: #fde2e6;
+  --bm-low-ink: #8b1b2e;
 }
 
 /* Bloom Cascade 8x8 botanical match-3 palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

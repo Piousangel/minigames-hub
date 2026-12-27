@@ -103,6 +103,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'dewdrop-pop': 'GameDewdropPop',
       // 배치 w: Bloom Cascade(캔버스 — GARDEN_CANVAS)
       'bloom-cascade': 'GameBloomCascade',
+      // 배치 x: Botanical Mahjong(캔버스 — GARDEN_CANVAS)
+      'botanical-mahjong': 'GameBotanicalMahjong',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

@@ -144,6 +144,7 @@ export type GamePage = GamePageBase &
     | { game: 'honeycomb-hexa' }
     | { game: 'dewdrop-pop' }
     | { game: 'bloom-cascade' }
+    | { game: 'botanical-mahjong' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3922,6 +3923,48 @@ export const gamePages: GamePage[] = [
       {
         q: 'What is the difference between Daily UTC mode and the 100 Campaign Gardens?',
         a: 'Daily mode hashes the exact YYYY-MM-DD UTC calendar date with FNV-1a and Mulberry32 across more than a thousand consecutive dates with zero cycle aliasing, cycling Clear Frost, Collect Petals, and Target Score across five or six emblems and 20–23 moves. Campaign Gardens unfold across 100 deterministic stages—moving from five hues on Gardens 1–24 to six hues on Gardens 25–100, introducing reinforced two-layer thick frost from Garden 34 onward across all six frost patterns and six garden titles.',
+      },
+    ],
+  },
+  {
+    slug: 'botanical-mahjong',
+    game: 'botanical-mahjong',
+    title: 'Botanical Mahjong — Free Daily Shanghai Solitaire Game',
+    h1: 'Botanical Mahjong',
+    metaDescription:
+      'Play Botanical Mahjong free online: 100% solvable 3D Shanghai mahjong solitaire with 100 campaign gardens, daily UTC boards, and colorblind-safe tiles.',
+    shortDescription:
+      'Clear layered 3D ivory-and-jade botanical mahjong tiles across six Shanghai formations, 100 Campaign Gardens, and 108-tile Daily UTC deals.',
+    howToPlay: [
+      'Inspect the three-dimensional botanical tabletop and tap or click any two open matching tiles to lift them off the stack with a crisp ceramic clack. Under authentic Shanghai half-unit occlusion rules, a tile is playable whenever zero pieces sit above any quarter of its footprint and at least one horizontal edge—either its left edge or its right edge on the same elevation layer—remains completely unobstructed.',
+      'Pair identical faces across the five standard families of the 144-tile botanical deck: Bamboo stalks numbered 1 through 9 (with Bamboo 1 carrying a jade blossom crest), blue Seeds medallions numbered 1 through 9, crimson Petals serif seals numbered 1 through 9, purple compass Winds (N, E, S, and W), and the three elemental Dragons—Sun (Su), Dew (Dw), and Moss (Ms).',
+      'Watch closely for the two special wildcard bonus groups marked with tinted corner pills. Any of the four golden Season tiles—Spring (S1), Summer (S2), Autumn (S3), or Winter (S4)—pairs legally with any other Season tile, and any of the four rose Blossom tiles—Plum (F1), Orchid (F2), Lotus (F3), or Mum (F4)—pairs legally with any other Blossom tile, awarding a higher 160-point base payout.',
+      'Build consecutive clears to climb your streak bonus while peeling upper strata down to the linen base. Standard matches pay 100 base points and bonus Season or Blossom matches pay 160 base points; each consecutive match adds +20 streak points (capped at eight streak steps for +160), plus an elevation bonus equal to the combined layer heights of both cleared tiles multiplied by 15.',
+      'Switch effortlessly between today’s synchronized 108-tile Daily UTC challenge and the 100-stage Gardens campaign using the top pill control. Toggle Free (key F) to dim every blocked piece for instant contrast, press Hint (key H) to spotlight the highest-elevation open match, step backward up to 80 moves with Undo (keys Z or U), or invoke your once-per-board Sunbeam Shuffle (key S) to re-deal remaining tiles into a forward-verified solvable arrangement.',
+    ],
+    strategy: [
+      'Prioritize upper-elevation peaks and long horizontal rows before harvesting comfortable corner duplicates on layer zero. Because every tile on layer z+1 can lock up to four half-offset neighbors underneath it, peeling high stacks early multiplies your branching choices—and earns extra (zA + zB) × 15 elevation points on every high-tier pair.',
+      'Pause whenever three copies of the same face sit exposed at once. Clearing the wrong two leaves the third stranded until its fourth twin surfaces beneath a deep pyramid. Compare which two open copies unlock buried upper-layer tiles or shorten a dense horizontal line, and always clear the pair that exposes fresh faces rather than the pair sitting harmlessly on the rim.',
+      'Treat four-of-a-kind exposures as immediate safe clears. Whenever all four copies of a Bamboo, Seed, Petal, Wind, or Dragon face—or all four Seasons (S1–S4) or all four Blossoms (F1–F4)—stand free simultaneously, removing both pairs carries zero risk of stranding a partner and rapidly opens congested edges across Pagoda Courtyard and Botanical Turtle.',
+      'Protect your pure-clear rating and speed bonus on timed sanctuaries. Finishing without using Sunbeam Shuffle awards a +400 purity bonus alongside a speed bonus of three points per second under 3.5 seconds per starting tile, and clearing with zero shuffles and at most one hint secures all three gold stars. If you spot a trap two moves late, Undo rewinds cleanly without spending your shuffle charge.',
+      'Use the Free highlight button (key F) during dense mid-game positions on 120-tile Pagoda Courtyard or 144-tile Botanical Turtle boards. Dimming blocked pieces instantly exposes half-unit overhangs where a single offset tile quietly pins two neighbors along the center ridge, letting you dismantle bottleneck shelves in strict top-down order.',
+    ],
+    faq: [
+      {
+        q: 'Are all 100 Campaign Gardens and every Daily UTC board in Botanical Mahjong guaranteed solvable?',
+        a: 'Yes. Every single Campaign Garden (Levels 1 through 100) and every Daily UTC deal is constructed using a reverse-pair top-down peeler and then verified independently by a forward occlusion-graph solver that has zero knowledge of the construction order. Each opening layout also guarantees at least three immediately open matching pairs, and the six formations pair with seven coprime garden titles (gcd of 6 and 7 equals 1) so all 42 formation-and-title combinations appear evenly with zero modulo aliasing.',
+      },
+      {
+        q: 'How do the 3D free-tile occlusion rules and Season/Blossom wildcard pairs work?',
+        a: 'Each tile occupies a 2×2 half-unit footprint on its elevation layer. A tile is free only when no active tile on the layer directly above overlaps any part of its footprint and either its left edge or its right edge on the same layer is completely open. Standard suits—Bamboo 1–9, Seeds 1–9, Petals 1–9, Winds N/E/S/W, and Sun/Dew/Moss Dragons—require identical matches, while any Season (S1–S4) matches any Season and any Blossom (F1–F4) matches any Blossom.',
+      },
+      {
+        q: 'What happens if I run out of open pairs, and how does Sunbeam Shuffle work?',
+        a: 'Because removing pairs in a suboptimal order can still strand matching twins underneath each other, you have two recovery tools. Undo steps backward up to 80 moves so you can try a different branch before a trap forms. Once per board, Sunbeam Shuffle & Reveal (key S) collects all remaining active tiles, redistributes their exact pairs into a guaranteed forward-solvable arrangement—even unstacking pathological vertical towers—and immediately highlights an open pair. Once spent, Sunbeam Shuffle stays used even if you undo later moves.',
+      },
+      {
+        q: 'How are scores, bonuses, and three-star ratings calculated in Botanical Mahjong?',
+        a: 'Standard pairs award 100 base points and Season or Blossom pairs award 160 base points, plus +20 per consecutive match step (up to +160 at streak 9+) and (layerA + layerB) × 15 elevation bonus. Clearing the entire board adds a +400 no-shuffle purity bonus plus a speed bonus equal to max(0, round((totalTiles × 3.5 − elapsedSeconds) × 3)). Three stars require zero shuffles and at most one hint; two stars require either zero shuffles or at most three hints; all other clears earn one star.',
       },
     ],
   },
