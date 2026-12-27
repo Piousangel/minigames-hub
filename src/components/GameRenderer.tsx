@@ -103,6 +103,7 @@ const GameNonogramBloom = dynamic(() => import('@/components/games/GameNonogramB
 const GameVineLink = dynamic(() => import('@/components/games/GameVineLink').then((m) => m.GameVineLink), { ssr: false, loading: Loading })
 const GameHoneycombHexa = dynamic(() => import('@/components/games/GameHoneycombHexa').then((m) => m.GameHoneycombHexa), { ssr: false, loading: Loading })
 const GameDewdropPop = dynamic(() => import('@/components/games/GameDewdropPop').then((m) => m.GameDewdropPop), { ssr: false, loading: Loading })
+const GameBloomCascade = dynamic(() => import('@/components/games/GameBloomCascade').then((m) => m.GameBloomCascade), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -405,6 +406,8 @@ function GameSwitch({ page }: { page: GamePage }) {
       return <GameHoneycombHexa />
     case 'dewdrop-pop':
       return <GameDewdropPop />
+    case 'bloom-cascade':
+      return <GameBloomCascade />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

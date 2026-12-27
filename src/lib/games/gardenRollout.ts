@@ -185,6 +185,8 @@ export const GARDEN_BATCHES = {
   u: ['honeycomb-hexa'],
   // Dewdrop Pop: botanical offset-hex bubble shooter canvas inside paper garden frame
   v: ['dewdrop-pop'],
+  // Bloom Cascade: botanical 8x8 swap match-3 & cascade combo canvas inside paper garden frame
+  w: ['bloom-cascade'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -302,6 +304,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'vine-link',
   'honeycomb-hexa',
   'dewdrop-pop',
+  'bloom-cascade',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
@@ -328,6 +331,7 @@ export const GARDEN_CANVAS = [
   'vine-link',
   'honeycomb-hexa',
   'dewdrop-pop',
+  'bloom-cascade',
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

@@ -1801,6 +1801,40 @@ main[data-world='garden'][data-game-slug='checkers'] [data-testid='objective'] s
   main[data-world='garden'][data-game-slug='dewdrop-pop'] [data-garden-board] {
     padding: 0.5rem 0.5rem 0.625rem;
   }
+  main[data-world='garden'][data-game-slug='bloom-cascade'] {
+    padding-top: 0.5rem;
+  }
+  main[data-world='garden'][data-game-slug='bloom-cascade'] [data-testid='objective'] {
+    margin-bottom: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  main[data-world='garden'][data-game-slug='bloom-cascade'] [data-garden-board] {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+}
+
+/* Bloom Cascade 8x8 botanical match-3 palette (scoped to component root, WCAG AA >= 4.5:1 verified) */
+[data-bloom-cascade] {
+  --bc-bg: #f4f2e6;
+  --bc-bg2: #e2e6d5;
+  --bc-card: #fcfbf5;
+  --bc-card-hi: #fffefb;
+  --bc-ink: #1e2b1f;
+  --bc-soft: #4c5b48;
+  --bc-bd: #c7d0b8;
+  --bc-frame2: #a5b396;
+  --bc-forest: #1f5c3c;
+  --bc-gold: #8c5200;
+  --bc-gold-lo: #573100;
+  --bc-gold-bd: #c99636;
+  --bc-gold-bg: #f8e5b4;
+  --bc-done-bg: #daf0e1;
+  --bc-done-ink: #154d2d;
+  --bc-low-bg: #fde2e6;
+  --bc-low-ink: #8e1d32;
 }
 
 /* Dewdrop Pop botanical conservatory bubble shooter palette (scoped to component root, WCAG AA >= 4.5:1 verified) */

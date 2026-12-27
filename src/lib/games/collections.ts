@@ -265,6 +265,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'vine-link',
       'honeycomb-hexa',
       'dewdrop-pop',
+      'bloom-cascade',
       'ricochet',
       'splice',
       'quarry',

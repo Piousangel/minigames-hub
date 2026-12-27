@@ -115,4 +115,5 @@ export const OBJECTIVES: Record<string, string> = {
   'vine-link': 'Connect every matching botanical emblem without crossing vines and cover 100% of the garden tiles.',
   'honeycomb-hexa': 'Stack matching botanical hex tiles to trigger flip-cascade merges and burst 10+ runs across the hive.',
   'dewdrop-pop': 'Bank sunlit glass dewdrops off conservatory walls to match 3+ emblems and drop hanging islands.',
+  'bloom-cascade': 'Swap botanical gems on an 8×8 bed to spark cascade combos, craft boosters, and clear frost or petal goals.',
 }

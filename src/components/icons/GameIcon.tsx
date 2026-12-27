@@ -1245,6 +1245,17 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // bloom-cascade — four-petal botanical blossom crest with radiant sunlit center
+  'bloom-cascade': (
+    <>
+      <circle cx="12" cy="7.4" r="3.4" {...soft} />
+      <circle cx="16.6" cy="12" r="3.4" />
+      <circle cx="12" cy="16.6" r="3.4" {...soft} />
+      <circle cx="7.4" cy="12" r="3.4" />
+      <circle cx="12" cy="12" r="2.4" {...solid} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>
