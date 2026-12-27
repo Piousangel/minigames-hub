@@ -950,7 +950,9 @@ export function GameBloomCascade() {
       if (arrowMap[key]) {
         if (st.won || st.outOfMoves) return
         ev.preventDefault()
-        if (controlFocused) canvasRef.current?.focus({ preventScroll: true })
+        if (typeof document !== 'undefined' && document.activeElement !== canvasRef.current) {
+          canvasRef.current?.focus({ preventScroll: true })
+        }
         e.cursor.visible = true
         e.lastInputMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
         const [dr, dc] = arrowMap[key]
@@ -979,6 +981,9 @@ export function GameBloomCascade() {
         if (controlFocused) return
         if (st.won || st.outOfMoves) return
         ev.preventDefault()
+        if (typeof document !== 'undefined' && document.activeElement !== canvasRef.current) {
+          canvasRef.current?.focus({ preventScroll: true })
+        }
         e.cursor.visible = true
         e.lastInputMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
         const r = e.cursor.r

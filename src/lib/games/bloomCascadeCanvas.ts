@@ -404,12 +404,21 @@ function drawGoalBanner(
   ctx.textBaseline = 'middle'
 
   if (cfg.goalType === 'petals' && cfg.petalTargets) {
-    const gap = Math.min(112, layout.stageW * 0.44)
-    cfg.petalTargets.forEach((pt, idx) => {
+    const pillGap = 10
+    const maxPillW = Math.max(96, Math.floor((layout.stageW - 20 - pillGap) / 2))
+    const items = cfg.petalTargets.map((pt) => {
       const pal = BLOOM_PALETTES[pt.color % BLOOM_PALETTES.length]
       const rem = Math.max(0, pt.target - (state.collected[pt.color] || 0))
-      const bx = layout.stageW / 2 + (idx - 0.5) * gap
-      const pw = Math.min(98, gap - 10)
+      const text = rem > 0 ? `${pal.name} ${rem}` : 'Done ✓'
+      const textW = Math.ceil(ctx.measureText(text).width)
+      // 14px left-to-icon-center + 11px icon-to-text + textW + 13px right breathing room
+      const neededW = 38 + textW
+      return { pal, rem, text, neededW }
+    })
+    const pw = Math.min(maxPillW, Math.max(114, ...items.map((it) => it.neededW)))
+    const stride = pw + pillGap
+    items.forEach(({ pal, rem, text }, idx) => {
+      const bx = layout.stageW / 2 + (idx - 0.5) * stride
       roundRectPath(ctx, bx - pw / 2, cy - 11, pw, 22, 11)
       ctx.fillStyle = rem > 0 ? '#fffef8' : '#def4e5'
       ctx.fill()
@@ -417,15 +426,15 @@ function drawGoalBanner(
       ctx.lineWidth = 1
       ctx.stroke()
 
-      const gx = bx - pw / 2 + 15
-      circlePath(ctx, gx, cy, 7.8)
+      const gx = bx - pw / 2 + 14
+      circlePath(ctx, gx, cy, 7.6)
       ctx.fillStyle = pal.hex
       ctx.fill()
-      drawGlyph(ctx, gx, cy, 5.6, pal.glyph)
+      drawGlyph(ctx, gx, cy, 5.5, pal.glyph)
 
       ctx.fillStyle = rem > 0 ? '#263324' : '#1b633c'
       ctx.textAlign = 'left'
-      ctx.fillText(rem > 0 ? `${pal.name} ${rem}` : 'Done ✓', gx + 12, cy + 0.5)
+      ctx.fillText(text, gx + 11, cy + 0.5)
     })
   } else {
     const isFrost = cfg.goalType === 'frost'
